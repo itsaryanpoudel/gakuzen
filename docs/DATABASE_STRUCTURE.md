@@ -1,0 +1,105 @@
+# Database Structure
+
+The database is Supabase PostgreSQL. Its full definition is in
+`supabase/migrations/` (run in order). This file explains it in plain
+English.
+
+## Security model (the most important part)
+
+- **Row Level Security is on for every table.** Students can only *read*
+  their own private rows; admins can read everything.
+- **Students never write to tables directly.** Every change (starting a
+  quiz, answering, claiming the daily bonus, saving to the notebook,
+  changing settings) goes through a database function that checks who is
+  calling and whether they're allowed. The only direct write a student can
+  do is deleting their own notebook entries.
+- **Quiz answers are checked in the database.** The browser receives a
+  question's options but never its correct answer until it has been
+  answered. Scores and credits are calculated by the database, not the
+  browser.
+- **Admin functions** check that the caller is an *active* administrator
+  every time, and write to the admin log.
+- **Suspended accounts** are rejected by every function, and blocked at
+  login.
+- The site only uses the public (publishable/anon) key. No secret keys are
+  needed or stored in the code.
+
+## Tables
+
+| Table | What it holds | Who can read it |
+| --- | --- | --- |
+| `profiles` | One row per account: username (unique), first/last name, role (`student`/`admin`), status (`active`/`suspended`), language, leaderboard opt-in. Created automatically on sign-up. | Own row; admins |
+| `questions` | The question bank. Stable `id`, level, category (`kanji`/`vocabulary`), question type (`reading`/`meaning`), prompt, correct answer, wrong answers, explanations (EN/NE), `is_active`. Never deleted, only deactivated. | Admins only (contains answers) |
+| `quiz_settings` | Questions per quiz and seconds per question for N1–N5 and ALL. | Logged-in users |
+| `credit_rules` | Correct reward / wrong penalty / skip penalty per level. Database enforces skip < wrong. | Logged-in users |
+| `platform_settings` | Single row: daily login bonus, question source link, "values confirmed" flags. | Logged-in users |
+| `growth_levels` | Level number, name, lifetime credits needed. | Logged-in users |
+| `quiz_sessions` | One row per quiz: student, mode (`standard`/`notebook`), level scope, category, the settings used, status (`in_progress`/`completed`/`abandoned`), counts of correct/wrong/skipped/timed-out, net credits. | Own rows; admins |
+| `quiz_answers` | One row per question in a quiz, with a **copy** of the question, its shuffled options and correct position, when it was shown, the outcome and credit change. The copy keeps history correct even if the question is later edited. | Own **answered** rows; admins |
+| `notebook_entries` | Study Notebook: a copy of the question + answer, reason (`missed`/`saved`). One per student per question. | Own rows; admins |
+| `credit_transactions` | Every credit change: spendable change, lifetime change, type, reason, source, admin (if manual), unique `idempotency_key` that prevents the same reward being given twice. | Own rows; admins |
+| `daily_activity` | One row per student per Japan calendar day they visited (daily bonus + "daily active users"). | Admins |
+| `admin_logs` | Every admin action: admin, action, student, reason, details. Kept even if the student is deleted. | Admins |
+
+### Credits
+
+- **Spendable balance** = sum of `spendable_delta`.
+- **Lifetime growth credits** = sum of `lifetime_delta`. Penalties,
+  spending and admin deductions only touch the spendable side, so growth
+  never goes down in normal use.
+- Balances are always calculated from the transactions, so deleting or
+  correcting an entry automatically fixes the balance.
+
+### Growth level
+
+The highest level whose `min_lifetime_credits` is ≤ the student's lifetime
+credits. Recalculated every time, so changing the table never loses data.
+
+## Main functions (called by the website)
+
+Students: `start_quiz(scope, category)`, `start_notebook_quiz()`,
+`quiz_current(session)`, `quiz_submit(session, position, action, choice)`,
+`notebook_save_from_quiz(session, position)`, `claim_daily_bonus()`,
+`my_summary()`, `update_my_settings(...)`, `get_public_profile(username)`,
+`get_activity_feed(limit)`, `get_leaderboard(filter, ranking, limit)`.
+
+Before login: `resolve_login_email(username, password)` — returns the email
+for a username **only if the password is correct**, so emails can't be
+discovered.
+
+Admins: `admin_list_students`, `admin_get_student`,
+`admin_set_student_status`, `admin_delete_student`, `admin_adjust_credits`,
+`admin_edit_credit_transaction`, `admin_delete_credit_transaction`,
+`admin_update_quiz_settings`, `admin_update_credit_rules`,
+`admin_preview_growth_levels`, `admin_save_growth_levels`,
+`admin_apply_question_import`, `admin_reports`.
+
+## Quiz rules enforced by the database
+
+- Questions are picked at random from active questions of the chosen level
+  (any level for All Levels) and category; no repeats in a quiz; option
+  order is shuffled per question.
+- A question's timer starts when it is first shown and is stored, so
+  reloading doesn't reset it. Answers that arrive more than 2 seconds after
+  time ran out count as time-outs.
+- Questions must be answered in order; a second submission for the same
+  question returns the first result and never gives credits twice.
+- Starting a new quiz ends any unfinished one; a question that was on
+  screen is recorded as a time-out (so leaving can't avoid a penalty).
+- Wrong, skipped and timed-out questions are added to the Study Notebook.
+  Notebook practice quizzes give no credits and don't appear in the
+  activity feed or leaderboard.
+
+## Usernames
+
+`first_last` in lowercase, accents removed, only letters and numbers in
+each part. If taken: `first_last1`, `first_last2`, … (smallest free
+number). A part that is empty (e.g. a name written only in kanji) is left
+out; if both are empty the base is `student`. Simultaneous registrations
+are handled with a lock plus a unique constraint.
+
+## Changing the database later
+
+Add a **new** numbered file in `supabase/migrations/` (e.g.
+`0003_add_grammar.sql`); never edit a file that has already been run on
+the live project. Add matching checks to `supabase/tests/schema_test.sql`.

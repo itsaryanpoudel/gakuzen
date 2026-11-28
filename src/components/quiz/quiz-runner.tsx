@@ -224,9 +224,17 @@ export function QuizRunner({ sessionId, lang }: { sessionId: string; lang: Lang 
                 onClick={() => submit('answer', index)}
                 className={`flex min-h-[3.5rem] w-full items-center gap-3 rounded-sm border px-4 py-3 text-left transition-colors disabled:cursor-default ${style}`}
               >
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-current text-xs font-medium">
-                  {LETTERS[index]}
+                <span
+                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-medium ${
+                    isCorrect ? 'border-correct bg-correct text-paper' : isWrongPick ? 'border-incorrect bg-incorrect text-paper' : 'border-current'
+                  }`}
+                  aria-hidden={isCorrect || isWrongPick ? true : undefined}
+                >
+                  {isCorrect ? '✓' : isWrongPick ? '✗' : LETTERS[index]}
                 </span>
+                {(isCorrect || isWrongPick) && (
+                  <span className="sr-only">{isCorrect ? t('quiz.correct') : t('quiz.wrong')}</span>
+                )}
                 <span lang={question.question_type === 'reading' ? 'ja' : undefined} className="text-lg">
                   {option}
                 </span>

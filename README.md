@@ -1,78 +1,88 @@
 # Gakuzen (学善)
 
-A learning platform for people studying Japanese and living in Japan — JLPT
-preparation first, with a Japanese driving-test section and a daily-life-in-
-Japan quiz planned for later.
+A learning platform for people studying Japanese and living in Japan —
+JLPT preparation first, with a Japanese driving-test section and a
+daily-life-in-Japan quiz planned for later.
 
-## Current status: Phase 1 — Foundation
+Live site: https://gakuzen.vercel.app
 
-This is the first slice of the project: branding, shared layout, the public
-pages, the registration/login screens, and a dashboard shell. It is **not**
-a working product yet.
+## Current status
+
+Phases 1–6 are built (see `docs/PROJECT_OVERVIEW.md`). Several values are
+**provisional** until confirmed — see `docs/PROJECT_DECISIONS.md`.
 
 ### What works
 
-- The site renders, is responsive, and uses one consistent look across
-  every page.
-- Registration and login call real Supabase Auth methods — once a
-  Supabase project is connected (see below), creating an account and
-  signing in with an email address will work.
-- `/dashboard` is protected by middleware: visiting it while logged out
-  redirects to `/login`.
+- **Accounts:** free registration (automatic usernames like
+  `aryan_poudel`, `aryan_poudel1`), email confirmation, login with email
+  **or** username, forgot / reset password, suspended accounts blocked.
+- **JLPT quizzes:** N5–N1 and All Levels; Kanji, Vocabulary or both;
+  random questions with shuffled options; countdown timer and timer bar;
+  progress bar; answer locks instantly with green/red feedback and
+  explanation; Skip; "Sorry, time is up."; results and full review.
+  Everything is checked on the server — the browser never gets the answer
+  early, and reloading doesn't reset the timer.
+- **500 starter questions** (100 per level) in `content/questions.csv`.
+- **Student dashboard:** growth level and progress, private credit
+  balance, recent results, daily login bonus (+5, once per Japan day).
+- **Study Notebook:** missed questions saved automatically, correct ones
+  saved on request, flash-card review and a notebook practice quiz.
+- **Public profiles:** level, totals, average/highest score, score
+  distribution, progress graph, achievements, per-section progress. No
+  private data.
+- **Live Activity & Leaderboard:** filters (All, N1–N5, Driving,
+  Daily-Life), rankings (highest score, most quizzes, highest average),
+  opt-out in Settings.
+- **English / Nepali** interface toggle.
+- **Admin panel** (`/admin`): reports, students (details, quiz history,
+  suspend, delete), credits (add/deduct/correct/delete), quiz settings,
+  credit settings, growth levels with preview, Google Sheet question
+  import with preview, admin activity log.
 
-### What does not work yet (on purpose — later phases)
+### Not built yet (on purpose)
 
-- **Logging in with a username** — only email works for now. Resolving a
-  username to its email needs the `profiles` table and a safe lookup
-  function, neither of which exist yet.
-- **Final username assignment** — the generation logic lives in
-  `src/lib/username.ts` and is unit-testable on its own, but nothing writes
-  a username to a database yet, because there is no database schema yet
-  (that's Phase 3).
-- **Forgot password**, the JLPT quiz itself, the Study Notebook, public
-  profiles, the leaderboard, credits, growth levels, and the admin panel.
-  These are later phases — see `docs/PROJECT_OVERVIEW.md`.
+- Driving Test and Daily-Life Quiz content (shown as "Coming soon").
+- Grammar questions; spending credits.
 
-## Getting started
+## Setting it up
 
-1. Install dependencies:
-   ```bash
-   npm install
-   ```
-2. Create a free Supabase project, then copy `.env.example` to
-   `.env.local` and fill in the three values from your project's API
-   settings page.
-3. Run the dev server:
-   ```bash
-   npm run dev
-   ```
-4. Open http://localhost:3000.
+Follow **`docs/DEPLOYMENT_GUIDE.md`** — in short:
 
-Until step 2 is done, every page shows a banner saying Supabase isn't
-connected — that's expected, not a bug.
+1. Run `supabase/migrations/0001_initial_schema.sql` and then
+   `0002_question_bank.sql` in the Supabase SQL Editor.
+2. Make yourself admin with one SQL line.
+3. Set the Supabase Site URL / Redirect URLs and the two Vercel
+   environment variables.
+
+### Running locally
+
+```bash
+npm install
+```
+
+Create `.env.local` with `NEXT_PUBLIC_SUPABASE_URL` and
+`NEXT_PUBLIC_SUPABASE_ANON_KEY`, then:
+
+```bash
+npm run dev
+```
 
 ## Project structure
 
-- `src/app/` — pages (Next.js App Router).
-- `src/components/` — shared UI (header, footer, logo, status banner).
-- `src/lib/` — Supabase client/server helpers, the username algorithm,
-  and site-wide constants (including the three learning sections and
-  their "available" / "coming soon" status).
-- `src/middleware.ts` — keeps the auth session fresh and protects
-  `/dashboard` from logged-out visitors.
-- `docs/PROJECT_OVERVIEW.md` — what Gakuzen is and how it's organized.
-- `docs/PROJECT_DECISIONS.md` — what's confirmed, and what's deliberately
-  still open so nobody guesses at it later.
+- `src/app/` — pages (Next.js App Router). `admin/` is the admin panel,
+  `quiz/` the quiz engine screen, `jlpt/` the level picker.
+- `src/components/` — shared UI (header, quiz runner, charts, admin forms).
+- `src/lib/` — Supabase helpers, login checks (`auth.ts`), translations
+  (`i18n.ts`), Google Sheet reader (`questions/sheet.ts`), achievements.
+- `supabase/migrations/` — the database (run in order in Supabase).
+- `supabase/tests/` — automated database tests.
+- `content/questions.csv` — the starter question bank (import into Google
+  Sheets); `scripts/build-question-seed.mjs` turns it into
+  `0002_question_bank.sql`.
+- `docs/` — overview, decisions, database, admin guide, deployment,
+  changelog.
 
 ## Continuing this project
 
-This is meant to be built in small, explained steps over a long period.
-From here on, it's best continued inside Claude Code, where changes can
-actually be committed to git, dependencies installed, and Supabase/Vercel
-connected directly — this environment could only generate the source
-files, not run or test them.
-
-Read `docs/PROJECT_DECISIONS.md` before starting Phase 2 (the JLPT quiz
-engine) — several details there (vocabulary question format, credit
-values, growth-level thresholds, the question source) are intentionally
-left open and should be confirmed, not guessed.
+Read `docs/PROJECT_DECISIONS.md` first, then `docs/PROJECT_OVERVIEW.md`
+("Working on this project in a new Claude conversation").
