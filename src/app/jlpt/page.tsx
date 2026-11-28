@@ -1,0 +1,110 @@
+import Link from 'next/link'
+import { requireStudent } from '@/lib/auth'
+import { getT } from '@/lib/i18n-server'
+import { startNotebookQuizAction, startQuizAction } from '@/app/quiz/actions'
+import { QUIZ_SCOPES, type QuizScope } from '@/lib/types'
+
+export const dynamic = 'force-dynamic'
+
+export default async function JlptPage({ searchParams }: { searchParams: { error?: string } }) {
+  const { supabase, user } = await requireStudent()
+  const t = getT()
+
+  const [{ data: settings }, { data: inProgress }] = await Promise.all([
+    supabase.from('quiz_settings').select('scope, question_count, seconds_per_question'),
+    supabase
+      .from('quiz_sessions')
+      .select('id, scope')
+      .eq('user_id', user.id)
+      .eq('status', 'in_progress')
+      .limit(1)
+      .maybeSingle(),
+  ])
+  const byScope = new Map((settings ?? []).map((s) => [s.scope as QuizScope, s]))
+
+  return (
+    <section className="mx-auto max-w-2xl px-5 py-12">
+      <h1 className="font-heading text-3xl text-ink">{t('jlpt.title')}</h1>
+
+      {searchParams.error && (
+        <p className="mt-6 rounded-sm border border-incorrect/40 bg-incorrect/5 px-4 py-3 text-sm text-incorrect">
+          {searchParams.error}
+        </p>
+      )}
+
+      {inProgress && (
+        <Link
+          href={`/quiz/${inProgress.id}`}
+          className="mt-6 block rounded-sm border border-indigo/40 bg-indigo/5 px-4 py-3 text-sm text-indigo hover:bg-indigo/10"
+        >
+          {t('history.inProgress')} →
+        </Link>
+      )}
+
+      <form action={startQuizAction} className="mt-8 space-y-10">
+        <fieldset>
+          <legend className="font-heading text-lg text-ink">{t('jlpt.chooseLevel')}</legend>
+          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {QUIZ_SCOPES.map((scope, i) => {
+              const s = byScope.get(scope)
+              return (
+                <label key={scope} className="cursor-pointer">
+                  <input
+                    type="radio"
+                    name="scope"
+                    value={scope}
+                    defaultChecked={i === 0}
+                    className="peer sr-only"
+                  />
+                  <span className="block rounded-sm border border-sand px-4 py-4 text-center peer-checked:border-indigo peer-checked:bg-indigo/10 peer-focus-visible:ring-2 peer-focus-visible:ring-indigo">
+                    <span className="block font-heading text-xl text-ink">
+                      {scope === 'ALL' ? t('jlpt.allLevels') : scope}
+                    </span>
+                    {s && (
+                      <span className="mt-1 block text-xs text-ink/50">
+                        {t('jlpt.settings', { count: s.question_count, seconds: s.seconds_per_question })}
+                      </span>
+                    )}
+                  </span>
+                </label>
+              )
+            })}
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend className="font-heading text-lg text-ink">{t('jlpt.chooseCategory')}</legend>
+          <div className="mt-4 grid gap-3 sm:grid-cols-3">
+            {(['kanji', 'vocabulary', 'mixed'] as const).map((category, i) => (
+              <label key={category} className="cursor-pointer">
+                <input
+                  type="radio"
+                  name="category"
+                  value={category}
+                  defaultChecked={i === 0}
+                  className="peer sr-only"
+                />
+                <span className="block rounded-sm border border-sand px-4 py-3 text-center text-ink peer-checked:border-indigo peer-checked:bg-indigo/10 peer-focus-visible:ring-2 peer-focus-visible:ring-indigo">
+                  {t(category === 'kanji' ? 'jlpt.kanji' : category === 'vocabulary' ? 'jlpt.vocabulary' : 'jlpt.mixed')}
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <button
+          type="submit"
+          className="w-full rounded-sm bg-indigo px-6 py-4 text-base font-medium text-paper hover:bg-indigo/90 sm:w-auto"
+        >
+          {t('jlpt.start')}
+        </button>
+      </form>
+
+      <form action={startNotebookQuizAction} className="mt-10 border-t border-sand/60 pt-6">
+        <button type="submit" className="text-sm text-indigo hover:underline">
+          {t('jlpt.notebookPractice')} →
+        </button>
+      </form>
+    </section>
+  )
+}
