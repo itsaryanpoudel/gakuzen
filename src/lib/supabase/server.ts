@@ -3,8 +3,8 @@ import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 
 /**
- * Supabase client for use in Server Components, Server Actions, and
- * Route Handlers. Reads/writes the auth cookies via Next.js's cookies().
+ * Supabase client for use in Server Components, Server Actions,
+ * and Route Handlers.
  */
 export function createClient() {
   const cookieStore = cookies()
@@ -17,20 +17,21 @@ export function createClient() {
         getAll() {
           return cookieStore.getAll()
         },
+
         setAll(
-          cookiesToSet: {
+          cookiesToSet: Array<{
             name: string
             value: string
             options?: any
-          }[]
+          }>
         ) {
           try {
-            cookiesToSet.forEach(({ name, value, options }) =>
+            cookiesToSet.forEach(({ name, value, options }) => {
               cookieStore.set(name, value, options)
-            )
+            })
           } catch {
-            // Called from a Server Component.
-            // Safe to ignore if middleware.ts refreshes the session.
+            // Server Components cannot directly modify cookies.
+            // Middleware handles session refresh.
           }
         },
       },
