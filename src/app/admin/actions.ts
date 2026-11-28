@@ -1,0 +1,290 @@
+'use server'
+
+// Admin actions. Every one of these calls a database function that checks
+// again that the caller is an active administrator — the checks here are
+// only for friendly messages.
+
+import { revalidatePath } from 'next/cache'
+import { redirect } from 'next/navigation'
+import { requireAdmin } from '@/lib/auth'
+import { friendlyError } from '@/lib/errors'
+import {
+  diffQuestions,
+  fingerprint,
+  parseCsv,
+  toCsvUrl,
+  validateRows,
+  type DbQuestion,
+  type ImportDiff,
+  type RowError,
+} from '@/lib/questions/sheet'
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const str = (fd: FormData, key: string) => String(fd.get(key) ?? '').trim()
+const int = (fd: FormData, key: string) => {
+  const n = Number(str(fd, key))
+  return Number.isInteger(n) ? n : NaN
+}
+function back(path: string, params: Record<string, string>): never {
+  const q = new URLSearchParams(params).toString()
+  redirect(`${path}${q ? `?${q}` : ''}`)
+}
+
+// ---------------------------------------------------------------- students
+
+export async function setStudentStatusAction(fd: FormData) {
+  const { supabase } = await requireAdmin()
+  const id = str(fd, 'id')
+  const status = str(fd, 'status')
+  const path = `/admin/students/${id}`
+  if (!UUID.test(id) || !['active', 'suspended'].includes(status)) back(path, { error: 'Invalid request.' })
+  const { error } = await supabase.rpc('admin_set_student_status', {
+    p_user: id,
+    p_status: status,
+    p_reason: str(fd, 'reason'),
+  })
+  if (error) back(path, { error: friendlyError(error) })
+  revalidatePath(path)
+  back(path, { ok: status === 'suspended' ? 'Account suspended.' : 'Account reactivated.' })
+}
+
+export async function deleteStudentAction(fd: FormData) {
+  const { supabase } = await requireAdmin()
+  const id = str(fd, 'id')
+  const path = `/admin/students/${id}`
+  if (!UUID.test(id)) back(path, { error: 'Invalid request.' })
+  const { error } = await supabase.rpc('admin_delete_student', {
+    p_user: id,
+    p_confirm_username: str(fd, 'confirm_username'),
+    p_reason: str(fd, 'reason'),
+  })
+  if (error) back(path, { error: friendlyError(error) })
+  revalidatePath('/admin/students')
+  back('/admin/students', { ok: 'Account permanently deleted.' })
+}
+
+// ---------------------------------------------------------------- credits
+
+export async function adjustCreditsAction(fd: FormData) {
+  const { supabase } = await requireAdmin()
+  const id = str(fd, 'id')
+  const path = `/admin/students/${id}`
+  const amount = int(fd, 'amount')
+  const kind = str(fd, 'kind')
+  if (!UUID.test(id) || !['add', 'deduct'].includes(kind)) back(path, { error: 'Invalid request.' })
+  if (!(amount > 0)) back(path, { error: 'Please enter a whole number greater than 0.' })
+  const { error } = await supabase.rpc('admin_adjust_credits', {
+    p_user: id,
+    p_kind: kind,
+    p_amount: amount,
+    p_reason: str(fd, 'reason'),
+    p_count_toward_growth: fd.get('count_toward_growth') === 'on',
+  })
+  if (error) back(path, { error: friendlyError(error) })
+  revalidatePath(path)
+  back(path, { ok: kind === 'add' ? `Added ${amount} credits.` : `Deducted ${amount} credits.` })
+}
+
+export async function editCreditTransactionAction(fd: FormData) {
+  const { supabase } = await requireAdmin()
+  const student = str(fd, 'student')
+  const path = `/admin/students/${student}`
+  const id = str(fd, 'transaction')
+  const spendable = int(fd, 'spendable_delta')
+  const lifetime = int(fd, 'lifetime_delta')
+  if (!UUID.test(id) || Number.isNaN(spendable) || Number.isNaN(lifetime)) {
+    back(path, { error: 'Please enter whole numbers.' })
+  }
+  const { error } = await supabase.rpc('admin_edit_credit_transaction', {
+    p_id: id,
+    p_spendable_delta: spendable,
+    p_lifetime_delta: lifetime,
+    p_reason: str(fd, 'reason'),
+  })
+  if (error) back(path, { error: friendlyError(error) })
+  revalidatePath(path)
+  back(path, { ok: 'Credit entry updated.' })
+}
+
+export async function deleteCreditTransactionAction(fd: FormData) {
+  const { supabase } = await requireAdmin()
+  const student = str(fd, 'student')
+  const path = `/admin/students/${student}`
+  const id = str(fd, 'transaction')
+  if (!UUID.test(id)) back(path, { error: 'Invalid request.' })
+  const { error } = await supabase.rpc('admin_delete_credit_transaction', {
+    p_id: id,
+    p_reason: str(fd, 'reason'),
+  })
+  if (error) back(path, { error: friendlyError(error) })
+  revalidatePath(path)
+  back(path, { ok: 'Credit entry deleted and balance recalculated.' })
+}
+
+// ---------------------------------------------------------------- settings
+
+const SCOPES = ['N5', 'N4', 'N3', 'N2', 'N1', 'ALL']
+const LEVELS = ['N5', 'N4', 'N3', 'N2', 'N1']
+
+export async function saveQuizSettingsAction(fd: FormData) {
+  const { supabase } = await requireAdmin()
+  const path = '/admin/settings/quiz'
+  const settings = SCOPES.map((scope) => ({
+    scope,
+    question_count: int(fd, `${scope}_count`),
+    seconds_per_question: int(fd, `${scope}_seconds`),
+  }))
+  for (const s of settings) {
+    if (!(s.question_count >= 1 && s.question_count <= 100)) back(path, { error: `${s.scope}: questions must be 1–100.` })
+    if (!(s.seconds_per_question >= 3 && s.seconds_per_question <= 600)) back(path, { error: `${s.scope}: seconds must be 3–600.` })
+  }
+  const { error } = await supabase.rpc('admin_update_quiz_settings', { p_settings: settings })
+  if (error) back(path, { error: friendlyError(error) })
+  revalidatePath(path)
+  back(path, { ok: 'Quiz settings saved. They apply to quizzes started from now on.' })
+}
+
+export async function saveCreditRulesAction(fd: FormData) {
+  const { supabase } = await requireAdmin()
+  const path = '/admin/settings/credits'
+  const rules = LEVELS.map((level) => ({
+    level,
+    correct_reward: int(fd, `${level}_correct`),
+    wrong_penalty: int(fd, `${level}_wrong`),
+    skip_penalty: int(fd, `${level}_skip`),
+  }))
+  for (const r of rules) {
+    if ([r.correct_reward, r.wrong_penalty, r.skip_penalty].some((n) => !(n >= 0 && n <= 10000))) {
+      back(path, { error: `${r.level}: values must be whole numbers from 0 to 10000.` })
+    }
+    if (!(r.skip_penalty < r.wrong_penalty || (r.skip_penalty === 0 && r.wrong_penalty === 0))) {
+      back(path, { error: `${r.level}: the skip penalty must be smaller than the wrong-answer penalty.` })
+    }
+  }
+  const bonus = int(fd, 'daily_login_bonus')
+  if (!(bonus >= 0 && bonus <= 10000)) back(path, { error: 'Daily login bonus must be 0–10000.' })
+  const { error } = await supabase.rpc('admin_update_credit_rules', {
+    p_rules: rules,
+    p_daily_login_bonus: bonus,
+    p_mark_confirmed: fd.get('confirmed') === 'on',
+  })
+  if (error) back(path, { error: friendlyError(error) })
+  revalidatePath(path)
+  back(path, { ok: 'Credit settings saved. Past credit records are not changed.' })
+}
+
+// ---------------------------------------------------------------- growth levels
+
+export interface GrowthLevelInput {
+  level: number
+  name: string
+  min_lifetime_credits: number
+}
+
+export async function previewGrowthLevelsAction(
+  levels: GrowthLevelInput[]
+): Promise<{ data?: { level: number; students: number }[]; error?: string }> {
+  const { supabase } = await requireAdmin()
+  const { data, error } = await supabase.rpc('admin_preview_growth_levels', { p_levels: levels })
+  if (error) return { error: friendlyError(error) }
+  return { data: (data ?? []).map((r: { level: number; students: number }) => ({ level: r.level, students: Number(r.students) })) }
+}
+
+export async function saveGrowthLevelsAction(
+  levels: GrowthLevelInput[],
+  confirmed: boolean
+): Promise<{ ok?: true; error?: string }> {
+  const { supabase } = await requireAdmin()
+  const { error } = await supabase.rpc('admin_save_growth_levels', {
+    p_levels: levels,
+    p_mark_confirmed: confirmed,
+  })
+  if (error) return { error: friendlyError(error) }
+  revalidatePath('/admin/growth')
+  return { ok: true }
+}
+
+// ---------------------------------------------------------------- questions
+
+export interface ImportPreview {
+  sourceUrl: string
+  csvUrl: string
+  total: number
+  errors: RowError[]
+  diff: Omit<ImportDiff, 'unchanged'> & { unchanged: number }
+  fingerprint: string
+}
+
+async function loadSheet(sourceUrl: string) {
+  const csvUrl = toCsvUrl(sourceUrl)
+  if (!/^https:\/\//.test(csvUrl)) throw new Error('Please enter an https:// link.')
+  let res: Response
+  try {
+    res = await fetch(csvUrl, { cache: 'no-store', redirect: 'follow' })
+  } catch {
+    throw new Error('Could not reach that link.')
+  }
+  if (!res.ok) {
+    throw new Error(
+      `The link returned an error (${res.status}). For Google Sheets, share the sheet as "Anyone with the link can view", or use File → Share → Publish to web → CSV.`
+    )
+  }
+  const text = await res.text()
+  if (/^\s*<(!doctype|html)/i.test(text)) {
+    throw new Error(
+      'The link returned a web page instead of CSV data. Share the sheet as "Anyone with the link can view", or publish it to the web as CSV.'
+    )
+  }
+  const { questions, errors } = validateRows(parseCsv(text))
+  return { csvUrl, questions, errors }
+}
+
+export async function previewImportAction(sourceUrl: string): Promise<{ data?: ImportPreview; error?: string }> {
+  const { supabase } = await requireAdmin()
+  try {
+    const { csvUrl, questions, errors } = await loadSheet(sourceUrl)
+    const { data: dbRows, error } = await supabase
+      .from('questions')
+      .select('id, level, category, question_type, prompt, correct_answer, wrong_answers, explanation_en, explanation_ne, is_active')
+      .eq('section', 'jlpt')
+    if (error) return { error: friendlyError(error) }
+    const diff = diffQuestions(questions, (dbRows ?? []) as DbQuestion[])
+    return {
+      data: {
+        sourceUrl,
+        csvUrl,
+        total: questions.length,
+        errors,
+        diff,
+        fingerprint: await fingerprint(questions),
+      },
+    }
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : 'Could not read the sheet.' }
+  }
+}
+
+export async function applyImportAction(
+  sourceUrl: string,
+  expectedFingerprint: string
+): Promise<{ data?: { new: number; updated: number; deactivated: number }; error?: string }> {
+  const { supabase } = await requireAdmin()
+  try {
+    const { questions, errors } = await loadSheet(sourceUrl)
+    if (errors.length) return { error: 'The sheet has errors. Fix them and preview again.' }
+    if (questions.length === 0) return { error: 'The sheet has no questions.' }
+    if ((await fingerprint(questions)) !== expectedFingerprint) {
+      return { error: 'The sheet changed since the preview. Please preview again before applying.' }
+    }
+    const { data, error } = await supabase.rpc('admin_apply_question_import', {
+      p_rows: questions,
+      p_source_url: sourceUrl,
+      p_section: 'jlpt',
+    })
+    if (error) return { error: friendlyError(error) }
+    revalidatePath('/admin/questions')
+    return { data }
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : 'Could not read the sheet.' }
+  }
+}
