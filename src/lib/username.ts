@@ -20,10 +20,12 @@ export function slugifyNamePart(part: string): string {
     .replace(/[^a-z0-9]+/g, '')
 }
 
+// Must match public.username_base() in supabase/migrations/0001_initial_schema.sql:
+// a part that becomes empty (e.g. a name written only in kanji) is left
+// out, and if nothing is left the base is "student".
 export function baseUsername(firstName: string, lastName: string): string {
-  const first = slugifyNamePart(firstName)
-  const last = slugifyNamePart(lastName)
-  return `${first}_${last}`
+  const parts = [slugifyNamePart(firstName), slugifyNamePart(lastName)].filter(Boolean)
+  return (parts.join('_') || 'student').slice(0, 50)
 }
 
 /**

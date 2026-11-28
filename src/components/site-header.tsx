@@ -1,66 +1,44 @@
-'use client'
+import { getSessionUser } from '@/lib/auth'
+import { getLang } from '@/lib/i18n-server'
+import { getDictionary } from '@/lib/i18n'
+import { HeaderNav, type NavLink } from './header-nav'
 
-import Link from 'next/link'
-import { useState } from 'react'
-import { Logo } from './logo'
+/** Site header: public links for visitors, learning links for students. */
+export async function SiteHeader() {
+  const lang = getLang()
+  const dict = getDictionary(lang)
+  let loggedIn = false
+  let links: NavLink[] = [{ href: '/about', label: dict['nav.about'] }]
 
-export function SiteHeader() {
-  const [open, setOpen] = useState(false)
+  try {
+    const { user, profile } = await getSessionUser()
+    if (user) {
+      loggedIn = true
+      links = [
+        { href: '/dashboard', label: dict['nav.dashboard'] },
+        { href: '/jlpt', label: dict['nav.jlpt'] },
+        { href: '/notebook', label: dict['nav.notebook'] },
+        { href: '/community', label: dict['nav.community'] },
+      ]
+      if (profile) links.push({ href: `/u/${profile.username}`, label: dict['nav.profile'] })
+      links.push({ href: '/settings', label: dict['nav.settings'] })
+      if (profile?.role === 'admin') links.push({ href: '/admin', label: dict['nav.admin'] })
+    }
+  } catch {
+    // Supabase not configured yet — show the public header.
+  }
 
   return (
-    <header className="sticky top-0 z-30 border-b border-sand/60 bg-paper/95 backdrop-blur">
-      <div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-4">
-        <Link href="/" className="shrink-0">
-          <Logo />
-        </Link>
-
-        <nav className="hidden items-center gap-8 md:flex">
-          <Link href="/about" className="text-sm text-ink/70 hover:text-ink">
-            About
-          </Link>
-          <Link href="/login" className="text-sm text-ink/70 hover:text-ink">
-            Already a member? Login here
-          </Link>
-          <Link
-            href="/register"
-            className="rounded-sm bg-indigo px-4 py-2 text-sm font-medium text-paper hover:bg-indigo/90"
-          >
-            Create Free Account
-          </Link>
-        </nav>
-
-        <button
-          type="button"
-          onClick={() => setOpen((v) => !v)}
-          className="flex h-9 w-9 items-center justify-center md:hidden"
-          aria-label="Toggle menu"
-          aria-expanded={open}
-        >
-          <span className="sr-only">Menu</span>
-          <div className="space-y-1.5">
-            <span className="block h-0.5 w-5 bg-ink" />
-            <span className="block h-0.5 w-5 bg-ink" />
-            <span className="block h-0.5 w-5 bg-ink" />
-          </div>
-        </button>
-      </div>
-
-      {open && (
-        <div className="space-y-1 border-t border-sand/60 px-5 py-4 md:hidden">
-          <Link href="/about" className="block py-2 text-sm text-ink/70">
-            About
-          </Link>
-          <Link href="/login" className="block py-2 text-sm text-ink/70">
-            Already a member? Login here
-          </Link>
-          <Link
-            href="/register"
-            className="mt-2 block rounded-sm bg-indigo px-4 py-2 text-center text-sm font-medium text-paper"
-          >
-            Create Free Account
-          </Link>
-        </div>
-      )}
-    </header>
+    <HeaderNav
+      links={links}
+      loggedIn={loggedIn}
+      lang={lang}
+      labels={{
+        login: dict['nav.login'],
+        register: dict['nav.register'],
+        logout: dict['nav.logout'],
+        menu: dict['nav.menu'],
+      }}
+    />
   )
 }

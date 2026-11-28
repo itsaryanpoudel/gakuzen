@@ -82,7 +82,9 @@ export default function LoginPage() {
       </form>
 
       <div className="mt-6 flex flex-col gap-2 text-sm text-ink/60">
-        <span>Forgot password? (coming soon)</span>
+        <Link href="/forgot-password" className="text-indigo hover:underline">
+          Forgot password?
+        </Link>
         <p>
           New here?{' '}
           <Link href="/register" className="text-indigo hover:underline">
