@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { signInWithIdentifier } from './actions'
@@ -11,6 +11,17 @@ export default function LoginPage() {
   const [password, setPassword] = useState('')
   const [status, setStatus] = useState<'idle' | 'submitting'>('idle')
   const [errorMessage, setErrorMessage] = useState('')
+  const [notice, setNotice] = useState('')
+
+  // Messages passed back from /auth/callback (email confirmation links).
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    if (params.get('confirmed')) {
+      setNotice('Your email is confirmed. Please log in to continue.')
+    }
+    const error = params.get('error')
+    if (error) setErrorMessage(error)
+  }, [])
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
@@ -32,6 +43,8 @@ export default function LoginPage() {
   return (
     <section className="mx-auto max-w-md px-5 py-16">
       <h1 className="font-heading text-2xl text-ink">Login</h1>
+
+      {notice && <p className="mt-4 text-sm text-correct">{notice}</p>}
 
       <form onSubmit={handleSubmit} className="mt-8 space-y-5">
         <label className="block">

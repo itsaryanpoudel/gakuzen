@@ -36,6 +36,9 @@ export default function RegisterPage() {
       email,
       password,
       options: {
+        // Where the confirmation email's link sends the user back to.
+        // Must be allowed under Supabase → Authentication → URL Configuration.
+        emailRedirectTo: `${window.location.origin}/auth/callback`,
         data: {
           first_name: firstName,
           last_name: lastName,
