@@ -22,9 +22,7 @@ export function ProgressChart({ points, label }: { points: { date: string; perce
       <path d={path} fill="none" className="stroke-indigo" strokeWidth={2} strokeLinejoin="round" />
       {points.map((p, i) => (
         <circle key={i} cx={x(i)} cy={y(p.percent)} r={3.5} className="fill-indigo">
-          <title>
-            {new Date(p.date).toLocaleDateString()} — {p.percent}%
-          </title>
+          <title>{`${new Date(p.date).toISOString().slice(0, 10)} — ${p.percent}%`}</title>
         </circle>
       ))}
     </svg>

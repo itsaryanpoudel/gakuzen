@@ -34,7 +34,7 @@ const en = {
 
   // dashboard
   'dash.welcome': 'Welcome back, {name}',
-  'dash.dailyBonus': 'Daily login bonus: +{n} credits',
+  'dash.dailyBonus': 'Today’s login bonus: +{n} credits',
   'dash.growthLevel': 'Growth level',
   'dash.toNext': '{n} more lifetime credits to {level}',
   'dash.maxLevel': 'You have reached the highest level.',
@@ -43,7 +43,7 @@ const en = {
   'dash.completed': 'Quizzes completed',
   'dash.sections': 'Learning sections',
   'dash.recent': 'Recent results',
-  'dash.noRecent': 'No quizzes yet — start with JLPT below.',
+  'dash.noRecent': 'No quizzes yet — start with JLPT Preparation above.',
   'dash.viewAll': 'View all',
   'dash.comingSoon': 'Coming soon',
   'dash.start': 'Start',
@@ -187,7 +187,7 @@ const ne: Partial<Dict> = {
   'nav.menu': 'मेनु',
 
   'dash.welcome': 'फेरि स्वागत छ, {name}',
-  'dash.dailyBonus': 'दैनिक लगइन बोनस: +{n} क्रेडिट',
+  'dash.dailyBonus': 'आजको लगइन बोनस: +{n} क्रेडिट',
   'dash.growthLevel': 'वृद्धि स्तर',
   'dash.toNext': '{level} सम्म पुग्न अझै {n} आजीवन क्रेडिट',
   'dash.maxLevel': 'तपाईं सबैभन्दा उच्च स्तरमा पुग्नुभयो।',
@@ -196,7 +196,7 @@ const ne: Partial<Dict> = {
   'dash.completed': 'पूरा भएका क्विज',
   'dash.sections': 'सिकाइ खण्डहरू',
   'dash.recent': 'हालैका नतिजा',
-  'dash.noRecent': 'अहिलेसम्म कुनै क्विज छैन — तल JLPT बाट सुरु गर्नुहोस्।',
+  'dash.noRecent': 'अहिलेसम्म कुनै क्विज छैन — माथिको JLPT तयारीबाट सुरु गर्नुहोस्।',
   'dash.viewAll': 'सबै हेर्नुहोस्',
   'dash.comingSoon': 'छिट्टै आउँदैछ',
   'dash.start': 'सुरु गर्नुहोस्',

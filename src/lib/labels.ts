@@ -36,3 +36,8 @@ export function formatDate(iso: string, lang: 'en' | 'ne' = 'en'): string {
 export function signed(n: number): string {
   return n > 0 ? `+${n}` : String(n)
 }
+
+/** "Level 3", or "Level 30 — Master" when the level has its own name. */
+export function growthLabel(level: number, name: string): string {
+  return name === `Level ${level}` ? name : `Level ${level} — ${name}`
+}

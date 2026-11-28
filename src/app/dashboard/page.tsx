@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { requireStudent } from '@/lib/auth'
 import { getLang, getT } from '@/lib/i18n-server'
-import { categoryLabel, scopeLabel, signed, timeAgo } from '@/lib/labels'
+import { categoryLabel, growthLabel, scopeLabel, signed, timeAgo } from '@/lib/labels'
 import { friendlyError } from '@/lib/errors'
 import { GrowthBar } from '@/components/growth-bar'
 import type { Growth } from '@/lib/types'
@@ -12,6 +12,7 @@ interface Summary {
   username: string
   role: string
   spendable_credits: number
+  daily_bonus_today: number
   growth: Growth
   completed_quizzes: number
   notebook_count: number
@@ -32,7 +33,7 @@ export default async function DashboardPage() {
   const lang = getLang()
 
   // Daily login bonus: awarded at most once per Tokyo calendar day.
-  const { data: bonus } = await supabase.rpc('claim_daily_bonus')
+  await supabase.rpc('claim_daily_bonus')
   const { data, error } = await supabase.rpc('my_summary')
 
   if (error || !data) {
@@ -54,9 +55,9 @@ export default async function DashboardPage() {
   return (
     <section className="mx-auto max-w-4xl px-5 py-10">
       <h1 className="font-heading text-3xl text-ink">{t('dash.welcome', { name: s.username })}</h1>
-      {typeof bonus === 'number' && bonus > 0 && (
+      {s.daily_bonus_today > 0 && (
         <p className="mt-3 inline-block rounded-sm bg-correct/10 px-3 py-1 text-sm text-correct">
-          {t('dash.dailyBonus', { n: bonus })}
+          {t('dash.dailyBonus', { n: s.daily_bonus_today })}
         </p>
       )}
 
@@ -64,7 +65,7 @@ export default async function DashboardPage() {
         <div className="rounded-sm border border-sand/60 p-5 sm:col-span-2">
           <p className="text-sm text-ink/60">{t('dash.growthLevel')}</p>
           <p className="mt-1 font-heading text-xl text-ink">
-            {s.growth.level} — {s.growth.name}
+            {growthLabel(s.growth.level, s.growth.name)}
           </p>
           <div className="mt-3">
             <GrowthBar growth={s.growth} lifetime={lifetime} />

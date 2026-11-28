@@ -935,6 +935,10 @@ begin
     'joined_at', v_p.created_at,
     'spendable_credits', v_spend,
     'growth', public.growth_for_credits(v_life),
+    'daily_bonus_today', coalesce((
+      select spendable_delta from public.credit_transactions
+      where idempotency_key = 'daily:' || v_uid || ':' || public.tokyo_today()
+    ), 0),
     'completed_quizzes', (
       select count(*) from public.quiz_sessions
       where user_id = v_uid and status = 'completed' and mode = 'standard'

@@ -13,14 +13,13 @@ export interface LearningSection {
 }
 
 // Flip a section to 'available' once it actually works end-to-end.
-// JLPT becomes 'available' at the end of Phase 2 — not before.
 export const LEARNING_SECTIONS: LearningSection[] = [
   {
     slug: 'jlpt',
     name: 'JLPT Preparation',
     description:
       'Practice vocabulary and kanji across N5 to N1, or mix every level together.',
-    status: 'coming-soon',
+    status: 'available',
   },
   {
     slug: 'driving-test',
