@@ -3,10 +3,21 @@ import { requireAdmin } from '@/lib/auth'
 
 export const dynamic = 'force-dynamic'
 
-const NAV = [
+function Megaphone() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1Z" />
+      <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+      <path d="M18.5 5.5a9 9 0 0 1 0 13" />
+    </svg>
+  )
+}
+
+const NAV: { href: string; label: string; icon?: React.ReactNode }[] = [
   { href: '/admin', label: 'Overview & Reports' },
   { href: '/admin/students', label: 'Students' },
   { href: '/admin/classes', label: 'Classes' },
+  { href: '/admin/events', label: 'Events & Announcements', icon: <Megaphone /> },
   { href: '/admin/questions', label: 'Questions' },
   { href: '/admin/settings/quiz', label: 'Quiz Settings' },
   { href: '/admin/settings/credits', label: 'Credit Settings' },
@@ -21,7 +32,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <p className="text-xs uppercase tracking-wide text-vermillion">Administrator</p>
       <nav className="mt-3 flex gap-2 overflow-x-auto border-b border-sand/60 pb-3 text-sm">
         {NAV.map((n) => (
-          <Link key={n.href} href={n.href} className="shrink-0 rounded-lg px-3 py-1.5 text-ink/70 hover:bg-sand/30 hover:text-ink">
+          <Link key={n.href} href={n.href} className="flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-ink/70 hover:bg-sand/30 hover:text-ink">
+            {n.icon}
             {n.label}
           </Link>
         ))}

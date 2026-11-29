@@ -259,6 +259,10 @@ begin
     if not found or not public._can_manage_event(v_id) then
       raise exception 'event_not_found';
     end if;
+    -- A draft that is published now counts as new (unless it is scheduled for later).
+    if v_old.status = 'draft' and v_status <> 'draft' and v_publish < now() then
+      v_publish := now();
+    end if;
     update public.events
     set title = v_title, description = v_desc,
         category = case when v_admin then v_category else v_old.category end,
@@ -297,7 +301,11 @@ begin
   if not public._can_manage_event(p_id) then
     raise exception 'event_not_found';
   end if;
-  update public.events set status = p_status, updated_at = now(), updated_by = auth.uid() where id = p_id;
+  -- A draft that is published now counts as new (unless it is scheduled for later).
+  update public.events
+  set publish_at = case when status = 'draft' and p_status <> 'draft' and publish_at < now() then now() else publish_at end,
+      status = p_status, updated_at = now(), updated_by = auth.uid()
+  where id = p_id;
   if public.is_admin() then
     perform public.log_admin_action('set_event_status', null, null,
       jsonb_build_object('event_id', p_id, 'status', p_status, 'title', (select title from public.events where id = p_id)));

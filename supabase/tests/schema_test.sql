@@ -569,8 +569,13 @@ end $$;
 
 -- Admin publishes the class event -> c sees it, d doesn't; confirmation overview
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000ad');
+reset role;
+update public.events set publish_at = now() - interval '3 days' where id = :'e_draft';
+set role authenticated;
 select public.set_event_status(:'e_draft', 'published');
 do $$ begin
+  assert (select publish_at > now() - interval '1 minute' from public.events where id = current_setting('test.e_draft')::uuid),
+    'a draft published now counts as new';
   assert (select count(*) from public.event_confirmation_status(current_setting('test.e_all')::uuid)) = 5, 'everyone = all active non-admin accounts';
   assert (select count(*) from public.event_confirmation_status(current_setting('test.e_all')::uuid) where confirmed_at is not null) = 1;
   assert (select confirmed from public.event_counts(array[current_setting('test.e_all')::uuid])) = 1;
