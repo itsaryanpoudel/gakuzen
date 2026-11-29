@@ -18,11 +18,12 @@ const LEVEL_BG: Record<string, string> = {
   N1: 'from-[#9775FA] to-[#6741D9]',
   ALL: 'from-indigo via-grape to-coral',
 }
-const CATEGORIES = ['kanji', 'vocabulary', 'mixed'] as const
-const CATEGORY_ICON: Record<string, string> = { kanji: '漢', vocabulary: '語', mixed: '漢語' }
+const CATEGORIES = ['kanji', 'vocabulary', 'grammar', 'mixed'] as const
+const CATEGORY_ICON: Record<string, string> = { kanji: '漢', vocabulary: '語', grammar: '文', mixed: '混' }
 const CATEGORY_TONE: Record<string, { text: string; idle: string; on: string }> = {
   kanji: { text: 'text-coral', idle: 'bg-coral/10 ring-1 ring-coral/30', on: 'bg-white ring-4 ring-coral' },
   vocabulary: { text: 'text-indigo', idle: 'bg-sky/10 ring-1 ring-sky/30', on: 'bg-white ring-4 ring-sky' },
+  grammar: { text: 'text-mint', idle: 'bg-mint/10 ring-1 ring-mint/30', on: 'bg-white ring-4 ring-mint' },
   mixed: { text: 'text-grape', idle: 'bg-grape/10 ring-1 ring-grape/30', on: 'bg-white ring-4 ring-grape' },
 }
 
@@ -43,7 +44,7 @@ export function JlptPicker({
   stats = {},
 }: {
   lang: Lang
-  settings: { scope: QuizScope; question_count: number; seconds_per_question: number }[]
+  settings: { scope: QuizScope; question_count: number; seconds_per_question: number; grammar_seconds?: number }[]
   exams: ExamDate[]
   /** The student's best score (%) and number of finished quizzes per level. */
   stats?: Partial<Record<QuizScope, { best: number; count: number }>>
@@ -56,7 +57,14 @@ export function JlptPicker({
   const byScope = new Map(settings.map((s) => [s.scope, s]))
 
   const scopeName = (s: QuizScope) => (s === 'ALL' ? t('jlpt.allLevels') : s)
-  const categoryName = (c: string) => t(c === 'kanji' ? 'jlpt.kanji' : c === 'vocabulary' ? 'jlpt.vocabulary' : 'jlpt.mixed')
+  const categoryName = (c: string) =>
+    t(c === 'kanji' ? 'jlpt.kanji' : c === 'vocabulary' ? 'jlpt.vocabulary' : c === 'grammar' ? 'jlpt.grammar' : 'jlpt.mixed')
+  // Seconds per question for a test type at the picked level (grammar has its own, longer time).
+  const secondsFor = (c: string) => {
+    const st = scope ? byScope.get(scope) : undefined
+    if (!st || c === 'mixed') return null
+    return c === 'grammar' ? (st.grammar_seconds ?? st.seconds_per_question) : st.seconds_per_question
+  }
 
   return (
     <>
@@ -141,9 +149,9 @@ export function JlptPicker({
             {t('jlpt.nowChooseType')}
           </p>
         )}
-        <div className="mt-2 grid grid-cols-3 gap-2">
+        <div className="mt-2 grid grid-cols-4 gap-2">
           {CATEGORIES.map((c) => (
-            <label key={c} className="cursor-pointer">
+            <label key={c} className="cursor-pointer" data-testid={`type-${c}`}>
               <input
                 type="radio"
                 name="category"
@@ -156,7 +164,7 @@ export function JlptPicker({
                 className="peer sr-only"
               />
               <span
-                className={`relative block rounded-2xl px-2 py-2.5 text-center transition-transform duration-150 active:scale-[0.94] peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-indigo ${CATEGORY_TONE[c].text} ${
+                className={`relative block h-full rounded-2xl px-1 py-2.5 text-center transition-transform duration-150 active:scale-[0.94] peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-indigo ${CATEGORY_TONE[c].text} ${
                   category === c ? `scale-[1.03] shadow-md motion-safe:animate-bounce-in ${CATEGORY_TONE[c].on}` : `shadow-sm ${CATEGORY_TONE[c].idle}`
                 }`}
               >
@@ -168,6 +176,11 @@ export function JlptPicker({
                   {CATEGORY_ICON[c]}
                 </span>
                 <span className="mt-0.5 block text-xs font-semibold leading-tight text-ink">{categoryName(c)}</span>
+                {secondsFor(c) !== null && (
+                  <span className="mt-0.5 block text-[10px] leading-tight text-ink/50" data-testid={`type-seconds-${c}`}>
+                    ⏱ {t('jlpt.secondsShort', { n: secondsFor(c) as number })}
+                  </span>
+                )}
               </span>
             </label>
           ))}

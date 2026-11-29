@@ -1,7 +1,7 @@
 // Collectible badges on My Page. Calculated from the student's results
 // every time (nothing is stored), so the list can change at any time.
 // Titles/descriptions: i18n keys `badge.<id>.title` / `.desc`
-// (level stars use `badge.star.*` with {level}).
+// (level stars use `badge.star.*`, grammar stars `badge.gstar.*`, with {level}).
 import { pct, type LevelCount } from './profile-extras'
 
 export interface BadgeStats {
@@ -12,6 +12,9 @@ export interface BadgeStats {
   growth_level: number
   best_streak: number
   levels: Partial<Record<string, LevelCount>>
+  /** Grammar: finished Grammar quizzes, and answers per level (migration 0010). */
+  grammar_quizzes: number
+  grammar_levels: Partial<Record<string, LevelCount>>
 }
 
 export interface Badge {
@@ -25,6 +28,8 @@ export interface Badge {
   /** Progress is a percentage (level stars after 50 answers). */
   percent?: boolean
   level?: string
+  /** i18n key prefix when it isn't `badge.<id>` (the level stars). */
+  i18n?: string
 }
 
 const T = {
@@ -35,6 +40,7 @@ const T = {
   pink: 'from-[#F783AC] to-[#D6336C]',
   gold: 'from-[#FFD43B] to-[#F59F00]',
   red: 'from-[#FF8787] to-[#E03131]',
+  teal: 'from-[#63E6BE] to-[#0CA678]',
 }
 
 const count = (id: string, emoji: string, tone: string, current: number, target: number): Badge => ({
@@ -46,17 +52,19 @@ const count = (id: string, emoji: string, tone: string, current: number, target:
   earned: current >= target,
 })
 
-export function computeBadges(s: BadgeStats): Badge[] {
-  const stars: Badge[] = ['N5', 'N4', 'N3', 'N2', 'N1'].map((lv) => {
-    const c = s.levels[lv]
+/** A star per JLPT level: 50+ answers at that level with 80%+ correct. */
+function levelStars(prefix: string, i18n: string, emoji: string, tone: string, levels: Partial<Record<string, LevelCount>>): Badge[] {
+  return ['N5', 'N4', 'N3', 'N2', 'N1'].map((lv) => {
+    const c = levels[lv]
     const answered = c?.answered ?? 0
     const accuracy = pct(c)
     const enough = answered >= 50
     return {
-      id: `star-${lv}`,
-      emoji: '⭐',
-      tone: T.gold,
+      id: `${prefix}-${lv}`,
+      emoji,
+      tone,
       level: lv,
+      i18n,
       earned: enough && accuracy >= 80,
       // first 50 answers, then the accuracy towards 80%
       current: enough ? Math.min(accuracy, 80) : answered,
@@ -64,6 +72,10 @@ export function computeBadges(s: BadgeStats): Badge[] {
       percent: enough,
     }
   })
+}
+
+export function computeBadges(s: BadgeStats): Badge[] {
+  const grammarAnswered = Object.values(s.grammar_levels).reduce((n, c) => n + (c?.answered ?? 0), 0)
   return [
     count('quiz-1', '📝', T.blue, s.total_quizzes, 1),
     count('quiz-10', '📚', T.blue, s.total_quizzes, 10),
@@ -82,6 +94,11 @@ export function computeBadges(s: BadgeStats): Badge[] {
     count('level-10', '🌿', T.purple, s.growth_level, 10),
     count('level-20', '🌳', T.purple, s.growth_level, 20),
     count('explorer', '🗾', T.red, s.levels_tried, 5),
-    ...stars,
+    ...levelStars('star', 'badge.star', '⭐', T.gold, s.levels),
+    // Grammar (文法)
+    count('grammar-1', '🖋️', T.teal, s.grammar_quizzes, 1),
+    count('grammar-100', '📖', T.teal, grammarAnswered, 100),
+    count('grammar-500', '🎓', T.teal, grammarAnswered, 500),
+    ...levelStars('gstar', 'badge.gstar', '💮', T.teal, s.grammar_levels),
   ]
 }

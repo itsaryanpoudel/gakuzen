@@ -8,6 +8,7 @@ import { Spinner } from '@/components/ui/spinner'
 import { format, getDictionary, type DictKey, type Lang } from '@/lib/i18n'
 import { categoryLabel, scopeLabel, signed } from '@/lib/labels'
 import type { PublicQuestion, QuizResult, QuizSessionInfo } from '@/lib/types'
+import { BlankSentence } from './blank-sentence'
 
 type Phase = 'loading' | 'question' | 'submitting' | 'result' | 'error'
 
@@ -152,7 +153,8 @@ export function QuizRunner({ sessionId, lang }: { sessionId: string; lang: Lang 
   }
 
   const total = session.question_count
-  const totalMs = session.seconds_per_question * 1000
+  // Each question has its own time (grammar gets longer); older quizzes use the quiz's time.
+  const totalMs = (question.seconds ?? session.seconds_per_question) * 1000
   const remainingMs =
     frozenRemaining.current !== null ? frozenRemaining.current : Math.max(0, deadline.current - now)
   const timerPercent = Math.max(0, Math.min(100, (remainingMs / totalMs) * 100))
@@ -174,7 +176,8 @@ export function QuizRunner({ sessionId, lang }: { sessionId: string; lang: Lang 
             : ''
 
   return (
-    <section className="mx-auto max-w-2xl px-4 py-3 sm:px-5 sm:py-10">
+    // overflow-x-clip: the slide-in animation must never make the page scroll sideways on phones
+    <section className="mx-auto max-w-2xl overflow-x-clip px-4 py-3 sm:px-5 sm:py-10">
       {/* Header: level, category, question number, progress */}
       <div className="flex flex-wrap items-center justify-between gap-x-2 text-xs text-ink/60 sm:text-sm">
         <span>
@@ -255,11 +258,26 @@ export function QuizRunner({ sessionId, lang }: { sessionId: string; lang: Lang 
             +{result.credit_change} 🪙
           </span>
         )}
-        <p lang="ja" className="font-heading text-4xl text-ink sm:text-5xl">
-          {question.question_type === 'reading' ? `「${question.prompt}」` : question.prompt}
-        </p>
+        {question.question_type === 'blank' ? (
+          <p lang="ja" className="text-left font-heading text-2xl leading-relaxed text-ink sm:text-3xl sm:leading-relaxed" data-testid="grammar-sentence">
+            <BlankSentence
+              text={question.prompt}
+              fill={phase === 'result' && result ? question.options[result.correct_index] : null}
+            />
+          </p>
+        ) : (
+          <p lang="ja" className="font-heading text-4xl text-ink sm:text-5xl">
+            {question.question_type === 'reading' ? `「${question.prompt}」` : question.prompt}
+          </p>
+        )}
         <p className="mt-1 text-xs text-ink/60 sm:mt-3 sm:text-sm">
-          {question.question_type === 'reading' ? t('quiz.instruction.reading') : t('quiz.instruction.meaning')}
+          {t(
+            question.question_type === 'reading'
+              ? 'quiz.instruction.reading'
+              : question.question_type === 'blank'
+                ? 'quiz.instruction.blank'
+                : 'quiz.instruction.meaning',
+          )}
         </p>
       </div>
 
@@ -295,8 +313,14 @@ export function QuizRunner({ sessionId, lang }: { sessionId: string; lang: Lang 
                   <span className="sr-only">{isCorrect ? t('quiz.correct') : t('quiz.wrong')}</span>
                 )}
                 <span
-                  lang={question.question_type === 'reading' ? 'ja' : undefined}
-                  className={question.question_type === 'reading' ? 'text-lg leading-tight' : 'text-sm leading-snug sm:text-base'}
+                  lang={question.question_type === 'meaning' ? undefined : 'ja'}
+                  className={
+                    question.question_type === 'reading'
+                      ? 'text-lg leading-tight'
+                      : question.question_type === 'blank'
+                        ? 'text-base leading-tight sm:text-lg'
+                        : 'text-sm leading-snug sm:text-base'
+                  }
                 >
                   {option}
                 </span>
@@ -333,7 +357,7 @@ export function QuizRunner({ sessionId, lang }: { sessionId: string; lang: Lang 
               {t('quiz.correctAnswerIs', { answer: question.options[result.correct_index] })}
             </p>
           )}
-          {explanation && <p className="mt-1 text-sm text-ink/70">{explanation}</p>}
+          {explanation && <p className="mt-1 whitespace-pre-line text-sm text-ink/70" data-testid="explanation">{explanation}</p>}
 
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
             {session.mode === 'standard' ? (

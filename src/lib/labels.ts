@@ -8,6 +8,7 @@ export function scopeLabel(scope: string, t: (k: DictKey) => string): string {
 export function categoryLabel(category: string, t: (k: DictKey) => string): string {
   if (category === 'kanji') return t('jlpt.kanji')
   if (category === 'vocabulary') return t('jlpt.vocabulary')
+  if (category === 'grammar') return t('jlpt.grammar')
   return t('jlpt.mixed')
 }
 

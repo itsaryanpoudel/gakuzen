@@ -5,13 +5,28 @@ import { parseCsv, validateRows } from '@/lib/questions/sheet'
 
 export default async function AdminQuestionsPage() {
   const { supabase } = await requireAdmin()
-  const [{ data: platform }, { data: counts }] = await Promise.all([
+  // Read the bank in pages: Supabase returns at most 1,000 rows per request.
+  const loadCounts = async () => {
+    const rows: { level: string; category: string; is_active: boolean }[] = []
+    for (let from = 0; from < 100_000; from += 1000) {
+      const { data } = await supabase
+        .from('questions')
+        .select('level, category, is_active')
+        .eq('section', 'jlpt')
+        .order('id')
+        .range(from, from + 999)
+      rows.push(...((data ?? []) as typeof rows))
+      if (!data || data.length < 1000) break
+    }
+    return rows
+  }
+  const [{ data: platform }, counts] = await Promise.all([
     supabase.from('platform_settings').select('question_source_url').maybeSingle(),
-    supabase.from('questions').select('level, category, is_active').eq('section', 'jlpt'),
+    loadCounts(),
   ])
   const table = new Map<string, number>()
   let inactive = 0
-  for (const q of counts ?? []) {
+  for (const q of counts) {
     if (!q.is_active) {
       inactive++
       continue
@@ -41,7 +56,7 @@ export default async function AdminQuestionsPage() {
             </tr>
           </thead>
           <tbody>
-            {['kanji', 'vocabulary'].map((c) => (
+            {['kanji', 'vocabulary', 'grammar'].map((c) => (
               <tr key={c} className="border-b border-sand/50">
                 <td className="py-2 pr-6 capitalize">{c}</td>
                 {['N5', 'N4', 'N3', 'N2', 'N1'].map((l) => (

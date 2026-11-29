@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { removeNotebookEntry } from '@/app/notebook/actions'
 import type { NotebookEntry } from '@/lib/types'
 import { SubmitButton } from '@/components/ui/submit-button'
+import { BlankSentence } from '@/components/quiz/blank-sentence'
 
 export function NotebookCard({
   entry,
@@ -22,8 +23,8 @@ export function NotebookCard({
           <p className="text-xs text-ink/50">
             {entry.level ? `JLPT ${entry.level}` : ''} · {labels.reason}
           </p>
-          <p lang="ja" className="mt-1 font-heading text-2xl text-ink">
-            {entry.prompt}
+          <p lang="ja" className={`mt-1 font-heading text-ink ${entry.question_type === 'blank' ? 'text-lg leading-relaxed' : 'text-2xl'}`}>
+            {entry.question_type === 'blank' ? <BlankSentence text={entry.prompt} fill={open ? entry.correct_answer : null} /> : entry.prompt}
           </p>
           <p className="text-xs text-ink/50">{labels.instruction}</p>
         </div>
@@ -45,7 +46,7 @@ export function NotebookCard({
       {open && (
         <div className="mt-2">
           <p className="text-lg text-correct">{entry.correct_answer}</p>
-          {explanation && <p className="mt-1 text-sm text-ink/60">{explanation}</p>}
+          {explanation && <p className="mt-1 whitespace-pre-line text-sm text-ink/60">{explanation}</p>}
         </div>
       )}
     </li>

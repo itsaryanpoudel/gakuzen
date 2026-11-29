@@ -19,7 +19,7 @@ export function BadgeGrid({
       </div>
       <ul className="mt-3 grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-6">
         {badges.map((b, i) => {
-          const base = b.level ? 'badge.star' : `badge.${b.id}`
+          const base = b.i18n ?? `badge.${b.id}`
           const title = t(`${base}.title`, { level: b.level ?? '' })
           const desc = t(`${base}.desc`, { level: b.level ?? '' })
           const progress = Math.round((100 * b.current) / Math.max(1, b.target))

@@ -8,7 +8,7 @@ import type { QuizCurrent, QuizResult } from '@/lib/types'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const SCOPES = ['N1', 'N2', 'N3', 'N4', 'N5', 'ALL']
-const CATEGORIES = ['kanji', 'vocabulary', 'mixed']
+const CATEGORIES = ['kanji', 'vocabulary', 'grammar', 'mixed']
 
 /** Starts a JLPT quiz (form on /jlpt) and opens it. */
 export async function startQuizAction(formData: FormData) {

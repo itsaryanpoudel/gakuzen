@@ -14,7 +14,7 @@ export default async function JlptPage({ searchParams }: { searchParams: { error
   const t = getT()
 
   const [{ data: settings }, { data: inProgress }, exams, { data: done }] = await Promise.all([
-    supabase.from('quiz_settings').select('scope, question_count, seconds_per_question'),
+    supabase.from('quiz_settings').select('scope, question_count, seconds_per_question, grammar_seconds'),
     supabase
       .from('quiz_sessions')
       .select('id, scope')
@@ -60,7 +60,7 @@ export default async function JlptPage({ searchParams }: { searchParams: { error
 
       <JlptPicker
         lang={getLang()}
-        settings={(settings ?? []) as { scope: QuizScope; question_count: number; seconds_per_question: number }[]}
+        settings={(settings ?? []) as { scope: QuizScope; question_count: number; seconds_per_question: number; grammar_seconds: number }[]}
         exams={exams}
         stats={stats}
       />

@@ -2,6 +2,44 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-11-29 — Grammar (文法): new test type with 1,500 questions
+
+Database (`supabase/migrations/0010_grammar.sql`, new — must be run in
+Supabase; safe to run twice): questions and quizzes accept the category
+`grammar` (question type `blank`); `quiz_settings.grammar_seconds` (30 to
+start); every quiz question stores its own time (`quiz_answers.seconds`) and
+the server checks it per question; `get_profile_extras` returns grammar
+numbers. Tests added (grammar quiz at 30 s, mixed quiz with 10 s / 30 s,
+late answers time out, old quizzes still work, admin setting, My Page numbers).
+
+- **Quiz**: after choosing a level there are four test types — Kanji,
+  Vocabulary, **Grammar** (文法) and **Mixed** (now kanji + vocabulary +
+  grammar). Each card shows its time ("⏱ 30s each").
+- **Grammar questions**: a sentence with a gap; four choices. After answering,
+  the gap fills with the right answer in green, and the explanation shows the
+  full sentence, its English meaning and a short grammar note. Same in the
+  results review and the Study Notebook.
+- **Time**: grammar has its own time per level (Admin → Quiz Settings →
+  "Grammar seconds", 30 to start), also inside Mixed quizzes. Shown on the
+  Quiz Rules page.
+- **Credits**: same as kanji and vocabulary.
+- **My Page**: a Grammar bar under "Accuracy by type" and 8 new badges (30 in
+  total): Grammar Start, Grammar Fan (100 answers), Grammar Scholar (500), and
+  N5–N1 Grammar Star (50+ answers at that level, 80%+ correct).
+- **Questions**: 1,500 new grammar questions (300 per level, `N5-G-001` …
+  `N1-G-300`) in `content/questions.csv` (now 3,000), plus
+  `content/questions_grammar_1500_no_header.csv` for appending to the Google
+  Sheet. Written fresh by the AI developer and checked automatically (one gap,
+  four different choices, no repeated sentences, the site's sheet reader finds
+  0 errors; a test import gives "1500 new, 1500 unchanged, 0 removed"). A
+  Japanese teacher should still review them, especially N2 and N1.
+- The sheet reader now accepts `grammar` / `blank` and checks that a grammar
+  row has exactly one （　） gap.
+- Admin → Questions counts all questions correctly (it used to stop at 1,000
+  rows because Supabase returns at most 1,000 at a time).
+- Quiz screen: the slide-in animation can no longer make the page wobble
+  sideways on phones.
+
 ## 2026-11-29 — Badges, JLPT progress rings, goal & about me, livelier quiz
 
 Database (`supabase/migrations/0009_profile_extras.sql`, new — must be run

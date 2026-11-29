@@ -38,8 +38,10 @@ export const REQUIRED_COLUMNS = [
 ] as const
 
 const LEVELS = ['N1', 'N2', 'N3', 'N4', 'N5']
-const CATEGORIES = ['kanji', 'vocabulary']
-const TYPES = ['reading', 'meaning']
+const CATEGORIES = ['kanji', 'vocabulary', 'grammar']
+const TYPES = ['reading', 'meaning', 'blank']
+// The gap in a grammar sentence: （　） (full- or half-width brackets).
+const GAP = /（\s*）|\(\s*\)/
 
 /** Standard CSV parsing (quoted fields, commas and newlines inside quotes). */
 export function parseCsv(text: string): string[][] {
@@ -119,11 +121,13 @@ export function validateRows(rows: string[][]): { questions: SheetQuestion[]; er
     const level = get('level').toUpperCase()
     if (!LEVELS.includes(level)) problems.push('level must be N1, N2, N3, N4 or N5')
     const category = get('category').toLowerCase()
-    if (!CATEGORIES.includes(category)) problems.push('category must be kanji or vocabulary')
+    if (!CATEGORIES.includes(category)) problems.push('category must be kanji, vocabulary or grammar')
     const type = get('question_type').toLowerCase()
-    if (!TYPES.includes(type)) problems.push('question_type must be reading or meaning')
+    if (!TYPES.includes(type)) problems.push('question_type must be reading, meaning or blank')
+    else if ((category === 'grammar') !== (type === 'blank')) problems.push('grammar questions use question_type blank (and only grammar does)')
     const prompt = get('question')
     if (!prompt) problems.push('question is empty')
+    else if (type === 'blank' && prompt.split(GAP).length !== 2) problems.push('a grammar question needs exactly one gap （　）')
     const correct = get('correct_answer')
     if (!correct) problems.push('correct_answer is empty')
     const wrong = ['wrong_answer_1', 'wrong_answer_2', 'wrong_answer_3', 'wrong_answer_4', 'wrong_answer_5']

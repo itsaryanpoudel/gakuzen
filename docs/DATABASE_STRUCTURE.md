@@ -30,12 +30,12 @@ English.
 | --- | --- | --- |
 | `profiles` | One row per account: username (unique), first/last name, role (`student`/`admin`), status (`active`/`suspended`), language, leaderboard opt-in. Created automatically on sign-up. | Own row; admins |
 | `questions` | The question bank. Stable `id`, level, category (`kanji`/`vocabulary`), question type (`reading`/`meaning`), prompt, correct answer, wrong answers, explanations (EN/NE), `is_active`. Never deleted, only deactivated. | Admins only (contains answers) |
-| `quiz_settings` | Questions per quiz and seconds per question for N1–N5 and ALL. | Logged-in users |
+| `quiz_settings` | Questions per quiz, seconds per question and `grammar_seconds` (0010) for N1–N5 and ALL. | Logged-in users |
 | `credit_rules` | Correct reward / wrong penalty / skip penalty per level. Database enforces skip < wrong. | Logged-in users |
 | `platform_settings` | Single row: daily login bonus, question source link, "values confirmed" flags. | Logged-in users |
 | `growth_levels` | Level number, name, lifetime credits needed. | Logged-in users |
 | `quiz_sessions` | One row per quiz: student, mode (`standard`/`notebook`), level scope, category, the settings used, status (`in_progress`/`completed`/`abandoned`), counts of correct/wrong/skipped/timed-out, net credits. | Own rows; admins |
-| `quiz_answers` | One row per question in a quiz, with a **copy** of the question, its shuffled options and correct position, when it was shown, the outcome and credit change. The copy keeps history correct even if the question is later edited. | Own **answered** rows; admins |
+| `quiz_answers` | One row per question in a quiz, with a **copy** of the question, its shuffled options and correct position, its own time limit (`seconds`, 0010; empty for older quizzes), when it was shown, the outcome and credit change. The copy keeps history correct even if the question is later edited. | Own **answered** rows; admins |
 | `notebook_entries` | Study Notebook: a copy of the question + answer, reason (`missed`/`saved`). One per student per question. | Own rows; admins |
 | `credit_transactions` | Every credit change: spendable change, lifetime change, type, reason, source, admin (if manual), unique `idempotency_key` that prevents the same reward being given twice. | Own rows; admins |
 | `daily_activity` | One row per student per Japan calendar day they visited (daily bonus + "daily active users"). | Admins |
@@ -96,6 +96,18 @@ and inserts the `referrals` row if the code belongs to someone else.
 Totals count only accounts with a confirmed email; Referral Impact is the
 sum of the referred people's **current** growth levels (calculated each
 time from lifetime credits, so it follows increases and decreases).
+
+### Grammar (migration 0010)
+
+`questions.category` may be `grammar` (with `question_type = 'blank'`: a
+sentence with one （　） gap); `quiz_sessions.category` may be `grammar`.
+`start_quiz` gives every question its own `quiz_answers.seconds` — the
+level's `grammar_seconds` for grammar questions, `seconds_per_question` for
+the rest — and `quiz_current` / `quiz_submit` check the time limit per
+question (falling back to the quiz's time for quizzes started before 0010).
+`admin_update_quiz_settings` accepts an optional `grammar_seconds`.
+`get_profile_extras` also returns `grammar: {quizzes, levels}` for the
+grammar badges.
 
 ### My Page extras (migration 0009)
 

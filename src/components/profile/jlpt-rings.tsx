@@ -1,13 +1,20 @@
 import { LEVEL_HEX, pct, type ProfileExtras } from '@/lib/profile-extras'
 import { CountUp } from './count-up'
 
-/** One ring per JLPT level (share of correct answers), plus Kanji vs Vocabulary accuracy. */
+// Icon and colours per test type (same as the test-type cards).
+const TYPE_LOOK = {
+  kanji: { icon: '漢', text: 'text-coral', bar: 'bg-coral' },
+  vocabulary: { icon: '語', text: 'text-indigo', bar: 'bg-sky' },
+  grammar: { icon: '文', text: 'text-mint', bar: 'bg-mint' },
+} as const
+
+/** One ring per JLPT level (share of correct answers), plus kanji / vocabulary / grammar accuracy. */
 export function JlptRings({
   extras,
   labels,
 }: {
   extras: ProfileExtras
-  labels: { title: string; sub: string; answered: string; notStarted: string; accuracyBy: string; kanji: string; vocabulary: string }
+  labels: { title: string; sub: string; answered: string; notStarted: string; accuracyBy: string; kanji: string; vocabulary: string; grammar: string }
 }) {
   const r = 26
   const c = 2 * Math.PI * r
@@ -55,21 +62,19 @@ export function JlptRings({
       </ul>
       <div className="mt-4 space-y-2">
         <p className="text-xs font-semibold text-ink/60">{labels.accuracyBy}</p>
-        {(['kanji', 'vocabulary'] as const).map((k) => {
+        {(['kanji', 'vocabulary', 'grammar'] as const).map((k) => {
           const p = pct(extras.categories[k])
+          const look = TYPE_LOOK[k]
           return (
             <div key={k} className="flex items-center gap-3 text-sm">
               <span className="w-24 shrink-0 text-ink/70">
-                <span lang="ja" className={k === 'kanji' ? 'text-coral' : 'text-indigo'} aria-hidden>
-                  {k === 'kanji' ? '漢 ' : '語 '}
+                <span lang="ja" className={look.text} aria-hidden>
+                  {look.icon}{' '}
                 </span>
-                {k === 'kanji' ? labels.kanji : labels.vocabulary}
+                {labels[k]}
               </span>
               <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-sand/50">
-                <div
-                  className={`h-full rounded-full ${k === 'kanji' ? 'bg-coral' : 'bg-sky'} transition-all duration-700`}
-                  style={{ width: `${p}%` }}
-                />
+                <div className={`h-full rounded-full ${look.bar} transition-all duration-700`} style={{ width: `${p}%` }} />
               </div>
               <span className="w-10 text-right text-xs font-semibold tabular-nums text-ink/70" data-testid={`acc-${k}`}>
                 {extras.categories[k]?.answered ? `${p}%` : '—'}
