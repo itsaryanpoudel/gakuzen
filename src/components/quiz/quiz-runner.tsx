@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { getCurrentQuestion, saveToNotebook, submitAnswer } from '@/app/quiz/actions'
+import { getCurrentQuestion, getQuizOutcomes, saveToNotebook, submitAnswer } from '@/app/quiz/actions'
 import { Spinner } from '@/components/ui/spinner'
 import { format, getDictionary, type DictKey, type Lang } from '@/lib/i18n'
 import { categoryLabel, scopeLabel, signed } from '@/lib/labels'
@@ -40,6 +40,10 @@ export function QuizRunner({ sessionId, lang }: { sessionId: string; lang: Lang 
   const [skipping, setSkipping] = useState(false)
   // Correct answers in a row during this visit (display only — no credits).
   const [streak, setStreak] = useState(0)
+  // Outcome per question number (for the progress dots).
+  const [outcomes, setOutcomes] = useState<Record<number, string>>({})
+  // Bumped after each correct answer to replay the flying "+credits".
+  const [cheer, setCheer] = useState(0)
   const [now, setNow] = useState(() => Date.now())
   const deadline = useRef<number>(0)
   const frozenRemaining = useRef<number | null>(null)
@@ -72,6 +76,7 @@ export function QuizRunner({ sessionId, lang }: { sessionId: string; lang: Lang 
       // Time ran out while the page was closed or reloading.
       frozenRemaining.current = 0
       setResult(data.result)
+      setOutcomes((o) => ({ ...o, [data.result!.position]: data.result!.outcome }))
       setStreak(0)
       setPhase('result')
     } else {
@@ -84,7 +89,9 @@ export function QuizRunner({ sessionId, lang }: { sessionId: string; lang: Lang 
 
   useEffect(() => {
     loadCurrent()
-  }, [loadCurrent])
+    // Earlier answers (e.g. after a reload) for the progress dots.
+    getQuizOutcomes(sessionId).then((o) => setOutcomes((cur) => ({ ...o, ...cur })))
+  }, [loadCurrent, sessionId])
 
   const submit = useCallback(
     async (action: 'answer' | 'skip' | 'timeout', choice?: number) => {
@@ -102,7 +109,9 @@ export function QuizRunner({ sessionId, lang }: { sessionId: string; lang: Lang 
         return
       }
       setResult(res.data)
+      setOutcomes((o) => ({ ...o, [res.data!.position]: res.data!.outcome }))
       if (!res.data.duplicate) setStreak((n) => (res.data!.outcome === 'correct' ? n + 1 : 0))
+      if (res.data.outcome === 'correct') setCheer((c) => c + 1)
       setPhase('result')
     },
     [question, sessionId, t]
@@ -178,34 +187,74 @@ export function QuizRunner({ sessionId, lang }: { sessionId: string; lang: Lang 
         </span>
         <span>{t('quiz.question', { n: question.position, total })}</span>
       </div>
-      <div
-        className="mt-2 h-1.5 w-full rounded-full bg-indigo/10"
-        role="progressbar"
-        aria-valuemin={0}
-        aria-valuemax={total}
-        aria-valuenow={answeredCount}
-      >
-        <div className="h-1.5 rounded-full bg-indigo transition-all duration-500" style={{ width: `${Math.max(progressPercent, 3)}%` }} />
-      </div>
-
-      {/* Timer */}
+      {/* Progress dots (one per question: ✓ green, ✗ red, skipped/time-out yellow) + round timer */}
       <div className="mt-2 flex items-center gap-3">
-        <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-ink/5">
-          <div
-            className={`h-2.5 rounded-full transition-colors duration-300 ${remainingMs <= 5000 ? 'bg-incorrect' : remainingMs <= totalMs / 2 ? 'bg-sun' : 'bg-mint'}`}
-            style={{ width: `${timerPercent}%` }}
-          />
+        <div className="min-w-0 flex-1" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={answeredCount}>
+          {total <= 30 ? (
+            <ol className="flex gap-1" data-testid="progress-dots">
+              {Array.from({ length: total }, (_, i) => {
+                const pos = i + 1
+                const o = outcomes[pos]
+                const cls =
+                  o === 'correct'
+                    ? 'bg-correct'
+                    : o === 'wrong'
+                      ? 'bg-incorrect'
+                      : o
+                        ? 'bg-sun'
+                        : pos === question.position
+                          ? 'bg-indigo motion-safe:animate-pulse'
+                          : 'bg-ink/10'
+                return <li key={pos} className={`h-2 flex-1 rounded-full transition-colors duration-300 ${cls}`} data-outcome={o ?? undefined} />
+              })}
+            </ol>
+          ) : (
+            <div className="h-1.5 w-full rounded-full bg-indigo/10">
+              <div className="h-1.5 rounded-full bg-indigo transition-all duration-500" style={{ width: `${Math.max(progressPercent, 3)}%` }} />
+            </div>
+          )}
         </div>
-        <span
-          className={`w-10 text-right font-mono text-sm font-semibold tabular-nums ${remainingMs <= 5000 ? 'text-incorrect' : 'text-ink/70'}`}
-          aria-live="off"
-        >
-          {t('quiz.seconds', { n: Math.ceil(remainingMs / 1000) })}
-        </span>
+        <div className="relative h-11 w-11 shrink-0" role="timer" aria-label={t('quiz.timeLeft', { n: Math.ceil(remainingMs / 1000) })} data-testid="round-timer">
+          <svg viewBox="0 0 44 44" className="h-full w-full -rotate-90" aria-hidden>
+            <circle cx="22" cy="22" r="18" fill="none" strokeWidth="5" className="stroke-ink/5" />
+            <circle
+              cx="22"
+              cy="22"
+              r="18"
+              fill="none"
+              strokeWidth="5"
+              strokeLinecap="round"
+              strokeDasharray={2 * Math.PI * 18}
+              strokeDashoffset={2 * Math.PI * 18 * (1 - timerPercent / 100)}
+              className={`transition-[stroke] duration-300 ${remainingMs <= 5000 ? 'stroke-incorrect' : remainingMs <= totalMs / 2 ? 'stroke-sun' : 'stroke-mint'}`}
+            />
+          </svg>
+          <span
+            className={`absolute inset-0 flex items-center justify-center font-mono text-sm font-bold tabular-nums ${
+              remainingMs <= 5000 ? 'text-incorrect motion-safe:animate-pulse' : 'text-ink/70'
+            }`}
+            aria-hidden
+          >
+            {Math.ceil(remainingMs / 1000)}
+          </span>
+        </div>
       </div>
 
       {/* Question */}
-      <div className="mt-3 rounded-2xl bg-gradient-to-br from-grape/10 via-white to-sky/10 px-4 py-4 text-center shadow-sm ring-1 ring-sand sm:py-7">
+      <div
+        key={question.position}
+        className="relative mt-3 rounded-2xl bg-gradient-to-br from-grape/10 via-white to-sky/10 px-4 py-4 text-center shadow-sm ring-1 ring-sand motion-safe:animate-slide-in sm:py-7"
+      >
+        {phase === 'result' && result?.outcome === 'correct' && session.mode === 'standard' && result.credit_change > 0 && (
+          <span
+            key={cheer}
+            className="pointer-events-none absolute right-3 top-2 z-10 rounded-full bg-sun px-2.5 py-0.5 text-sm font-bold text-ink shadow-md motion-safe:animate-float-up"
+            aria-hidden
+            data-testid="flying-credits"
+          >
+            +{result.credit_change} 🪙
+          </span>
+        )}
         <p lang="ja" className="font-heading text-4xl text-ink sm:text-5xl">
           {question.question_type === 'reading' ? `「${question.prompt}」` : question.prompt}
         </p>
@@ -215,7 +264,7 @@ export function QuizRunner({ sessionId, lang }: { sessionId: string; lang: Lang 
       </div>
 
       {/* Options */}
-      <ul className="mt-3 grid grid-cols-2 gap-2 sm:gap-3">
+      <ul key={`opts-${question.position}`} className="mt-3 grid grid-cols-2 gap-2 motion-safe:animate-slide-in sm:gap-3" style={{ animationDelay: '60ms' }}>
         {question.options.map((option, index) => {
           const isCorrect = result && index === result.correct_index
           const isWrongPick =

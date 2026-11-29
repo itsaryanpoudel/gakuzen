@@ -97,6 +97,19 @@ Totals count only accounts with a confirmed email; Referral Impact is the
 sum of the referred people's **current** growth levels (calculated each
 time from lifetime credits, so it follows increases and decreases).
 
+### My Page extras (migration 0009)
+
+New `profiles` columns, all optional and only changed through
+`set_my_profile_extras`:
+
+| Column | Meaning |
+|---|---|
+| `goal_level` | the JLPT level the student is aiming for (N1–N5) |
+| `goal_date` | the exam date for that goal (from yesterday up to ~3 years ahead, Japan time) |
+| `bio` | "About me", up to 160 characters (spaces tidied) |
+
+Clearing the goal level also clears the date.
+
 ## Main functions (called by the website)
 
 Students: `start_quiz(scope, category)`, `start_notebook_quiz()`,
@@ -123,7 +136,13 @@ registration page), `my_referral_summary()`, `my_referrals()`,
 `admin_referral_records(search, from, to, flagged, …)`.
 `get_activity_feed` and `get_leaderboard` are teacher/admin only.
 My Page: `get_profile_activity(username)` — study days (last 12 weeks),
-current/best streak, total study days.
+current/best streak, total study days. `set_my_profile_extras(goal
+level, goal date, bio)` saves your own goal and bio (errors
+`invalid_goal`, `bio_too_long`).
+`get_profile_extras(username)` returns those fields plus answered/correct
+counts per JLPT level and for kanji vs vocabulary (normal quizzes only,
+Study Notebook practice not counted); nothing for suspended or unknown
+accounts.
 
 Events: `save_event(id, fields)` (admins and teachers), `set_event_status`,
 `delete_event`, `get_event`, `event_confirmation_status`, `event_counts`,

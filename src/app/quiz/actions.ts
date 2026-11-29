@@ -46,6 +46,20 @@ export async function getCurrentQuestion(
   return { data: data as QuizCurrent }
 }
 
+/** Outcomes of the questions already answered in this quiz (for the progress dots). */
+export async function getQuizOutcomes(sessionId: string): Promise<Record<number, string>> {
+  if (!UUID.test(sessionId)) return {}
+  const supabase = createClient()
+  const { data } = await supabase
+    .from('quiz_answers')
+    .select('position, outcome')
+    .eq('session_id', sessionId)
+    .not('outcome', 'is', null)
+  const out: Record<number, string> = {}
+  for (const r of (data ?? []) as { position: number; outcome: string }[]) out[r.position] = r.outcome
+  return out
+}
+
 /** Answer, skip or time out the current question. Safe to call twice. */
 export async function submitAnswer(
   sessionId: string,

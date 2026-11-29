@@ -14,7 +14,7 @@ export function AnswerReview({ answer, lang, showCredits = true }: { answer: Qui
   const explanation = lang === 'ne' ? answer.explanation_ne || answer.explanation_en : answer.explanation_en
 
   return (
-    <li className="rounded-2xl bg-white shadow-sm ring-1 ring-sand p-4">
+    <li id={`q-${answer.position}`} className="scroll-mt-24 rounded-2xl bg-white shadow-sm ring-1 ring-sand p-4">
       <div className="flex items-start justify-between gap-3">
         <p lang="ja" className="font-heading text-2xl text-ink">
           <span className="mr-2 align-middle text-xs text-ink/40">{answer.position}.</span>

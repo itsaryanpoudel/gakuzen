@@ -32,7 +32,9 @@ non-programmer: follow the steps in order.
    (Events & Announcements, teacher messages and the `event-images`
    storage bucket for pictures), `0007_countdown_country_referrals.sql`
    (JLPT exam dates, countries, referrals, Live Activity for staff only)
-   and `0008_profile_activity.sql` (study streak and calendar on My Page).
+   `0008_profile_activity.sql` (study streak and calendar on My Page)
+   and `0009_profile_extras.sql` (JLPT goal, "about me" and the
+   accuracy numbers for badges and progress rings on My Page).
 
 Run 0001 and 0002 **once** (0003 can be re-run safely). If 0001 says something "already exists", it was
 already installed — don't run it again.
