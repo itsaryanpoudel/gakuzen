@@ -2,6 +2,14 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-11-29 — Colourful bottom tab bar (phones/tablets)
+
+- Each tab has its own colour: Home blue, Quiz orange, Notebook green,
+  Ranking/Invite purple, Me pink (`components/mobile-tab-bar.tsx`).
+- The active tab's icon bounces into a coloured bubble with a bold
+  coloured label and a small dot; a tapped tab lights up immediately,
+  before the next page has loaded. Soft shadow above the bar.
+
 ## 2026-11-29 — Bright footer and colourful level picker
 
 - Footer: brand gradient (indigo → purple → coral) with white text and the

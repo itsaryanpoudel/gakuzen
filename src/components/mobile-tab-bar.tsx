@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { useEffect, useState } from 'react'
 
 const ICONS: Record<string, JSX.Element> = {
   home: <path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />,
@@ -12,6 +13,17 @@ const ICONS: Record<string, JSX.Element> = {
   invite: <path d="M10 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM3 21a7 7 0 0 1 12.5-4.3M19 14v6M16 17h6" />,
 }
 
+// Each tab has its own colour: Home blue, Quiz orange, Notebook green,
+// Ranking/Invite purple, Me pink.
+const TONE: Record<string, { idle: string; bubble: string; label: string; dot: string }> = {
+  home: { idle: 'text-[#1C7ED6]/70', bubble: 'from-[#4DABF7] to-[#1C7ED6]', label: 'text-[#1C7ED6]', dot: 'bg-[#1C7ED6]' },
+  quiz: { idle: 'text-[#E8590C]/70', bubble: 'from-[#FFA94D] to-[#E8590C]', label: 'text-[#E8590C]', dot: 'bg-[#E8590C]' },
+  book: { idle: 'text-[#0CA678]/70', bubble: 'from-[#38D9A9] to-[#0CA678]', label: 'text-[#0CA678]', dot: 'bg-[#0CA678]' },
+  trophy: { idle: 'text-[#7048E8]/70', bubble: 'from-[#B197FC] to-[#7048E8]', label: 'text-[#7048E8]', dot: 'bg-[#7048E8]' },
+  invite: { idle: 'text-[#7048E8]/70', bubble: 'from-[#B197FC] to-[#7048E8]', label: 'text-[#7048E8]', dot: 'bg-[#7048E8]' },
+  me: { idle: 'text-[#D6336C]/70', bubble: 'from-[#F783AC] to-[#D6336C]', label: 'text-[#D6336C]', dot: 'bg-[#D6336C]' },
+}
+
 export interface Tab {
   href: string
   label: string
@@ -20,9 +32,16 @@ export interface Tab {
   match?: string[]
 }
 
-/** App-style tab bar at the bottom of the screen on phones and tablets. */
+/**
+ * App-style tab bar at the bottom of the screen on phones and tablets.
+ * The active tab's icon bounces into a coloured bubble; a tapped tab lights
+ * up straight away, before the next page has finished loading.
+ */
 export function MobileTabBar({ tabs }: { tabs: Tab[] }) {
   const path = usePathname()
+  const [tapped, setTapped] = useState<string | null>(null)
+  useEffect(() => setTapped(null), [path])
+
   // Hidden during a quiz: more room for the question, no accidental taps.
   if (path.startsWith('/quiz/')) return null
   return (
@@ -30,29 +49,44 @@ export function MobileTabBar({ tabs }: { tabs: Tab[] }) {
       {/* Spacer so the page's last content isn't hidden behind the bar. */}
       <div className="h-20 xl:hidden" aria-hidden />
       <nav
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-sand bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur xl:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-sand/70 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgba(24,33,47,0.06)] backdrop-blur xl:hidden"
         aria-label="Main"
       >
         <ul className="mx-auto grid max-w-lg grid-cols-5">
           {tabs.map((t) => {
-            const active = [t.href, ...(t.match ?? [])].some((p) => path === p || path.startsWith(p + '/'))
+            const onPath = [t.href, ...(t.match ?? [])].some((p) => path === p || path.startsWith(p + '/'))
+            const active = tapped ? tapped === t.href : onPath
+            const tone = TONE[t.icon] ?? TONE.home
             return (
               <li key={t.href}>
                 <Link
                   href={t.href}
-                  aria-current={active ? 'page' : undefined}
-                  className="flex flex-col items-center gap-0.5 py-2 text-[11px] transition-transform active:scale-90"
+                  aria-current={onPath ? 'page' : undefined}
+                  onClick={() => setTapped(t.href)}
+                  className="flex flex-col items-center gap-0.5 pb-1.5 pt-2 text-[11px] transition-transform active:scale-90"
+                  data-testid={`tab-${t.icon}`}
                 >
                   <span
-                    className={`flex h-8 w-12 items-center justify-center rounded-full transition-colors ${
-                      active ? 'bg-indigo text-white' : 'text-ink/50'
+                    className={`flex h-9 w-12 items-center justify-center rounded-2xl transition-colors duration-200 ${
+                      active ? `bg-gradient-to-br ${tone.bubble} text-white shadow-md motion-safe:animate-bounce-in` : tone.idle
                     }`}
+                    data-active={active || undefined}
                   >
-                    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                    <svg
+                      viewBox="0 0 24 24"
+                      className={`h-5 w-5 ${active ? 'scale-110' : ''} transition-transform`}
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={active ? 2.2 : 1.8}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden
+                    >
                       {ICONS[t.icon]}
                     </svg>
                   </span>
-                  <span className={`max-w-full truncate px-1 ${active ? 'font-semibold text-indigo' : 'text-ink/60'}`}>{t.label}</span>
+                  <span className={`max-w-full truncate px-1 ${active ? `font-bold ${tone.label}` : 'text-ink/60'}`}>{t.label}</span>
+                  <span className={`h-1 w-1 rounded-full ${active ? tone.dot : 'bg-transparent'}`} aria-hidden />
                 </Link>
               </li>
             )
