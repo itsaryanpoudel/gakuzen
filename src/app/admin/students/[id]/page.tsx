@@ -9,6 +9,7 @@ import {
   deleteCreditTransactionAction,
   deleteStudentAction,
   editCreditTransactionAction,
+  setRoleAction,
   setStudentStatusAction,
 } from '@/app/admin/actions'
 import type { Growth, NotebookEntry, QuizSessionRow } from '@/lib/types'
@@ -132,6 +133,28 @@ export default async function AdminStudentPage({
         <Link href={`/u/${s.username}`} className="mt-4 inline-block text-sm text-indigo hover:underline">
           Open public profile →
         </Link>
+      </Section>
+
+      <Section title="Role">
+        {s.role === 'admin' ? (
+          <p className="text-sm text-ink/60">Administrator. Admin rights can only be changed in the Supabase SQL Editor.</p>
+        ) : (
+          <form action={setRoleAction} className="flex flex-wrap items-end gap-3">
+            <input type="hidden" name="id" value={s.id} />
+            <label className="block">
+              <span className="mb-1 block text-xs text-ink/60">Role</span>
+              <select name="role" defaultValue={s.role} className="input w-48">
+                <option value="student">Student</option>
+                <option value="teacher">Teacher</option>
+              </select>
+            </label>
+            <button className="rounded-sm bg-indigo px-4 py-2 text-sm text-paper">Save role</button>
+          </form>
+        )}
+        <p className="mt-3 text-xs text-ink/50">
+          Teachers get a “Teacher” page where they create classes and see the progress, name, email, level and credits of
+          the students in their classes (read-only). Manage classes under Admin → Classes.
+        </p>
       </Section>
 
       <Section title="Account status">

@@ -6,6 +6,7 @@ import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { LANG_COOKIE, isLang } from '@/lib/i18n'
 import { friendlyError } from '@/lib/errors'
+import { getT } from '@/lib/i18n-server'
 
 /** Switches the interface language (and remembers it on the profile). */
 export async function setLanguageAction(formData: FormData) {
@@ -38,4 +39,28 @@ export async function saveSettingsAction(formData: FormData) {
   cookies().set(LANG_COOKIE, lang as string, { path: '/', maxAge: 60 * 60 * 24 * 365, sameSite: 'lax' })
   revalidatePath('/', 'layout')
   redirect('/settings?saved=1')
+}
+
+/** Student joins a class with the code from their teacher. */
+export async function joinClassAction(formData: FormData) {
+  const code = String(formData.get('code') ?? '')
+  const supabase = createClient()
+  const { data, error } = await supabase.rpc('join_class', { p_code: code })
+  if (error) redirect('/settings?classError=' + encodeURIComponent(friendlyError(error)) + '#classes')
+  const info = data as { class_name: string; teacher_username: string }
+  revalidatePath('/settings')
+  redirect(
+    '/settings?classOk=' +
+      encodeURIComponent(getT()('classes.joined', { name: info.class_name, teacher: info.teacher_username })) +
+      '#classes'
+  )
+}
+
+export async function leaveClassAction(formData: FormData) {
+  const id = String(formData.get('id') ?? '')
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return
+  const supabase = createClient()
+  await supabase.rpc('leave_class', { p_class: id })
+  revalidatePath('/settings')
+  redirect('/settings?classOk=' + encodeURIComponent(getT()('classes.left')) + '#classes')
 }

@@ -1,13 +1,19 @@
 import { requireStudent } from '@/lib/auth'
 import { getLang, getT } from '@/lib/i18n-server'
-import { saveSettingsAction } from '@/app/actions/account'
+import { joinClassAction, leaveClassAction, saveSettingsAction } from '@/app/actions/account'
 import { PasswordForm } from '@/components/password-form'
 
 export const dynamic = 'force-dynamic'
 
-export default async function SettingsPage({ searchParams }: { searchParams: { saved?: string; error?: string } }) {
-  const { user, profile } = await requireStudent()
+export default async function SettingsPage({
+  searchParams,
+}: {
+  searchParams: { saved?: string; error?: string; classOk?: string; classError?: string }
+}) {
+  const { supabase, user, profile } = await requireStudent()
   const t = getT()
+  const { data: classData } = await supabase.rpc('my_classes')
+  const classes = (classData ?? []) as { class_id: string; name: string; teacher_username: string }[]
 
   return (
     <section className="mx-auto max-w-xl px-5 py-12">
@@ -45,6 +51,42 @@ export default async function SettingsPage({ searchParams }: { searchParams: { s
           {t('settings.save')}
         </button>
       </form>
+
+      <div id="classes" className="mt-6 scroll-mt-24 rounded-sm border border-sand/60 p-5">
+        <h2 className="font-heading text-lg text-ink">{t('classes.title')}</h2>
+        <p className="mt-2 text-xs text-ink/60">{t('classes.intro')}</p>
+        {searchParams.classOk && <p className="mt-3 text-sm text-correct">{searchParams.classOk}</p>}
+        {searchParams.classError && <p className="mt-3 text-sm text-incorrect">{searchParams.classError}</p>}
+        <form action={joinClassAction} className="mt-4 flex items-end gap-3">
+          <label className="block flex-1">
+            <span className="mb-1.5 block text-sm text-ink/70">{t('classes.code')}</span>
+            <input name="code" required maxLength={12} autoComplete="off" className="input font-mono uppercase tracking-widest" />
+          </label>
+          <button type="submit" className="rounded-sm bg-indigo px-5 py-2.5 text-sm font-medium text-paper hover:bg-indigo/90">
+            {t('classes.join')}
+          </button>
+        </form>
+        {classes.length === 0 ? (
+          <p className="mt-4 text-sm text-ink/50">{t('classes.none')}</p>
+        ) : (
+          <ul className="mt-4 divide-y divide-sand/60 border-y border-sand/60">
+            {classes.map((c) => (
+              <li key={c.class_id} className="flex items-center justify-between gap-3 py-3 text-sm">
+                <span>
+                  <span className="text-ink">{c.name}</span>
+                  <span className="ml-2 text-xs text-ink/50">{t('classes.teacher', { name: c.teacher_username })}</span>
+                </span>
+                <form action={leaveClassAction}>
+                  <input type="hidden" name="id" value={c.class_id} />
+                  <button type="submit" className="text-xs text-ink/40 hover:text-incorrect">
+                    {t('classes.leave')}
+                  </button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
 
       <div className="mt-6 rounded-sm border border-sand/60 p-5">
         <h2 className="mb-4 font-heading text-lg text-ink">{t('settings.password')}</h2>

@@ -40,3 +40,10 @@ export async function requireAdmin() {
   if (session.profile.role !== 'admin') notFound()
   return session
 }
+
+/** For teacher pages (teachers and admins). Others get a plain 404. */
+export async function requireTeacher() {
+  const session = await requireStudent()
+  if (session.profile.role !== 'teacher' && session.profile.role !== 'admin') notFound()
+  return session
+}

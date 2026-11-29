@@ -1,0 +1,52 @@
+import Link from 'next/link'
+import { requireTeacher } from '@/lib/auth'
+import { getT } from '@/lib/i18n-server'
+import { Notice } from '@/components/admin/notice'
+import { createClassAction } from './actions'
+
+export const dynamic = 'force-dynamic'
+
+export default async function TeacherHomePage({ searchParams }: { searchParams: { ok?: string; error?: string } }) {
+  const { supabase } = await requireTeacher()
+  const t = getT()
+  const { data } = await supabase.rpc('teacher_classes')
+  const classes = (data ?? []) as { id: string; name: string; code: string; members: number }[]
+
+  return (
+    <section className="mx-auto max-w-4xl px-5 py-10">
+      <h1 className="font-heading text-3xl text-ink">{t('teacher.title')}</h1>
+      <p className="mt-2 max-w-2xl text-sm text-ink/60">{t('teacher.intro')}</p>
+      <div className="mt-6">
+        <Notice ok={searchParams.ok} error={searchParams.error} />
+      </div>
+
+      <form action={createClassAction} className="flex max-w-xl flex-wrap items-end gap-3">
+        <label className="block flex-1">
+          <span className="mb-1 block text-sm text-ink/70">{t('teacher.newClass')}</span>
+          <input name="name" required maxLength={80} className="input" placeholder="N3 …" />
+        </label>
+        <button className="rounded-sm bg-indigo px-5 py-2.5 text-sm font-medium text-paper hover:bg-indigo/90">
+          {t('teacher.create')}
+        </button>
+      </form>
+
+      {classes.length === 0 ? (
+        <p className="mt-10 text-ink/60">{t('teacher.noClasses')}</p>
+      ) : (
+        <ul className="mt-10 grid gap-4 sm:grid-cols-2">
+          {classes.map((c) => (
+            <li key={c.id}>
+              <Link href={`/teacher/classes/${c.id}`} className="block rounded-sm border border-sand/60 p-5 hover:border-indigo hover:bg-indigo/5">
+                <p className="font-heading text-lg text-ink">{c.name}</p>
+                <p className="mt-2 text-sm text-ink/60">
+                  {t('teacher.code')}: <span className="font-mono tracking-widest text-ink">{c.code}</span>
+                </p>
+                <p className="mt-1 text-sm text-ink/60">{t('teacher.members', { n: c.members })}</p>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}

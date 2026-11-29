@@ -4,7 +4,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 // Pages that need a logged-in user. Pages also check this themselves (and
 // the database checks every request with Row Level Security) — this is a
 // first line of defense that also keeps the login session fresh.
-const PROTECTED = ['/dashboard', '/jlpt', '/quiz', '/history', '/notebook', '/u', '/community', '/settings', '/rules', '/admin']
+const PROTECTED = ['/dashboard', '/jlpt', '/quiz', '/history', '/notebook', '/u', '/community', '/settings', '/rules', '/teacher', '/admin']
 
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request })
