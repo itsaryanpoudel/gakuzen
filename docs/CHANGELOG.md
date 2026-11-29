@@ -2,6 +2,29 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-11-29 — 1,000 more questions (1,500 in total)
+
+- `content/questions.csv` now has 1,500 questions: for every level N5–N1,
+  150 kanji (choose the reading) + 150 vocabulary (choose the meaning).
+  New IDs `N5-K-051` … `N1-V-150`; the first 500 are unchanged.
+- `content/questions_new_1000_no_header.csv`: only the 1,000 new rows,
+  without the header, for appending to the Google Sheet.
+- Checked automatically: 100 per level and type, hiragana-only readings,
+  4 different options each, no word repeated from the existing bank, the
+  site's own sheet reader finds 0 errors, and a test import gives
+  "1000 new, 500 unchanged, 0 removed". Drafted by the AI developer — a
+  teacher should still review them.
+- New **Admin → Questions → "Update from built-in list"** button: reads
+  `content/questions.csv` (bundled into the site as
+  `src/lib/questions/builtin.ts`, regenerated automatically before every
+  build by `scripts/build-builtin-questions.mjs`) and uses the same
+  preview → confirm → apply process and safety rules as the Google Sheet
+  import. The Google Sheet / CSV link option is still there. A large
+  "This would switch off N questions" warning appears when 20 or more
+  questions would be removed (e.g. an out-of-date sheet).
+- Not through a migration: `0002_question_bank.sql` still holds the
+  original 500 and must not be regenerated.
+
 ## 2026-11-29 — Pop-up menu (☰) and footer back to normal
 
 - The ☰ button (phones/tablets) has three colourful bars and opens a

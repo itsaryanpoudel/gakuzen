@@ -128,6 +128,21 @@ Admin → **Referrals**:
 
 The JLPT question bank is updated from **one Google Sheet**.
 
+### Built-in question list (easiest)
+
+Gakuzen comes with its own question list (`content/questions.csv` in the
+project — 1,500 questions since Nov 2026). In **Admin → Questions** press
+**Update from built-in list — check for changes**, check the preview (new
+/ edited / unchanged / removed) and press **Confirm and apply update**.
+When the developer adds or fixes questions, they change that file; after
+the update is merged, press the button again.
+
+You can still use your own Google Sheet instead (below), but then the sheet
+must contain **every** question you want to keep — questions missing from
+it are switched off. If you used the built-in list, don't go back to an
+older sheet without adding the new questions to it first (the preview warns
+you in red when 20 or more questions would be switched off).
+
 ### Setting up the sheet (once)
 
 1. In Google Sheets: **File → Import → Upload** and choose
@@ -164,6 +179,13 @@ First row = column names (order doesn't matter):
    mistakes (missing level, duplicate ID, two identical options, …) are
    listed with their row number — fix them in the sheet and check again.
 4. Press **Confirm and apply update**.
+
+**Adding a big batch from a CSV file** (e.g. the 1,000 added in Nov 2026):
+in the Google Sheet use **File → Import → Upload**, choose the file, then
+either **Replace current sheet** (with the full `content/questions.csv`) or
+**Append to current sheet** (with a file that has no header row, e.g.
+`content/questions_new_1000_no_header.csv`). Then preview and apply as
+above — the preview should show only **new** questions and **0 removed**.
 
 Safety rules built in:
 

@@ -2,20 +2,21 @@
 
 import { useState } from 'react'
 import { applyImportAction, previewImportAction, type ImportPreview } from '@/app/admin/actions'
+import { BUILTIN_SOURCE } from '@/lib/questions/sources'
 
-export function QuestionImport({ savedUrl }: { savedUrl: string }) {
-  const [url, setUrl] = useState(savedUrl)
+export function QuestionImport({ savedUrl, builtinCount }: { savedUrl: string; builtinCount: number }) {
+  const [url, setUrl] = useState(savedUrl === BUILTIN_SOURCE ? '' : savedUrl)
   const [preview, setPreview] = useState<ImportPreview | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [done, setDone] = useState('')
 
-  async function runPreview() {
+  async function runPreview(source: string) {
     setBusy(true)
     setError('')
     setDone('')
     setPreview(null)
-    const res = await previewImportAction(url)
+    const res = await previewImportAction(source)
     setBusy(false)
     if (res.error) return setError(res.error)
     setPreview(res.data!)
@@ -37,21 +38,45 @@ export function QuestionImport({ savedUrl }: { savedUrl: string }) {
   const d = preview?.diff
   const changes = d ? d.added.length + d.edited.length + d.removed.length : 0
 
+  const fromBuiltin = preview?.sourceUrl === BUILTIN_SOURCE
   return (
     <div>
-      <label className="block">
-        <span className="mb-1 block text-sm text-ink/70">Question source link (Google Sheet or CSV)</span>
-        <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://docs.google.com/spreadsheets/d/…" className="input" />
-      </label>
-      <button type="button" onClick={runPreview} disabled={busy || !url.trim()} className="mt-3 rounded-xl bg-indigo shadow-sm transition active:scale-[0.97] px-5 py-2.5 text-sm font-medium text-paper disabled:opacity-50">
-        {busy && !preview ? 'Reading…' : 'Update — check for changes'}
-      </button>
+      <div className="rounded-2xl bg-indigo/5 p-4 ring-1 ring-indigo/20">
+        <p className="text-sm font-medium text-ink">Gakuzen&apos;s built-in question list ({builtinCount} questions)</p>
+        <p className="mt-1 text-xs text-ink/60">
+          The questions that come with Gakuzen (the developer adds new ones here). No Google Sheet needed.
+        </p>
+        <button
+          type="button"
+          onClick={() => runPreview(BUILTIN_SOURCE)}
+          disabled={busy}
+          className="mt-3 rounded-xl bg-indigo px-5 py-2.5 text-sm font-medium text-paper shadow-sm transition active:scale-[0.97] disabled:opacity-50"
+          data-testid="builtin-update"
+        >
+          {busy && !preview ? 'Reading…' : 'Update from built-in list — check for changes'}
+        </button>
+      </div>
+
+      <details className="mt-4 rounded-2xl p-4 ring-1 ring-sand" open={!!url && savedUrl !== BUILTIN_SOURCE}>
+        <summary className="cursor-pointer text-sm font-medium text-ink/80">Or use your own Google Sheet / CSV link</summary>
+        <label className="mt-3 block">
+          <span className="mb-1 block text-sm text-ink/70">Question source link (Google Sheet or CSV)</span>
+          <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://docs.google.com/spreadsheets/d/…" className="input" />
+        </label>
+        <p className="mt-1 text-xs text-ink/50">
+          The sheet must contain every question you want to keep: questions missing from it stop appearing in quizzes.
+        </p>
+        <button type="button" onClick={() => runPreview(url)} disabled={busy || !url.trim()} className="mt-3 rounded-xl bg-ink/80 shadow-sm transition active:scale-[0.97] px-5 py-2.5 text-sm font-medium text-paper disabled:opacity-50">
+          {busy && !preview ? 'Reading…' : 'Update from this link — check for changes'}
+        </button>
+      </details>
 
       {error && <p className="mt-4 rounded-lg border border-incorrect/40 bg-incorrect/5 px-4 py-3 text-sm text-incorrect">{error}</p>}
       {done && <p className="mt-4 rounded-lg border border-correct/40 bg-correct/5 px-4 py-3 text-sm text-correct">{done}</p>}
 
       {preview && d && (
-        <div className="mt-6 space-y-6">
+        <div className="mt-6 space-y-6" data-testid="import-preview">
+          <p className="text-sm text-ink/60">Source: {fromBuiltin ? 'Gakuzen\u2019s built-in question list' : preview.sourceUrl}</p>
           <div className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-5">
             {[
               ['Rows read', preview.total + preview.errors.length],
@@ -128,6 +153,13 @@ export function QuestionImport({ savedUrl }: { savedUrl: string }) {
                 ))}
               </ul>
             </details>
+          )}
+
+          {d.removed.length >= 20 && (
+            <p className="rounded-lg border-2 border-incorrect/60 bg-incorrect/5 px-4 py-3 text-sm font-medium text-incorrect">
+              ⚠️ This would switch off {d.removed.length} questions. If you only wanted to add questions, this source is
+              probably out of date — check it before applying.
+            </p>
           )}
 
           <div className="flex flex-wrap items-center gap-4">

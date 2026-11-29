@@ -786,11 +786,11 @@ declare f text[];
 begin
   assert (select referred_by from public.admin_referral_users('sakura') where username = 'sakura_ito') = 'aryan_poudel2';
   assert (select pending_referrals from public.admin_referral_users('aryan_poudel2') where username = 'aryan_poudel2') = 1;
-  assert (select count(*) from public.admin_referral_users(null, current_date + 1, null)) = 0;
+  assert (select count(*) from public.admin_referral_users(null, ((now() at time zone 'Asia/Tokyo')::date + 1), null)) = 0;
   assert (select count(*) from public.admin_referral_records()) = 10;
   assert (select count(*) from public.admin_referral_records('jose')) = 1;
   assert (select referrer_username from public.admin_referral_records('hari')) = 'jose_nunezortiz';
-  assert (select count(*) from public.admin_referral_records(null, current_date + 1)) = 0;
+  assert (select count(*) from public.admin_referral_records(null, ((now() at time zone 'Asia/Tokyo')::date + 1))) = 0;
   select flags into f from public.admin_referral_records('pen_ding');
   assert f = array['unconfirmed'], f::text;
   select flags into f from public.admin_referral_records('ram_k1');
