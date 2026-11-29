@@ -61,6 +61,37 @@ progress and Study Notebook.
 Teachers can't open the admin panel, can't see students outside their
 classes, and can't see credit transaction details.
 
+## Events & Announcements
+
+Admin → **Events & Announcements** (megaphone icon).
+
+- **New entry:** choose Announcement, Event or Challenge; title and
+  description; optional image (JPG/PNG/WebP up to 2 MB) and prize in
+  credits; optional start and end dates; publication date (empty = now —
+  set a future date to schedule it). All dates are **Japan time**.
+- **Target audience:** Everyone (all students and teachers), Selected
+  classes (students who join the class later see it too), or Selected
+  students (search by name, username or class).
+- **Confirmation required:** students must press the orange **OK, got
+  it** button; you can add a deadline. The entry page shows **Who pressed
+  OK** and who hasn't yet (まだ).
+- **Status:** Draft (only admins see it), Published, Completed (moves to
+  the students' "Past" list). After its end date an entry moves to "Past"
+  by itself. **Unpublish** turns it back into a draft.
+- **Give prize:** on an entry with a prize, type the winners' usernames
+  and press **Give prize**. It's added to their credits like a manual
+  credit, once per student, and recorded in the Admin Log.
+- **Delete** asks for confirmation and also removes the image.
+- Teachers' messages appear in the list with the teacher's name; you can
+  edit or delete them too.
+
+Students see the 3 most relevant entries on their dashboard (ones waiting
+for OK first) and everything under **View all**.
+
+Teachers: **Teacher → Messages** (or "Send a message to this class" on a
+class). They can send announcements only to their own classes or
+students in them, and see who has read them.
+
 ## Questions
 
 The JLPT question bank is updated from **one Google Sheet**.

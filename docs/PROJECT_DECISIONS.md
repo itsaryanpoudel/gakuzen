@@ -78,6 +78,20 @@ that hasn't seen the earlier discussion.
   Japanese question content is never auto-translated; a missing
   translation shows the original rather than a fabrication.
 
+- Events & Announcements (owner, Nov 2026): inside the admin panel
+  (megaphone menu item), categories Challenge / Event / Announcement,
+  audience everyone / selected classes / selected students, optional
+  image and prize, confirmation with the orange "OK, got it" button.
+  **All teachers** can send messages (announcements only, no image or
+  prize) to their own classes or students in them — never to everyone —
+  and see who has pressed OK (確認済み) and who hasn't (まだ). Students see
+  up to 3 entries on the dashboard plus "View all".
+- Events defaults (proposed, not objected to): prizes are given by the
+  admin afterwards with "Give prize" (credits, once per student);
+  "Unpublish" = back to Draft; entries move to Past after the end date or
+  when marked Completed; dates in Japan time; admin panel stays English,
+  student/teacher pages EN/JA/NE.
+
 ## Provisional — chosen during the overnight build (Nov 2026), please review
 
 These were needed to make the platform work end-to-end. Each is easy to
