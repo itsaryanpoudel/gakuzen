@@ -2,6 +2,14 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-11-29 — Countdown label and sticky bar
+
+- The bar now says "Countdown to next JLPT exam" (次のJLPT試験までの
+  カウントダウン). The date is shown on larger screens and in the tooltip.
+- It stays just below the top header while scrolling (dashboard and JLPT
+  page). The header publishes its height as the CSS variable `--header-h`
+  (`components/header-nav.tsx`) for this.
+
 ## 2026-11-29 — Thin JLPT countdown on the dashboard
 
 - The JLPT countdown is now a thin one-line bar (days, hours, minutes,

@@ -80,7 +80,7 @@ export default async function DashboardPage() {
       <Celebrations lang={lang} userId={user.id} day={tokyoDay} bonus={s.daily_bonus_today} level={s.growth.level} levelLabel={levelText} />
 
       {/* Thin JLPT exam countdown (tap → JLPT page) */}
-      <JlptCountdown exams={exams} lang={lang} href="/jlpt" className="mb-3" />
+      <JlptCountdown exams={exams} lang={lang} href="/jlpt" sticky className="-mt-2 mb-1 sm:-mt-4" />
 
       {/* Welcome card */}
       <div className="motion-safe:animate-rise rounded-3xl bg-gradient-to-br from-grape via-[#9B5CFF] to-coral p-5 text-white shadow-lg sm:p-7">

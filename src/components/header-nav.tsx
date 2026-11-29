@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Logo } from './logo'
 import { setLanguageAction, signOutAction } from '@/app/actions/account'
 import { LANGS, LANG_LABELS, type Lang } from '@/lib/i18n'
@@ -47,11 +47,24 @@ export function HeaderNav({
   const pathname = usePathname()
   useEffect(() => setOpen(false), [pathname])
 
+  // Publish the header's height (--header-h) so bars like the JLPT
+  // countdown can stick right below it while the page scrolls.
+  const headerRef = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const el = headerRef.current
+    if (!el) return
+    const set = () => document.documentElement.style.setProperty('--header-h', `${el.offsetHeight}px`)
+    set()
+    const ro = new ResizeObserver(set)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+
   const linkClass = (href: string) =>
     `whitespace-nowrap text-sm ${pathname === href || pathname.startsWith(href + '/') ? 'text-ink font-medium' : 'text-ink/60 hover:text-ink'}`
 
   return (
-    <header className="sticky top-0 z-30 border-b border-sand/60 bg-white/90 backdrop-blur">
+    <header ref={headerRef} className="sticky top-0 z-30 border-b border-sand/60 bg-white/90 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4">
         <Link href={loggedIn ? '/dashboard' : '/'} className="shrink-0">
           <Logo />

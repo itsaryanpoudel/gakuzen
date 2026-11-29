@@ -19,12 +19,15 @@ export function JlptCountdown({
   lang,
   level = null,
   href,
+  sticky = false,
   className = '',
 }: {
   exams: ExamDate[]
   lang: Lang
   level?: string | null
   href?: string
+  /** Stay just below the top header while the page scrolls. */
+  sticky?: boolean
   className?: string
 }) {
   const t = useMemo(() => makeT(lang), [lang])
@@ -64,13 +67,12 @@ export function JlptCountdown({
   const body = (
     <>
       <span aria-hidden="true">⏳</span>
-      <span className="shrink-0 font-semibold">
-        <span className="sm:hidden">{t('jlpt.countdown.short')}</span>
-        <span className="hidden sm:inline">{t('jlpt.countdown.title')}</span>
+      <span className="min-w-0 truncate font-semibold" data-testid="countdown-label">
+        {t('jlpt.countdown.title')}
       </span>
-      <span className="min-w-0 truncate text-white/85" data-testid="countdown-date">
-        <span className="sm:hidden">{date({ month: 'short', day: 'numeric' })}</span>
-        <span className="hidden sm:inline">{date({ weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' })}</span>
+      {/* Date (and the chosen level's start) on larger screens; in the tooltip on phones. */}
+      <span className="hidden min-w-0 truncate text-white/85 sm:inline" data-testid="countdown-date">
+        {date({ weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' })}
         {levelTime && (
           <span data-testid="countdown-times">
             {' · '}
@@ -97,14 +99,26 @@ export function JlptCountdown({
     </>
   )
 
-  const cls = `flex items-center gap-1.5 rounded-full bg-gradient-to-r from-indigo to-grape px-3 py-1.5 text-xs text-white shadow-sm sm:gap-2 sm:px-4 sm:text-sm ${className}`
-  return href ? (
-    <Link href={href} title={details} className={`${cls} transition active:scale-[0.99]`} data-testid="jlpt-countdown">
+  const title = [date({ weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' }), details].filter(Boolean).join(' — ')
+  const cls = `flex items-center gap-1.5 rounded-full bg-gradient-to-r from-indigo to-grape px-3 py-1.5 text-xs text-white shadow-sm sm:gap-2 sm:px-4 sm:text-sm ${sticky ? '' : className}`
+  const bar = href ? (
+    <Link href={href} title={title} className={`${cls} transition active:scale-[0.99]`} data-testid="jlpt-countdown">
       {body}
     </Link>
   ) : (
-    <div title={details} className={cls} data-testid="jlpt-countdown">
+    <div title={title} className={cls} data-testid="jlpt-countdown">
       {body}
+    </div>
+  )
+  if (!sticky) return bar
+  // Full-width strip (page background) so content scrolls underneath it.
+  return (
+    <div
+      className={`sticky z-20 -mx-4 bg-paper/90 px-4 py-2 backdrop-blur sm:-mx-5 sm:px-5 ${className}`}
+      style={{ top: 'var(--header-h, 64px)' }}
+      data-testid="countdown-sticky"
+    >
+      {bar}
     </div>
   )
 }
