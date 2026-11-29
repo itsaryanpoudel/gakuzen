@@ -144,12 +144,13 @@ export default async function DashboardPage() {
         </ul>
       )}
 
-      <nav className="mt-10 grid grid-cols-2 gap-3 text-sm sm:grid-cols-5">
+      <nav className="mt-10 grid grid-cols-2 gap-3 text-sm sm:grid-cols-3 lg:grid-cols-6">
         {[
           { href: '/notebook', label: `${t('nav.notebook')} (${s.notebook_count})` },
           { href: `/u/${profile.username}`, label: t('nav.profile') },
           { href: '/community', label: t('nav.community') },
           { href: '/history', label: t('nav.history') },
+          { href: '/rules', label: t('nav.rules') },
           { href: '/settings', label: t('nav.settings') },
         ].map((l) => (
           <Link

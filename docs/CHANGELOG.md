@@ -2,6 +2,17 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-11-29 — Quiz Rules & Levels page
+
+- New `/rules` page for students (linked from the dashboard and the JLPT
+  page): how quizzes work, questions/seconds per level, credit values per
+  level, the daily bonus, and the full growth-level table with the
+  approximate number of correct answers needed at each JLPT level. The
+  student's current level is highlighted. Everything is read live from
+  the admin settings.
+- Decisions recorded: name stays Gakuzen; credit values set by the owner
+  in the admin panel; a time-out costs the same as a skip.
+
 ## 2026-11-29 — Table permissions fix
 
 - `supabase/migrations/0003_explicit_grants.sql`: newer Supabase projects

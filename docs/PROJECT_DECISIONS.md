@@ -6,6 +6,13 @@ that hasn't seen the earlier discussion.
 
 ## Confirmed
 
+- A time-out costs the same credits as a skip (still recorded separately
+  as "timed out" in history).
+- Credit values per level (correct / wrong / skip) were set by the owner
+  in Admin → Credit Settings (Nov 2026). The live values are whatever that
+  page shows — they are not written in the code or docs.
+- Name and branding: **Gakuzen (学善)**. The "Manabimori" name from the
+  original master prompt is dropped (confirmed by the owner, Nov 2026).
 - Stack: Next.js + TypeScript + Tailwind, Supabase (Postgres/Auth/RLS),
   Vercel, GitHub.
 - JLPT levels: N1–N5 plus "All Levels"; All Levels draws across levels, a
@@ -70,10 +77,6 @@ change; none is hard-coded beyond where noted.
 - **Question source:** Google **Sheets** (one sheet, columns in
   ADMIN_GUIDE.md), stable IDs like `N5-K-001`. Read via the sheet's share
   link or "Publish to web" CSV link.
-- **Credit values (placeholders, shown with a warning in the admin panel):**
-  correct / wrong / skip — N5 +2/−2/−1, N4 +3/−2/−1, N3 +4/−3/−1,
-  N2 +5/−3/−2, N1 +6/−4/−2. Daily login +5 (confirmed).
-- **Time-out penalty:** same as the skip penalty.
 - **Growth levels (placeholders):** "Level 1" … "Level 29", "Master" at 30.
   Thresholds: 10·(n−1)² + 40·(n−1) lifetime credits (Level 2 = 50,
   Level 10 = 1,170, Master = 9,570).
@@ -104,11 +107,6 @@ change; none is hard-coded beyond where noted.
   a native speaker (`src/lib/i18n.ts`).
 - **Profiles are visible to logged-in students only** (not to the public
   internet).
-- **Branding:** the site keeps the existing name **Gakuzen (学善)** from
-  Phase 1. The master prompt mentions "Manabimori (まなびの森)"; renaming is a
-  one-line change in `src/lib/constants.ts` + `src/components/logo.tsx` —
-  please confirm which name to use.
-
 ## Open — do not guess, ask before building
 
 - Confirm or replace every provisional item above.

@@ -100,11 +100,16 @@ export default async function JlptPage({ searchParams }: { searchParams: { error
         </button>
       </form>
 
-      <form action={startNotebookQuizAction} className="mt-10 border-t border-sand/60 pt-6">
-        <button type="submit" className="text-sm text-indigo hover:underline">
-          {t('jlpt.notebookPractice')} →
-        </button>
-      </form>
+      <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-sand/60 pt-6">
+        <form action={startNotebookQuizAction}>
+          <button type="submit" className="text-sm text-indigo hover:underline">
+            {t('jlpt.notebookPractice')} →
+          </button>
+        </form>
+        <Link href="/rules" className="text-sm text-ink/60 hover:text-ink">
+          {t('nav.rules')} →
+        </Link>
+      </div>
     </section>
   )
 }
