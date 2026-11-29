@@ -2,6 +2,17 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-11-29 — Guided JLPT picker and compact quiz for phones
+
+- JLPT page is now step by step (`components/quiz/jlpt-picker.tsx`): no
+  preselection; choosing a level scrolls to the category; choosing a
+  category shows "Start quiz · N5 · Kanji" and scrolls to it. Smaller tiles
+  ("10 Q · 15s").
+- Quiz screen is compact on phones: 2-column answers, smaller question box
+  and spacing, compact feedback — question, answers, result and Next fit
+  on an iPhone 17 screen without scrolling (checked at 402×740).
+- The bottom tab bar is hidden during a quiz.
+
 ## 2026-11-29 — Mobile design refresh ("A + B mix")
 
 - New brighter palette (`tailwind.config.ts`) and white rounded cards,

@@ -22,6 +22,8 @@ export interface Tab {
 /** App-style tab bar at the bottom of the screen on phones and tablets. */
 export function MobileTabBar({ tabs }: { tabs: Tab[] }) {
   const path = usePathname()
+  // Hidden during a quiz: more room for the question, no accidental taps.
+  if (path.startsWith('/quiz/')) return null
   return (
     <>
       {/* Spacer so the page's last content isn't hidden behind the bar. */}
