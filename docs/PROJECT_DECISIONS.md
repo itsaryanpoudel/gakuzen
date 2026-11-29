@@ -6,6 +6,8 @@ that hasn't seen the earlier discussion.
 
 ## Confirmed
 
+- Name and branding: **Gakuzen (学善)**. The "Manabimori" name from the
+  original master prompt is dropped (confirmed by the owner, Nov 2026).
 - Stack: Next.js + TypeScript + Tailwind, Supabase (Postgres/Auth/RLS),
   Vercel, GitHub.
 - JLPT levels: N1–N5 plus "All Levels"; All Levels draws across levels, a
@@ -104,11 +106,6 @@ change; none is hard-coded beyond where noted.
   a native speaker (`src/lib/i18n.ts`).
 - **Profiles are visible to logged-in students only** (not to the public
   internet).
-- **Branding:** the site keeps the existing name **Gakuzen (学善)** from
-  Phase 1. The master prompt mentions "Manabimori (まなびの森)"; renaming is a
-  one-line change in `src/lib/constants.ts` + `src/components/logo.tsx` —
-  please confirm which name to use.
-
 ## Open — do not guess, ask before building
 
 - Confirm or replace every provisional item above.
