@@ -122,6 +122,8 @@ registration page), `my_referral_summary()`, `my_referrals()`,
 `admin_referral_users(search, from, to, …)`,
 `admin_referral_records(search, from, to, flagged, …)`.
 `get_activity_feed` and `get_leaderboard` are teacher/admin only.
+My Page: `get_profile_activity(username)` — study days (last 12 weeks),
+current/best streak, total study days.
 
 Events: `save_event(id, fields)` (admins and teachers), `set_event_status`,
 `delete_event`, `get_event`, `event_confirmation_status`, `event_counts`,

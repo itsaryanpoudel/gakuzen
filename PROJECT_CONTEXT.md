@@ -87,7 +87,7 @@ scripts/build-question-seed.mjs  CSV → supabase/migrations/0002_question_bank.
 docs/                     DECISIONS, OVERVIEW, DATABASE_STRUCTURE, ADMIN_GUIDE,
                           DEPLOYMENT_GUIDE, CHANGELOG
 supabase/
-  migrations/             0001–0007 (run in order in Supabase SQL Editor)
+  migrations/             0001–0008 (run in order in Supabase SQL Editor)
   tests/                  run_tests.sh, schema_test.sql, supabase_mock.sql
 src/
   middleware.ts           session refresh + protected-route redirect
@@ -168,6 +168,7 @@ Full plain-English description: `docs/DATABASE_STRUCTURE.md`.
 | `0004_japanese_language.sql` | allow `preferred_language = 'ja'` |
 | `0005_teachers.sql` | `teacher` role, `classes` (6-char join code), `class_members`, teacher RLS + functions, admin class functions |
 | `0007_countdown_country_referrals.sql` | `jlpt_exams` (+ Dec 2026 official date), `countries`, `profiles.country_code`, `profiles.referral_code` (backfilled), `referrals`, new `handle_new_user` (country + referrer at sign-up), referral/admin functions, activity feed + leaderboard teacher/admin only. **Must be run before merging the countdown/referrals PR.** |
+| `0008_profile_activity.sql` | `get_profile_activity(username)`: study days, current/best streak for My Page. **Must be run before merging the My Page PR.** |
 | `0006_events.sql` | Events & Announcements: `events`, `event_targets`, `event_confirmations`, functions for admin/teacher/student, RLS, Storage bucket `event-images` (admin-only upload). **Must be run before merging the Events PR.** |
 
 **Rule:** never edit a migration that has been run on the live project.
@@ -306,6 +307,11 @@ project with no automatic grants), applies every migration, and runs
   the dashboard and public profile; Settings → Country.
 - Live Activity & Leaderboard: teachers/admins only (students: Invite tab).
 - Referrals page for every account; Admin → Referrals with warnings.
+
+**My Page** (`/u/<username>`, migration 0008): hero card (flag, level ring,
+"studying for N days"), 🔥 streak / best / study days, keep-your-streak
+button on your own page, 12-week study calendar
+(`components/profile/level-ring.tsx`, `study-calendar.tsx`).
 
 **Admin panel** (`/admin`, English only, owner use)
 - Reports (daily active users, registrations, quizzes; 7/30/90 days),

@@ -874,4 +874,59 @@ do $$ begin
 end $$;
 reset role;
 
+-- =====================================================================
+-- 0008: study streak and calendar on My Page
+-- =====================================================================
+reset role;
+insert into auth.users (id, email, raw_user_meta_data, email_confirmed_at) values
+  ('00000000-0000-0000-0000-0000000000a1', 'streak@test.dev', '{"first_name":"Streak","last_name":"Er"}', now()),
+  ('00000000-0000-0000-0000-0000000000a2', 'lapsed@test.dev', '{"first_name":"Lap","last_name":"Sed"}', now());
+-- streak_er: today (2 quizzes), yesterday, 2 days ago = current 3;
+-- 10..14 days ago = best 5; one 100 days ago (outside the 12-week calendar)
+insert into public.quiz_sessions (user_id, mode, scope, category, question_count, seconds_per_question, status, completed_at)
+select '00000000-0000-0000-0000-0000000000a1', m, 'N5', 'kanji', 5, 10, 'completed',
+       ((public.tokyo_today() - k) + time '12:00') at time zone 'Asia/Tokyo'
+from (values (0, 'standard'), (0, 'notebook'), (1, 'standard'), (2, 'standard'),
+             (10, 'standard'), (11, 'standard'), (12, 'standard'), (13, 'standard'), (14, 'standard'),
+             (100, 'standard')) v(k, m);
+-- an unfinished quiz today doesn't count for lap_sed; last finished one 2 days ago
+insert into public.quiz_sessions (user_id, scope, category, question_count, seconds_per_question, status, completed_at)
+values ('00000000-0000-0000-0000-0000000000a2', 'N5', 'kanji', 5, 10, 'completed', ((public.tokyo_today() - 2) + time '08:00') at time zone 'Asia/Tokyo'),
+       ('00000000-0000-0000-0000-0000000000a2', 'N5', 'kanji', 5, 10, 'in_progress', null);
+
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000d');
+do $$
+declare a jsonb := public.get_profile_activity('streak_er');
+begin
+  assert (a ->> 'current_streak')::int = 3, a::text;
+  assert (a ->> 'best_streak')::int = 5, a::text;
+  assert (a ->> 'study_days')::int = 9, a::text;
+  assert (a ->> 'studied_today')::boolean, a::text;
+  assert jsonb_array_length(a -> 'days') = 8, a::text;                  -- 100 days ago is outside the calendar
+  assert (a -> 'days' -> -1 ->> 'n')::int = 2, a::text;                 -- today: 2 quizzes
+  assert a::text not like '%credit%' and a::text not like '%@%';
+  a := public.get_profile_activity('lap_sed');
+  assert (a ->> 'current_streak')::int = 0 and (a ->> 'best_streak')::int = 1 and not (a ->> 'studied_today')::boolean, a::text;
+  assert public.get_profile_activity('nobody_at_all') is null;
+  raise notice 'OK study streak and calendar';
+end $$;
+reset role;
+-- a streak whose last day was yesterday is still alive; suspended accounts are hidden
+delete from public.quiz_sessions where user_id = '00000000-0000-0000-0000-0000000000a1' and completed_at > now() - interval '30 hours'
+  and (completed_at at time zone 'Asia/Tokyo')::date = public.tokyo_today();
+update public.profiles set status = 'suspended' where id = '00000000-0000-0000-0000-0000000000a2';
+set role authenticated;
+do $$
+declare a jsonb := public.get_profile_activity('streak_er');
+begin
+  assert (a ->> 'current_streak')::int = 2 and not (a ->> 'studied_today')::boolean, a::text;
+  assert public.get_profile_activity('lap_sed') is null;
+  raise notice 'OK streak alive until the end of today; suspended profiles hidden';
+end $$;
+select pg_temp.as_user(null);
+set role anon;
+select pg_temp.expect_error($$select public.get_profile_activity('streak_er')$$, 'permission denied');
+reset role;
+
 \echo 'ALL TESTS PASSED'

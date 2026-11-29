@@ -29,12 +29,15 @@ const config: Config = {
         },
         rise: { '0%': { transform: 'translateY(10px)', opacity: '0' }, '100%': { transform: 'translateY(0)', opacity: '1' } },
         'fade-in': { '0%': { opacity: '0' }, '100%': { opacity: '1' } },
+        // level ring on My Page fills from empty (uses the --ring-c CSS variable)
+        'ring-fill': { '0%': { strokeDashoffset: 'var(--ring-c)' } },
       },
       animation: {
         pop: 'pop 320ms ease-out',
         shake: 'shake 360ms ease-in-out',
         rise: 'rise 260ms ease-out both',
         'fade-in': 'fade-in 200ms ease-out both',
+        'ring-fill': 'ring-fill 900ms ease-out both',
       },
       fontFamily: {
         body: ['var(--font-body)', 'sans-serif'],
