@@ -44,7 +44,7 @@ export function JlptPicker({
 
   return (
     <>
-    <JlptCountdown exams={exams} lang={lang} level={scope} className="mt-3" />
+    <JlptCountdown exams={exams} lang={lang} level={scope} sticky className="mt-1" />
     <form action={startQuizAction} className="mt-4 space-y-5">
       <fieldset>
         <legend className="text-sm font-semibold text-ink/70">1. {t('jlpt.chooseLevel')}</legend>
