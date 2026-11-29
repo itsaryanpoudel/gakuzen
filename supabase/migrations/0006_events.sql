@@ -390,7 +390,7 @@ begin
   )
   select m.id, m.title, m.category, m.image_path, m.reward_credits, m.starts_at, m.ends_at, m.publish_at,
          m.requires_confirmation, m.confirm_by, m.status, m.created_by_role,
-         (select username from public.profiles where id = m.created_by), m.conf, m.cur
+         (select pr.username from public.profiles pr where pr.id = m.created_by), m.conf, m.cur
   from mine m
   where coalesce(p_view, 'current') = 'all'
      or (p_view = 'current' and m.cur)
@@ -505,7 +505,7 @@ begin
   return query
   select e.id, e.title, e.category, e.status, e.audience, e.publish_at, e.starts_at, e.ends_at,
          e.requires_confirmation, e.reward_credits, e.created_by_role,
-         (select username from public.profiles where id = e.created_by),
+         (select pr.username from public.profiles pr where pr.id = e.created_by),
          case e.audience
            when 'everyone' then null
            when 'classes' then (select string_agg(k.name, ', ' order by k.name) from public.event_targets t
