@@ -52,7 +52,7 @@ export default async function AdminQuestionsPage() {
         {inactive > 0 && <p className="mt-2 text-xs text-ink/50">{inactive} inactive (removed) question(s) kept for history.</p>}
       </div>
 
-      <div className="mt-8 rounded-sm border border-sand/60 p-5">
+      <div className="mt-8 rounded-2xl bg-white shadow-sm ring-1 ring-sand p-5">
         <QuestionImport savedUrl={platform?.question_source_url ?? ''} />
       </div>
     </div>

@@ -22,13 +22,15 @@ export default async function JlptPage({ searchParams }: { searchParams: { error
       .maybeSingle(),
   ])
   const byScope = new Map((settings ?? []).map((s) => [s.scope as QuizScope, s]))
+  // A colour per level so the choice feels friendly and easy to scan.
+  const TINT: Record<string, string> = { N5: 'bg-mint', N4: 'bg-sky', N3: 'bg-sun', N2: 'bg-coral', N1: 'bg-grape', ALL: 'bg-indigo' }
 
   return (
     <section className="mx-auto max-w-2xl px-5 py-12">
       <h1 className="font-heading text-3xl text-ink">{t('jlpt.title')}</h1>
 
       {searchParams.error && (
-        <p className="mt-6 rounded-sm border border-incorrect/40 bg-incorrect/5 px-4 py-3 text-sm text-incorrect">
+        <p className="mt-6 rounded-lg border border-incorrect/40 bg-incorrect/5 px-4 py-3 text-sm text-incorrect">
           {searchParams.error}
         </p>
       )}
@@ -36,7 +38,7 @@ export default async function JlptPage({ searchParams }: { searchParams: { error
       {inProgress && (
         <Link
           href={`/quiz/${inProgress.id}`}
-          className="mt-6 block rounded-sm border border-indigo/40 bg-indigo/5 px-4 py-3 text-sm text-indigo hover:bg-indigo/10"
+          className="mt-6 block rounded-lg border border-indigo/40 bg-indigo/5 px-4 py-3 text-sm text-indigo hover:bg-indigo/10"
         >
           {t('history.inProgress')} →
         </Link>
@@ -57,7 +59,8 @@ export default async function JlptPage({ searchParams }: { searchParams: { error
                     defaultChecked={i === 0}
                     className="peer sr-only"
                   />
-                  <span className="block rounded-sm border border-sand px-4 py-4 text-center peer-checked:border-indigo peer-checked:bg-indigo/10 peer-focus-visible:ring-2 peer-focus-visible:ring-indigo">
+                  <span className="block rounded-2xl bg-white px-4 py-4 text-center shadow-sm ring-1 ring-sand transition active:scale-[0.97] peer-checked:bg-indigo/5 peer-checked:ring-2 peer-checked:ring-indigo peer-focus-visible:ring-2 peer-focus-visible:ring-indigo">
+                    <span className={`mx-auto mb-2 block h-1.5 w-8 rounded-full ${TINT[scope]}`} aria-hidden />
                     <span className="block font-heading text-xl text-ink">
                       {scope === 'ALL' ? t('jlpt.allLevels') : scope}
                     </span>
@@ -85,7 +88,7 @@ export default async function JlptPage({ searchParams }: { searchParams: { error
                   defaultChecked={i === 0}
                   className="peer sr-only"
                 />
-                <span className="block rounded-sm border border-sand px-4 py-3 text-center text-ink peer-checked:border-indigo peer-checked:bg-indigo/10 peer-focus-visible:ring-2 peer-focus-visible:ring-indigo">
+                <span className="block rounded-2xl bg-white px-4 py-3 text-center font-medium text-ink shadow-sm ring-1 ring-sand transition active:scale-[0.97] peer-checked:bg-indigo/5 peer-checked:ring-2 peer-checked:ring-indigo peer-focus-visible:ring-2 peer-focus-visible:ring-indigo">
                   {t(category === 'kanji' ? 'jlpt.kanji' : category === 'vocabulary' ? 'jlpt.vocabulary' : 'jlpt.mixed')}
                 </span>
               </label>
@@ -95,7 +98,7 @@ export default async function JlptPage({ searchParams }: { searchParams: { error
 
         <SubmitButton
           type="submit"
-          className="w-full rounded-sm bg-indigo px-6 py-4 text-base font-medium text-paper hover:bg-indigo/90 sm:w-auto"
+          className="w-full rounded-2xl bg-indigo px-6 py-4 text-lg font-bold text-white shadow-md transition hover:bg-indigo/90 active:scale-[0.97] sm:w-auto"
         >
           {t('jlpt.start')}
         </SubmitButton>

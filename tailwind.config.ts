@@ -4,14 +4,37 @@ const config: Config = {
   content: ['./src/**/*.{js,ts,jsx,tsx,mdx}'],
   theme: {
     extend: {
+      // Palette refreshed Nov 2026 ("A + B mix"): brighter but professional.
       colors: {
-        ink: '#17232F',
-        indigo: '#2D4F6B',
-        paper: '#EFF2EF',
-        vermillion: '#B43C24',
-        sand: '#D8CBAE',
-        correct: '#3F7D52',
-        incorrect: '#B43C24',
+        ink: '#18212F',
+        indigo: '#2F5BD3',
+        paper: '#F3F6FB',
+        vermillion: '#EF6C33',
+        sand: '#DCE3EF',
+        correct: '#1F9D55',
+        incorrect: '#E5484D',
+        // playful accents (mainly used on student screens)
+        sun: '#F5A524',
+        mint: '#16A673',
+        sky: '#3B9EFF',
+        coral: '#F76B5B',
+        grape: '#7048E8',
+      },
+      keyframes: {
+        pop: { '0%': { transform: 'scale(1)' }, '40%': { transform: 'scale(1.06)' }, '100%': { transform: 'scale(1)' } },
+        shake: {
+          '0%, 100%': { transform: 'translateX(0)' },
+          '20%, 60%': { transform: 'translateX(-6px)' },
+          '40%, 80%': { transform: 'translateX(6px)' },
+        },
+        rise: { '0%': { transform: 'translateY(10px)', opacity: '0' }, '100%': { transform: 'translateY(0)', opacity: '1' } },
+        'fade-in': { '0%': { opacity: '0' }, '100%': { opacity: '1' } },
+      },
+      animation: {
+        pop: 'pop 320ms ease-out',
+        shake: 'shake 360ms ease-in-out',
+        rise: 'rise 260ms ease-out both',
+        'fade-in': 'fade-in 200ms ease-out both',
       },
       fontFamily: {
         body: ['var(--font-body)', 'sans-serif'],

@@ -23,7 +23,7 @@ function LanguageToggle({ lang }: { lang: Lang }) {
           name="lang"
           value={l}
           aria-pressed={lang === l}
-          className={`rounded-sm px-2 py-1 ${lang === l ? 'bg-ink/10 font-medium text-ink' : 'text-ink/50 hover:text-ink'}`}
+          className={`rounded-lg px-2 py-1 ${lang === l ? 'bg-ink/10 font-medium text-ink' : 'text-ink/50 hover:text-ink'}`}
         >
           <span lang={l}>{LANG_LABELS[l]}</span>
         </SubmitButton>
@@ -51,7 +51,7 @@ export function HeaderNav({
     `whitespace-nowrap text-sm ${pathname === href || pathname.startsWith(href + '/') ? 'text-ink font-medium' : 'text-ink/60 hover:text-ink'}`
 
   return (
-    <header className="sticky top-0 z-30 border-b border-sand/60 bg-paper/95 backdrop-blur">
+    <header className="sticky top-0 z-30 border-b border-sand/60 bg-white/90 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4">
         <Link href={loggedIn ? '/dashboard' : '/'} className="shrink-0">
           <Logo />
@@ -77,7 +77,7 @@ export function HeaderNav({
               </Link>
               <Link
                 href="/register"
-                className="rounded-sm bg-indigo px-4 py-2 text-sm font-medium text-paper hover:bg-indigo/90"
+                className="rounded-xl bg-indigo shadow-sm transition active:scale-[0.97] px-4 py-2 text-sm font-medium text-paper hover:bg-indigo/90"
               >
                 {labels.register}
               </Link>
@@ -123,7 +123,7 @@ export function HeaderNav({
               </Link>
               <Link
                 href="/register"
-                className="mt-2 block rounded-sm bg-indigo px-4 py-3 text-center text-sm font-medium text-paper"
+                className="mt-2 block rounded-xl bg-indigo shadow-sm transition active:scale-[0.97] px-4 py-3 text-center text-sm font-medium text-paper"
               >
                 {labels.register}
               </Link>

@@ -2,6 +2,22 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-11-29 — Mobile design refresh ("A + B mix")
+
+- New brighter palette (`tailwind.config.ts`) and white rounded cards,
+  rounded buttons with a press effect, site-wide.
+- Phones/tablets: bottom tab bar (Home · Quiz · Notebook · Ranking · Me)
+  (`components/mobile-tab-bar.tsx`, `site-tab-bar.tsx`).
+- Dashboard: gradient welcome card with level badge and progress, emoji
+  stat tiles, big "Start a quiz" button, colourful section tiles.
+- Quiz: coloured answer letters, correct answer pops green, wrong answer
+  shakes red, "🎉 Correct!", "🔥 N in a row!" streak (display only),
+  timer bar green → yellow → red. JLPT picker restyled.
+- Celebrations (`components/celebrations.tsx`): daily-bonus pop-up (once
+  per day), "Level up!" pop-up with confetti (compares with the last level
+  seen on the device), confetti + "Perfect score!" card on 10/10.
+- Animations use `motion-safe:` so they switch off with "reduce motion".
+
 ## 2026-11-29 — Faster pages and instant loading feedback
 
 - A thin progress bar appears the moment any link is clicked, and a

@@ -36,8 +36,8 @@ export function GrowthEditor({ initial, confirmed }: { initial: GrowthLevelInput
 
   return (
     <div>
-      {message.error && <p className="mb-4 rounded-sm border border-incorrect/40 bg-incorrect/5 px-4 py-3 text-sm text-incorrect">{message.error}</p>}
-      {message.ok && <p className="mb-4 rounded-sm border border-correct/40 bg-correct/5 px-4 py-3 text-sm text-correct">{message.ok}</p>}
+      {message.error && <p className="mb-4 rounded-lg border border-incorrect/40 bg-incorrect/5 px-4 py-3 text-sm text-incorrect">{message.error}</p>}
+      {message.ok && <p className="mb-4 rounded-lg border border-correct/40 bg-correct/5 px-4 py-3 text-sm text-correct">{message.ok}</p>}
       <div className="overflow-x-auto">
         <table className="w-full min-w-[520px] text-sm">
           <thead>
@@ -107,10 +107,10 @@ export function GrowthEditor({ initial, confirmed }: { initial: GrowthLevelInput
         </label>
       )}
       <div className="mt-6 flex flex-wrap gap-3">
-        <button type="button" onClick={runPreview} disabled={busy} className="rounded-sm border border-indigo px-5 py-2.5 text-sm text-indigo disabled:opacity-50">
+        <button type="button" onClick={runPreview} disabled={busy} className="rounded-lg border border-indigo px-5 py-2.5 text-sm text-indigo disabled:opacity-50">
           Preview
         </button>
-        <button type="button" onClick={save} disabled={busy || !preview} className="rounded-sm bg-indigo px-5 py-2.5 text-sm font-medium text-paper disabled:opacity-50" title={!preview ? 'Preview first' : undefined}>
+        <button type="button" onClick={save} disabled={busy || !preview} className="rounded-xl bg-indigo shadow-sm transition active:scale-[0.97] px-5 py-2.5 text-sm font-medium text-paper disabled:opacity-50" title={!preview ? 'Preview first' : undefined}>
           Save levels
         </button>
       </div>

@@ -50,7 +50,7 @@ export function PasswordForm({
       </label>
       {error && <p className="text-sm text-incorrect">{error}</p>}
       {status === 'done' && <p className="text-sm text-correct">{t('settings.passwordUpdated')}</p>}
-      <button type="submit" disabled={status === 'saving'} className="rounded-sm bg-indigo px-5 py-2.5 text-sm font-medium text-paper hover:bg-indigo/90 disabled:opacity-60">
+      <button type="submit" disabled={status === 'saving'} className="rounded-xl bg-indigo shadow-sm transition active:scale-[0.97] px-5 py-2.5 text-sm font-medium text-paper hover:bg-indigo/90 disabled:opacity-60">
         {t(submitKey)}
       </button>
     </form>

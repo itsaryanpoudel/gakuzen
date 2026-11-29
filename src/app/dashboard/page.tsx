@@ -3,7 +3,7 @@ import { requireStudent } from '@/lib/auth'
 import { getLang, getT } from '@/lib/i18n-server'
 import { categoryLabel, growthLabel, scopeLabel, signed, timeAgo } from '@/lib/labels'
 import { friendlyError } from '@/lib/errors'
-import { GrowthBar } from '@/components/growth-bar'
+import { Celebrations } from '@/components/celebrations'
 import type { Growth } from '@/lib/types'
 
 export const dynamic = 'force-dynamic'
@@ -28,7 +28,7 @@ interface Summary {
 }
 
 export default async function DashboardPage() {
-  const { supabase, profile } = await requireStudent()
+  const { supabase, user, profile } = await requireStudent()
   const t = getT()
   const lang = getLang()
 
@@ -46,76 +46,113 @@ export default async function DashboardPage() {
   const s = data as Summary
   const lifetime = s.growth.lifetime_credits ?? 0
 
+  const levelText = growthLabel(s.growth.level, s.growth.name, t('rules.level'))
+  const from = s.growth.current_min ?? 0
+  const to = s.growth.next_min ?? null
+  const percent = to === null ? 100 : Math.max(2, Math.min(100, ((lifetime - from) / Math.max(1, to - from)) * 100))
+  const tokyoDay = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Tokyo' })
+
   const sections = [
-    { key: 'jlpt' as const, href: '/jlpt', available: true },
-    { key: 'driving' as const, href: null, available: false },
-    { key: 'daily_life' as const, href: null, available: false },
+    { key: 'jlpt' as const, emoji: '📘', href: '/jlpt', tint: 'bg-sky/15', available: true },
+    { key: 'driving' as const, emoji: '🚗', href: null, tint: 'bg-mint/15', available: false },
+    { key: 'daily_life' as const, emoji: '🏯', href: null, tint: 'bg-coral/15', available: false },
   ]
 
   return (
-    <section className="mx-auto max-w-4xl px-5 py-10">
-      <h1 className="font-heading text-3xl text-ink">{t('dash.welcome', { name: s.username })}</h1>
-      {s.daily_bonus_today > 0 && (
-        <p className="mt-3 inline-block rounded-sm bg-correct/10 px-3 py-1 text-sm text-correct">
-          {t('dash.dailyBonus', { n: s.daily_bonus_today })}
-        </p>
-      )}
+    <section className="mx-auto max-w-4xl px-4 py-5 sm:px-5 sm:py-10">
+      <Celebrations lang={lang} userId={user.id} day={tokyoDay} bonus={s.daily_bonus_today} level={s.growth.level} levelLabel={levelText} />
 
-      <div className="mt-8 grid gap-4 sm:grid-cols-3">
-        <div className="rounded-sm border border-sand/60 p-5 sm:col-span-2">
-          <p className="text-sm text-ink/60">{t('dash.growthLevel')}</p>
-          <p className="mt-1 font-heading text-xl text-ink">
-            {growthLabel(s.growth.level, s.growth.name, t('rules.level'))}
-          </p>
-          <div className="mt-3">
-            <GrowthBar growth={s.growth} lifetime={lifetime} />
-          </div>
-          <p className="mt-2 text-xs text-ink/50">
-            {s.growth.next_min != null
-              ? t('dash.toNext', { n: s.growth.next_min - lifetime, level: s.growth.next_level ? growthLabel(s.growth.next_level, s.growth.next_name ?? '', t('rules.level')) : '' })
-              : t('dash.maxLevel')}
-          </p>
-          <p className="mt-1 text-xs text-ink/50">
-            {t('dash.lifetime')}: {lifetime}
-          </p>
+      {/* Welcome card */}
+      <div className="motion-safe:animate-rise rounded-3xl bg-gradient-to-br from-grape via-[#9B5CFF] to-coral p-5 text-white shadow-lg sm:p-7">
+        <p className="text-sm text-white/85">👋 {t('dash.hello')}</p>
+        <h1 className="mt-1 break-all font-heading text-3xl sm:text-4xl">{s.username}</h1>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+          <span className="rounded-full bg-white/20 px-3 py-1 text-sm font-semibold">⭐ {levelText}</span>
+          {s.daily_bonus_today > 0 && (
+            <span className="motion-safe:animate-pop rounded-full bg-sun px-3 py-1 text-sm font-bold text-ink">
+              🎁 +{s.daily_bonus_today}
+            </span>
+          )}
         </div>
-        <div className="grid gap-4">
-          <div className="rounded-sm border border-sand/60 p-5">
-            <p className="text-sm text-ink/60">{t('dash.completed')}</p>
-            <p className="mt-1 font-heading text-2xl text-ink">{s.completed_quizzes}</p>
-          </div>
-          <div className="rounded-sm border border-sand/60 p-5">
-            <p className="text-sm text-ink/60">{t('dash.balance')}</p>
-            <p className="mt-1 font-heading text-2xl text-ink">{s.spendable_credits}</p>
-          </div>
+        <div
+          className="mt-4 h-3 w-full rounded-full bg-white/25"
+          role="progressbar"
+          aria-valuenow={Math.round(percent)}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label={t('dash.growthLevel')}
+        >
+          <div className="h-3 rounded-full bg-sun transition-all" style={{ width: `${percent}%` }} />
         </div>
+        <p className="mt-2 text-xs text-white/90">
+          {s.growth.next_min != null
+            ? t('dash.toNext', { n: s.growth.next_min - lifetime, level: s.growth.next_level ? growthLabel(s.growth.next_level, s.growth.next_name ?? '', t('rules.level')) : '' })
+            : t('dash.maxLevel')}
+        </p>
       </div>
 
-      <h2 className="mt-10 font-heading text-lg text-ink">{t('dash.sections')}</h2>
-      <ul className="mt-4 grid gap-4 sm:grid-cols-3">
-        {sections.map((sec) => (
-          <li key={sec.key}>
-            {sec.available && sec.href ? (
-              <Link
-                href={sec.href}
-                className="block h-full rounded-sm border border-sand/60 p-5 hover:border-indigo hover:bg-indigo/5"
-              >
-                <p className="font-heading text-ink">{t(`section.${sec.key}`)}</p>
-                <p className="mt-1 text-sm text-ink/60">{t(`section.${sec.key}.desc`)}</p>
-                <p className="mt-3 text-sm font-medium text-indigo">{t('dash.start')} →</p>
-              </Link>
-            ) : (
-              <div className="h-full rounded-sm border border-dashed border-sand/60 p-5 opacity-70">
-                <p className="font-heading text-ink">{t(`section.${sec.key}`)}</p>
-                <p className="mt-1 text-sm text-ink/60">{t(`section.${sec.key}.desc`)}</p>
-                <p className="mt-3 text-xs font-medium text-ink/50">{t('dash.comingSoon')}</p>
-              </div>
-            )}
-          </li>
+      {/* Stat tiles */}
+      <div className="mt-4 grid grid-cols-3 gap-3 text-center">
+        {[
+          { emoji: '📝', value: s.completed_quizzes, label: t('dash.tileQuizzes'), tint: 'bg-sun/20' },
+          { emoji: '🪙', value: s.spendable_credits, label: t('dash.tileCredits'), tint: 'bg-mint/15' },
+          { emoji: '🔥', value: lifetime, label: t('dash.tileLifetime'), tint: 'bg-sky/15' },
+        ].map((tile, i) => (
+          <div key={tile.label} className={`motion-safe:animate-rise rounded-2xl ${tile.tint} p-3`} style={{ animationDelay: `${80 + i * 60}ms` }}>
+            <p className="text-2xl" aria-hidden>
+              {tile.emoji}
+            </p>
+            <p className="font-heading text-2xl text-ink">{tile.value}</p>
+            <p className="text-[11px] text-ink/70">{tile.label}</p>
+          </div>
         ))}
+      </div>
+
+      {/* Start quiz */}
+      <Link
+        href="/jlpt"
+        className="mt-4 flex items-center justify-between rounded-2xl bg-indigo px-5 py-4 text-white shadow-md transition active:scale-[0.97] hover:bg-indigo/90"
+      >
+        <span>
+          <span className="block text-lg font-bold">{t('dash.startQuiz')} 🚀</span>
+          <span className="block text-xs text-white/80">{t('dash.startQuizSub')}</span>
+        </span>
+        <span className="text-2xl" aria-hidden>
+          →
+        </span>
+      </Link>
+
+      {/* Learning sections */}
+      <h2 className="mt-8 font-heading text-lg text-ink">{t('dash.sections')}</h2>
+      <ul className="mt-3 grid grid-cols-3 gap-3">
+        {sections.map((sec) => {
+          const inner = (
+            <>
+              <p className="text-3xl" aria-hidden>
+                {sec.emoji}
+              </p>
+              <p className="mt-1 text-sm font-semibold leading-tight text-ink">{t(`section.${sec.key}`)}</p>
+              <p className="mt-1 hidden text-xs text-ink/60 sm:block">{t(`section.${sec.key}.desc`)}</p>
+              <p className={`mt-2 text-[11px] font-semibold ${sec.available ? 'text-indigo' : 'text-ink/40'}`}>
+                {sec.available ? `${t('dash.play')} →` : t('dash.comingSoon')}
+              </p>
+            </>
+          )
+          return (
+            <li key={sec.key}>
+              {sec.available && sec.href ? (
+                <Link href={sec.href} className={`block h-full rounded-2xl ${sec.tint} p-3 text-center transition active:scale-[0.97] sm:p-5`}>
+                  {inner}
+                </Link>
+              ) : (
+                <div className={`h-full rounded-2xl ${sec.tint} p-3 text-center opacity-60 sm:p-5`}>{inner}</div>
+              )}
+            </li>
+          )
+        })}
       </ul>
 
-      <div className="mt-10 flex items-baseline justify-between">
+      <div className="mt-8 flex items-baseline justify-between">
         <h2 className="font-heading text-lg text-ink">{t('dash.recent')}</h2>
         <Link href="/history" className="text-sm text-indigo hover:underline">
           {t('dash.viewAll')}
@@ -124,10 +161,10 @@ export default async function DashboardPage() {
       {s.recent.length === 0 ? (
         <p className="mt-4 text-sm text-ink/60">{t('dash.noRecent')}</p>
       ) : (
-        <ul className="mt-4 divide-y divide-sand/60 border-y border-sand/60">
+        <ul className="mt-3 divide-y divide-sand/60 overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-sand">
           {s.recent.map((r) => (
             <li key={r.id}>
-              <Link href={`/history/${r.id}`} className="flex items-center justify-between py-3 hover:bg-sand/10">
+              <Link href={`/history/${r.id}`} className="flex items-center justify-between px-4 py-3 transition hover:bg-paper active:bg-paper">
                 <span className="text-sm text-ink">
                   {scopeLabel(r.scope, t)} <span className="text-ink/50">· {categoryLabel(r.category, t)}</span>
                 </span>
@@ -156,7 +193,7 @@ export default async function DashboardPage() {
           <Link
             key={l.href}
             href={l.href}
-            className="rounded-sm border border-sand/60 px-4 py-3 text-center text-ink/80 hover:border-indigo hover:text-ink"
+            className="rounded-2xl bg-white shadow-sm ring-1 ring-sand px-4 py-3 text-center text-ink/80 hover:ring-indigo hover:text-ink"
           >
             {l.label}
           </Link>

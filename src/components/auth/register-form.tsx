@@ -95,7 +95,7 @@ export function RegisterForm({ lang }: { lang: Lang }) {
         <button
           type="submit"
           disabled={status === 'submitting'}
-          className="w-full rounded-sm bg-indigo px-4 py-3 text-sm font-medium text-paper hover:bg-indigo/90 disabled:opacity-60"
+          className="w-full rounded-xl bg-indigo shadow-sm transition active:scale-[0.97] px-4 py-3 text-sm font-medium text-paper hover:bg-indigo/90 disabled:opacity-60"
         >
           {status === 'submitting' ? t('register.submitting') : t('nav.register')}
         </button>

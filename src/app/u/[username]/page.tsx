@@ -45,7 +45,7 @@ export default async function ProfilePage({ params }: { params: { username: stri
   const earned = ACHIEVEMENTS.filter((a) => a.earned(p))
 
   const stat = (label: string, value: string | number) => (
-    <div className="rounded-sm border border-sand/60 p-4">
+    <div className="rounded-2xl bg-white shadow-sm ring-1 ring-sand p-4">
       <p className="text-xs text-ink/50">{label}</p>
       <p className="mt-1 font-heading text-2xl text-ink">{value}</p>
     </div>
@@ -56,7 +56,7 @@ export default async function ProfilePage({ params }: { params: { username: stri
       <h1 className="font-heading text-3xl text-ink">{p.username}</h1>
       <p className="mt-1 text-sm text-ink/50">{t('profile.joined', { date: formatDate(p.joined_at, lang) })}</p>
 
-      <div className="mt-6 rounded-sm border border-sand/60 p-5">
+      <div className="mt-6 rounded-2xl bg-white shadow-sm ring-1 ring-sand p-5">
         <p className="text-sm text-ink/60">{t('profile.level')}</p>
         <p className="mt-1 font-heading text-xl text-ink">
           {growthLabel(p.growth.level, p.growth.name, t('rules.level'))}
@@ -85,9 +85,9 @@ export default async function ProfilePage({ params }: { params: { username: stri
                   <span className="w-14 shrink-0 tabular-nums text-ink">
                     {d.score}/{d.out_of}
                   </span>
-                  <span className="h-3 flex-1 rounded-sm bg-sand/30">
+                  <span className="h-3 flex-1 rounded-lg bg-sand/30">
                     <span
-                      className="block h-3 rounded-sm bg-indigo/70"
+                      className="block h-3 rounded-xl bg-indigo shadow-sm transition active:scale-[0.97]/70"
                       style={{ width: `${(d.count / maxCount) * 100}%` }}
                     />
                   </span>
@@ -112,13 +112,13 @@ export default async function ProfilePage({ params }: { params: { username: stri
 
       <h2 className="mt-10 font-heading text-lg text-ink">{t('profile.sections')}</h2>
       <div className="mt-4 grid gap-4 sm:grid-cols-3">
-        <div className="rounded-sm border border-sand/60 p-4 sm:col-span-3">
+        <div className="rounded-2xl bg-white shadow-sm ring-1 ring-sand p-4 sm:col-span-3">
           <p className="font-heading text-ink">{t('section.jlpt')}</p>
           <ul className="mt-3 grid grid-cols-3 gap-3 text-sm sm:grid-cols-6">
             {[...JLPT_LEVELS, 'ALL'].map((lv) => {
               const s = p.sections.jlpt[lv]
               return (
-                <li key={lv} className="rounded-sm bg-sand/20 px-3 py-2">
+                <li key={lv} className="rounded-lg bg-sand/20 px-3 py-2">
                   <p className="text-xs text-ink/50">{lv === 'ALL' ? t('jlpt.allLevels') : lv}</p>
                   <p className="text-ink">
                     {s ? `${s.quizzes} · ${s.average_percent}%` : '—'}
@@ -128,11 +128,11 @@ export default async function ProfilePage({ params }: { params: { username: stri
             })}
           </ul>
         </div>
-        <div className="rounded-sm border border-dashed border-sand/60 p-4 opacity-70">
+        <div className="rounded-2xl border-2 border-dashed border-sand bg-white/60 p-4 opacity-70">
           <p className="font-heading text-ink">{t('section.driving')}</p>
           <p className="mt-1 text-xs text-ink/50">{t('dash.comingSoon')}</p>
         </div>
-        <div className="rounded-sm border border-dashed border-sand/60 p-4 opacity-70">
+        <div className="rounded-2xl border-2 border-dashed border-sand bg-white/60 p-4 opacity-70">
           <p className="font-heading text-ink">{t('section.daily_life')}</p>
           <p className="mt-1 text-xs text-ink/50">{t('dash.comingSoon')}</p>
         </div>
@@ -144,7 +144,7 @@ export default async function ProfilePage({ params }: { params: { username: stri
       ) : (
         <ul className="mt-4 flex flex-wrap gap-3">
           {earned.map((a) => (
-            <li key={a.id} className="rounded-sm border border-indigo/30 bg-indigo/5 px-4 py-2">
+            <li key={a.id} className="rounded-lg border border-indigo/30 bg-indigo/5 px-4 py-2">
               <p className="text-sm font-medium text-indigo">{t(`ach.${a.id}.title`)}</p>
               <p className="text-xs text-ink/50">{t(`ach.${a.id}.desc`)}</p>
             </li>

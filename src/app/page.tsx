@@ -24,7 +24,7 @@ export default function HomePage() {
           <div className="mt-10 flex flex-wrap items-center gap-6">
             <Link
               href="/register"
-              className="rounded-sm bg-indigo px-6 py-3 text-base font-medium text-paper hover:bg-indigo/90"
+              className="rounded-xl bg-indigo shadow-sm transition active:scale-[0.97] px-6 py-3 text-base font-medium text-paper hover:bg-indigo/90"
             >
               {t('nav.register')}
             </Link>
@@ -50,8 +50,8 @@ export default function HomePage() {
                   <span
                     className={
                       section.status === 'available'
-                        ? 'shrink-0 rounded-sm bg-indigo/10 px-3 py-1 text-xs font-medium text-indigo'
-                        : 'shrink-0 rounded-sm bg-sand/40 px-3 py-1 text-xs font-medium text-ink/50'
+                        ? 'shrink-0 rounded-xl bg-indigo shadow-sm transition active:scale-[0.97]/10 px-3 py-1 text-xs font-medium text-indigo'
+                        : 'shrink-0 rounded-lg bg-sand/40 px-3 py-1 text-xs font-medium text-ink/50'
                     }
                   >
                     {section.status === 'available' ? t('home.available') : t('dash.comingSoon')}
