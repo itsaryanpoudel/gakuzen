@@ -1,0 +1,115 @@
+# Deployment Guide
+
+How Gakuzen goes live, and the one-time setup steps. Written for a
+non-programmer: follow the steps in order.
+
+## How it fits together
+
+- **GitHub** holds the code. Every change is made on a branch and merged
+  into `main` with a pull request.
+- **Vercel** builds and hosts the website. Every push to `main` deploys to
+  production (https://gakuzen.vercel.app) automatically. Pull requests get
+  their own preview links.
+- **Supabase** holds the database and the user accounts. The database
+  structure lives in `supabase/migrations/` and is installed by pasting
+  those files into the Supabase SQL Editor (Vercel does **not** do this).
+
+## One-time setup (do these once, in order)
+
+### 1. Install the database (Supabase → SQL Editor)
+
+1. Open your project at https://supabase.com/dashboard → **SQL Editor** →
+   **New query**.
+2. Open `supabase/migrations/0001_initial_schema.sql` on GitHub, click
+   **Raw**, copy everything, paste it into the SQL Editor, press **Run**.
+   You should see "Success. No rows returned".
+3. Do the same with `supabase/migrations/0002_question_bank.sql` (the 500
+   starter questions).
+
+Run each file **once**. If 0001 says something "already exists", it was
+already installed — don't run it again.
+
+Accounts that registered before this step get a profile and username
+automatically when 0001 runs.
+
+### 2. Make yourself an administrator
+
+In the SQL Editor, run (replace the username with yours — find it on your
+dashboard after logging in):
+
+```sql
+update public.profiles set role = 'admin' where username = 'aryan_poudel';
+```
+
+Log out and back in. An **Admin** link appears in the header. Admin rights
+can only be given this way (from the SQL Editor), never from the website.
+
+### 3. Supabase login settings (Authentication → URL Configuration)
+
+- **Site URL:** `https://gakuzen.vercel.app`
+- **Redirect URLs:** `https://gakuzen.vercel.app/**`
+  (add `http://localhost:3000/**` if you run the site on your computer)
+
+This makes sign-up confirmation and password-reset emails link back to the
+site. Both go through `/auth/callback`.
+
+### 4. Vercel environment variables (Project → Settings → Environment Variables)
+
+| Name | Value | Where to find it |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | `https://<project-id>.supabase.co` | Supabase → Connect, or Project Settings → Data API |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | the **publishable** key (`sb_publishable_…`) or legacy `anon` key | Supabase → Project Settings → API Keys |
+
+Never put the **secret** / `service_role` key in Vercel or in the code. The
+site doesn't need it.
+
+After changing a variable, redeploy the **newest** deployment (Deployments →
+top row → ⋯ → Redeploy). `NEXT_PUBLIC_` values are built into the site.
+
+### 5. Question source (Google Sheet)
+
+See [ADMIN_GUIDE.md](ADMIN_GUIDE.md#questions). In short: import
+`content/questions.csv` into a Google Sheet, share it as "Anyone with the
+link can view", and paste the link in **Admin → Questions**.
+
+## Releasing a change
+
+1. Changes are made on a branch and opened as a pull request.
+2. Vercel builds a preview — check it.
+3. If the pull request adds a new file in `supabase/migrations/`, run that
+   file in the Supabase SQL Editor **before or right after** merging (the
+   pull request description will say so).
+4. Merge. Vercel deploys `main` to production automatically.
+
+To undo a bad release: Vercel → Deployments → pick the last good one →
+**Instant Rollback** (this does not undo database changes).
+
+## Backups and recovery
+
+GitHub keeps the **code** safe, but not the **data** (accounts, quiz
+history, credits, notebooks, settings). Data lives only in Supabase.
+
+Options (check what your plan includes under Supabase → Database → Backups):
+
+- **Supabase Pro plan:** automatic daily backups (kept for 7 days), with
+  optional point-in-time recovery as an add-on. Restore from the same page.
+- **Any plan:** a manual export with the Supabase CLI:
+  `supabase db dump --data-only -f backup.sql` (plus a schema dump), stored
+  somewhere safe (e.g. a private cloud drive).
+
+**Recommended (needs your decision):** Pro plan daily backups once real
+students use the site, plus a monthly manual export kept for 12 months.
+The schedule and retention period are still open — see
+PROJECT_DECISIONS.md.
+
+**Restoring safely:** restore into a *new* Supabase project first, check it,
+then point Vercel's environment variables at it. Never restore over the live
+database without a fresh backup of its current state.
+
+## Running the tests (for developers)
+
+- Database tests (needs a local PostgreSQL 15+):
+  `PGHOST=… PGPORT=… PGUSER=postgres supabase/tests/run_tests.sh`
+- Type check and build: `npx tsc --noEmit` and `npm run build`.
+- Rebuild the question seed after editing `content/questions.csv`:
+  `node scripts/build-question-seed.mjs`.

@@ -1,0 +1,386 @@
+-- Automated checks for supabase/migrations. Run with supabase/tests/run_tests.sh
+-- Each DO block raises an exception (and stops the run) if a check fails.
+\set ON_ERROR_STOP on
+\set QUIET on
+
+-- ---------- helpers ----------
+create function pg_temp.as_user(p_id uuid) returns void language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims', json_build_object('sub', p_id)::text, false);
+end $$;
+
+create function pg_temp.expect_error(p_sql text, p_contains text) returns void language plpgsql as $$
+begin
+  begin
+    execute p_sql;
+  exception when others then
+    if position(p_contains in sqlerrm) = 0 then
+      raise exception 'expected error containing "%", got "%"', p_contains, sqlerrm;
+    end if;
+    return;
+  end;
+  raise exception 'expected error "%" but statement succeeded: %', p_contains, p_sql;
+end $$;
+grant execute on all functions in schema pg_temp to authenticated, anon;
+
+-- ---------- users & usernames ----------
+insert into auth.users (id, email, raw_user_meta_data, encrypted_password) values
+  ('00000000-0000-0000-0000-00000000000a', 'a@test.dev', '{"first_name":"Aryan","last_name":"Poudel"}', extensions.crypt('secret-a', extensions.gen_salt('bf'))),
+  ('00000000-0000-0000-0000-00000000000b', 'b@test.dev', '{"first_name":"Aryan","last_name":"Poudel"}', null),
+  ('00000000-0000-0000-0000-00000000000c', 'c@test.dev', '{"first_name":"ARYAN ","last_name":"Poudel"}', null),
+  ('00000000-0000-0000-0000-00000000000d', 'd@test.dev', '{"first_name":"José","last_name":"Núñez-Ortiz"}', null),
+  ('00000000-0000-0000-0000-00000000000e', 'e@test.dev', '{"first_name":"太郎","last_name":"山田"}', null),
+  ('00000000-0000-0000-0000-0000000000ad', 'admin@test.dev', '{"first_name":"Ad","last_name":"Min"}', null);
+
+do $$ begin
+  assert (select username from public.profiles where id = '00000000-0000-0000-0000-00000000000a') = 'aryan_poudel';
+  assert (select username from public.profiles where id = '00000000-0000-0000-0000-00000000000b') = 'aryan_poudel1';
+  assert (select username from public.profiles where id = '00000000-0000-0000-0000-00000000000c') = 'aryan_poudel2';
+  assert (select username from public.profiles where id = '00000000-0000-0000-0000-00000000000d') = 'jose_nunezortiz';
+  assert (select username from public.profiles where id = '00000000-0000-0000-0000-00000000000e') = 'student';
+  raise notice 'OK usernames';
+end $$;
+
+-- ---------- test questions ----------
+insert into public.questions (id, level, category, question_type, prompt, correct_answer, wrong_answers, explanation_en) values
+  ('T-N5-1', 'N5', 'kanji', 'reading', '学校', 'がっこう', '{がこう,がっこ,かっこう}', 'school'),
+  ('T-N5-2', 'N5', 'kanji', 'reading', '先生', 'せんせい', '{せんせ,ぜんせい,せいせん}', 'teacher'),
+  ('T-N5-3', 'N5', 'kanji', 'reading', '電車', 'でんしゃ', '{でんしゃあ,てんしゃ,でんじゃ}', null),
+  ('T-N5-4', 'N5', 'kanji', 'reading', '時間', 'じかん', '{じがん,しかん,じかあん}', null),
+  ('T-N5-5', 'N5', 'kanji', 'reading', '天気', 'てんき', '{でんき,てんぎ,てんけ}', null),
+  ('T-N5-6', 'N5', 'vocabulary', 'meaning', '食べる', 'to eat', '{to drink,to see,to sleep}', null),
+  ('T-N3-1', 'N3', 'kanji', 'reading', '経験', 'けいけん', '{けいげん,けけん,きょうけん}', null);
+update public.quiz_settings set question_count = 5 where scope = 'N5';
+
+-- ---------- quiz flow as student A ----------
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+
+-- Students can't read the question bank or write anything directly.
+do $$ begin
+  assert (select count(*) from public.questions) = 0, 'students must not read questions';
+  raise notice 'OK question bank hidden';
+end $$;
+select pg_temp.expect_error($$insert into public.credit_transactions (user_id, spendable_delta, kind) values (auth.uid(), 1000, 'admin_add')$$, 'permission denied');
+select pg_temp.expect_error($$update public.profiles set role = 'admin' where id = auth.uid()$$, 'permission denied');
+select pg_temp.expect_error($$select public.admin_list_students()$$, 'admin_only');
+select pg_temp.expect_error($$select public._record_outcome(null, 1, 'correct', 0)$$, 'permission denied');
+
+select public.start_quiz('N5', 'kanji') as sid \gset
+select set_config('test.sid', :'sid', false);
+
+do $$
+declare
+  v jsonb := public.quiz_current(current_setting('test.sid')::uuid);
+begin
+  assert v -> 'question' is not null;
+  assert not (v -> 'question' ? 'correct_index'), 'correct answer must not be sent';
+  assert (v -> 'question' ->> 'level') = 'N5';
+  assert (v -> 'question' ->> 'category') = 'kanji';
+  assert jsonb_array_length(v -> 'question' -> 'options') = 4;
+  assert (v ->> 'remaining_ms')::int between 14000 and 15000;
+  assert (v -> 'session' ->> 'question_count')::int = 5;
+  -- The unanswered question's row (with its answer) is invisible.
+  assert (select count(*) from public.quiz_answers where session_id = current_setting('test.sid')::uuid) = 0;
+  raise notice 'OK quiz start + current question hides answer';
+end $$;
+
+-- Peek at the correct answer as the database owner (test only).
+reset role;
+select correct_index as ci from public.quiz_answers where session_id = :'sid' and position = 1 \gset
+set role authenticated;
+
+select set_config('test.ci', :'ci', false);
+
+do $$
+declare
+  sid uuid := current_setting('test.sid')::uuid;
+  ci int := current_setting('test.ci')::int;
+  v jsonb;
+  v2 jsonb;
+begin
+  perform public.quiz_current(sid);  -- same question again: timer NOT restarted
+  v := public.quiz_submit(sid, 1, 'answer', ci);
+  assert v ->> 'outcome' = 'correct', v::text;
+  assert (v ->> 'credit_change')::int = 2;
+  v2 := public.quiz_submit(sid, 1, 'answer', (ci + 1) % 4);
+  assert (v2 ->> 'duplicate')::boolean and v2 ->> 'outcome' = 'correct', 'duplicate submit must return first result';
+  assert (select count(*) from public.credit_transactions where user_id = auth.uid()) = 1, 'credits once only';
+  raise notice 'OK correct answer + duplicate protection';
+
+  -- Can't answer question 3 before 2, nor 2 before it is shown.
+  begin
+    perform public.quiz_submit(sid, 3, 'skip');
+    raise exception 'should fail';
+  exception when others then
+    assert sqlerrm = 'not_current_question', sqlerrm;
+  end;
+  begin
+    perform public.quiz_submit(sid, 2, 'skip');
+    raise exception 'should fail';
+  exception when others then
+    assert sqlerrm = 'not_current_question', sqlerrm;
+  end;
+  raise notice 'OK order enforced';
+end $$;
+
+-- Question 2: wrong answer -> penalty + notebook
+reset role;
+select correct_index as ci from public.quiz_answers where session_id = :'sid' and position = 2 \gset
+set role authenticated;
+select set_config('test.ci', :'ci', false);
+do $$
+declare
+  sid uuid := current_setting('test.sid')::uuid;
+  ci int := current_setting('test.ci')::int;
+  v jsonb;
+begin
+  perform public.quiz_current(sid);
+  v := public.quiz_submit(sid, 2, 'answer', (ci + 1) % 4);
+  assert v ->> 'outcome' = 'wrong';
+  assert (v ->> 'credit_change')::int = -2;
+  assert (v ->> 'correct_index')::int = ci;
+  assert (select count(*) from public.notebook_entries where user_id = auth.uid() and reason = 'missed') = 1;
+  -- Answered rows become visible for history.
+  assert (select count(*) from public.quiz_answers where session_id = sid) = 2;
+  raise notice 'OK wrong answer + notebook';
+
+  -- Question 3: skip
+  perform public.quiz_current(sid);
+  v := public.quiz_submit(sid, 3, 'skip');
+  assert v ->> 'outcome' = 'skipped' and (v ->> 'credit_change')::int = -1;
+  raise notice 'OK skip';
+
+  -- Question 4: shown, then time runs out (simulated below)
+  perform public.quiz_current(sid);
+end $$;
+
+reset role;
+update public.quiz_answers set shown_at = now() - interval '30 seconds' where session_id = :'sid' and position = 4;
+set role authenticated;
+do $$
+declare
+  sid uuid := current_setting('test.sid')::uuid;
+  v jsonb;
+begin
+  v := public.quiz_current(sid);
+  assert v -> 'result' ->> 'outcome' = 'timeout', v::text;
+  assert (v -> 'result' ->> 'credit_change')::int = -1;
+  raise notice 'OK timeout detected on reload';
+
+  -- Question 5: answered too late -> counted as timeout, quiz completes
+  perform public.quiz_current(sid);
+end $$;
+
+reset role;
+update public.quiz_answers set shown_at = now() - interval '60 seconds' where session_id = :'sid' and position = 5;
+set role authenticated;
+do $$
+declare
+  sid uuid := current_setting('test.sid')::uuid;
+  v jsonb;
+  s record;
+begin
+  v := public.quiz_submit(sid, 5, 'answer', 0);
+  assert v ->> 'outcome' = 'timeout', 'late answer must be a timeout';
+  assert (v ->> 'finished')::boolean;
+  select * into s from public.quiz_sessions where id = sid;
+  assert s.status = 'completed' and s.correct_count = 1 and s.wrong_count = 1
+     and s.skipped_count = 1 and s.timeout_count = 2 and s.credits_change = -3, row_to_json(s)::text;
+  assert (public.quiz_current(sid) ->> 'finished')::boolean;
+  raise notice 'OK late answer + completion';
+
+  -- Save a correctly answered question to the notebook.
+  perform public.notebook_save_from_quiz(sid, 1);
+  assert (select count(*) from public.notebook_entries where user_id = auth.uid() and reason = 'saved') = 1;
+  raise notice 'OK save correct answer to notebook';
+end $$;
+
+-- Daily bonus once per day
+do $$ begin
+  assert public.claim_daily_bonus() = 5;
+  assert public.claim_daily_bonus() = 0;
+  assert (public.my_summary() ->> 'spendable_credits')::int = 2, public.my_summary()::text; -- 2-2-1-1-1+5 = 2
+  assert (public.my_summary() -> 'growth' ->> 'lifetime_credits')::int = 7;
+  assert (public.my_summary() ->> 'completed_quizzes')::int = 1;
+  raise notice 'OK daily bonus + summary (penalties do not reduce lifetime credits)';
+end $$;
+
+-- Leaving a quiz with a question on screen counts it as timed out.
+do $$
+declare
+  s1 uuid := public.start_quiz('N5', 'mixed');
+  s2 uuid;
+begin
+  perform public.quiz_current(s1);
+  s2 := public.start_quiz('ALL', 'mixed');
+  assert (select status from public.quiz_sessions where id = s1) = 'abandoned';
+  assert (select timeout_count from public.quiz_sessions where id = s1) = 1;
+  assert (select count(*) from public.quiz_sessions where user_id = auth.uid() and status = 'in_progress') = 1;
+  raise notice 'OK abandon';
+  -- Notebook practice quiz: no credits
+  s2 := public.start_notebook_quiz();
+  assert (select mode from public.quiz_sessions where id = s2) = 'notebook';
+  perform public.quiz_current(s2);
+  assert (public.quiz_submit(s2, 1, 'skip') ->> 'credit_change')::int = 0;
+  raise notice 'OK notebook quiz';
+end $$;
+
+-- Public profile, activity feed, leaderboard expose no private data
+do $$
+declare
+  p jsonb := public.get_public_profile('aryan_poudel');
+begin
+  assert p ->> 'username' = 'aryan_poudel';
+  assert (p ->> 'total_quizzes')::int = 1;
+  assert (p ->> 'highest_percent')::numeric = 20;
+  assert p::text not like '%a@test.dev%' and p::text not like '%Poudel%' and not (p ? 'spendable_credits');
+  assert not (p -> 'growth' ? 'lifetime_credits');
+  assert (select count(*) from public.get_activity_feed(10)) = 1;
+  assert (select username from public.get_leaderboard('all', 'highest') limit 1) = 'aryan_poudel';
+  assert (select count(*) from public.get_leaderboard('N3', 'average')) = 0;
+  raise notice 'OK public profile / activity / leaderboard';
+end $$;
+
+-- Student B can't touch A's quiz
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
+select pg_temp.expect_error(format('select public.quiz_current(%L)', :'sid'), 'quiz_not_found');
+do $$ begin
+  assert (select count(*) from public.quiz_sessions) = 0, 'B must not see A''s quizzes';
+  assert (select count(*) from public.notebook_entries) = 0;
+  assert (select count(*) from public.credit_transactions) = 0;
+  assert (select count(*) from public.profiles) = 1;
+  raise notice 'OK isolation between students';
+end $$;
+
+-- Opting out of community hides from feed/leaderboard
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+select public.update_my_settings(false, 'ne');
+do $$ begin
+  assert (select count(*) from public.get_activity_feed(10)) = 0;
+  assert (select count(*) from public.get_leaderboard('all', 'most')) = 0;
+  raise notice 'OK community opt-out';
+end $$;
+select public.update_my_settings(true, 'en');
+
+-- ---------- username login ----------
+reset role;
+set role anon;
+do $$ begin
+  assert public.resolve_login_email('aryan_poudel', 'secret-a') = 'a@test.dev';
+  assert public.resolve_login_email('Aryan_Poudel ', 'secret-a') = 'a@test.dev';
+  assert public.resolve_login_email('aryan_poudel', 'wrong') is null;
+  assert public.resolve_login_email('aryan_poudel1', '') is null;
+  raise notice 'OK username login';
+end $$;
+select pg_temp.expect_error($$select public.start_quiz('N5','kanji')$$, 'permission denied');
+
+-- ---------- admin ----------
+reset role;
+update public.profiles set role = 'admin' where id = '00000000-0000-0000-0000-0000000000ad';
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000ad');
+do $$
+declare
+  a uuid := '00000000-0000-0000-0000-00000000000a';
+  b uuid := '00000000-0000-0000-0000-00000000000b';
+  t uuid;
+  r jsonb;
+  nb int;
+begin
+  assert (select count(*) from public.admin_list_students()) = 6;
+  assert (select email from public.admin_list_students('aryan_poudel1')) = 'b@test.dev';
+  assert (public.admin_get_student(a) ->> 'email') = 'a@test.dev';
+
+  perform public.admin_adjust_credits(a, 'add', 100, 'Contest prize', true);
+  perform public.admin_adjust_credits(a, 'deduct', 30, 'Correction', true);
+  assert (public.admin_get_student(a) ->> 'spendable_credits')::int = 71;
+  assert (public.admin_get_student(a) -> 'growth' ->> 'lifetime_credits')::int = 107, 'deduct must not lower growth';
+
+  select id into t from public.credit_transactions where user_id = a and kind = 'admin_deduct';
+  perform public.admin_edit_credit_transaction(t, -10, 0, 'Typo');
+  assert (public.admin_get_student(a) ->> 'spendable_credits')::int = 91;
+  perform public.admin_delete_credit_transaction(t, 'Mistake');
+  assert (public.admin_get_student(a) ->> 'spendable_credits')::int = 101;
+  assert (select count(*) from public.admin_logs) = 4;
+  raise notice 'OK admin credits + log';
+
+  -- settings
+  perform public.admin_update_quiz_settings('[{"scope":"N5","question_count":3,"seconds_per_question":20}]');
+  assert (select question_count from public.quiz_settings where scope = 'N5') = 3;
+  begin
+    perform public.admin_update_credit_rules('[{"level":"N5","correct_reward":2,"wrong_penalty":1,"skip_penalty":3}]', 5);
+    raise exception 'should fail';
+  exception when check_violation then null;
+  end;
+  perform public.admin_update_credit_rules('[{"level":"N5","correct_reward":10,"wrong_penalty":3,"skip_penalty":1}]', 7, true);
+  assert (select daily_login_bonus from public.platform_settings) = 7;
+  assert (select credit_values_confirmed from public.platform_settings);
+  raise notice 'OK admin settings';
+
+  -- growth levels
+  begin
+    perform public.admin_preview_growth_levels('[{"level":1,"name":"A","min_lifetime_credits":5}]');
+    raise exception 'should fail';
+  exception when others then assert sqlerrm like '%level 1 must start at 0%', sqlerrm;
+  end;
+  begin
+    perform public.admin_save_growth_levels('[{"level":1,"name":"A","min_lifetime_credits":0},{"level":2,"name":"B","min_lifetime_credits":0}]');
+    raise exception 'should fail';
+  exception when others then assert sqlerrm like '%more credits%', sqlerrm;
+  end;
+  assert (select students from public.admin_preview_growth_levels(
+    '[{"level":1,"name":"New","min_lifetime_credits":0},{"level":2,"name":"Master","min_lifetime_credits":100}]') where level = 2) = 1;
+  perform public.admin_save_growth_levels(
+    '[{"level":1,"name":"New","min_lifetime_credits":0},{"level":2,"name":"Master","min_lifetime_credits":100}]');
+  assert (public.admin_get_student(a) -> 'growth' ->> 'name') = 'Master';
+  raise notice 'OK growth levels';
+
+  nb := (select count(*) from public.notebook_entries where user_id = a);
+  assert nb >= 5, nb::text;
+  -- question import: T-N5-1 edited, T-N3-1 unchanged, NEW-1 new, others deactivated
+  r := public.admin_apply_question_import(jsonb_build_array(
+    jsonb_build_object('id','T-N5-1','level','N5','category','kanji','question_type','reading','prompt','学校',
+      'correct_answer','がっこう','wrong_answers', jsonb_build_array('がこう','がっこ','かっこう'),'explanation_en','school (edited)'),
+    jsonb_build_object('id','T-N3-1','level','N3','category','kanji','question_type','reading','prompt','経験',
+      'correct_answer','けいけん','wrong_answers', jsonb_build_array('けいげん','けけん','きょうけん')),
+    jsonb_build_object('id','NEW-1','level','N4','category','vocabulary','question_type','meaning','prompt','急ぐ',
+      'correct_answer','to hurry','wrong_answers', jsonb_build_array('to rest','to wait','to return'))
+  ), 'https://example.com/sheet.csv');
+  assert (r ->> 'new')::int = 1 and (r ->> 'updated')::int = 1 and (r ->> 'deactivated')::int = 5, r::text;
+  assert (select count(*) from public.questions) = 8, 'questions are never deleted';
+  assert (select count(*) from public.notebook_entries where user_id = a) = nb, 'notebook survives import';
+  raise notice 'OK question import';
+
+  -- suspension
+  perform public.admin_set_student_status(b, 'suspended', 'Spam');
+  assert (select count(*) from public.admin_reports(7)) = 7;
+  raise notice 'OK reports';
+end $$;
+
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
+select pg_temp.expect_error($$select public.start_quiz('N5','kanji')$$, 'account_suspended');
+select pg_temp.expect_error($$select public.claim_daily_bonus()$$, 'account_suspended');
+do $$ begin raise notice 'OK suspended student blocked'; end $$;
+
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000ad');
+select public.admin_set_student_status('00000000-0000-0000-0000-00000000000b', 'active', null);
+select pg_temp.expect_error($$select public.admin_delete_student('00000000-0000-0000-0000-00000000000a', 'wrong_name', 'x')$$, 'confirmation_mismatch');
+select pg_temp.expect_error($$select public.admin_delete_student('00000000-0000-0000-0000-0000000000ad', 'admin_min', 'x')$$, 'cannot_delete_self');
+select public.admin_delete_student('00000000-0000-0000-0000-00000000000a', 'aryan_poudel', 'Requested by student');
+reset role;
+do $$ begin
+  assert not exists (select 1 from public.profiles where username = 'aryan_poudel');
+  assert not exists (select 1 from public.quiz_sessions where user_id = '00000000-0000-0000-0000-00000000000a');
+  assert exists (select 1 from public.admin_logs where action = 'delete_student' and target_username = 'aryan_poudel');
+  raise notice 'OK permanent deletion keeps admin log';
+end $$;
+
+-- A new registration after a deletion reuses the freed username.
+insert into auth.users (email, raw_user_meta_data) values ('n@test.dev', '{"first_name":"Aryan","last_name":"Poudel"}');
+do $$ begin
+  assert (select username from public.profiles p join auth.users u on u.id = p.id where u.email = 'n@test.dev') = 'aryan_poudel';
+  raise notice 'OK smallest free username reused';
+end $$;
+
+\echo 'ALL TESTS PASSED'

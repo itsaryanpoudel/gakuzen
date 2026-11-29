@@ -33,10 +33,14 @@ export async function GET(request: NextRequest) {
     if (!error) {
       return NextResponse.redirect(new URL(next, origin))
     }
-    // The code can only be exchanged in the browser that signed up (it
-    // holds the PKCE verifier cookie). Opening the email on another device
-    // lands here — but Supabase has already confirmed the address, so the
-    // user just needs to log in.
+    // The code can only be exchanged in the browser that requested it (it
+    // holds the PKCE verifier cookie).
+    if (next === '/reset-password') {
+      // Password reset opened on another device/browser.
+      return NextResponse.redirect(new URL('/reset-password', origin))
+    }
+    // Sign-up confirmation opened on another device: Supabase has already
+    // confirmed the address, so the user just needs to log in.
     return redirectToLogin(origin, { confirmed: '1' })
   }
 

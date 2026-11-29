@@ -1,0 +1,133 @@
+# Admin Guide
+
+Everything an administrator can do, in plain English. The admin area is at
+**/admin** (an **Admin** link appears in the header for administrators).
+Students who open /admin just see "page not found".
+
+Every admin change is recorded in **Admin Log** (who, when, what, why) and
+can't be edited or deleted from the site.
+
+## Overview & Reports
+
+Totals plus three daily charts for the last 7 / 30 / 90 days (Japan time):
+
+- **Daily active users:** students who opened their dashboard that day.
+- **New registrations.**
+- **Quizzes completed.**
+
+## Students
+
+Search by username, email or real name. Click a username to see:
+
+- **Registration information:** name, email, join date, last login,
+  language, whether they appear on the leaderboard, growth level.
+- **Account status:** **Suspend** (needs a reason) blocks login and all
+  learning features immediately; nothing is deleted. **Reactivate**
+  restores access.
+- **Credits:** spendable balance and lifetime growth credits.
+  - **Add** or **Deduct** credits with a reason. Added credits can also
+    count toward growth (tick box). Deductions never lower growth.
+  - **Manage** on any entry: correct its amounts or delete it (reason
+    required). Balances are always recalculated from the entries, so they
+    can't drift.
+- **JLPT progress**, **score distribution**, **quiz history** (click a quiz
+  to see every answer: correct, wrong, skipped or timed out), and the
+  student's **Study Notebook**.
+- **Permanently delete account:** type the username and a reason. This
+  removes the login, profile, quiz history, notebook and credit records.
+  It cannot be undone. The admin log keeps a record that it happened.
+  Administrator accounts can't be deleted here, and you can't delete or
+  suspend yourself.
+
+## Questions
+
+The JLPT question bank is updated from **one Google Sheet**.
+
+### Setting up the sheet (once)
+
+1. In Google Sheets: **File → Import → Upload** and choose
+   `content/questions.csv` from the GitHub repository (download it with the
+   **Download raw file** button). Choose "Replace spreadsheet".
+2. **Share → General access → Anyone with the link → Viewer.**
+3. Copy the link from the address bar and paste it in **Admin →
+   Questions**.
+
+(Alternative: **File → Share → Publish to web → CSV** and paste that link.)
+
+### Sheet format
+
+First row = column names (order doesn't matter):
+
+| Column | Required | Meaning |
+| --- | --- | --- |
+| `id` | yes | Permanent ID, e.g. `N5-K-001`. Letters, numbers, `-`, `_`. **Never change or reuse an ID.** |
+| `level` | yes | `N5`, `N4`, `N3`, `N2` or `N1` |
+| `category` | yes | `kanji` or `vocabulary` |
+| `question_type` | yes | `reading` (choose the hiragana reading) or `meaning` (choose the English meaning) |
+| `question` | yes | What the student sees, e.g. `勉強` |
+| `correct_answer` | yes | e.g. `べんきょう` |
+| `wrong_answer_1` … `wrong_answer_3` | at least one | Wrong options (optional `wrong_answer_4`, `wrong_answer_5`) |
+| `explanation_en` | no | Shown after answering |
+| `explanation_ne` | no | Nepali explanation. If empty, the English one is shown (nothing is auto-translated). |
+
+### Updating questions
+
+1. Edit the sheet (add rows, fix rows, delete rows).
+2. In **Admin → Questions**, press **Update — check for changes**.
+3. Review the preview: **new**, **edited** (old → new), **unchanged**, and
+   **removed** (in the database but no longer in the sheet). Rows with
+   mistakes (missing level, duplicate ID, two identical options, …) are
+   listed with their row number — fix them in the sheet and check again.
+4. Press **Confirm and apply update**.
+
+Safety rules built in:
+
+- Questions are matched by **ID**. Changing a question's text keeps its
+  history; changing its ID makes it a different question.
+- Removed questions are **deactivated, never deleted**: they stop appearing
+  in new quizzes, but past results and Study Notebooks keep them. Putting
+  the row back re-activates it.
+- If the sheet changes between the preview and pressing Apply, nothing is
+  applied and you're asked to preview again.
+
+## Quiz Settings
+
+Questions per quiz and seconds per question for N5–N1 and All Levels.
+Defaults: 10 questions, 15 seconds. Changes apply to quizzes started after
+saving; quizzes in progress keep their settings.
+
+## Credit Settings
+
+Per level: reward for a correct answer, penalty for a wrong answer, penalty
+for a skip (a time-out currently costs the same as a skip). Plus the daily
+login bonus (once per Japan calendar day).
+
+- Penalties are entered as positive numbers (`2` = minus 2).
+- The skip penalty must be smaller than the wrong-answer penalty.
+- Changes apply from now on; past credit records are never rewritten.
+- The current numbers are **placeholders** until you confirm them (a
+  warning is shown until you tick "These are the confirmed values").
+
+## Growth Levels
+
+The level table: name and lifetime credits needed for each level. Level 1
+always starts at 0. Add or remove rows to change the maximum level.
+
+Press **Preview** to see how many students would be at each level, then
+**Save**. Levels are calculated from **lifetime** credits, so they never go
+down when credits are spent or deducted, and changing the table never
+removes credits or history. The current names (except level 30, "Master")
+and thresholds are **placeholders** until confirmed.
+
+## Admin Log
+
+Every admin action with time (Japan), admin, student, reason and details
+(old and new values for settings and credit corrections).
+
+## Things only possible from the Supabase SQL Editor
+
+- Giving or removing admin rights:
+  `update public.profiles set role = 'admin' where username = '…';`
+  (`'student'` to remove).
+- Deleting an administrator account (remove the admin role first, then use
+  the Students page).

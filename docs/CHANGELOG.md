@@ -1,0 +1,45 @@
+# Changelog
+
+Notable changes, newest first. Dates are when the change was made.
+
+## 2026-11-28 — Phases 2–6 (JLPT, student system, gamification, community, admin)
+
+Database (`supabase/migrations/0001_initial_schema.sql`, new — must be run
+in Supabase):
+- Profiles with automatic unique usernames; question bank; quiz settings;
+  credit rules; growth levels; quiz sessions and answers; Study Notebook;
+  credit transactions; daily activity; admin log.
+- Row Level Security on every table; all writes through checked functions.
+- Server-side quiz engine (random questions, shuffled options, timer,
+  skip/time-out, duplicate-submission protection, abandon handling).
+- Admin functions for students, credits, settings, growth levels, question
+  import and reports.
+- Automated tests in `supabase/tests/`.
+
+Content:
+- 500 starter JLPT questions (`content/questions.csv`,
+  `supabase/migrations/0002_question_bank.sql`). Need teacher review.
+
+Website:
+- JLPT level/category picker, quiz screen, results and history.
+- New dashboard (growth level, credits, recent results, daily bonus).
+- Study Notebook with practice quiz; public profiles; Live Activity &
+  Leaderboard; account settings (language, leaderboard opt-out, password).
+- Login with username; forgot / reset password; suspended-account page.
+- English / Nepali interface toggle.
+- Admin panel at `/admin`.
+- Header navigation for logged-in students; all learning pages require
+  login.
+- Docs: DATABASE_STRUCTURE, ADMIN_GUIDE, DEPLOYMENT_GUIDE, CHANGELOG;
+  updated README, PROJECT_OVERVIEW, PROJECT_DECISIONS.
+
+## 2026-11-28 — Build and auth fixes
+
+- Fixed the Vercel build (typed Supabase cookie handlers).
+- Added `/auth/callback` so the confirmation email logs the user in.
+- Added `.gitignore`.
+
+## Phase 1 — Foundation
+
+- Branding, shared layout, landing page, About/Contact/Privacy/Terms,
+  registration and login screens, dashboard shell.

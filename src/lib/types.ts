@@ -1,0 +1,121 @@
+// Shapes of the data returned by the Supabase tables and functions in
+// supabase/migrations/0001_initial_schema.sql.
+
+export type JlptLevel = 'N1' | 'N2' | 'N3' | 'N4' | 'N5'
+export type QuizScope = JlptLevel | 'ALL'
+export type QuizCategory = 'kanji' | 'vocabulary' | 'mixed'
+export type QuestionType = 'reading' | 'meaning'
+export type Outcome = 'correct' | 'wrong' | 'skipped' | 'timeout'
+
+export const JLPT_LEVELS: JlptLevel[] = ['N5', 'N4', 'N3', 'N2', 'N1']
+export const QUIZ_SCOPES: QuizScope[] = ['N5', 'N4', 'N3', 'N2', 'N1', 'ALL']
+
+export interface Profile {
+  id: string
+  username: string
+  role: 'student' | 'admin'
+  status: 'active' | 'suspended'
+  preferred_language: 'en' | 'ne'
+  show_in_community: boolean
+}
+
+export interface Growth {
+  level: number
+  name: string
+  current_min?: number
+  next_level: number | null
+  next_name: string | null
+  next_min?: number | null
+  max_level: number
+  lifetime_credits?: number
+}
+
+export interface PublicQuestion {
+  position: number
+  question_id: string
+  level: JlptLevel | null
+  category: 'kanji' | 'vocabulary'
+  question_type: QuestionType
+  prompt: string
+  options: string[]
+}
+
+export interface QuizResult {
+  position: number
+  outcome: Outcome
+  selected_index: number | null
+  correct_index: number
+  explanation_en: string | null
+  explanation_ne: string | null
+  credit_change: number
+  finished: boolean
+  duplicate?: boolean
+}
+
+export interface QuizSessionInfo {
+  id: string
+  mode: 'standard' | 'notebook'
+  scope: QuizScope
+  category: QuizCategory
+  question_count: number
+  seconds_per_question: number
+  status: 'in_progress' | 'completed' | 'abandoned'
+}
+
+export interface QuizCurrent {
+  session: QuizSessionInfo
+  question?: PublicQuestion
+  remaining_ms?: number
+  result?: QuizResult
+  finished: boolean
+}
+
+export interface QuizSessionRow {
+  id: string
+  user_id: string
+  section: string
+  mode: 'standard' | 'notebook'
+  scope: QuizScope
+  category: QuizCategory
+  question_count: number
+  seconds_per_question: number
+  status: 'in_progress' | 'completed' | 'abandoned'
+  correct_count: number
+  wrong_count: number
+  skipped_count: number
+  timeout_count: number
+  credits_change: number
+  started_at: string
+  completed_at: string | null
+}
+
+export interface QuizAnswerRow {
+  session_id: string
+  position: number
+  question_id: string
+  level: JlptLevel | null
+  category: string
+  question_type: QuestionType
+  prompt: string
+  options: string[]
+  correct_index: number
+  explanation_en: string | null
+  explanation_ne: string | null
+  outcome: Outcome | null
+  selected_index: number | null
+  credit_change: number
+}
+
+export interface NotebookEntry {
+  id: string
+  question_id: string
+  level: JlptLevel | null
+  category: string
+  question_type: QuestionType
+  prompt: string
+  correct_answer: string
+  explanation_en: string | null
+  explanation_ne: string | null
+  reason: 'missed' | 'saved'
+  created_at: string
+}
