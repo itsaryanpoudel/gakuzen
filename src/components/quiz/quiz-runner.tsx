@@ -12,6 +12,8 @@ import type { PublicQuestion, QuizResult, QuizSessionInfo } from '@/lib/types'
 type Phase = 'loading' | 'question' | 'submitting' | 'result' | 'error'
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F']
+// A different colour for each answer letter (playful, still readable).
+const BUBBLES = ['bg-grape', 'bg-sky', 'bg-sun', 'bg-coral', 'bg-mint', 'bg-grape']
 
 /**
  * Runs one quiz. All checking happens on the server: this component only
@@ -36,6 +38,8 @@ export function QuizRunner({ sessionId, lang }: { sessionId: string; lang: Lang 
   // True while "Next Question" / "See Results" is loading (shows a spinner).
   const [advancing, setAdvancing] = useState(false)
   const [skipping, setSkipping] = useState(false)
+  // Correct answers in a row during this visit (display only — no credits).
+  const [streak, setStreak] = useState(0)
   const [now, setNow] = useState(() => Date.now())
   const deadline = useRef<number>(0)
   const frozenRemaining = useRef<number | null>(null)
@@ -68,6 +72,7 @@ export function QuizRunner({ sessionId, lang }: { sessionId: string; lang: Lang 
       // Time ran out while the page was closed or reloading.
       frozenRemaining.current = 0
       setResult(data.result)
+      setStreak(0)
       setPhase('result')
     } else {
       setResult(null)
@@ -97,6 +102,7 @@ export function QuizRunner({ sessionId, lang }: { sessionId: string; lang: Lang 
         return
       }
       setResult(res.data)
+      if (!res.data.duplicate) setStreak((n) => (res.data!.outcome === 'correct' ? n + 1 : 0))
       setPhase('result')
     },
     [question, sessionId, t]
@@ -159,7 +165,7 @@ export function QuizRunner({ sessionId, lang }: { sessionId: string; lang: Lang 
             : ''
 
   return (
-    <section className="mx-auto max-w-2xl px-5 py-8 sm:py-12">
+    <section className="mx-auto max-w-2xl px-4 py-5 sm:px-5 sm:py-12">
       {/* Header: level, category, question number, progress */}
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-ink/60">
         <span>
@@ -173,25 +179,25 @@ export function QuizRunner({ sessionId, lang }: { sessionId: string; lang: Lang 
         <span>{t('quiz.question', { n: question.position, total })}</span>
       </div>
       <div
-        className="mt-3 h-1.5 w-full rounded-full bg-sand/50"
+        className="mt-3 h-2.5 w-full rounded-full bg-indigo/10"
         role="progressbar"
         aria-valuemin={0}
         aria-valuemax={total}
         aria-valuenow={answeredCount}
       >
-        <div className="h-1.5 rounded-full bg-indigo transition-all" style={{ width: `${progressPercent}%` }} />
+        <div className="h-2.5 rounded-full bg-indigo transition-all duration-500" style={{ width: `${Math.max(progressPercent, 3)}%` }} />
       </div>
 
       {/* Timer */}
-      <div className="mt-6 flex items-center gap-3">
-        <div className="h-2 flex-1 overflow-hidden rounded-full bg-sand/40">
+      <div className="mt-5 flex items-center gap-3">
+        <div className="h-3 flex-1 overflow-hidden rounded-full bg-ink/5">
           <div
-            className={`h-2 rounded-full ${remainingMs <= 5000 ? 'bg-vermillion' : 'bg-indigo/70'}`}
+            className={`h-3 rounded-full transition-colors duration-300 ${remainingMs <= 5000 ? 'bg-incorrect' : remainingMs <= totalMs / 2 ? 'bg-sun' : 'bg-mint'}`}
             style={{ width: `${timerPercent}%` }}
           />
         </div>
         <span
-          className={`w-10 text-right font-mono text-sm tabular-nums ${remainingMs <= 5000 ? 'text-vermillion' : 'text-ink/70'}`}
+          className={`w-10 text-right font-mono text-sm font-semibold tabular-nums ${remainingMs <= 5000 ? 'text-incorrect' : 'text-ink/70'}`}
           aria-live="off"
         >
           {t('quiz.seconds', { n: Math.ceil(remainingMs / 1000) })}
@@ -199,7 +205,7 @@ export function QuizRunner({ sessionId, lang }: { sessionId: string; lang: Lang 
       </div>
 
       {/* Question */}
-      <div className="mt-8 rounded-sm border border-sand/60 bg-white/40 px-5 py-8 text-center">
+      <div className="mt-5 rounded-3xl bg-gradient-to-br from-grape/10 via-white to-sky/10 px-5 py-8 text-center shadow-sm ring-1 ring-sand">
         <p lang="ja" className="font-heading text-4xl text-ink sm:text-5xl">
           {question.question_type === 'reading' ? `「${question.prompt}」` : question.prompt}
         </p>
@@ -209,28 +215,28 @@ export function QuizRunner({ sessionId, lang }: { sessionId: string; lang: Lang 
       </div>
 
       {/* Options */}
-      <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+      <ul className="mt-5 grid gap-3 sm:grid-cols-2">
         {question.options.map((option, index) => {
           const isCorrect = result && index === result.correct_index
           const isWrongPick =
             result && result.outcome === 'wrong' && index === result.selected_index
           const isPending = phase === 'submitting' && pendingChoice === index
-          let style = 'border-sand bg-paper hover:border-indigo hover:bg-indigo/5'
-          if (isCorrect) style = 'border-correct bg-correct/10 text-correct'
-          else if (isWrongPick) style = 'border-incorrect bg-incorrect/10 text-incorrect'
+          let style = 'border-transparent bg-white shadow-sm ring-1 ring-sand hover:ring-indigo active:scale-[0.97]'
+          if (isCorrect) style = 'border-transparent bg-correct text-white shadow-md motion-safe:animate-pop'
+          else if (isWrongPick) style = 'border-transparent bg-incorrect text-white motion-safe:animate-shake'
           else if (isPending) style = 'border-indigo bg-indigo/10'
-          else if (locked) style = 'border-sand/60 bg-paper opacity-60'
+          else if (locked) style = 'border-transparent bg-white opacity-50'
           return (
             <li key={index}>
               <button
                 type="button"
                 disabled={locked}
                 onClick={() => submit('answer', index)}
-                className={`flex min-h-[3.5rem] w-full items-center gap-3 rounded-sm border px-4 py-3 text-left transition-colors disabled:cursor-default ${style}`}
+                className={`flex min-h-[3.75rem] w-full items-center gap-3 rounded-2xl border-2 px-4 py-3 text-left transition-all disabled:cursor-default ${style}`}
               >
                 <span
-                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-medium ${
-                    isCorrect ? 'border-correct bg-correct text-paper' : isWrongPick ? 'border-incorrect bg-incorrect text-paper' : 'border-current'
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white ${
+                    isCorrect || isWrongPick ? 'bg-white/25' : BUBBLES[index]
                   }`}
                   aria-hidden={isCorrect || isWrongPick ? true : undefined}
                 >
@@ -251,13 +257,19 @@ export function QuizRunner({ sessionId, lang }: { sessionId: string; lang: Lang 
 
       {/* Feedback + controls */}
       {phase === 'result' && result ? (
-        <div className="mt-6 rounded-sm border border-sand/60 p-5" aria-live="polite">
+        <div className={`mt-5 motion-safe:animate-rise rounded-3xl p-5 ${result.outcome === 'correct' ? 'bg-correct/10 ring-1 ring-correct/20' : 'bg-white shadow-sm ring-1 ring-sand'}`} aria-live="polite">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <p
-              className={`font-medium ${result.outcome === 'correct' ? 'text-correct' : 'text-incorrect'}`}
+              className={`text-xl font-bold ${result.outcome === 'correct' ? 'text-correct' : 'text-incorrect'}`}
             >
+              {result.outcome === 'correct' ? '🎉 ' : ''}
               {message}
             </p>
+            {result.outcome === 'correct' && streak >= 2 && (
+              <span className="motion-safe:animate-pop rounded-full bg-sun px-3 py-1 text-sm font-bold text-ink">
+                {t('quiz.streak', { n: streak })}
+              </span>
+            )}
             {session.mode === 'standard' && result.credit_change !== 0 && (
               <span className="text-sm text-ink/60">
                 {t('quiz.credits', { n: signed(result.credit_change) })}
@@ -304,7 +316,7 @@ export function QuizRunner({ sessionId, lang }: { sessionId: string; lang: Lang 
                 await loadCurrent(false)
                 setAdvancing(false)
               }}
-              className="inline-flex items-center gap-2 rounded-sm bg-indigo px-6 py-3 text-sm font-medium text-paper hover:bg-indigo/90 disabled:cursor-wait disabled:opacity-80"
+              className="inline-flex items-center gap-2 rounded-xl bg-indigo px-7 py-3.5 text-base font-semibold text-white shadow-md transition hover:bg-indigo/90 active:scale-[0.96] disabled:cursor-wait disabled:opacity-80"
               autoFocus
             >
               {advancing && <Spinner className="h-3.5 w-3.5" />}
@@ -313,7 +325,7 @@ export function QuizRunner({ sessionId, lang }: { sessionId: string; lang: Lang 
           </div>
         </div>
       ) : (
-        <div className="mt-6 flex items-center justify-between">
+        <div className="mt-5 flex items-center justify-between">
           <Link href="/jlpt" className="text-sm text-ink/50 hover:text-ink">
             {t('quiz.leave')}
           </Link>
@@ -324,7 +336,7 @@ export function QuizRunner({ sessionId, lang }: { sessionId: string; lang: Lang 
               setSkipping(true)
               submit('skip').finally(() => setSkipping(false))
             }}
-            className="rounded-sm border border-sand px-5 py-2.5 text-sm text-ink/70 hover:border-ink/40 disabled:opacity-50"
+            className="rounded-full bg-white px-6 py-2.5 text-sm font-medium text-ink/70 shadow-sm ring-1 ring-sand transition active:scale-[0.95] disabled:opacity-50"
           >
             {skipping && <Spinner className="mr-2 inline h-3.5 w-3.5 align-[-2px]" />}
             {t('quiz.skip')}

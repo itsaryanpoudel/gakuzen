@@ -17,7 +17,7 @@ export default async function AdminOverviewPage({ searchParams }: { searchParams
   const rows = (reports.data ?? []) as { day: string; active_users: number; new_registrations: number; quizzes_completed: number }[]
   const label = (d: string) => d.slice(5)
   const card = (title: string, value: number | null) => (
-    <div className="rounded-sm border border-sand/60 p-4">
+    <div className="rounded-2xl bg-white shadow-sm ring-1 ring-sand p-4">
       <p className="text-xs text-ink/50">{title}</p>
       <p className="mt-1 font-heading text-2xl text-ink">{value ?? '—'}</p>
     </div>
@@ -36,7 +36,7 @@ export default async function AdminOverviewPage({ searchParams }: { searchParams
       <div className="mt-8 flex items-center gap-2 text-sm">
         <span className="text-ink/50">Period:</span>
         {[7, 30, 90].map((d) => (
-          <a key={d} href={`/admin?days=${d}`} className={`rounded-sm px-2.5 py-1 ${d === days ? 'bg-indigo text-paper' : 'border border-sand text-ink/70'}`}>
+          <a key={d} href={`/admin?days=${d}`} className={`rounded-lg px-2.5 py-1 ${d === days ? 'bg-indigo text-paper' : 'border border-sand text-ink/70'}`}>
             {d} days
           </a>
         ))}

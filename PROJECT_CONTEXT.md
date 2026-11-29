@@ -274,6 +274,11 @@ project with no automatic grants), applies every migration, and runs
   and public pages; admin stays English. Japanese question content is
   never translated.
 
+**UX / design**
+- Brighter palette, white rounded cards, bottom tab bar on phones,
+  playful dashboard and quiz (streaks, pop/shake), celebrations (daily
+  bonus pop-up, level-up, confetti on perfect score).
+
 **UX / performance**
 - Instant feedback: top progress bar on every link click, "Loading…" pill
   after 0.5 s, spinner on every form button, spinners in the quiz.
@@ -285,11 +290,12 @@ project with no automatic grants), applies every migration, and runs
 
 ---
 
-## 5. Feature currently being developed: mobile design refresh ("A + B mix")
+## 5. Mobile design refresh ("A + B mix") — implemented
 
-**Status:** design direction **approved by the owner** ("go with A and B
-mix"); implementation **not started**. Mockups were built in a throw-away
-copy and are not in the repo.
+**Status:** built (see CHANGELOG 2026-11-29). Owner chose extras: confetti
+on a perfect score, "Level up!" celebration, daily-bonus pop-up. **Not**
+chosen: vibration, results count-up/stars. The notes below describe the
+design for future reference.
 
 **Goal:** the mobile version looks pale; young students want it more
 colorful and interactive, while the site must still look professional to
@@ -317,10 +323,10 @@ schools.
   "pop", wrong option "shake", cards "rise", buttons scale down on press
   (`active:scale-95`). Mockup keyframes: pop 300 ms, shake 300 ms, rise
   250 ms.
-- **Proposed extras to confirm with the owner while implementing:**
-  confetti on a perfect score; vibration on answers (`navigator.vibrate`,
-  Android only); results screen count-up + 1–3 stars; "Level up!"
-  celebration; daily-bonus pop-up; circular timer. **No sound** (classroom).
+- **Extras implemented:** confetti on a perfect score, "Level up!"
+  pop-up (+ confetti), daily-bonus pop-up — `src/components/celebrations.tsx`
+  (uses `localStorage` keys `gz-bonus-<user>-<tokyo day>` and
+  `gz-level-<user>`). **Declined:** vibration, count-up/stars. **No sound.**
 - Desktop: same palette; bottom bar and the biggest effects are
   mobile-only. Teacher/admin pages keep a calmer look.
 - Keep all text translatable (EN/JA/NE) — mockup strings like "Quizzes",
@@ -358,7 +364,7 @@ results; show the owner before/after; run all browser tests.
 - No `explanation_ja` column — Japanese UI shows English explanations.
 - Supabase auth emails (confirmation, reset) are English-only defaults.
 - Header shows the full link row only at ≥1280 px (`xl`); below that a
-  ☰ menu (bottom tab bar planned, §5).
+  ☰ menu plus the bottom tab bar.
 - Spendable balance can go negative (nothing to spend credits on yet).
 - Placeholders still in production: growth level names/thresholds,
   achievements, About/Contact/Privacy/Terms text.
@@ -422,9 +428,7 @@ No known functional bugs at the time of writing.
 
 ## 9. Next development tasks (suggested order)
 
-1. **Mobile design refresh (A + B mix)** — §5. Confirm the optional extras
-   (confetti, vibration, stars, level-up) with the owner, implement,
-   screenshot, PR.
+1. ~~Mobile design refresh~~ (done).
 2. **Region alignment** — get the Supabase region from the owner; add
    `vercel.json` regions (or instruct a Vercel setting change).
 3. Commit a reusable **e2e test harness** (`tests/e2e/`: mock Supabase

@@ -26,7 +26,7 @@ export default async function TeacherHomePage({ searchParams }: { searchParams: 
           <span className="mb-1 block text-sm text-ink/70">{t('teacher.newClass')}</span>
           <input name="name" required maxLength={80} className="input" placeholder="N3 …" />
         </label>
-        <SubmitButton className="rounded-sm bg-indigo px-5 py-2.5 text-sm font-medium text-paper hover:bg-indigo/90">
+        <SubmitButton className="rounded-xl bg-indigo shadow-sm transition active:scale-[0.97] px-5 py-2.5 text-sm font-medium text-paper hover:bg-indigo/90">
           {t('teacher.create')}
         </SubmitButton>
       </form>
@@ -37,7 +37,7 @@ export default async function TeacherHomePage({ searchParams }: { searchParams: 
         <ul className="mt-10 grid gap-4 sm:grid-cols-2">
           {classes.map((c) => (
             <li key={c.id}>
-              <Link href={`/teacher/classes/${c.id}`} className="block rounded-sm border border-sand/60 p-5 hover:border-indigo hover:bg-indigo/5">
+              <Link href={`/teacher/classes/${c.id}`} className="block rounded-2xl bg-white shadow-sm ring-1 ring-sand p-5 transition hover:ring-indigo active:scale-[0.98]">
                 <p className="font-heading text-lg text-ink">{c.name}</p>
                 <p className="mt-2 text-sm text-ink/60">
                   {t('teacher.code')}: <span lang="en" className="font-mono tracking-widest text-ink">{c.code}</span>

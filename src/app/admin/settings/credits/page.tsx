@@ -73,7 +73,7 @@ export default async function CreditSettingsPage({ searchParams }: { searchParam
             <input type="checkbox" name="confirmed" className="accent-indigo" /> These are the confirmed values
           </label>
         )}
-        <SubmitButton className="mt-6 rounded-sm bg-indigo px-5 py-2.5 text-sm font-medium text-paper">Save credit settings</SubmitButton>
+        <SubmitButton className="mt-6 rounded-xl bg-indigo shadow-sm transition active:scale-[0.97] px-5 py-2.5 text-sm font-medium text-paper">Save credit settings</SubmitButton>
       </form>
     </div>
   )

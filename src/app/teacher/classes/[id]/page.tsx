@@ -51,7 +51,7 @@ export default async function TeacherClassPage({
         <Notice ok={searchParams.ok} error={searchParams.error} />
       </div>
 
-      <div className="flex flex-wrap items-center gap-6 rounded-sm border border-sand/60 p-5">
+      <div className="flex flex-wrap items-center gap-6 rounded-2xl bg-white shadow-sm ring-1 ring-sand p-5">
         <div>
           <p className="text-xs text-ink/50">{t('teacher.code')}</p>
           <p lang="en" className="font-mono text-3xl tracking-[0.3em] text-ink">{cls.code}</p>
@@ -113,26 +113,26 @@ export default async function TeacherClassPage({
       )}
 
       <div className="mt-12 grid gap-6 md:grid-cols-3">
-        <form action={renameClassAction} className="rounded-sm border border-sand/60 p-4">
+        <form action={renameClassAction} className="rounded-2xl bg-white shadow-sm ring-1 ring-sand p-4">
           <input type="hidden" name="id" value={cls.id} />
           <label className="block">
             <span className="mb-1 block text-sm text-ink/70">{t('teacher.rename')}</span>
             <input name="name" required maxLength={80} defaultValue={cls.name} className="input" />
           </label>
-          <SubmitButton className="mt-3 rounded-sm border border-indigo px-4 py-2 text-sm text-indigo">{t('teacher.rename')}</SubmitButton>
+          <SubmitButton className="mt-3 rounded-lg border border-indigo px-4 py-2 text-sm text-indigo">{t('teacher.rename')}</SubmitButton>
         </form>
-        <form action={newClassCodeAction} className="rounded-sm border border-sand/60 p-4">
+        <form action={newClassCodeAction} className="rounded-2xl bg-white shadow-sm ring-1 ring-sand p-4">
           <input type="hidden" name="id" value={cls.id} />
           <p className="text-sm text-ink/70">{t('teacher.newCodeHelp')}</p>
-          <SubmitButton className="mt-3 rounded-sm border border-indigo px-4 py-2 text-sm text-indigo">{t('teacher.newCode')}</SubmitButton>
+          <SubmitButton className="mt-3 rounded-lg border border-indigo px-4 py-2 text-sm text-indigo">{t('teacher.newCode')}</SubmitButton>
         </form>
-        <form action={deleteClassAction} className="rounded-sm border border-incorrect/40 p-4">
+        <form action={deleteClassAction} className="rounded-lg border border-incorrect/40 p-4">
           <input type="hidden" name="id" value={cls.id} />
           <label className="flex items-start gap-2 text-sm text-ink/70">
             <input type="checkbox" name="confirm" required className="mt-1 accent-incorrect" />
             {t('teacher.deleteConfirm')}
           </label>
-          <SubmitButton className="mt-3 rounded-sm border border-incorrect px-4 py-2 text-sm text-incorrect">{t('teacher.deleteClass')}</SubmitButton>
+          <SubmitButton className="mt-3 rounded-lg border border-incorrect px-4 py-2 text-sm text-incorrect">{t('teacher.deleteClass')}</SubmitButton>
         </form>
       </div>
     </section>

@@ -38,7 +38,7 @@ export function StudentProgress({
   }
 
   const card = (label: string, value: string | number) => (
-    <div className="rounded-sm border border-sand/60 p-4">
+    <div className="rounded-2xl bg-white shadow-sm ring-1 ring-sand p-4">
       <p className="text-xs text-ink/50">{label}</p>
       <p className="mt-1 font-heading text-2xl text-ink">{value}</p>
     </div>
@@ -47,7 +47,7 @@ export function StudentProgress({
   return (
     <>
       <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-        <div className="col-span-2 rounded-sm border border-sand/60 p-4">
+        <div className="col-span-2 rounded-2xl bg-white shadow-sm ring-1 ring-sand p-4">
           <p className="text-xs text-ink/50">{t('dash.growthLevel')}</p>
           <p className="mt-1 font-heading text-xl text-ink">{growthLabel(growth.level, growth.name, t('rules.level'))}</p>
         </div>
@@ -65,7 +65,7 @@ export function StudentProgress({
               const list = completed.filter((s) => s.scope === lv)
               const a = list.length ? Math.round(list.reduce((x, s) => x + pct(s), 0) / list.length) : null
               return (
-                <li key={lv} className="rounded-sm bg-sand/20 px-3 py-2">
+                <li key={lv} className="rounded-lg bg-sand/20 px-3 py-2">
                   <p className="text-xs text-ink/50">{lv === 'ALL' ? t('jlpt.allLevels') : lv}</p>
                   <p className="text-ink">{list.length ? `${list.length} · ${a}%` : '—'}</p>
                 </li>
@@ -142,7 +142,7 @@ export function StudentProgress({
       ) : (
         <ul className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
           {notebook.map((n) => (
-            <li key={n.id} className="rounded-sm bg-sand/15 px-3 py-2">
+            <li key={n.id} className="rounded-lg bg-sand/15 px-3 py-2">
               <span lang="ja" className="font-heading text-base">
                 {n.prompt}
               </span>{' '}

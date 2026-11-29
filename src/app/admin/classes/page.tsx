@@ -35,7 +35,7 @@ export default async function AdminClassesPage({ searchParams }: { searchParams:
         <Notice ok={searchParams.ok} error={searchParams.error} />
       </div>
 
-      <form action={adminCreateClassAction} className="grid max-w-2xl gap-3 rounded-sm bg-sand/15 p-4 sm:grid-cols-5 sm:items-end">
+      <form action={adminCreateClassAction} className="grid max-w-2xl gap-3 rounded-lg bg-sand/15 p-4 sm:grid-cols-5 sm:items-end">
         <label className="block sm:col-span-2">
           <span className="mb-1 block text-xs text-ink/60">Teacher</span>
           <select name="teacher" required className="input" defaultValue="">
@@ -53,7 +53,7 @@ export default async function AdminClassesPage({ searchParams }: { searchParams:
           <span className="mb-1 block text-xs text-ink/60">Class name</span>
           <input name="name" required maxLength={80} className="input" />
         </label>
-        <SubmitButton className="rounded-sm bg-indigo px-4 py-2 text-sm text-paper">Create class</SubmitButton>
+        <SubmitButton className="rounded-xl bg-indigo shadow-sm transition active:scale-[0.97] px-4 py-2 text-sm text-paper">Create class</SubmitButton>
       </form>
 
       <div className="mt-6 overflow-x-auto">

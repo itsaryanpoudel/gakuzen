@@ -8,6 +8,7 @@ import { SITE_NAME } from '@/lib/constants'
 import { getLang, getT } from '@/lib/i18n-server'
 import { Suspense } from 'react'
 import { NavigationProgress } from '@/components/navigation-progress'
+import { SiteTabBar } from '@/components/site-tab-bar'
 
 const notoSans = Noto_Sans({
   subsets: ['latin'],
@@ -43,6 +44,7 @@ export default function RootLayout({
         <SiteHeader />
         <main className="flex-1">{children}</main>
         <SiteFooter />
+        <SiteTabBar />
       </body>
     </html>
   )

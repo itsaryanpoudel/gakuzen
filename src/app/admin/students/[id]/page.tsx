@@ -58,7 +58,7 @@ function ratio(key: string) {
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="mt-8 rounded-sm border border-sand/60 p-5">
+    <section className="mt-8 rounded-2xl bg-white shadow-sm ring-1 ring-sand p-5">
       <h2 className="font-heading text-lg text-ink">{title}</h2>
       <div className="mt-4">{children}</div>
     </section>
@@ -149,7 +149,7 @@ export default async function AdminStudentPage({
                 <option value="teacher">Teacher</option>
               </select>
             </label>
-            <SubmitButton className="rounded-sm bg-indigo px-4 py-2 text-sm text-paper">Save role</SubmitButton>
+            <SubmitButton className="rounded-xl bg-indigo shadow-sm transition active:scale-[0.97] px-4 py-2 text-sm text-paper">Save role</SubmitButton>
           </form>
         )}
         <p className="mt-3 text-xs text-ink/50">
@@ -169,7 +169,7 @@ export default async function AdminStudentPage({
               <span className="mb-1 block text-xs text-ink/60">Reason (recorded in the admin log)</span>
               <input name="reason" required className="input" />
             </label>
-            <SubmitButton className="rounded-sm border border-incorrect px-4 py-2 text-sm text-incorrect hover:bg-incorrect/5">
+            <SubmitButton className="rounded-lg border border-incorrect px-4 py-2 text-sm text-incorrect hover:bg-incorrect/5">
               Suspend account
             </SubmitButton>
           </form>
@@ -185,7 +185,7 @@ export default async function AdminStudentPage({
               <span className="mb-1 block text-xs text-ink/60">Reason</span>
               <input name="reason" className="input" />
             </label>
-            <SubmitButton className="rounded-sm bg-indigo px-4 py-2 text-sm text-paper">Reactivate account</SubmitButton>
+            <SubmitButton className="rounded-xl bg-indigo shadow-sm transition active:scale-[0.97] px-4 py-2 text-sm text-paper">Reactivate account</SubmitButton>
           </form>
         )}
         <p className="mt-3 text-xs text-ink/50">
@@ -202,7 +202,7 @@ export default async function AdminStudentPage({
             Lifetime growth credits: <span className="font-heading text-xl text-ink">{s.growth.lifetime_credits ?? 0}</span>
           </p>
         </div>
-        <form action={adjustCreditsAction} className="mt-4 grid gap-3 rounded-sm bg-sand/15 p-4 sm:grid-cols-6 sm:items-end">
+        <form action={adjustCreditsAction} className="mt-4 grid gap-3 rounded-lg bg-sand/15 p-4 sm:grid-cols-6 sm:items-end">
           <input type="hidden" name="id" value={s.id} />
           <label className="block sm:col-span-1">
             <span className="mb-1 block text-xs text-ink/60">Action</span>
@@ -219,7 +219,7 @@ export default async function AdminStudentPage({
             <span className="mb-1 block text-xs text-ink/60">Reason</span>
             <input name="reason" required className="input" />
           </label>
-          <SubmitButton className="rounded-sm bg-indigo px-4 py-2 text-sm text-paper sm:col-span-1">Save</SubmitButton>
+          <SubmitButton className="rounded-xl bg-indigo shadow-sm transition active:scale-[0.97] px-4 py-2 text-sm text-paper sm:col-span-1">Save</SubmitButton>
           <label className="flex items-center gap-2 text-xs text-ink/60 sm:col-span-6">
             <input type="checkbox" name="count_toward_growth" defaultChecked className="accent-indigo" />
             Added credits also count toward lifetime growth (deductions never lower growth)
@@ -257,13 +257,13 @@ export default async function AdminStudentPage({
                           <input name="lifetime_delta" type="number" step={1} defaultValue={x.lifetime_delta} className="input w-24" aria-label="Lifetime change" />
                         </div>
                         <input name="reason" required placeholder="Reason for correction" className="input" />
-                        <SubmitButton className="rounded-sm border border-indigo px-3 py-1 text-xs text-indigo">Save correction</SubmitButton>
+                        <SubmitButton className="rounded-lg border border-indigo px-3 py-1 text-xs text-indigo">Save correction</SubmitButton>
                       </form>
                       <form action={deleteCreditTransactionAction} className="mt-2 grid gap-2">
                         <input type="hidden" name="student" value={s.id} />
                         <input type="hidden" name="transaction" value={x.id} />
                         <input name="reason" required placeholder="Reason for deleting" className="input" />
-                        <SubmitButton className="rounded-sm border border-incorrect px-3 py-1 text-xs text-incorrect">Delete entry</SubmitButton>
+                        <SubmitButton className="rounded-lg border border-incorrect px-3 py-1 text-xs text-incorrect">Delete entry</SubmitButton>
                       </form>
                     </details>
                   </td>
@@ -285,7 +285,7 @@ export default async function AdminStudentPage({
             {['N5', 'N4', 'N3', 'N2', 'N1', 'ALL'].map((lv) => {
               const v = byScope.get(lv)
               return (
-                <li key={lv} className="rounded-sm bg-sand/20 px-3 py-2">
+                <li key={lv} className="rounded-lg bg-sand/20 px-3 py-2">
                   <p className="text-xs text-ink/50">{lv === 'ALL' ? 'All Levels' : lv}</p>
                   <p>{v ? `${v.n} quizzes · ${Math.round((100 * v.correct) / Math.max(1, v.total))}%` : '—'}</p>
                 </li>
@@ -351,7 +351,7 @@ export default async function AdminStudentPage({
         ) : (
           <ul className="grid gap-2 text-sm sm:grid-cols-2">
             {notebook.map((n) => (
-              <li key={n.id} className="rounded-sm bg-sand/15 px-3 py-2">
+              <li key={n.id} className="rounded-lg bg-sand/15 px-3 py-2">
                 <span lang="ja" className="font-heading text-base">{n.prompt}</span> → {n.correct_answer}
                 <span className="ml-2 text-xs text-ink/50">
                   {n.level} · {n.reason}
@@ -363,7 +363,7 @@ export default async function AdminStudentPage({
       </Section>
 
       {!isSelf && s.role !== 'admin' && (
-        <section className="mt-8 rounded-sm border border-incorrect/50 p-5">
+        <section className="mt-8 rounded-lg border border-incorrect/50 p-5">
           <h2 className="font-heading text-lg text-incorrect">Permanently delete account</h2>
           <p className="mt-2 text-sm text-ink/70">
             This deletes the login, profile, quiz history, Study Notebook and credit records for this student. It cannot be
@@ -381,7 +381,7 @@ export default async function AdminStudentPage({
               <span className="mb-1 block text-xs text-ink/60">Reason</span>
               <input name="reason" required className="input" />
             </label>
-            <SubmitButton className="rounded-sm bg-incorrect px-4 py-2 text-sm text-paper">Delete permanently</SubmitButton>
+            <SubmitButton className="rounded-lg bg-incorrect px-4 py-2 text-sm text-paper">Delete permanently</SubmitButton>
           </form>
         </section>
       )}

@@ -3,7 +3,7 @@ export function BarChart({ title, data }: { title: string; data: { label: string
   const max = Math.max(1, ...data.map((d) => d.value))
   const total = data.reduce((s, d) => s + d.value, 0)
   return (
-    <div className="rounded-sm border border-sand/60 p-4">
+    <div className="rounded-2xl bg-white shadow-sm ring-1 ring-sand p-4">
       <div className="flex items-baseline justify-between">
         <p className="text-sm font-medium text-ink">{title}</p>
         <p className="text-xs text-ink/50">Total: {total}</p>
@@ -12,7 +12,7 @@ export function BarChart({ title, data }: { title: string; data: { label: string
         {data.map((d) => (
           <div key={d.label} className="group relative flex h-full flex-1 items-end">
             <div className="w-full rounded-t-sm bg-indigo/70 group-hover:bg-indigo" style={{ height: `${(d.value / max) * 100}%`, minHeight: d.value ? 2 : 0 }} />
-            <span className="pointer-events-none absolute -top-6 left-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded-sm bg-ink px-1.5 py-0.5 text-[10px] text-paper group-hover:block">
+            <span className="pointer-events-none absolute -top-6 left-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded-lg bg-ink px-1.5 py-0.5 text-[10px] text-paper group-hover:block">
               {d.label}: {d.value}
             </span>
           </div>

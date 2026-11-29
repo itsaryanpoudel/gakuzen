@@ -16,7 +16,7 @@ export function NotebookCard({
 }) {
   const [open, setOpen] = useState(false)
   return (
-    <li className="rounded-sm border border-sand/60 p-4">
+    <li className="rounded-2xl bg-white shadow-sm ring-1 ring-sand p-4">
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-xs text-ink/50">

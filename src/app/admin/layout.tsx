@@ -21,7 +21,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <p className="text-xs uppercase tracking-wide text-vermillion">Administrator</p>
       <nav className="mt-3 flex gap-2 overflow-x-auto border-b border-sand/60 pb-3 text-sm">
         {NAV.map((n) => (
-          <Link key={n.href} href={n.href} className="shrink-0 rounded-sm px-3 py-1.5 text-ink/70 hover:bg-sand/30 hover:text-ink">
+          <Link key={n.href} href={n.href} className="shrink-0 rounded-lg px-3 py-1.5 text-ink/70 hover:bg-sand/30 hover:text-ink">
             {n.label}
           </Link>
         ))}

@@ -54,7 +54,7 @@ export default async function AdminClassPage({
           <span className="mb-1 block text-xs text-ink/60">Add a student by username</span>
           <input name="username" required className="input" placeholder="aryan_poudel" />
         </label>
-        <SubmitButton className="rounded-sm bg-indigo px-4 py-2 text-sm text-paper">Add</SubmitButton>
+        <SubmitButton className="rounded-xl bg-indigo shadow-sm transition active:scale-[0.97] px-4 py-2 text-sm text-paper">Add</SubmitButton>
       </form>
 
       <div className="mt-6 overflow-x-auto">
@@ -103,13 +103,13 @@ export default async function AdminClassPage({
         </table>
       </div>
 
-      <form action={adminDeleteClassAction} className="mt-10 max-w-lg rounded-sm border border-incorrect/40 p-4">
+      <form action={adminDeleteClassAction} className="mt-10 max-w-lg rounded-lg border border-incorrect/40 p-4">
         <input type="hidden" name="id" value={cls.id} />
         <label className="flex items-start gap-2 text-sm text-ink/70">
           <input type="checkbox" name="confirm" required className="mt-1 accent-incorrect" />
           Delete this class and its student list (students’ own data is kept).
         </label>
-        <SubmitButton className="mt-3 rounded-sm border border-incorrect px-4 py-2 text-sm text-incorrect">Delete class</SubmitButton>
+        <SubmitButton className="mt-3 rounded-lg border border-incorrect px-4 py-2 text-sm text-incorrect">Delete class</SubmitButton>
       </form>
     </div>
   )

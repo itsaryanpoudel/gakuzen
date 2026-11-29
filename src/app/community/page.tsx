@@ -71,7 +71,7 @@ export default async function CommunityPage({
               <Link
                 key={r}
                 href={href(filter, r)}
-                className={`rounded-sm px-3 py-1.5 ${rank === r ? 'bg-indigo text-paper' : 'border border-sand text-ink/70 hover:text-ink'}`}
+                className={`rounded-lg px-3 py-1.5 ${rank === r ? 'bg-indigo text-paper' : 'border border-sand text-ink/70 hover:text-ink'}`}
               >
                 {t(`community.rank.${r}`)}
               </Link>
@@ -82,7 +82,7 @@ export default async function CommunityPage({
               <Link
                 key={f}
                 href={href(f, rank)}
-                className={`rounded-sm border px-2.5 py-1 ${filter === f ? 'border-indigo bg-indigo/10 text-ink' : 'border-sand/60 text-ink/60 hover:text-ink'}`}
+                className={`rounded-lg border px-2.5 py-1 ${filter === f ? 'border-indigo bg-indigo/10 text-ink' : 'border-sand/60 text-ink/60 hover:text-ink'}`}
               >
                 {filterLabel(f)}
               </Link>

@@ -34,7 +34,7 @@ export default async function NotebookPage({
       <p className="mt-3 text-sm text-ink/60">{t('notebook.intro')}</p>
 
       {searchParams.error && (
-        <p className="mt-6 rounded-sm border border-incorrect/40 bg-incorrect/5 px-4 py-3 text-sm text-incorrect">
+        <p className="mt-6 rounded-lg border border-incorrect/40 bg-incorrect/5 px-4 py-3 text-sm text-incorrect">
           {searchParams.error}
         </p>
       )}
@@ -45,7 +45,7 @@ export default async function NotebookPage({
             <Link
               key={l ?? 'all'}
               href={l ? `/notebook?level=${l}` : '/notebook'}
-              className={`rounded-sm border px-3 py-1 ${level === l ? 'border-indigo bg-indigo/10 text-ink' : 'border-sand/60 text-ink/60 hover:text-ink'}`}
+              className={`rounded-lg border px-3 py-1 ${level === l ? 'border-indigo bg-indigo/10 text-ink' : 'border-sand/60 text-ink/60 hover:text-ink'}`}
             >
               {l ?? t('community.filter.all')}
             </Link>
@@ -54,7 +54,7 @@ export default async function NotebookPage({
         <form action={startNotebookQuizAction}>
           <SubmitButton
             type="submit"
-            className="rounded-sm bg-indigo px-5 py-2.5 text-sm font-medium text-paper hover:bg-indigo/90"
+            className="rounded-xl bg-indigo shadow-sm transition active:scale-[0.97] px-5 py-2.5 text-sm font-medium text-paper hover:bg-indigo/90"
           >
             {t('notebook.practice')}
           </SubmitButton>

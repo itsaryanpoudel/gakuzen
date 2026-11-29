@@ -47,7 +47,7 @@ export default async function AdminStudentsPage({
       </div>
       <form className="flex gap-2">
         <input name="q" defaultValue={q} placeholder="Username, email or name" className="input max-w-sm" />
-        <button className="rounded-sm bg-indigo px-4 py-2 text-sm text-paper">Find</button>
+        <button className="rounded-xl bg-indigo shadow-sm transition active:scale-[0.97] px-4 py-2 text-sm text-paper">Find</button>
       </form>
       <p className="mt-3 text-xs text-ink/50">{total} student{total === 1 ? '' : 's'}</p>
       <div className="mt-3 overflow-x-auto">
@@ -88,7 +88,7 @@ export default async function AdminStudentsPage({
       {pages > 1 && (
         <div className="mt-4 flex gap-2 text-sm">
           {Array.from({ length: pages }, (_, i) => i + 1).map((p) => (
-            <Link key={p} href={`/admin/students?q=${encodeURIComponent(q)}&page=${p}`} className={`rounded-sm px-2.5 py-1 ${p === page ? 'bg-indigo text-paper' : 'border border-sand'}`}>
+            <Link key={p} href={`/admin/students?q=${encodeURIComponent(q)}&page=${p}`} className={`rounded-lg px-2.5 py-1 ${p === page ? 'bg-indigo text-paper' : 'border border-sand'}`}>
               {p}
             </Link>
           ))}
