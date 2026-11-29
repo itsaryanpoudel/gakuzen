@@ -46,7 +46,7 @@ export const ja: Partial<Dict> = {
   // JLPT start page
   'jlpt.title': 'JLPT練習',
   'jlpt.chooseLevel': 'レベルを選ぶ',
-  'jlpt.chooseCategory': 'カテゴリーを選ぶ',
+  'jlpt.chooseCategory': "テストの種類を選ぶ",
   'jlpt.allLevels': '全レベル',
   'jlpt.kanji': '漢字',
   'jlpt.vocabulary': '語彙',
@@ -355,7 +355,7 @@ export const ja: Partial<Dict> = {
   'levelup.ok': "やった！",
   'result.perfect': "全問正解！🎉",
   'jlpt.startWith': "クイズを始める・{level}・{category}",
-  'jlpt.pickBoth': "レベルとカテゴリーを選ぶと始められます。",
+  'jlpt.pickBoth': "レベルとテストの種類を選ぶと始められます。",
   'jlpt.settingsShort': "{count}問・{seconds}秒",
 
   // events & announcements, teacher messages
@@ -494,4 +494,14 @@ export const ja: Partial<Dict> = {
   'profile.dayNone': "{date}：なし",
   'profile.toNext': "レベル{level}まで{pct}%",
   'profile.maxLevel': "最高レベル達成",
+  'jlpt.lv.N5': "入門",
+  'jlpt.lv.N4': "初級",
+  'jlpt.lv.N3': "中級",
+  'jlpt.lv.N2': "中上級",
+  'jlpt.lv.N1': "上級",
+  'jlpt.lv.ALL': "N5〜N1ミックス",
+  'jlpt.best': "最高{pct}%",
+  'jlpt.new': "はじめて ✨",
+  'jlpt.quizzesDone': "クイズ{n}回",
+  'jlpt.nowChooseType': "次はテストの種類を選んでください",
 }

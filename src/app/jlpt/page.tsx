@@ -13,7 +13,7 @@ export default async function JlptPage({ searchParams }: { searchParams: { error
   const { supabase, user } = await requireStudent()
   const t = getT()
 
-  const [{ data: settings }, { data: inProgress }, exams] = await Promise.all([
+  const [{ data: settings }, { data: inProgress }, exams, { data: done }] = await Promise.all([
     supabase.from('quiz_settings').select('scope, question_count, seconds_per_question'),
     supabase
       .from('quiz_sessions')
@@ -23,7 +23,21 @@ export default async function JlptPage({ searchParams }: { searchParams: { error
       .limit(1)
       .maybeSingle(),
     loadExamDates(supabase),
+    // Finished quizzes, for "Best 80%" on each level card.
+    supabase
+      .from('quiz_sessions')
+      .select('scope, correct_count, question_count')
+      .eq('user_id', user.id)
+      .eq('status', 'completed')
+      .eq('mode', 'standard')
+      .limit(2000),
   ])
+  const stats: Partial<Record<QuizScope, { best: number; count: number }>> = {}
+  for (const q of (done ?? []) as { scope: QuizScope; correct_count: number; question_count: number }[]) {
+    const pct = q.question_count ? Math.round((100 * q.correct_count) / q.question_count) : 0
+    const cur = stats[q.scope]
+    stats[q.scope] = { best: Math.max(cur?.best ?? 0, pct), count: (cur?.count ?? 0) + 1 }
+  }
 
   return (
     <section className="mx-auto max-w-2xl px-4 py-5 sm:px-5 sm:py-10">
@@ -48,6 +62,7 @@ export default async function JlptPage({ searchParams }: { searchParams: { error
         lang={getLang()}
         settings={(settings ?? []) as { scope: QuizScope; question_count: number; seconds_per_question: number }[]}
         exams={exams}
+        stats={stats}
       />
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-sand/60 pt-4">

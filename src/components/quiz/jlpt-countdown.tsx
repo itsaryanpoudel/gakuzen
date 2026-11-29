@@ -67,12 +67,12 @@ export function JlptCountdown({
   const body = (
     <>
       <span aria-hidden="true">⏳</span>
-      <span className="min-w-0 truncate font-semibold" data-testid="countdown-label">
+      <span className="min-w-0 truncate font-semibold sm:shrink-0" data-testid="countdown-label">
         {t('jlpt.countdown.title')}
       </span>
       {/* Date (and the chosen level's start) on larger screens; in the tooltip on phones. */}
       <span className="hidden min-w-0 truncate text-white/85 sm:inline" data-testid="countdown-date">
-        {date({ weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' })}
+        {date({ weekday: 'short', month: 'short', day: 'numeric' })}
         {levelTime && (
           <span data-testid="countdown-times">
             {' · '}

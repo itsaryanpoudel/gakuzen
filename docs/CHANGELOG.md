@@ -2,6 +2,22 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-11-29 — Bright footer and colourful level picker
+
+- Footer: brand gradient (indigo → purple → coral) with white text and the
+  About / Contact / Privacy / Terms links as highlighted buttons with icons.
+- JLPT page: bright gradient card per level (N5 green, N4 blue, N3 orange,
+  N2 red, N1 purple, All Levels mixed) with a short description (Basic …
+  Advanced), the student's best score ("🏆 Best 80%") or "New ✨", cards
+  rise in one after another, bounce when picked and get a ✓; the other
+  levels dim. Category cards are coloured (漢 coral, 語 blue, 漢語 purple),
+  bounce and wiggle when picked.
+- After a level is picked, a yellow "👇 Now choose the test type" prompt
+  appears above the test-type cards (until one is picked). "Category" is
+  now called "test type".
+- The countdown bar shows a shorter date on larger screens so the full
+  label fits (also in Japanese).
+
 ## 2026-11-29 — My Page: hero card and study streak
 
 Database (`supabase/migrations/0008_profile_activity.sql`, new — must be

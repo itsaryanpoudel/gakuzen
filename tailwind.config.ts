@@ -29,6 +29,14 @@ const config: Config = {
         },
         rise: { '0%': { transform: 'translateY(10px)', opacity: '0' }, '100%': { transform: 'translateY(0)', opacity: '1' } },
         'fade-in': { '0%': { opacity: '0' }, '100%': { opacity: '1' } },
+        // a quick squash-and-bounce when a card is picked
+        'bounce-in': {
+          '0%': { transform: 'scale(1)' },
+          '30%': { transform: 'scale(0.92)' },
+          '60%': { transform: 'scale(1.06)' },
+          '100%': { transform: 'scale(1.03)' },
+        },
+        wiggle: { '0%, 100%': { transform: 'rotate(0deg)' }, '25%': { transform: 'rotate(-8deg)' }, '75%': { transform: 'rotate(8deg)' } },
         // level ring on My Page fills from empty (uses the --ring-c CSS variable)
         'ring-fill': { '0%': { strokeDashoffset: 'var(--ring-c)' } },
       },
@@ -38,6 +46,8 @@ const config: Config = {
         rise: 'rise 260ms ease-out both',
         'fade-in': 'fade-in 200ms ease-out both',
         'ring-fill': 'ring-fill 900ms ease-out both',
+        'bounce-in': 'bounce-in 420ms ease-out both',
+        wiggle: 'wiggle 400ms ease-in-out',
       },
       fontFamily: {
         body: ['var(--font-body)', 'sans-serif'],
