@@ -41,7 +41,7 @@ export const ne: Partial<Dict> = {
 
   'jlpt.title': 'JLPT अभ्यास',
   'jlpt.chooseLevel': 'स्तर छान्नुहोस्',
-  'jlpt.chooseCategory': 'विधा छान्नुहोस्',
+  'jlpt.chooseCategory': "परीक्षाको प्रकार छान्नुहोस्",
   'jlpt.allLevels': 'सबै स्तर',
   'jlpt.kanji': 'कान्जी',
   'jlpt.vocabulary': 'शब्दावली',
@@ -258,7 +258,7 @@ export const ne: Partial<Dict> = {
   'levelup.ok': "वाह!",
   'result.perfect': "पूरा अंक! 🎉",
   'jlpt.startWith': "क्विज सुरु गर्नुहोस् · {level} · {category}",
-  'jlpt.pickBoth': "सुरु गर्न स्तर र विधा छान्नुहोस्।",
+  'jlpt.pickBoth': "सुरु गर्न स्तर र परीक्षाको प्रकार छान्नुहोस्।",
   'jlpt.settingsShort': "{count} प्रश्न · {seconds}s",
 
   // events & announcements, teacher messages
@@ -361,4 +361,5 @@ export const ne: Partial<Dict> = {
   'jlpt.best': "उत्कृष्ट {pct}%",
   'jlpt.new': "नयाँ ✨",
   'jlpt.quizzesDone': "{n} क्विज",
+  'jlpt.nowChooseType': "अब परीक्षाको प्रकार छान्नुहोस्",
 }

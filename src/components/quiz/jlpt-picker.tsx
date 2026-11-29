@@ -127,6 +127,20 @@ export function JlptPicker({
         className={`scroll-mt-24 transition-opacity ${scope ? 'opacity-100' : 'opacity-50'}`}
       >
         <legend className="text-sm font-semibold text-ink/70">2. {t('jlpt.chooseCategory')}</legend>
+        {/* After a level is picked: a clear prompt for the next step. */}
+        {scope && !category && (
+          <p
+            key={scope}
+            role="status"
+            className="mt-2 flex items-center justify-center gap-2 rounded-2xl bg-sun px-4 py-2.5 text-center text-sm font-bold text-ink shadow-sm motion-safe:animate-bounce-in"
+            data-testid="choose-type-prompt"
+          >
+            <span className="motion-safe:animate-bounce" aria-hidden>
+              👇
+            </span>
+            {t('jlpt.nowChooseType')}
+          </p>
+        )}
         <div className="mt-2 grid grid-cols-3 gap-2">
           {CATEGORIES.map((c) => (
             <label key={c} className="cursor-pointer">

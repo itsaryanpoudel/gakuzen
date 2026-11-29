@@ -44,7 +44,7 @@ export const en = {
   // JLPT start page
   'jlpt.title': 'JLPT Practice',
   'jlpt.chooseLevel': 'Choose a level',
-  'jlpt.chooseCategory': 'Choose a category',
+  'jlpt.chooseCategory': "Choose the test type",
   'jlpt.allLevels': 'All Levels',
   'jlpt.kanji': 'Kanji',
   'jlpt.vocabulary': 'Vocabulary',
@@ -362,7 +362,7 @@ export const en = {
   'levelup.ok': "Yay!",
   'result.perfect': "Perfect score! 🎉",
   'jlpt.startWith': "Start quiz · {level} · {category}",
-  'jlpt.pickBoth': "Choose a level and a category to start.",
+  'jlpt.pickBoth': "Choose a level and a test type to start.",
   'jlpt.settingsShort': "{count} Q · {seconds}s",
 
   // events & announcements, teacher messages
@@ -512,4 +512,5 @@ export const en = {
   'jlpt.best': "Best {pct}%",
   'jlpt.new': "New ✨",
   'jlpt.quizzesDone': "{n} quizzes done",
+  'jlpt.nowChooseType': "Now choose the test type",
 }

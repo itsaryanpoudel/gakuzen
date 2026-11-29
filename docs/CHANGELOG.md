@@ -12,6 +12,9 @@ Notable changes, newest first. Dates are when the change was made.
   rise in one after another, bounce when picked and get a ✓; the other
   levels dim. Category cards are coloured (漢 coral, 語 blue, 漢語 purple),
   bounce and wiggle when picked.
+- After a level is picked, a yellow "👇 Now choose the test type" prompt
+  appears above the test-type cards (until one is picked). "Category" is
+  now called "test type".
 - The countdown bar shows a shorter date on larger screens so the full
   label fits (also in Japanese).
 
