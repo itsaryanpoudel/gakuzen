@@ -2,7 +2,8 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Logo } from './logo'
 import { setLanguageAction, signOutAction } from '@/app/actions/account'
 import { LANGS, LANG_LABELS, type Lang } from '@/lib/i18n'
@@ -11,6 +12,36 @@ import { SubmitButton } from '@/components/ui/submit-button'
 export interface NavLink {
   href: string
   label: string
+}
+
+export type MenuIcon =
+  | 'home' | 'quiz' | 'notebook' | 'history' | 'events' | 'referrals' | 'profile' | 'settings' | 'rules'
+  | 'ranking' | 'teacher' | 'admin' | 'about' | 'contact' | 'privacy' | 'terms' | 'login' | 'register'
+
+export interface MenuItem extends NavLink {
+  icon: MenuIcon
+}
+
+// Emoji + colour for each tile in the pop-up menu.
+const MENU_STYLE: Record<MenuIcon, { emoji: string; tile: string }> = {
+  home: { emoji: '🏠', tile: 'from-[#4DABF7] to-[#1C7ED6]' },
+  quiz: { emoji: '📝', tile: 'from-[#FFA94D] to-[#E8590C]' },
+  notebook: { emoji: '📓', tile: 'from-[#38D9A9] to-[#0CA678]' },
+  history: { emoji: '🕘', tile: 'from-[#74C0FC] to-[#339AF0]' },
+  events: { emoji: '📣', tile: 'from-[#FF8787] to-[#E03131]' },
+  referrals: { emoji: '🤝', tile: 'from-[#B197FC] to-[#7048E8]' },
+  profile: { emoji: '👤', tile: 'from-[#F783AC] to-[#D6336C]' },
+  settings: { emoji: '⚙️', tile: 'from-[#ADB5BD] to-[#495057]' },
+  rules: { emoji: '📏', tile: 'from-[#FFD43B] to-[#F59F00]' },
+  ranking: { emoji: '🏆', tile: 'from-[#9775FA] to-[#5F3DC4]' },
+  teacher: { emoji: '🧑‍🏫', tile: 'from-[#63E6BE] to-[#099268]' },
+  admin: { emoji: '🛡️', tile: 'from-[#FF922B] to-[#D9480F]' },
+  about: { emoji: '🌸', tile: 'from-[#F783AC] to-[#D6336C]' },
+  contact: { emoji: '✉️', tile: 'from-[#4DABF7] to-[#1C7ED6]' },
+  privacy: { emoji: '🔒', tile: 'from-[#ADB5BD] to-[#495057]' },
+  terms: { emoji: '📄', tile: 'from-[#FFD43B] to-[#F59F00]' },
+  login: { emoji: '🔑', tile: 'from-[#38D9A9] to-[#0CA678]' },
+  register: { emoji: '✨', tile: 'from-[#B197FC] to-[#7048E8]' },
 }
 
 function LanguageToggle({ lang }: { lang: Lang }) {
@@ -34,14 +65,16 @@ function LanguageToggle({ lang }: { lang: Lang }) {
 
 export function HeaderNav({
   links,
+  menu,
   loggedIn,
   lang,
   labels,
 }: {
   links: NavLink[]
+  menu: MenuItem[]
   loggedIn: boolean
   lang: Lang
-  labels: { login: string; register: string; logout: string; menu: string }
+  labels: { login: string; register: string; logout: string; menu: string; menuTitle: string; back: string }
 }) {
   const [open, setOpen] = useState(false)
   const pathname = usePathname()
@@ -50,6 +83,11 @@ export function HeaderNav({
   // Publish the header's height (--header-h) so bars like the JLPT
   // countdown can stick right below it while the page scrolls.
   const headerRef = useRef<HTMLElement>(null)
+  const menuButtonRef = useRef<HTMLButtonElement>(null)
+  const closeMenu = useCallback(() => {
+    setOpen(false)
+    menuButtonRef.current?.focus()
+  }, [])
   useEffect(() => {
     const el = headerRef.current
     if (!el) return
@@ -98,52 +136,136 @@ export function HeaderNav({
           )}
         </nav>
 
+        {/* ☰ menu button: three colourful bars that line up when touched */}
         <button
+          ref={menuButtonRef}
           type="button"
-          onClick={() => setOpen((v) => !v)}
-          className="flex h-10 w-10 items-center justify-center xl:hidden"
+          onClick={() => setOpen(true)}
+          className="group flex h-11 w-11 items-center justify-center rounded-2xl transition hover:bg-sand/40 active:scale-90 xl:hidden"
           aria-label={labels.menu}
           aria-expanded={open}
+          aria-haspopup="dialog"
+          data-testid="menu-button"
         >
-          <span className="space-y-1.5">
-            <span className="block h-0.5 w-5 bg-ink" />
-            <span className="block h-0.5 w-5 bg-ink" />
-            <span className="block h-0.5 w-5 bg-ink" />
+          <span className="flex w-6 flex-col items-end gap-[5px]" aria-hidden>
+            <span className="block h-[3px] w-6 rounded-full bg-indigo transition-all duration-300 group-hover:w-6" />
+            <span className="block h-[3px] w-4 rounded-full bg-coral transition-all duration-300 group-hover:w-6 group-active:w-6" />
+            <span className="block h-[3px] w-5 rounded-full bg-sun transition-all duration-300 group-hover:w-6 group-active:w-6" />
           </span>
         </button>
       </div>
 
       {open && (
-        <div className="space-y-1 border-t border-sand/60 px-5 py-4 xl:hidden">
-          {links.map((l) => (
-            <Link key={l.href} href={l.href} className={`block py-2 ${linkClass(l.href)}`}>
-              {l.label}
-            </Link>
-          ))}
-          <div className="py-2">
-            <LanguageToggle lang={lang} />
-          </div>
-          {loggedIn ? (
+        <MenuPopup
+          menu={menu}
+          pathname={pathname}
+          lang={lang}
+          loggedIn={loggedIn}
+          labels={labels}
+          onClose={closeMenu}
+        />
+      )}
+    </header>
+  )
+}
+
+/**
+ * Pop-up menu: a grid of colourful tiles (3 per row → 3 × 3 for students,
+ * 3 × 4 for teachers/admins), a Back button, language and log out.
+ * Closes with Back, a tap outside, Escape, or after choosing a page.
+ */
+function MenuPopup({
+  menu,
+  pathname,
+  lang,
+  loggedIn,
+  labels,
+  onClose,
+}: {
+  menu: MenuItem[]
+  pathname: string
+  lang: Lang
+  loggedIn: boolean
+  labels: { logout: string; menuTitle: string; back: string }
+  onClose: () => void
+}) {
+  const backRef = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    backRef.current?.focus()
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    document.addEventListener('keydown', onKey)
+    const overflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = overflow
+    }
+  }, [onClose])
+
+  // Rendered at the end of <body>: the header's blur effect would otherwise
+  // keep this "full-screen" layer inside the header.
+  return createPortal(
+    <div className="fixed inset-0 z-50 xl:hidden" role="dialog" aria-modal="true" aria-label={labels.menuTitle} data-testid="menu-popup">
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-hidden
+        onClick={onClose}
+        className="absolute inset-0 h-full w-full cursor-default bg-ink/40 backdrop-blur-sm motion-safe:animate-fade-in"
+      />
+      <div className="absolute inset-x-3 top-3 max-h-[calc(100dvh-1.5rem)] overflow-y-auto rounded-3xl bg-white p-4 shadow-2xl motion-safe:animate-menu-in sm:left-auto sm:w-[26rem]">
+        <div className="flex items-center justify-between gap-3">
+          <button
+            ref={backRef}
+            type="button"
+            onClick={onClose}
+            className="flex items-center gap-1.5 rounded-xl bg-sand/40 px-3 py-2 text-sm font-semibold text-ink transition hover:bg-sand/70 active:scale-95"
+            data-testid="menu-back"
+          >
+            <span aria-hidden>←</span> {labels.back}
+          </button>
+          <p className="font-heading text-lg text-ink">{labels.menuTitle}</p>
+        </div>
+
+        <ul className="mt-4 grid grid-cols-3 gap-2.5" data-testid="menu-grid">
+          {menu.map((m, i) => {
+            const st = MENU_STYLE[m.icon]
+            const here = pathname === m.href || pathname.startsWith(m.href + '/')
+            return (
+              <li key={m.href} className="motion-safe:animate-tile-in" style={{ animationDelay: `${60 + i * 30}ms` }}>
+                <Link
+                  href={m.href}
+                  onClick={onClose}
+                  aria-current={here ? 'page' : undefined}
+                  className={`flex h-full flex-col items-center gap-1.5 rounded-2xl px-1 py-3 text-center transition active:scale-95 ${
+                    here ? 'bg-indigo/10 ring-2 ring-indigo' : 'bg-paper hover:bg-sand/40'
+                  }`}
+                >
+                  <span
+                    className={`flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br ${st.tile} text-2xl shadow-md`}
+                    aria-hidden
+                  >
+                    {st.emoji}
+                  </span>
+                  <span className="line-clamp-2 text-xs font-semibold leading-tight text-ink">{m.label}</span>
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
+
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-sand/60 pt-3">
+          <LanguageToggle lang={lang} />
+          {loggedIn && (
             <form action={signOutAction}>
-              <SubmitButton type="submit" className="block py-2 text-sm text-ink/50">
+              <SubmitButton type="submit" className="rounded-xl px-3 py-2 text-sm font-medium text-incorrect ring-1 ring-incorrect/30 hover:bg-incorrect/5">
                 {labels.logout}
               </SubmitButton>
             </form>
-          ) : (
-            <>
-              <Link href="/login" className="block py-2 text-sm text-ink/70">
-                {labels.login}
-              </Link>
-              <Link
-                href="/register"
-                className="mt-2 block rounded-xl bg-indigo shadow-sm transition active:scale-[0.97] px-4 py-3 text-center text-sm font-medium text-paper"
-              >
-                {labels.register}
-              </Link>
-            </>
           )}
         </div>
-      )}
-    </header>
+      </div>
+    </div>,
+    document.body,
   )
 }

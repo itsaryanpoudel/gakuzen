@@ -513,4 +513,7 @@ export const en = {
   'jlpt.new': "New ✨",
   'jlpt.quizzesDone': "{n} quizzes done",
   'jlpt.nowChooseType': "Now choose the test type",
+  'nav.events': "Events",
+  'nav.back': "Back",
+  'nav.menuTitle': "Menu",
 }

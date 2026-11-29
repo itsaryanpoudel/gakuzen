@@ -1,7 +1,7 @@
 import { getSessionUser } from '@/lib/auth'
 import { getLang } from '@/lib/i18n-server'
 import { getDictionary } from '@/lib/i18n'
-import { HeaderNav, type NavLink } from './header-nav'
+import { HeaderNav, type MenuItem, type NavLink } from './header-nav'
 
 /** Site header: public links for visitors, learning links for students. */
 export async function SiteHeader() {
@@ -9,6 +9,15 @@ export async function SiteHeader() {
   const dict = getDictionary(lang)
   let loggedIn = false
   let links: NavLink[] = [{ href: '/about', label: dict['nav.about'] }]
+  // Pop-up menu (☰ on phones/tablets): a grid of tiles, 3 per row.
+  let menu: MenuItem[] = [
+    { href: '/about', label: dict['nav.about'], icon: 'about' },
+    { href: '/contact', label: dict['footer.contact'], icon: 'contact' },
+    { href: '/privacy', label: dict['footer.privacy'], icon: 'privacy' },
+    { href: '/terms', label: dict['footer.terms'], icon: 'terms' },
+    { href: '/login', label: dict['nav.login'], icon: 'login' },
+    { href: '/register', label: dict['nav.register'], icon: 'register' },
+  ]
 
   try {
     const { user, profile } = await getSessionUser()
@@ -27,6 +36,26 @@ export async function SiteHeader() {
       links.push({ href: '/settings', label: dict['nav.settings'] })
       if (profile?.role === 'teacher' || profile?.role === 'admin') links.push({ href: '/teacher', label: dict['nav.teacher'] })
       if (profile?.role === 'admin') links.push({ href: '/admin', label: dict['nav.admin'] })
+
+      // Students: 9 tiles (3 × 3); teachers 11 and admins 12 (3 × 4).
+      menu = [
+        { href: '/dashboard', label: dict['nav.dashboard'], icon: 'home' },
+        { href: '/jlpt', label: dict['nav.jlpt'], icon: 'quiz' },
+        { href: '/notebook', label: dict['nav.notebook'], icon: 'notebook' },
+        { href: '/history', label: dict['nav.history'], icon: 'history' },
+        { href: '/events', label: dict['nav.events'], icon: 'events' },
+        { href: '/referrals', label: dict['nav.referrals'], icon: 'referrals' },
+        ...(profile ? [{ href: `/u/${profile.username}`, label: dict['nav.profile'], icon: 'profile' as const }] : []),
+        { href: '/settings', label: dict['nav.settings'], icon: 'settings' },
+        { href: '/rules', label: dict['nav.rules'], icon: 'rules' },
+        ...(staff
+          ? [
+              { href: '/community', label: dict['nav.community'], icon: 'ranking' as const },
+              { href: '/teacher', label: dict['nav.teacher'], icon: 'teacher' as const },
+            ]
+          : []),
+        ...(profile?.role === 'admin' ? [{ href: '/admin', label: dict['nav.admin'], icon: 'admin' as const }] : []),
+      ]
     }
   } catch {
     // Supabase not configured yet — show the public header.
@@ -35,6 +64,7 @@ export async function SiteHeader() {
   return (
     <HeaderNav
       links={links}
+      menu={menu}
       loggedIn={loggedIn}
       lang={lang}
       labels={{
@@ -42,6 +72,8 @@ export async function SiteHeader() {
         register: dict['nav.register'],
         logout: dict['nav.logout'],
         menu: dict['nav.menu'],
+        menuTitle: dict['nav.menuTitle'],
+        back: dict['nav.back'],
       }}
     />
   )

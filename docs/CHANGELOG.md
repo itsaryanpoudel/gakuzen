@@ -2,6 +2,20 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-11-29 — Pop-up menu (☰) and footer back to normal
+
+- The ☰ button (phones/tablets) has three colourful bars and opens a
+  pop-up grid of colourful tiles, 3 per row: 9 for students (3 × 3:
+  Dashboard, JLPT, Notebook, Quiz History, Events, Referrals, My Profile,
+  Settings, Rules), 11 for teachers and 12 for admins (+ Activity &
+  Leaderboard, Teacher, Admin; 3 × 4), 6 for visitors. The current page is
+  outlined. "← Back", a tap outside or Escape closes it; language switch
+  and Log out at the bottom. Tiles pop in one after another.
+  (`components/header-nav.tsx`, items built in `site-header.tsx`; the
+  pop-up is rendered on `document.body` so it covers the whole screen.)
+- The footer is back to its earlier plain style (the owner meant the
+  bottom tab bar, not the About/Contact footer).
+
 ## 2026-11-29 — Colourful bottom tab bar (phones/tablets)
 
 - Each tab has its own colour: Home blue, Quiz orange, Notebook green,
@@ -12,7 +26,7 @@ Notable changes, newest first. Dates are when the change was made.
 
 ## 2026-11-29 — Bright footer and colourful level picker
 
-- Footer: brand gradient (indigo → purple → coral) with white text and the
+- (Footer change undone later the same day.) Footer: brand gradient (indigo → purple → coral) with white text and the
   About / Contact / Privacy / Terms links as highlighted buttons with icons.
 - JLPT page: bright gradient card per level (N5 green, N4 blue, N3 orange,
   N2 red, N1 purple, All Levels mixed) with a short description (Basic …
