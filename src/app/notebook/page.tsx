@@ -4,6 +4,7 @@ import { startNotebookQuizAction } from '@/app/quiz/actions'
 import { NotebookCard } from '@/components/notebook-card'
 import { JLPT_LEVELS, type NotebookEntry } from '@/lib/types'
 import Link from 'next/link'
+import { SubmitButton } from '@/components/ui/submit-button'
 
 export const dynamic = 'force-dynamic'
 
@@ -51,12 +52,12 @@ export default async function NotebookPage({
           ))}
         </nav>
         <form action={startNotebookQuizAction}>
-          <button
+          <SubmitButton
             type="submit"
             className="rounded-sm bg-indigo px-5 py-2.5 text-sm font-medium text-paper hover:bg-indigo/90"
           >
             {t('notebook.practice')}
-          </button>
+          </SubmitButton>
         </form>
       </div>
 

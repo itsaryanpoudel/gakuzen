@@ -3,6 +3,7 @@ import { requireStudent } from '@/lib/auth'
 import { getT } from '@/lib/i18n-server'
 import { startNotebookQuizAction, startQuizAction } from '@/app/quiz/actions'
 import { QUIZ_SCOPES, type QuizScope } from '@/lib/types'
+import { SubmitButton } from '@/components/ui/submit-button'
 
 export const dynamic = 'force-dynamic'
 
@@ -92,19 +93,19 @@ export default async function JlptPage({ searchParams }: { searchParams: { error
           </div>
         </fieldset>
 
-        <button
+        <SubmitButton
           type="submit"
           className="w-full rounded-sm bg-indigo px-6 py-4 text-base font-medium text-paper hover:bg-indigo/90 sm:w-auto"
         >
           {t('jlpt.start')}
-        </button>
+        </SubmitButton>
       </form>
 
       <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-sand/60 pt-6">
         <form action={startNotebookQuizAction}>
-          <button type="submit" className="text-sm text-indigo hover:underline">
+          <SubmitButton type="submit" className="text-sm text-indigo hover:underline">
             {t('jlpt.notebookPractice')} →
-          </button>
+          </SubmitButton>
         </form>
         <Link href="/rules" className="text-sm text-ink/60 hover:text-ink">
           {t('nav.rules')} →

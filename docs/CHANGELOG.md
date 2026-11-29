@@ -2,6 +2,20 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-11-29 — Faster pages and instant loading feedback
+
+- A thin progress bar appears the moment any link is clicked, and a
+  "Loading…" message if the page takes more than half a second
+  (`src/components/navigation-progress.tsx`).
+- Every form button shows a spinner and is disabled while it's working
+  (`src/components/ui/submit-button.tsx`); quiz answer, Skip and Next
+  Question show spinners too.
+- Fewer Supabase round trips per page (measured 4–15 → 2–3): the login
+  check is shared between header and page, uses `getClaims()` (verified
+  locally with Supabase signing keys), and link prefetches skip it in the
+  middleware. In a test with 150 ms per Supabase request, page changes went
+  from ~660 ms to ~355 ms.
+
 ## 2026-11-29 — Japanese language and teachers
 
 - **Japanese interface** (EN / 日本語 / नेपाली switcher): all student,

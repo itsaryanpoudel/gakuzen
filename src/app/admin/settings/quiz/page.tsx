@@ -1,6 +1,7 @@
 import { requireAdmin } from '@/lib/auth'
 import { Notice } from '@/components/admin/notice'
 import { saveQuizSettingsAction } from '@/app/admin/actions'
+import { SubmitButton } from '@/components/ui/submit-button'
 
 const SCOPES = ['N5', 'N4', 'N3', 'N2', 'N1', 'ALL']
 
@@ -42,7 +43,7 @@ export default async function QuizSettingsPage({ searchParams }: { searchParams:
             ))}
           </tbody>
         </table>
-        <button className="mt-6 rounded-sm bg-indigo px-5 py-2.5 text-sm font-medium text-paper">Save quiz settings</button>
+        <SubmitButton className="mt-6 rounded-sm bg-indigo px-5 py-2.5 text-sm font-medium text-paper">Save quiz settings</SubmitButton>
       </form>
     </div>
   )

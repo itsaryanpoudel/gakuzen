@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react'
 import { Logo } from './logo'
 import { setLanguageAction, signOutAction } from '@/app/actions/account'
 import { LANGS, LANG_LABELS, type Lang } from '@/lib/i18n'
+import { SubmitButton } from '@/components/ui/submit-button'
 
 export interface NavLink {
   href: string
@@ -16,7 +17,7 @@ function LanguageToggle({ lang }: { lang: Lang }) {
   return (
     <form action={setLanguageAction} className="flex shrink-0 items-center gap-1 whitespace-nowrap text-xs">
       {LANGS.map((l) => (
-        <button
+        <SubmitButton
           key={l}
           type="submit"
           name="lang"
@@ -25,7 +26,7 @@ function LanguageToggle({ lang }: { lang: Lang }) {
           className={`rounded-sm px-2 py-1 ${lang === l ? 'bg-ink/10 font-medium text-ink' : 'text-ink/50 hover:text-ink'}`}
         >
           <span lang={l}>{LANG_LABELS[l]}</span>
-        </button>
+        </SubmitButton>
       ))}
     </form>
   )
@@ -65,9 +66,9 @@ export function HeaderNav({
           <LanguageToggle lang={lang} />
           {loggedIn ? (
             <form action={signOutAction}>
-              <button type="submit" className="whitespace-nowrap text-sm text-ink/50 hover:text-ink">
+              <SubmitButton type="submit" className="whitespace-nowrap text-sm text-ink/50 hover:text-ink">
                 {labels.logout}
-              </button>
+              </SubmitButton>
             </form>
           ) : (
             <>
@@ -111,9 +112,9 @@ export function HeaderNav({
           </div>
           {loggedIn ? (
             <form action={signOutAction}>
-              <button type="submit" className="block py-2 text-sm text-ink/50">
+              <SubmitButton type="submit" className="block py-2 text-sm text-ink/50">
                 {labels.logout}
-              </button>
+              </SubmitButton>
             </form>
           ) : (
             <>

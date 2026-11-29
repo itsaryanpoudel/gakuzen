@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { removeNotebookEntry } from '@/app/notebook/actions'
 import type { NotebookEntry } from '@/lib/types'
+import { SubmitButton } from '@/components/ui/submit-button'
 
 export function NotebookCard({
   entry,
@@ -28,9 +29,9 @@ export function NotebookCard({
         </div>
         <form action={removeNotebookEntry}>
           <input type="hidden" name="id" value={entry.id} />
-          <button type="submit" className="text-xs text-ink/40 hover:text-incorrect">
+          <SubmitButton type="submit" className="text-xs text-ink/40 hover:text-incorrect">
             {labels.remove}
-          </button>
+          </SubmitButton>
         </form>
       </div>
       <button
