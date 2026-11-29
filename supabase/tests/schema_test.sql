@@ -929,4 +929,54 @@ set role anon;
 select pg_temp.expect_error($$select public.get_profile_activity('streak_er')$$, 'permission denied');
 reset role;
 
+-- =====================================================================
+-- 0009: avatar, goal, bio, accuracy per level and category
+-- =====================================================================
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
+select public.set_my_profile_extras('🦊', 'coral', 'N3', ((now() at time zone 'Asia/Tokyo')::date + 30), '  I want to pass   N3
+in December!  ');
+select pg_temp.expect_error($$select public.set_my_profile_extras('💣', 'coral', null, null, null)$$, 'invalid_avatar');
+select pg_temp.expect_error($$select public.set_my_profile_extras('🦊', 'black', null, null, null)$$, 'invalid_avatar');
+select pg_temp.expect_error($$select public.set_my_profile_extras(null, null, 'N6', null, null)$$, 'invalid_goal');
+select pg_temp.expect_error($$select public.set_my_profile_extras(null, null, 'N3', '2020-01-01', null)$$, 'invalid_goal');
+select pg_temp.expect_error(format('select public.set_my_profile_extras(null, null, null, null, %L)', repeat('あ', 161)), 'bio_too_long');
+select pg_temp.expect_error($$update public.profiles set bio = 'x' where id = auth.uid()$$, 'permission denied');
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000d');
+do $$
+declare e jsonb := public.get_profile_extras('streak_er');
+begin
+  assert e ->> 'avatar_emoji' = '🦊' and e ->> 'avatar_color' = 'coral', e::text;
+  assert e ->> 'goal_level' = 'N3' and e ->> 'goal_date' is not null, e::text;
+  assert e ->> 'bio' = 'I want to pass N3 in December!', e::text;
+  assert public.get_profile_extras('nobody_here') is null;
+  raise notice 'OK avatar, goal and bio saved and shown';
+end $$;
+reset role;
+-- answers for accuracy: 3 correct + 1 wrong at N5 kanji, 1 correct N3 vocabulary (normal quizzes),
+-- plus a notebook practice answer that must not count
+insert into public.quiz_sessions (id, user_id, mode, scope, category, question_count, seconds_per_question, status, completed_at)
+values ('00000000-0000-0000-0000-00000000c001', '00000000-0000-0000-0000-0000000000a1', 'standard', 'ALL', 'mixed', 5, 10, 'completed', now()),
+       ('00000000-0000-0000-0000-00000000c002', '00000000-0000-0000-0000-0000000000a1', 'notebook', 'ALL', 'mixed', 1, 10, 'completed', now());
+insert into public.quiz_answers (session_id, position, question_id, level, category, question_type, prompt, options, correct_index, outcome)
+select '00000000-0000-0000-0000-00000000c001', g, 'T-N5-1', case when g = 5 then 'N3' else 'N5' end,
+       case when g = 5 then 'vocabulary' else 'kanji' end, 'reading', '学校', array['a','b','c','d'], 0,
+       case when g = 4 then 'wrong' else 'correct' end
+from generate_series(1, 5) g;
+insert into public.quiz_answers (session_id, position, question_id, level, category, question_type, prompt, options, correct_index, outcome)
+values ('00000000-0000-0000-0000-00000000c002', 1, 'T-N5-1', 'N5', 'kanji', 'reading', '学校', array['a','b','c','d'], 0, 'correct');
+set role authenticated;
+do $$
+declare e jsonb := public.get_profile_extras('streak_er');
+begin
+  assert (e -> 'levels' -> 'N5' ->> 'answered')::int = 4 and (e -> 'levels' -> 'N5' ->> 'correct')::int = 3, e::text;
+  assert (e -> 'levels' -> 'N3' ->> 'correct')::int = 1, e::text;
+  assert (e -> 'categories' -> 'kanji' ->> 'answered')::int = 4 and (e -> 'categories' -> 'vocabulary' ->> 'answered')::int = 1, e::text;
+  raise notice 'OK accuracy per level and category (notebook practice not counted)';
+end $$;
+select pg_temp.as_user(null);
+set role anon;
+select pg_temp.expect_error($$select public.get_profile_extras('streak_er')$$, 'permission denied');
+reset role;
+
 \echo 'ALL TESTS PASSED'
