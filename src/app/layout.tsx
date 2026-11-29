@@ -5,6 +5,7 @@ import { SiteHeader } from '@/components/site-header'
 import { SiteFooter } from '@/components/site-footer'
 import { SupabaseStatusBanner } from '@/components/supabase-status-banner'
 import { SITE_NAME } from '@/lib/constants'
+import { getLang } from '@/lib/i18n-server'
 
 const notoSans = Noto_Sans({
   subsets: ['latin'],
@@ -31,7 +32,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className={`${notoSans.variable} ${zenOldMincho.variable}`}>
+    <html lang={getLang()} className={`${notoSans.variable} ${zenOldMincho.variable}`}>
       <body className="flex min-h-screen flex-col font-body">
         <SupabaseStatusBanner />
         <SiteHeader />

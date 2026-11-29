@@ -28,6 +28,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: { s
           <span className="mb-1.5 block text-sm text-ink/70">{t('settings.language')}</span>
           <select name="lang" defaultValue={profile.preferred_language} className="input">
             <option value="en">English</option>
+            <option value="ja">日本語 (Japanese)</option>
             <option value="ne">नेपाली (Nepali)</option>
           </select>
         </label>

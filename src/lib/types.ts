@@ -15,7 +15,7 @@ export interface Profile {
   username: string
   role: 'student' | 'admin'
   status: 'active' | 'suspended'
-  preferred_language: 'en' | 'ne'
+  preferred_language: 'en' | 'ja' | 'ne'
   show_in_community: boolean
 }
 

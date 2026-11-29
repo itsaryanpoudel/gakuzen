@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { Logo } from './logo'
 import { setLanguageAction, signOutAction } from '@/app/actions/account'
-import type { Lang } from '@/lib/i18n'
+import { LANGS, LANG_LABELS, type Lang } from '@/lib/i18n'
 
 export interface NavLink {
   href: string
@@ -15,7 +15,7 @@ export interface NavLink {
 function LanguageToggle({ lang }: { lang: Lang }) {
   return (
     <form action={setLanguageAction} className="flex items-center gap-1 text-xs">
-      {(['en', 'ne'] as const).map((l) => (
+      {LANGS.map((l) => (
         <button
           key={l}
           type="submit"
@@ -24,7 +24,7 @@ function LanguageToggle({ lang }: { lang: Lang }) {
           aria-pressed={lang === l}
           className={`rounded-sm px-2 py-1 ${lang === l ? 'bg-ink/10 font-medium text-ink' : 'text-ink/50 hover:text-ink'}`}
         >
-          {l === 'en' ? 'EN' : 'नेपाली'}
+          <span lang={l}>{LANG_LABELS[l]}</span>
         </button>
       ))}
     </form>

@@ -261,6 +261,12 @@ do $$ begin
   assert (select count(*) from public.get_leaderboard('all', 'most')) = 0;
   raise notice 'OK community opt-out';
 end $$;
+select public.update_my_settings(true, 'ja');
+do $$ begin
+  assert (select preferred_language from public.profiles where id = auth.uid()) = 'ja';
+  raise notice 'OK Japanese language setting';
+end $$;
+select pg_temp.expect_error($$select public.update_my_settings(true, 'fr')$$, 'invalid_language');
 select public.update_my_settings(true, 'en');
 
 -- ---------- username login ----------
