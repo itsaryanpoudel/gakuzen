@@ -1,6 +1,7 @@
 import { requireStudent } from '@/lib/auth'
 import { getLang, getT } from '@/lib/i18n-server'
-import { joinClassAction, leaveClassAction, saveSettingsAction } from '@/app/actions/account'
+import { joinClassAction, leaveClassAction, saveCountryAction, saveSettingsAction } from '@/app/actions/account'
+import { CountryField } from '@/components/country-field'
 import { PasswordForm } from '@/components/password-form'
 import { SubmitButton } from '@/components/ui/submit-button'
 
@@ -9,11 +10,14 @@ export const dynamic = 'force-dynamic'
 export default async function SettingsPage({
   searchParams,
 }: {
-  searchParams: { saved?: string; error?: string; classOk?: string; classError?: string }
+  searchParams: { saved?: string; error?: string; classOk?: string; classError?: string; countrySaved?: string; countryError?: string }
 }) {
   const { supabase, user, profile } = await requireStudent()
   const t = getT()
-  const { data: classData } = await supabase.rpc('my_classes')
+  const [{ data: classData }, { data: me }] = await Promise.all([
+    supabase.rpc('my_classes'),
+    supabase.from('profiles').select('country_code').eq('id', user.id).maybeSingle<{ country_code: string | null }>(),
+  ])
   const classes = (classData ?? []) as { class_id: string; name: string; teacher_username: string }[]
 
   return (
@@ -29,6 +33,21 @@ export default async function SettingsPage({
           <dd className="col-span-2 break-all text-ink">{user.email}</dd>
         </dl>
       </div>
+
+      <form id="country" action={saveCountryAction} className="mt-6 scroll-mt-24 space-y-3 rounded-2xl bg-white shadow-sm ring-1 ring-sand p-5">
+        <h2 className="font-heading text-lg text-ink">{t('settings.country')}</h2>
+        <p className="text-xs text-ink/60">{t('settings.countryHelp')}</p>
+        <CountryField
+          lang={getLang()}
+          initial={me?.country_code ?? null}
+          labels={{ choose: t('register.countryChoose'), search: t('register.countrySearch'), none: t('register.countryNone') }}
+        />
+        {searchParams.countrySaved && <p className="text-sm text-correct">{t('settings.countrySaved')}</p>}
+        {searchParams.countryError && <p className="text-sm text-incorrect">{searchParams.countryError}</p>}
+        <SubmitButton type="submit" className="rounded-xl bg-indigo shadow-sm transition active:scale-[0.97] px-5 py-2.5 text-sm font-medium text-paper hover:bg-indigo/90">
+          {t('settings.countrySave')}
+        </SubmitButton>
+      </form>
 
       <form action={saveSettingsAction} className="mt-6 space-y-5 rounded-2xl bg-white shadow-sm ring-1 ring-sand p-5">
         <label className="block">

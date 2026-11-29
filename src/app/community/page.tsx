@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { requireStudent } from '@/lib/auth'
+import { requireTeacher } from '@/lib/auth'
 import { getLang, getT } from '@/lib/i18n-server'
 import { categoryLabel, scopeLabel, timeAgo } from '@/lib/labels'
 
@@ -13,7 +13,9 @@ export default async function CommunityPage({
 }: {
   searchParams: { filter?: string; rank?: string }
 }) {
-  const { supabase } = await requireStudent()
+  // Live Activity & Leaderboard: teachers and admins only (the database
+  // functions check this again). Students get a plain 404.
+  const { supabase } = await requireTeacher()
   const t = getT()
   const lang = getLang()
   const filter = (FILTERS as readonly string[]).includes(searchParams.filter ?? '') ? searchParams.filter! : 'all'

@@ -44,6 +44,9 @@ English.
 | `events` | Events & Announcements: title, description, category (`announcement`/`event`/`challenge`), image path, prize credits, start/end, publication date, audience (`everyone`/`classes`/`students`), confirmation required + deadline, status (`draft`/`published`/`completed`), who created it (admin or teacher). | Its audience once published and its publication date has passed; the teacher who sent it; admins |
 | `event_targets` | The classes or students an entry is for. Class targets are checked against current membership, so students who join later see it and students who leave stop seeing it. | The sender; admins |
 | `event_confirmations` | Who pressed "OK, got it" and when. | The student; the sender; admins |
+| `jlpt_exams` | Official JLPT dates with start times in Japan (N1/N2 morning, N3–N5 afternoon). | Logged-in users (changes: admins via functions) |
+| `countries` | 250 countries (ISO code + English name). | Everyone |
+| `referrals` | Who brought whom: one row per referred account (so at most one referrer), how (`link`/`code`), the code used. Written only by the sign-up trigger; nobody can change it. | The referrer; the referred person; admins |
 | `admin_logs` | Every admin action: admin, action, student, reason, details. Kept even if the student is deleted. | Admins |
 
 ### Credits
@@ -81,6 +84,19 @@ idempotency key, so each student gets a prize only once. Images are in the
 public Storage bucket `event-images`; only admins can upload, replace or
 delete them.
 
+### Country and referrals
+
+`profiles.country_code` (ISO code, references `countries`) is saved from
+the sign-up form (`handle_new_user` reads `country_code` from the sign-up
+data; unknown codes are ignored) or later with `set_my_country`.
+`profiles.referral_code` is 8 random characters (no 0/O/1/I), unique,
+created for every account and protected by a trigger so it can't change.
+At sign-up, `handle_new_user` also reads `referral_code` / `referral_via`
+and inserts the `referrals` row if the code belongs to someone else.
+Totals count only accounts with a confirmed email; Referral Impact is the
+sum of the referred people's **current** growth levels (calculated each
+time from lifetime credits, so it follows increases and decreases).
+
 ## Main functions (called by the website)
 
 Students: `start_quiz(scope, category)`, `start_notebook_quiz()`,
@@ -98,6 +114,14 @@ Teachers: `teacher_create_class`, `teacher_rename_class`,
 `teacher_classes`, `teacher_class_info`, `teacher_class_students`,
 `teacher_get_student`. Students: `join_class(code)`, `leave_class`,
 `my_classes`.
+
+Countdown / country / referrals: `admin_save_jlpt_exam`,
+`admin_delete_jlpt_exam`, `set_my_country`, `get_user_country`,
+`referral_code_owner(code)` (also before login: checks a code on the
+registration page), `my_referral_summary()`, `my_referrals()`,
+`admin_referral_users(search, from, to, …)`,
+`admin_referral_records(search, from, to, flagged, …)`.
+`get_activity_feed` and `get_leaderboard` are teacher/admin only.
 
 Events: `save_event(id, fields)` (admins and teachers), `set_event_status`,
 `delete_event`, `get_event`, `event_confirmation_status`, `event_counts`,

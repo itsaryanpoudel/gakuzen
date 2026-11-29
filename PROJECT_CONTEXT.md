@@ -87,7 +87,7 @@ scripts/build-question-seed.mjs  CSV → supabase/migrations/0002_question_bank.
 docs/                     DECISIONS, OVERVIEW, DATABASE_STRUCTURE, ADMIN_GUIDE,
                           DEPLOYMENT_GUIDE, CHANGELOG
 supabase/
-  migrations/             0001–0006 (run in order in Supabase SQL Editor)
+  migrations/             0001–0007 (run in order in Supabase SQL Editor)
   tests/                  run_tests.sh, schema_test.sql, supabase_mock.sql
 src/
   middleware.ts           session refresh + protected-route redirect
@@ -108,6 +108,8 @@ src/
     rules/                Quiz Rules & Growth Levels (live from settings)
     settings/             language, leaderboard opt-out, My classes, password
     events/, events/[id]/ student Events & Announcements (Current/Past, detail + OK)
+    referrals/            own referral code/link, Total Referrals, Referral Impact, list
+    r/[code]/route.ts     referral link: remembers the code (cookie) → /register?ref=
     teacher/              teacher area: classes, class page, student progress,
                           messages/ (send to own classes, got it / まだ)
     admin/                admin panel (English only): overview/reports, students,
@@ -144,6 +146,9 @@ src/
     achievements.ts       placeholder achievements (computed, not stored)
     username.ts           username preview (must match SQL username_base)
     constants.ts          site name, learning sections
+    countries.ts          250 countries (code + English name), countryName(), flagUrl()
+    jlpt-exams.ts         countdown maths: Japan start times, estimated dates, next exam
+    referrals.ts          referral code format + cookie name
     events.ts             event types, icons, JST date helpers, image URL, states
     events-server.ts      loadAudience(): classes + students for the picker
 ```
@@ -162,6 +167,7 @@ Full plain-English description: `docs/DATABASE_STRUCTURE.md`.
 | `0003_explicit_grants.sql` | `grant select` to `authenticated` (newer Supabase projects don't auto-grant) + backfill missing profiles |
 | `0004_japanese_language.sql` | allow `preferred_language = 'ja'` |
 | `0005_teachers.sql` | `teacher` role, `classes` (6-char join code), `class_members`, teacher RLS + functions, admin class functions |
+| `0007_countdown_country_referrals.sql` | `jlpt_exams` (+ Dec 2026 official date), `countries`, `profiles.country_code`, `profiles.referral_code` (backfilled), `referrals`, new `handle_new_user` (country + referrer at sign-up), referral/admin functions, activity feed + leaderboard teacher/admin only. **Must be run before merging the countdown/referrals PR.** |
 | `0006_events.sql` | Events & Announcements: `events`, `event_targets`, `event_confirmations`, functions for admin/teacher/student, RLS, Storage bucket `event-images` (admin-only upload). **Must be run before merging the Events PR.** |
 
 **Rule:** never edit a migration that has been run on the live project.
@@ -270,7 +276,7 @@ project with no automatic grants), applies every migration, and runs
 - Public profiles (logged-in users only): level, totals, average/highest,
   score distribution, progress chart, achievements, per-section progress.
   Never shows email, real name or credits.
-- Live Activity + Leaderboard (filters All/N1–N5/Driving/Daily; rankings
+- Live Activity + Leaderboard — teachers/admins only since 0007 (filters All/N1–N5/Driving/Daily; rankings
   highest score / most quizzes / highest average). Opt-out in Settings.
 
 **Teachers (sub-admins)**
@@ -291,6 +297,15 @@ project with no automatic grants), applies every migration, and runs
   まだ list. Never "everyone", no images/prizes.
 - Students: up to 3 on the dashboard (waiting-for-OK first, number badge),
   `/events` Current / Past, detail page with the orange "OK, got it".
+
+**JLPT countdown, country, referrals** (migration 0007 — live once its PR is merged)
+- JLPT page: live countdown to the next exam (Admin → JLPT Exam Dates;
+  level-specific Japan start time; auto rollover; estimated fallback).
+- Registration: required searchable country list with flags
+  (`public/flags/*.svg`, MIT "flag-icons"); flag next to the username on
+  the dashboard and public profile; Settings → Country.
+- Live Activity & Leaderboard: teachers/admins only (students: Invite tab).
+- Referrals page for every account; Admin → Referrals with warnings.
 
 **Admin panel** (`/admin`, English only, owner use)
 - Reports (daily active users, registrations, quizzes; 7/30/90 days),

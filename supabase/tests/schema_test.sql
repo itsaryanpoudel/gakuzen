@@ -236,10 +236,10 @@ begin
   assert (p ->> 'highest_percent')::numeric = 20;
   assert p::text not like '%a@test.dev%' and p::text not like '%Poudel%' and not (p ? 'spendable_credits');
   assert not (p -> 'growth' ? 'lifetime_credits');
-  assert (select count(*) from public.get_activity_feed(10)) = 1;
-  assert (select username from public.get_leaderboard('all', 'highest') limit 1) = 'aryan_poudel';
-  assert (select count(*) from public.get_leaderboard('N3', 'average')) = 0;
-  raise notice 'OK public profile / activity / leaderboard';
+  -- Live Activity & Leaderboard are for teachers and admins only (0007).
+  perform pg_temp.expect_error('select * from public.get_activity_feed(10)', 'teacher_only');
+  perform pg_temp.expect_error($q$select * from public.get_leaderboard('all', 'highest')$q$, 'teacher_only');
+  raise notice 'OK public profile; activity / leaderboard closed to students';
 end $$;
 
 -- Student B can't touch A's quiz
@@ -257,9 +257,8 @@ end $$;
 select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
 select public.update_my_settings(false, 'ne');
 do $$ begin
-  assert (select count(*) from public.get_activity_feed(10)) = 0;
-  assert (select count(*) from public.get_leaderboard('all', 'most')) = 0;
-  raise notice 'OK community opt-out';
+  assert (select show_in_community from public.profiles where id = auth.uid()) = false;
+  raise notice 'OK community opt-out saved (checked as admin in the 0007 tests)';
 end $$;
 select public.update_my_settings(true, 'ja');
 do $$ begin
@@ -646,6 +645,232 @@ do $$ begin
   assert (select count(*) from public.my_events('past') m where m.title = 'Welcome') = 1;
   assert (select count(*) from public.my_events('current') m where m.title = 'Welcome') = 0;
   raise notice 'OK completed entries move to past';
+end $$;
+reset role;
+
+-- =====================================================================
+-- 0007: JLPT exam dates, country, referrals, staff-only Live Activity
+-- =====================================================================
+reset role;
+do $$ begin
+  assert (select count(*) from public.countries) >= 249;
+  assert exists (select 1 from public.countries where code = 'NP' and name = 'Nepal');
+  assert (select count(*) from public.profiles where referral_code is null) = 0;
+  assert (select count(distinct referral_code) from public.profiles) = (select count(*) from public.profiles);
+  assert (select bool_and(referral_code ~ '^[A-Z2-9]{8}$') from public.profiles);
+  raise notice 'OK every account has a unique referral code';
+end $$;
+select referral_code as code_a from public.profiles where id = '00000000-0000-0000-0000-00000000000c' \gset
+select referral_code as code_d from public.profiles where id = '00000000-0000-0000-0000-00000000000d' \gset
+select referral_code as code_e from public.profiles where id = '00000000-0000-0000-0000-00000000000e' \gset
+
+-- Sign-ups with country + referral (link / typed code, any letter case), invalid values ignored
+insert into auth.users (id, email, raw_user_meta_data, email_confirmed_at) values
+  ('00000000-0000-0000-0000-0000000000f1', 'sakura@test.dev',
+   jsonb_build_object('first_name','Sakura','last_name','Ito','country_code','JP','referral_code', :'code_a','referral_via','link'), now()),
+  ('00000000-0000-0000-0000-0000000000f2', 'ram.k@gmail.com',
+   jsonb_build_object('first_name','Ram','last_name','K','country_code','np','referral_code', lower(:'code_a'),'referral_via','code'), now()),
+  ('00000000-0000-0000-0000-0000000000f3', 'hari@test.dev',
+   jsonb_build_object('first_name','Hari','last_name','B','country_code','XX','referral_code', :'code_d'), now()),
+  ('00000000-0000-0000-0000-0000000000f4', 'nobody@test.dev',
+   jsonb_build_object('first_name','No','last_name','Body','referral_code','NOPE2345'), now()),
+  ('00000000-0000-0000-0000-0000000000f5', 'pending@test.dev',
+   jsonb_build_object('first_name','Pen','last_name','Ding','referral_code', :'code_a'), null),
+  ('00000000-0000-0000-0000-0000000000f6', 'ramk+2@gmail.com',
+   jsonb_build_object('first_name','Ram','last_name','K','referral_code', :'code_a'), now());
+-- five sign-ups for e within minutes ("burst")
+insert into auth.users (email, raw_user_meta_data, email_confirmed_at)
+select 'burst' || i || '@test.dev', jsonb_build_object('first_name','Burst','last_name', i::text,'referral_code', :'code_e'), now()
+from generate_series(1, 5) i;
+
+do $$ begin
+  assert (select country_code from public.profiles where id = '00000000-0000-0000-0000-0000000000f1') = 'JP';
+  assert (select country_code from public.profiles where id = '00000000-0000-0000-0000-0000000000f2') = 'NP';
+  assert (select country_code from public.profiles where id = '00000000-0000-0000-0000-0000000000f3') is null;
+  assert (select via from public.referrals where referred_id = '00000000-0000-0000-0000-0000000000f1') = 'link';
+  assert (select via from public.referrals where referred_id = '00000000-0000-0000-0000-0000000000f2') = 'code';
+  assert not exists (select 1 from public.referrals where referred_id = '00000000-0000-0000-0000-0000000000f4');
+  assert (select count(*) from public.referrals where referrer_id = '00000000-0000-0000-0000-00000000000c') = 4;
+  raise notice 'OK sign-up saves country and referrer (link and code), ignores invalid ones';
+end $$;
+
+-- One referrer per account, no self-referral, nobody can change it
+do $$ begin
+  begin
+    insert into public.referrals (referred_id, referrer_id, via, code_used)
+    values ('00000000-0000-0000-0000-0000000000f1', '00000000-0000-0000-0000-00000000000d', 'code', 'X');
+    raise exception 'should fail';
+  exception when unique_violation then null;
+  end;
+  begin
+    insert into public.referrals (referred_id, referrer_id, via, code_used)
+    values ('00000000-0000-0000-0000-0000000000f4', '00000000-0000-0000-0000-0000000000f4', 'code', 'X');
+    raise exception 'should fail';
+  exception when check_violation then null;
+  end;
+  update public.profiles set referral_code = 'AAAAAAAA' where id = '00000000-0000-0000-0000-00000000000c';
+  assert (select referral_code from public.profiles where id = '00000000-0000-0000-0000-00000000000c') <> 'AAAAAAAA';
+  raise notice 'OK one referrer per account, no self-referral, code fixed';
+end $$;
+
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000f1');
+select pg_temp.expect_error($$update public.referrals set referrer_id = '00000000-0000-0000-0000-00000000000d'$$, 'permission denied');
+select pg_temp.expect_error($$insert into public.referrals (referred_id, referrer_id, via, code_used) values ('00000000-0000-0000-0000-0000000000f4', '00000000-0000-0000-0000-0000000000f1', 'code', 'X')$$, 'permission denied');
+select pg_temp.expect_error($$delete from public.referrals$$, 'permission denied');
+select pg_temp.expect_error($$select * from public.admin_referral_users()$$, 'admin_only');
+select pg_temp.expect_error($$select * from public.admin_referral_records()$$, 'admin_only');
+do $$ begin
+  assert (select count(*) from public.referrals) = 1, 'sees only the row about herself';
+  assert (select count(*) from public.my_referrals()) = 0;
+  raise notice 'OK referrals cannot be changed through the website';
+end $$;
+
+-- Referrer A: totals, impact, list (confirmed accounts only, four fields)
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
+do $$
+declare s jsonb := public.my_referral_summary();
+begin
+  assert s ->> 'code' = (select referral_code from public.profiles where id = auth.uid());
+  assert (s ->> 'total')::int = 3, s::text;          -- Sakura, Ram, Ram dup (pending not counted)
+  assert (s ->> 'pending')::int = 1, s::text;
+  assert (s ->> 'impact')::int = 3, s::text;         -- 1 + 1 + 1
+  assert (select count(*) from public.my_referrals()) = 3;
+  assert (select string_agg(username, ',' order by username) from public.my_referrals()) like 'ram_k%sakura_ito';
+  assert (select full_name from public.my_referrals() where username = 'sakura_ito') = 'Sakura Ito';
+  assert (select count(*) from public.referrals) = 4;
+  raise notice 'OK total referrals and Referral Impact';
+end $$;
+
+-- Privacy: D sees only their own referral (Hari); A's list is invisible to D
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000d');
+do $$ begin
+  assert (select count(*) from public.my_referrals()) = 1;
+  assert (select username from public.my_referrals()) = 'hari_b';
+  assert (select count(*) from public.referrals) = 1;
+  assert ((public.my_referral_summary()) ->> 'total')::int = 1;
+  raise notice 'OK referral privacy between users';
+end $$;
+
+-- Levels go up and down -> Referral Impact follows the current levels
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000ad');
+do $$
+declare t uuid;
+begin
+  -- growth levels in this test: 1 = 0 credits, 2 = 100 credits
+  perform public.admin_adjust_credits('00000000-0000-0000-0000-0000000000f1', 'add', 150, 'test', true);
+  assert (select referral_impact from public.admin_referral_users('aryan_poudel2') where username = 'aryan_poudel2') = 4;
+  perform public.admin_adjust_credits('00000000-0000-0000-0000-0000000000f2', 'add', 100, 'test', true);
+  assert (select referral_impact from public.admin_referral_users('aryan_poudel2') where username = 'aryan_poudel2') = 5;
+  -- a decrease: remove Sakura's credits again
+  select id into t from public.credit_transactions where user_id = '00000000-0000-0000-0000-0000000000f1' and kind = 'admin_add';
+  perform public.admin_delete_credit_transaction(t, 'test');
+  assert (select referral_impact from public.admin_referral_users('aryan_poudel2') where username = 'aryan_poudel2') = 4;
+  -- still listed when suspended (and still counted)
+  perform public.admin_set_student_status('00000000-0000-0000-0000-0000000000f2', 'suspended', 'test');
+  assert (select total_referrals from public.admin_referral_users('aryan_poudel2') where username = 'aryan_poudel2') = 3;
+  raise notice 'OK Referral Impact follows level increases and decreases';
+end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
+do $$ begin
+  assert (select level from public.my_referrals() where username = 'ram_k') = 2;
+  assert (select level from public.my_referrals() where username = 'sakura_ito') = 1;
+  assert ((public.my_referral_summary()) ->> 'impact')::int = 4;
+  raise notice 'OK suspended referred users stay in the list';
+end $$;
+
+-- Admin: who referred whom, search, date filter, warning flags
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000ad');
+do $$
+declare f text[];
+begin
+  assert (select referred_by from public.admin_referral_users('sakura') where username = 'sakura_ito') = 'aryan_poudel2';
+  assert (select pending_referrals from public.admin_referral_users('aryan_poudel2') where username = 'aryan_poudel2') = 1;
+  assert (select count(*) from public.admin_referral_users(null, current_date + 1, null)) = 0;
+  assert (select count(*) from public.admin_referral_records()) = 10;
+  assert (select count(*) from public.admin_referral_records('jose')) = 1;
+  assert (select referrer_username from public.admin_referral_records('hari')) = 'jose_nunezortiz';
+  assert (select count(*) from public.admin_referral_records(null, current_date + 1)) = 0;
+  select flags into f from public.admin_referral_records('pen_ding');
+  assert f = array['unconfirmed'], f::text;
+  select flags into f from public.admin_referral_records('ram_k1');
+  assert 'same_email' = any (f) and 'same_name' = any (f), f::text;
+  select flags into f from public.admin_referral_records('burst_1');
+  assert 'burst' = any (f), f::text;
+  select flags into f from public.admin_referral_records('sakura');
+  assert f = '{}', f::text;
+  assert (select count(*) from public.admin_referral_records(null, null, null, true)) = 8, 'flagged only: ram x2, pending, 5 burst';
+  raise notice 'OK admin referral management';
+end $$;
+
+-- Registration page check (not logged in)
+reset role;
+select set_config('test.code_a', :'code_a', false);
+select pg_temp.as_user(null);
+set role anon;
+do $$ begin
+  assert public.referral_code_owner(lower(current_setting('test.code_a'))) = 'aryan_poudel2';
+  assert public.referral_code_owner('NOPE2345') is null;
+  raise notice 'OK referral code check on the registration page';
+end $$;
+select pg_temp.expect_error($$select public.my_referral_summary()$$, 'permission denied');
+reset role;
+
+-- Country: set in settings, shown on profiles
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000e');
+select public.set_my_country('np');
+select pg_temp.expect_error($$select public.set_my_country('ZZ')$$, 'invalid_country');
+do $$ begin
+  assert (select country_code from public.profiles where id = auth.uid()) = 'NP';
+  assert public.get_user_country('sakura_ito') = 'JP';
+  raise notice 'OK country in settings and profiles';
+end $$;
+
+-- JLPT exam dates: everyone reads, only admins change
+do $$ begin
+  assert (select count(*) from public.jlpt_exams where exam_date = '2026-12-06' and morning_start = '09:10' and afternoon_start = '15:10') = 1;
+  raise notice 'OK exam dates readable';
+end $$;
+select pg_temp.expect_error($$select public.admin_save_jlpt_exam(null, '2027-07-04', '09:10', '15:10', null)$$, 'admin_only');
+select pg_temp.expect_error($$insert into public.jlpt_exams (exam_date) values ('2027-07-04')$$, 'permission denied');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000ad');
+select public.admin_save_jlpt_exam(null, '2027-07-04', '09:10', '15:10', 'not official yet') as exam_id \gset
+select pg_temp.expect_error($$select public.admin_save_jlpt_exam(null, '2027-07-04', '09:00', '15:00', null)$$, 'exam_date_exists');
+select public.admin_save_jlpt_exam(:'exam_id', '2027-07-04', '09:30', '15:10', null);
+do $$ begin
+  assert (select morning_start from public.jlpt_exams where exam_date = '2027-07-04') = '09:30';
+  assert exists (select 1 from public.admin_logs where action = 'save_jlpt_exam');
+end $$;
+select public.admin_delete_jlpt_exam(:'exam_id');
+do $$ begin
+  assert not exists (select 1 from public.jlpt_exams where exam_date = '2027-07-04');
+  raise notice 'OK admin manages exam dates';
+end $$;
+
+-- Live Activity & Leaderboard: students blocked, teachers and admins allowed
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000e');
+select pg_temp.expect_error($$select * from public.get_activity_feed(10)$$, 'teacher_only');
+select pg_temp.expect_error($$select * from public.get_leaderboard('all', 'most')$$, 'teacher_only');
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
+do $$ begin
+  assert (select role from public.profiles where id = auth.uid()) = 'teacher';
+  assert exists (select 1 from public.get_activity_feed(10) where username = 'aryan_poudel2');
+  assert exists (select 1 from public.get_leaderboard('all', 'most') where username = 'aryan_poudel2');
+end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000ad');
+do $$ begin
+  assert exists (select 1 from public.get_activity_feed(10) where username = 'aryan_poudel2');
+  assert (select username from public.get_leaderboard('all', 'highest') limit 1) is not null;
+  assert (select count(*) from public.get_leaderboard('N3', 'average')) = 0;
+end $$;
+reset role;
+update public.profiles set show_in_community = false where id = '00000000-0000-0000-0000-00000000000c';
+set role authenticated;
+do $$ begin
+  assert not exists (select 1 from public.get_activity_feed(50) where username = 'aryan_poudel2');
+  assert not exists (select 1 from public.get_leaderboard('all', 'most') where username = 'aryan_poudel2');
+  raise notice 'OK Live Activity: students blocked, teachers/admins allowed, opt-out respected';
 end $$;
 reset role;
 

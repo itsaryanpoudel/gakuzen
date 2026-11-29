@@ -92,6 +92,25 @@ that hasn't seen the earlier discussion.
   when marked Completed; dates in Japan time; admin panel stays English,
   student/teacher pages EN/JA/NE.
 
+- Live Activity & Leaderboard (owner, Nov 2026): teachers and admins
+  only ("Live Sessions" in the request = this page). Students: no links,
+  404 on the page, database refuses the functions. The "show me" opt-out
+  in Settings stays (it now hides students from staff).
+- Country (owner, Nov 2026): required at registration, searchable list
+  with flags and full names; only the user's own flag next to the username
+  on the dashboard (never an automatic Japan flag).
+- Referrals (owner, Nov 2026): for every account; code + link; Total
+  Referrals and Referral Impact (sum of current levels); list shows only
+  Full Name, Username, Join Date, Current Level (the referrer **does** see
+  the full names of the people they invited — mention this in the Privacy
+  Policy). No points, rewards or leaderboards. Admin-only global view.
+- Defaults chosen for referrals (not specified): only accounts with a
+  confirmed email count; a referrer can only be set at registration (not
+  added later); an unknown code blocks registration with a message.
+- JLPT countdown: dates and Japan start times are edited in Admin; one
+  countdown, which uses the chosen level's start time; estimated dates
+  (first Sunday of July/December) only when no future date is saved.
+
 ## Provisional — chosen during the overnight build (Nov 2026), please review
 
 These were needed to make the platform work end-to-end. Each is easy to

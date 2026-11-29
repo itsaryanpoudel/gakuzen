@@ -5,6 +5,8 @@ import { startQuizAction } from '@/app/quiz/actions'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { makeT, type Lang } from '@/lib/i18n'
 import { QUIZ_SCOPES, type QuizScope } from '@/lib/types'
+import type { ExamDate } from '@/lib/jlpt-exams'
+import { JlptCountdown } from './jlpt-countdown'
 
 // A colour per level so the choice is friendly and easy to scan.
 const TINT: Record<string, string> = { N5: 'bg-mint', N4: 'bg-sky', N3: 'bg-sun', N2: 'bg-coral', N1: 'bg-grape', ALL: 'bg-indigo' }
@@ -24,9 +26,11 @@ function scrollToEl(el: HTMLElement | null) {
 export function JlptPicker({
   lang,
   settings,
+  exams,
 }: {
   lang: Lang
   settings: { scope: QuizScope; question_count: number; seconds_per_question: number }[]
+  exams: ExamDate[]
 }) {
   const t = useMemo(() => makeT(lang), [lang])
   const [scope, setScope] = useState<QuizScope | null>(null)
@@ -39,6 +43,8 @@ export function JlptPicker({
   const categoryName = (c: string) => t(c === 'kanji' ? 'jlpt.kanji' : c === 'vocabulary' ? 'jlpt.vocabulary' : 'jlpt.mixed')
 
   return (
+    <>
+    <JlptCountdown exams={exams} lang={lang} level={scope} />
     <form action={startQuizAction} className="mt-4 space-y-5">
       <fieldset>
         <legend className="text-sm font-semibold text-ink/70">1. {t('jlpt.chooseLevel')}</legend>
@@ -115,5 +121,6 @@ export function JlptPicker({
         )}
       </div>
     </form>
+    </>
   )
 }

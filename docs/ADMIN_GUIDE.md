@@ -92,6 +92,38 @@ Teachers: **Teacher → Messages** (or "Send a message to this class" on a
 class). They can send announcements only to their own classes or
 students in them, and see who has read them.
 
+## JLPT Exam Dates
+
+Admin → **JLPT Exam Dates**. The JLPT page shows a live countdown (days,
+hours, minutes, seconds) to the next exam in this list. Each date has two
+start times in Japan time: N1・N2 (morning, 9:10 in Dec 2026) and N3・N4・N5
+(afternoon, 15:10). When a student picks a level, the countdown uses that
+level's start time. After an exam starts, the countdown moves to the next
+date by itself.
+
+**Add each new official date when JEES announces it** (jlpt.jp). If no
+future date is saved, students see the usual first Sunday of July or
+December marked "estimated".
+
+## Referrals
+
+Every account has its own referral code and link (`…/r/CODE`), shown on
+its **Referrals** page with **Total Referrals** (people who registered and
+confirmed their email) and **Referral Impact** (their current levels added
+together). It is not a reward system — nothing is given.
+
+Admin → **Referrals**:
+- **All users:** code, who referred them, total referrals, Referral Impact
+  and not-yet-confirmed sign-ups. Search by username or code; filter by
+  join date.
+- **Who referred whom:** each referred account with its referrer, how
+  (link or code), level and **warnings**: email not confirmed (not
+  counted), same email (apart from dots/+tags), same name, many at once (5+
+  in 24 hours), suspended, no quiz yet. Tick "Only with warnings" to check
+  for suspicious sign-ups.
+- A referrer is set only when the account is created and can't be changed.
+  Teachers can't see this page.
+
 ## Questions
 
 The JLPT question bank is updated from **one Google Sheet**.

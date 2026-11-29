@@ -2,6 +2,40 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-11-29 — JLPT countdown, country & flag, referrals, staff-only Live Activity
+
+Database (`supabase/migrations/0007_countdown_country_referrals.sql`, new —
+must be run in Supabase): `jlpt_exams`, `countries` (250, ISO codes),
+`profiles.country_code`, `profiles.referral_code` (every account, unique,
+can't be changed), `referrals` (one referrer per account, written only
+when an account is created), referral and admin functions, and
+`get_activity_feed` / `get_leaderboard` now refuse students.
+
+- **JLPT countdown** on the JLPT page: days, hours, minutes, seconds,
+  updated every second, to the next official exam (6 Dec 2026: N1/N2 9:10,
+  N3–N5 15:10 Japan time). With a level chosen it counts to that level's
+  start. It moves to the next date by itself once an exam has started; if
+  no future date is saved it shows the usual first Sunday of July/December
+  marked "estimated". **Admin → JLPT Exam Dates** to add/edit/delete dates.
+- **Country** at registration: required, searchable list of 250 countries
+  with flag pictures and full names (in the visitor's language). Saved as
+  the ISO code. Existing accounts can add it in **Settings → Country**.
+- **Flag on the dashboard**: only the user's own country flag, next to the
+  username in the profile card; also on the public profile and in Admin →
+  student.
+- **Live Activity & Leaderboard**: teachers and admins only. Students get
+  no link (header, tab bar, dashboard), a 404 on `/community`, and the
+  database refuses the activity/leaderboard functions for them.
+- **Referrals** (all accounts): own code and link (`/r/CODE`), copy and
+  share buttons, **Total Referrals** (confirmed accounts) and **Referral
+  Impact** (sum of their current growth levels), and a list with only Full
+  Name, Username, Join Date and Current Level. No points or rewards.
+  Students' tab bar now has **Invite** instead of Ranking.
+- **Admin → Referrals**: all users with code, referrer, totals and impact;
+  "who referred whom" with search, join-date filter and warnings
+  (email not confirmed, same email, same name, many at once, suspended,
+  no quiz yet).
+
 ## 2026-11-29 — Events & Announcements and teacher messages
 
 Database (`supabase/migrations/0006_events.sql`, new — must be run in

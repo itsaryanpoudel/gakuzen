@@ -9,13 +9,17 @@ export async function SiteTabBar() {
     const { user, profile } = await getSessionUser()
     if (!user || !profile || profile.status !== 'active') return null
     const d = getDictionary(getLang())
+    const staff = profile.role === 'teacher' || profile.role === 'admin'
     return (
       <MobileTabBar
         tabs={[
           { href: '/dashboard', label: d['tab.home'], icon: 'home' },
           { href: '/jlpt', label: d['tab.quiz'], icon: 'quiz', match: ['/quiz', '/history', '/rules'] },
           { href: '/notebook', label: d['tab.notebook'], icon: 'book' },
-          { href: '/community', label: d['tab.ranking'], icon: 'trophy' },
+          // Students: Invite (referrals). Teachers/admins: Ranking (Live Activity).
+          staff
+            ? { href: '/community', label: d['tab.ranking'], icon: 'trophy' }
+            : { href: '/referrals', label: d['tab.referrals'], icon: 'invite' },
           { href: `/u/${profile.username}`, label: d['tab.me'], icon: 'me', match: ['/settings'] },
         ]}
       />

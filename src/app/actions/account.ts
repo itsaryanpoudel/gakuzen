@@ -41,6 +41,16 @@ export async function saveSettingsAction(formData: FormData) {
   redirect('/settings?saved=1')
 }
 
+/** Saves the country chosen in Settings (shown as a flag next to the username). */
+export async function saveCountryAction(formData: FormData) {
+  const code = String(formData.get('country_code') ?? '').trim()
+  const supabase = createClient()
+  const { error } = await supabase.rpc('set_my_country', { p_code: code || null })
+  if (error) redirect('/settings?countryError=' + encodeURIComponent(friendlyError(error)) + '#country')
+  revalidatePath('/', 'layout')
+  redirect('/settings?countrySaved=1#country')
+}
+
 /** Student joins a class with the code from their teacher. */
 export async function joinClassAction(formData: FormData) {
   const code = String(formData.get('code') ?? '')
