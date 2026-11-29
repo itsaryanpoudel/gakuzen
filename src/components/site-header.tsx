@@ -14,12 +14,15 @@ export async function SiteHeader() {
     const { user, profile } = await getSessionUser()
     if (user) {
       loggedIn = true
+      const staff = profile?.role === 'teacher' || profile?.role === 'admin'
       links = [
         { href: '/dashboard', label: dict['nav.dashboard'] },
         { href: '/jlpt', label: dict['nav.jlpt'] },
         { href: '/notebook', label: dict['nav.notebook'] },
-        { href: '/community', label: dict['nav.community'] },
       ]
+      // Live Activity & Leaderboard: teachers and admins only.
+      if (staff) links.push({ href: '/community', label: dict['nav.community'] })
+      links.push({ href: '/referrals', label: dict['nav.referrals'] })
       if (profile) links.push({ href: `/u/${profile.username}`, label: dict['nav.profile'] })
       links.push({ href: '/settings', label: dict['nav.settings'] })
       if (profile?.role === 'teacher' || profile?.role === 'admin') links.push({ href: '/teacher', label: dict['nav.teacher'] })

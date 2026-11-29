@@ -1,7 +1,8 @@
 // All countries (ISO 3166-1, plus Kosovo) for the country picker.
 // Flag pictures: /public/flags/<code>.svg from the MIT-licensed "flag-icons"
 // project (public/flags/LICENSE.txt) — pictures work on every device,
-// unlike flag emoji which Windows shows as two letters.
+// unlike flag emoji which Windows shows as two letters. np.svg's viewBox is
+// narrowed to 0 0 372 480 so Nepal's (non-rectangular) flag has no empty space.
 // Keep in sync with the `countries` table (supabase/migrations/0007_*.sql).
 
 export interface Country {

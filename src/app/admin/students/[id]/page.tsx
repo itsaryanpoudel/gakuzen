@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { countryName } from '@/lib/countries'
 import { notFound } from 'next/navigation'
 import { requireAdmin } from '@/lib/auth'
 import { formatDate, scopeLabel, signed } from '@/lib/labels'
@@ -77,11 +78,17 @@ export default async function AdminStudentPage({
   if (!data) notFound()
   const s = data as Student
 
-  const [{ data: sessionsData }, { data: txnData }, { data: notebookData }] = await Promise.all([
+  const [{ data: sessionsData }, { data: txnData }, { data: notebookData }, { data: refData }, { data: countryRow }] = await Promise.all([
     supabase.from('quiz_sessions').select('*').eq('user_id', s.id).order('started_at', { ascending: false }).limit(500),
     supabase.from('credit_transactions').select('*').eq('user_id', s.id).order('created_at', { ascending: false }).limit(500),
     supabase.from('notebook_entries').select('*').eq('user_id', s.id).order('created_at', { ascending: false }).limit(500),
+    supabase.rpc('admin_referral_users', { p_search: s.username, p_limit: 200 }),
+    supabase.from('profiles').select('country_code').eq('id', s.id).maybeSingle<{ country_code: string | null }>(),
   ])
+  const ref = ((refData ?? []) as { username: string; referral_code: string; referred_by: string | null; total_referrals: number; referral_impact: number }[]).find(
+    (r) => r.username === s.username,
+  )
+  const country = countryRow?.country_code ?? null
   const sessions = (sessionsData ?? []) as QuizSessionRow[]
   const txns = (txnData ?? []) as Txn[]
   const notebook = (notebookData ?? []) as NotebookEntry[]
@@ -121,9 +128,13 @@ export default async function AdminStudentPage({
             ['Email confirmed', s.email_confirmed_at ? formatDate(s.email_confirmed_at) : 'Not yet'],
             ['Joined', formatDate(s.created_at)],
             ['Last login', s.last_sign_in_at ? formatDate(s.last_sign_in_at) : '—'],
-            ['Language', s.preferred_language === 'ne' ? 'Nepali' : 'English'],
+            ['Country', country ? `${countryName(country)} (${country})` : 'Not set'],
+            ['Language', s.preferred_language === 'ne' ? 'Nepali' : s.preferred_language === 'ja' ? 'Japanese' : 'English'],
             ['Shown in activity/leaderboard', s.show_in_community ? 'Yes' : 'No'],
             ['Growth level', `${s.growth.level} — ${s.growth.name} (${s.growth.lifetime_credits ?? 0} lifetime credits)`],
+            ['Referral code', ref?.referral_code ?? '—'],
+            ['Referred by', ref?.referred_by ?? '—'],
+            ['Referrals', ref ? `${ref.total_referrals} (Referral Impact ${ref.referral_impact})` : '—'],
           ].map(([k, v]) => (
             <div key={k} className="flex gap-3">
               <dt className="w-44 shrink-0 text-ink/50">{k}</dt>

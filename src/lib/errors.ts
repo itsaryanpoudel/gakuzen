@@ -11,7 +11,7 @@ const CODES = [
   'skip_lighter_than_wrong', 'duplicate_ids_in_import', 'id_used_in_other_section',
   'class_not_found', 'invalid_class_name', 'student_not_found',
   'teacher_audience', 'choose_audience', 'invalid_title', 'invalid_dates', 'event_not_found',
-  'confirmation_not_needed', 'no_reward',
+  'confirmation_not_needed', 'no_reward', 'invalid_country', 'exam_date_exists', 'invalid_exam',
 ] as const
 
 /** Turns a database error into a plain message in the visitor's language. */

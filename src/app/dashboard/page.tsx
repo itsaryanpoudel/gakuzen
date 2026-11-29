@@ -7,6 +7,8 @@ import { Celebrations } from '@/components/celebrations'
 import { EventRows } from '@/components/events/event-rows'
 import { LOCALES } from '@/lib/i18n'
 import type { EventRow } from '@/lib/events'
+import { Flag } from '@/components/flag'
+import { countryName, isCountryCode } from '@/lib/countries'
 import type { Growth } from '@/lib/types'
 
 export const dynamic = 'force-dynamic'
@@ -37,11 +39,13 @@ export default async function DashboardPage() {
 
   // Daily login bonus: awarded at most once per Tokyo calendar day.
   await supabase.rpc('claim_daily_bonus')
-  const [{ data, error }, eventsRes, pendingRes] = await Promise.all([
+  const [{ data, error }, eventsRes, pendingRes, countryRes] = await Promise.all([
     supabase.rpc('my_summary'),
     supabase.rpc('my_events', { p_view: 'current', p_limit: 3 }),
     supabase.rpc('my_pending_confirmations'),
+    supabase.from('profiles').select('country_code').eq('id', user.id).maybeSingle<{ country_code: string | null }>(),
   ])
+  const country = countryRes.data?.country_code ?? null
   // Hidden (instead of an error) if the events migration hasn't been run yet.
   const events = eventsRes.error ? null : ((eventsRes.data ?? []) as EventRow[])
   const pending = typeof pendingRes.data === 'number' ? pendingRes.data : 0
@@ -75,7 +79,23 @@ export default async function DashboardPage() {
       {/* Welcome card */}
       <div className="motion-safe:animate-rise rounded-3xl bg-gradient-to-br from-grape via-[#9B5CFF] to-coral p-5 text-white shadow-lg sm:p-7">
         <p className="text-sm text-white/85">👋 {t('dash.hello')}</p>
-        <h1 className="mt-1 break-all font-heading text-3xl sm:text-4xl">{s.username}</h1>
+        <div className="mt-1 flex items-center gap-3">
+          {country && isCountryCode(country) ? (
+            <Flag
+              code={country}
+              title={countryName(country, lang)}
+              className="h-7 w-[2.375rem] shrink-0 rounded-md ring-2 ring-white/70 sm:h-8 sm:w-[2.75rem]"
+            />
+          ) : null}
+          <h1 className="min-w-0 break-all font-heading text-3xl sm:text-4xl" data-testid="dash-username">
+            {s.username}
+          </h1>
+        </div>
+        {!country && !countryRes.error && (
+          <Link href="/settings#country" className="mt-1 inline-block text-xs text-white/90 underline underline-offset-2">
+            + {t('dash.addCountry')}
+          </Link>
+        )}
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
           <span className="rounded-full bg-white/20 px-3 py-1 text-sm font-semibold">⭐ {levelText}</span>
           {s.daily_bonus_today > 0 && (
@@ -226,7 +246,8 @@ export default async function DashboardPage() {
         {[
           { href: '/notebook', label: `${t('nav.notebook')} (${s.notebook_count})` },
           { href: `/u/${profile.username}`, label: t('nav.profile') },
-          { href: '/community', label: t('nav.community') },
+          ...(profile.role === 'teacher' || profile.role === 'admin' ? [{ href: '/community', label: t('nav.community') }] : []),
+          { href: '/referrals', label: t('nav.referrals') },
           { href: '/history', label: t('nav.history') },
           { href: '/rules', label: t('nav.rules') },
           { href: '/settings', label: t('nav.settings') },

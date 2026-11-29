@@ -27,11 +27,18 @@ interface PublicProfile {
   }
 }
 
+import { Flag } from '@/components/flag'
+import { countryName, isCountryCode } from '@/lib/countries'
+
 export default async function ProfilePage({ params }: { params: { username: string } }) {
   const { supabase } = await requireStudent()
   const t = getT()
   const lang = getLang()
-  const { data } = await supabase.rpc('get_public_profile', { p_username: decodeURIComponent(params.username) })
+  const username = decodeURIComponent(params.username)
+  const [{ data }, { data: country }] = await Promise.all([
+    supabase.rpc('get_public_profile', { p_username: username }),
+    supabase.rpc('get_user_country', { p_username: username }),
+  ])
 
   if (!data) {
     return (
@@ -53,8 +60,16 @@ export default async function ProfilePage({ params }: { params: { username: stri
 
   return (
     <section className="mx-auto max-w-4xl px-5 py-10">
-      <h1 className="font-heading text-3xl text-ink">{p.username}</h1>
-      <p className="mt-1 text-sm text-ink/50">{t('profile.joined', { date: formatDate(p.joined_at, lang) })}</p>
+      <div className="flex items-center gap-3">
+        {typeof country === 'string' && isCountryCode(country) && (
+          <Flag code={country} title={countryName(country, lang)} className="h-6 w-8 rounded-md" />
+        )}
+        <h1 className="min-w-0 break-all font-heading text-3xl text-ink">{p.username}</h1>
+      </div>
+      <p className="mt-1 text-sm text-ink/50">
+        {typeof country === 'string' && isCountryCode(country) && <span>{countryName(country, lang)} · </span>}
+        {t('profile.joined', { date: formatDate(p.joined_at, lang) })}
+      </p>
 
       <div className="mt-6 rounded-2xl bg-white shadow-sm ring-1 ring-sand p-5">
         <p className="text-sm text-ink/60">{t('profile.level')}</p>

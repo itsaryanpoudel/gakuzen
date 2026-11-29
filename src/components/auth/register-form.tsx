@@ -1,13 +1,46 @@
 'use client'
 
-import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import { baseUsername } from '@/lib/username'
 import { getDictionary, makeT, type Lang } from '@/lib/i18n'
+import { isCountryCode } from '@/lib/countries'
+import { cleanReferralCode } from '@/lib/referrals'
+import { CountryPicker } from '@/components/country-picker'
 
-export function RegisterForm({ lang }: { lang: Lang }) {
+type RefState = { status: 'empty' | 'checking' | 'ok' | 'invalid'; owner?: string }
+
+export function RegisterForm({ lang, initialReferral = '' }: { lang: Lang; initialReferral?: string }) {
   const t = useMemo(() => makeT(lang), [lang])
+  const [country, setCountry] = useState<string | null>(null)
+  const [countryMissing, setCountryMissing] = useState(false)
+  const [referral, setReferral] = useState(initialReferral)
+  const [refState, setRefState] = useState<RefState>({ status: 'empty' })
+
+  // Check the referral code as it's typed (and the one from a link).
+  useEffect(() => {
+    const code = cleanReferralCode(referral)
+    if (!referral.trim()) {
+      setRefState({ status: 'empty' })
+      return
+    }
+    if (!code) {
+      setRefState({ status: 'invalid' })
+      return
+    }
+    setRefState({ status: 'checking' })
+    let stale = false
+    const timer = window.setTimeout(async () => {
+      const { data, error } = await createClient().rpc('referral_code_owner', { p_code: code })
+      if (stale) return
+      setRefState(error || !data ? { status: 'invalid' } : { status: 'ok', owner: String(data) })
+    }, 300)
+    return () => {
+      stale = true
+      window.clearTimeout(timer)
+    }
+  }, [referral])
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
   const [email, setEmail] = useState('')
@@ -30,6 +63,16 @@ export function RegisterForm({ lang }: { lang: Lang }) {
       setErrorMessage(t('password.tooShort'))
       return
     }
+    if (!country || !isCountryCode(country)) {
+      setCountryMissing(true)
+      setErrorMessage(t('register.countryRequired'))
+      return
+    }
+    if (refState.status === 'invalid' || refState.status === 'checking') {
+      setErrorMessage(t('register.refInvalid'))
+      return
+    }
+    const code = refState.status === 'ok' ? cleanReferralCode(referral) : ''
     setStatus('submitting')
     const { error } = await createClient().auth.signUp({
       email,
@@ -38,7 +81,12 @@ export function RegisterForm({ lang }: { lang: Lang }) {
         // Where the confirmation email's link sends the user back to.
         // Must be allowed under Supabase → Authentication → URL Configuration.
         emailRedirectTo: `${window.location.origin}/auth/callback`,
-        data: { first_name: firstName, last_name: lastName },
+        data: {
+          first_name: firstName,
+          last_name: lastName,
+          country_code: country,
+          ...(code ? { referral_code: code, referral_via: code === initialReferral ? 'link' : 'code' } : {}),
+        },
       },
     })
     if (error) {
@@ -80,6 +128,20 @@ export function RegisterForm({ lang }: { lang: Lang }) {
           </p>
         )}
 
+        <div>
+          <span className="mb-1.5 block text-sm text-ink/70">{t('register.country')}</span>
+          <CountryPicker
+            lang={lang}
+            value={country}
+            invalid={countryMissing && !country}
+            onChange={(c) => {
+              setCountry(c)
+              setCountryMissing(false)
+            }}
+            labels={{ choose: t('register.countryChoose'), search: t('register.countrySearch'), none: t('register.countryNone') }}
+          />
+        </div>
+
         <Field label={t('register.email')}>
           <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="input" autoComplete="email" />
         </Field>
@@ -89,6 +151,35 @@ export function RegisterForm({ lang }: { lang: Lang }) {
         <Field label={t('register.confirm')}>
           <input type="password" required minLength={8} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className="input" autoComplete="new-password" />
         </Field>
+
+        <div>
+          <Field label={t('register.refCode')}>
+            <input
+              value={referral}
+              onChange={(e) => setReferral(e.target.value.toUpperCase())}
+              maxLength={12}
+              autoComplete="off"
+              autoCapitalize="characters"
+              spellCheck={false}
+              name="referral_code"
+              className={`input font-mono uppercase tracking-widest ${refState.status === 'invalid' ? 'border-incorrect' : ''}`}
+            />
+          </Field>
+          <p
+            className={`mt-1 text-xs ${
+              refState.status === 'ok' ? 'text-correct' : refState.status === 'invalid' ? 'text-incorrect' : 'text-ink/50'
+            }`}
+            data-testid="referral-status"
+          >
+            {refState.status === 'ok'
+              ? t('register.refInvitedBy', { name: refState.owner ?? '' })
+              : refState.status === 'invalid'
+                ? t('register.refInvalid')
+                : refState.status === 'checking'
+                  ? t('register.refChecking')
+                  : t('register.refHelp')}
+          </p>
+        </div>
 
         {errorMessage && <p className="text-sm text-incorrect">{errorMessage}</p>}
 

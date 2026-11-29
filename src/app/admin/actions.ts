@@ -345,3 +345,44 @@ export async function adminDeleteClassAction(fd: FormData) {
   revalidatePath('/admin/classes')
   back('/admin/classes', { ok: 'Class deleted. Students’ own data was not changed.' })
 }
+
+// ---------------------------------------------------------------- JLPT exam dates
+
+const TIME = /^\d{2}:\d{2}$/
+const DATE = /^\d{4}-\d{2}-\d{2}$/
+
+export async function saveJlptExamAction(fd: FormData) {
+  const { supabase } = await requireAdmin()
+  const path = '/admin/jlpt-exams'
+  const id = str(fd, 'id')
+  const date = str(fd, 'exam_date')
+  const morning = str(fd, 'morning_start')
+  const afternoon = str(fd, 'afternoon_start')
+  if (id && !UUID.test(id)) back(path, { error: 'Invalid request.' })
+  if (!DATE.test(date) || !TIME.test(morning) || !TIME.test(afternoon)) {
+    back(path, { error: 'Please enter the exam date and both start times.' })
+  }
+  const { error } = await supabase.rpc('admin_save_jlpt_exam', {
+    p_id: id || null,
+    p_date: date,
+    p_morning: morning,
+    p_afternoon: afternoon,
+    p_note: str(fd, 'note'),
+  })
+  if (error) back(path, { error: friendlyError(error) })
+  revalidatePath(path)
+  revalidatePath('/jlpt')
+  back(path, { ok: id ? 'Exam date updated.' : 'Exam date added.' })
+}
+
+export async function deleteJlptExamAction(fd: FormData) {
+  const { supabase } = await requireAdmin()
+  const path = '/admin/jlpt-exams'
+  const id = str(fd, 'id')
+  if (!UUID.test(id)) back(path, { error: 'Invalid request.' })
+  const { error } = await supabase.rpc('admin_delete_jlpt_exam', { p_id: id })
+  if (error) back(path, { error: friendlyError(error) })
+  revalidatePath(path)
+  revalidatePath('/jlpt')
+  back(path, { ok: 'Exam date deleted.' })
+}
