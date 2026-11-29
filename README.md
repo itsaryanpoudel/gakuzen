@@ -84,5 +84,6 @@ npm run dev
 
 ## Continuing this project
 
-Read `docs/PROJECT_DECISIONS.md` first, then `docs/PROJECT_OVERVIEW.md`
-("Working on this project in a new Claude conversation").
+Start with **`PROJECT_CONTEXT.md`** (full handoff: architecture, database,
+features, open issues, next tasks, how to work), then
+`docs/PROJECT_DECISIONS.md`.
