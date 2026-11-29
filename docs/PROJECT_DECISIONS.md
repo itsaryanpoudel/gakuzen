@@ -6,6 +6,9 @@ that hasn't seen the earlier discussion.
 
 ## Confirmed
 
+- Credit values per level (correct / wrong / skip) were set by the owner
+  in Admin → Credit Settings (Nov 2026). The live values are whatever that
+  page shows — they are not written in the code or docs.
 - Name and branding: **Gakuzen (学善)**. The "Manabimori" name from the
   original master prompt is dropped (confirmed by the owner, Nov 2026).
 - Stack: Next.js + TypeScript + Tailwind, Supabase (Postgres/Auth/RLS),
@@ -72,9 +75,6 @@ change; none is hard-coded beyond where noted.
 - **Question source:** Google **Sheets** (one sheet, columns in
   ADMIN_GUIDE.md), stable IDs like `N5-K-001`. Read via the sheet's share
   link or "Publish to web" CSV link.
-- **Credit values (placeholders, shown with a warning in the admin panel):**
-  correct / wrong / skip — N5 +2/−2/−1, N4 +3/−2/−1, N3 +4/−3/−1,
-  N2 +5/−3/−2, N1 +6/−4/−2. Daily login +5 (confirmed).
 - **Time-out penalty:** same as the skip penalty.
 - **Growth levels (placeholders):** "Level 1" … "Level 29", "Master" at 30.
   Thresholds: 10·(n−1)² + 40·(n−1) lifetime credits (Level 2 = 50,
