@@ -2,9 +2,8 @@
 
 import { useState } from 'react'
 import { SubmitButton } from '@/components/ui/submit-button'
-import { AVATAR_BG, AVATAR_COLORS, AVATAR_EMOJIS, type AvatarColor } from '@/lib/profile-extras'
 
-/** Settings → My Page: avatar (emoji + colour), JLPT goal and a short bio. */
+/** Settings → My Page: JLPT goal and a short bio. */
 export function ProfileExtrasForm({
   action,
   initial,
@@ -12,12 +11,9 @@ export function ProfileExtrasForm({
   labels,
 }: {
   action: (fd: FormData) => Promise<void>
-  initial: { avatar_emoji: string | null; avatar_color: AvatarColor | null; goal_level: string | null; goal_date: string | null; bio: string | null }
+  initial: { goal_level: string | null; goal_date: string | null; bio: string | null }
   examOptions: { date: string; label: string }[]
   labels: {
-    avatar: string
-    color: string
-    none: string
     goalLevel: string
     noGoal: string
     goalExam: string
@@ -26,8 +22,6 @@ export function ProfileExtrasForm({
     save: string
   }
 }) {
-  const [emoji, setEmoji] = useState<string | null>(initial.avatar_emoji)
-  const [color, setColor] = useState<AvatarColor>(initial.avatar_color ?? 'indigo')
   const [goal, setGoal] = useState(initial.goal_level ?? '')
   const [bio, setBio] = useState(initial.bio ?? '')
   const examDates = examOptions.some((o) => o.date === initial.goal_date) || !initial.goal_date
@@ -36,59 +30,6 @@ export function ProfileExtrasForm({
 
   return (
     <form action={action} className="space-y-5">
-      <input type="hidden" name="avatar_emoji" value={emoji ?? ''} />
-      <input type="hidden" name="avatar_color" value={emoji ? color : ''} />
-      <div>
-        <p className="mb-2 text-sm text-ink/70">{labels.avatar}</p>
-        <div className="flex items-center gap-4">
-          <span
-            className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-gradient-to-br text-4xl shadow-md ${AVATAR_BG[color]}`}
-            aria-hidden
-            data-testid="avatar-preview"
-          >
-            {emoji ?? '?'}
-          </span>
-          <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={labels.color}>
-            {AVATAR_COLORS.map((c) => (
-              <button
-                key={c}
-                type="button"
-                role="radio"
-                aria-checked={color === c}
-                aria-label={c}
-                onClick={() => setColor(c)}
-                className={`h-7 w-7 rounded-full bg-gradient-to-br ${AVATAR_BG[c]} transition active:scale-90 ${
-                  color === c ? 'ring-2 ring-ink ring-offset-2' : ''
-                }`}
-              />
-            ))}
-          </div>
-        </div>
-        <div className="mt-3 grid grid-cols-8 gap-1.5" role="radiogroup" aria-label={labels.avatar}>
-          {AVATAR_EMOJIS.map((e) => (
-            <button
-              key={e}
-              type="button"
-              role="radio"
-              aria-checked={emoji === e}
-              aria-label={e}
-              onClick={() => setEmoji(e)}
-              className={`flex aspect-square items-center justify-center rounded-xl text-2xl transition active:scale-90 ${
-                emoji === e ? 'bg-indigo/10 ring-2 ring-indigo' : 'bg-paper hover:bg-sand/40'
-              }`}
-              data-testid={`emoji-${e}`}
-            >
-              {e}
-            </button>
-          ))}
-        </div>
-        {emoji && (
-          <button type="button" onClick={() => setEmoji(null)} className="mt-2 text-xs text-ink/50 underline">
-            {labels.none}
-          </button>
-        )}
-      </div>
-
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block">
           <span className="mb-1.5 block text-sm text-ink/70">{labels.goalLevel}</span>

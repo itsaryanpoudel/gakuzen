@@ -7,7 +7,6 @@ import { ProgressChart } from '@/components/progress-chart'
 import { Flag } from '@/components/flag'
 import { LevelRing } from '@/components/profile/level-ring'
 import { StudyCalendar, type Activity } from '@/components/profile/study-calendar'
-import { Avatar } from '@/components/profile/avatar'
 import { JlptRings } from '@/components/profile/jlpt-rings'
 import { BadgeGrid } from '@/components/profile/badge-grid'
 import { CountUp } from '@/components/profile/count-up'
@@ -33,8 +32,6 @@ interface PublicProfile {
 }
 
 const EMPTY_EXTRAS: ProfileExtras = {
-  avatar_emoji: null,
-  avatar_color: null,
   goal_level: null,
   goal_date: null,
   bio: null,
@@ -111,18 +108,12 @@ export default async function ProfilePage({ params }: { params: { username: stri
 
   return (
     <section className="mx-auto max-w-4xl px-4 py-5 sm:px-5 sm:py-10">
-      {/* Hero card: avatar, flag, username, level ring, goal, bio, streak */}
+      {/* Hero card: flag, username, level ring, goal, bio, streak */}
       <div
         className="motion-safe:animate-rise rounded-3xl bg-gradient-to-br from-indigo via-[#4F7BF0] to-sky p-5 text-white shadow-lg sm:p-7"
         data-testid="profile-hero"
       >
         <div className="flex items-start gap-3 sm:gap-4">
-          <Avatar
-            emoji={extras.avatar_emoji}
-            color={extras.avatar_color}
-            name={p.username}
-            className="h-14 w-14 text-3xl sm:h-16 sm:w-16 sm:text-4xl"
-          />
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 sm:gap-3">
               {hasCountry && (

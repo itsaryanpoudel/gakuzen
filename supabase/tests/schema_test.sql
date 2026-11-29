@@ -930,27 +930,25 @@ select pg_temp.expect_error($$select public.get_profile_activity('streak_er')$$,
 reset role;
 
 -- =====================================================================
--- 0009: avatar, goal, bio, accuracy per level and category
+-- 0009: goal, bio, accuracy per level and category
 -- =====================================================================
 set role authenticated;
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
-select public.set_my_profile_extras('🦊', 'coral', 'N3', ((now() at time zone 'Asia/Tokyo')::date + 30), '  I want to pass   N3
+select public.set_my_profile_extras('N3', ((now() at time zone 'Asia/Tokyo')::date + 30), '  I want to pass   N3
 in December!  ');
-select pg_temp.expect_error($$select public.set_my_profile_extras('💣', 'coral', null, null, null)$$, 'invalid_avatar');
-select pg_temp.expect_error($$select public.set_my_profile_extras('🦊', 'black', null, null, null)$$, 'invalid_avatar');
-select pg_temp.expect_error($$select public.set_my_profile_extras(null, null, 'N6', null, null)$$, 'invalid_goal');
-select pg_temp.expect_error($$select public.set_my_profile_extras(null, null, 'N3', '2020-01-01', null)$$, 'invalid_goal');
-select pg_temp.expect_error(format('select public.set_my_profile_extras(null, null, null, null, %L)', repeat('あ', 161)), 'bio_too_long');
+select pg_temp.expect_error($$select public.set_my_profile_extras('N6', null, null)$$, 'invalid_goal');
+select pg_temp.expect_error($$select public.set_my_profile_extras('N3', '2020-01-01', null)$$, 'invalid_goal');
+select pg_temp.expect_error(format('select public.set_my_profile_extras(null, null, %L)', repeat('あ', 161)), 'bio_too_long');
 select pg_temp.expect_error($$update public.profiles set bio = 'x' where id = auth.uid()$$, 'permission denied');
 select pg_temp.as_user('00000000-0000-0000-0000-00000000000d');
 do $$
 declare e jsonb := public.get_profile_extras('streak_er');
 begin
-  assert e ->> 'avatar_emoji' = '🦊' and e ->> 'avatar_color' = 'coral', e::text;
+  assert not (e ? 'avatar_emoji'), e::text;
   assert e ->> 'goal_level' = 'N3' and e ->> 'goal_date' is not null, e::text;
   assert e ->> 'bio' = 'I want to pass N3 in December!', e::text;
   assert public.get_profile_extras('nobody_here') is null;
-  raise notice 'OK avatar, goal and bio saved and shown';
+  raise notice 'OK goal and bio saved and shown';
 end $$;
 reset role;
 -- answers for accuracy: 3 correct + 1 wrong at N5 kanji, 1 correct N3 vocabulary (normal quizzes),

@@ -103,7 +103,7 @@ src/
     quiz/[id]/ + quiz/actions.ts   quiz screen + server actions (RPC calls)
     history/, history/[id]/        quiz history + answer review
     notebook/ (+ actions.ts)       Study Notebook (flash cards, practice quiz)
-    u/[username]/         My Page (hero, avatar, goal, streak, calendar, badges, JLPT rings, chart)
+    u/[username]/         My Page (hero, goal, bio, streak, calendar, badges, JLPT rings, chart)
     community/            Live Activity + Leaderboard (filters, rankings)
     rules/                Quiz Rules & Growth Levels (live from settings)
     settings/             language, leaderboard opt-out, My classes, password
@@ -144,7 +144,7 @@ src/
     types.ts              shared TypeScript types for DB rows/RPC results
     questions/sheet.ts    CSV parse, validation, Google-Sheets URL → CSV, diff
     badges.ts             22 collectible badges (computed from results, not stored)
-    profile-extras.ts     avatar emoji/colour lists (must match SQL), level colours
+    profile-extras.ts     My Page extras types, level colours, pct()
     username.ts           username preview (must match SQL username_base)
     constants.ts          site name, learning sections
     countries.ts          250 countries (code + English name), countryName(), flagUrl()
@@ -170,7 +170,7 @@ Full plain-English description: `docs/DATABASE_STRUCTURE.md`.
 | `0005_teachers.sql` | `teacher` role, `classes` (6-char join code), `class_members`, teacher RLS + functions, admin class functions |
 | `0007_countdown_country_referrals.sql` | `jlpt_exams` (+ Dec 2026 official date), `countries`, `profiles.country_code`, `profiles.referral_code` (backfilled), `referrals`, new `handle_new_user` (country + referrer at sign-up), referral/admin functions, activity feed + leaderboard teacher/admin only. **Must be run before merging the countdown/referrals PR.** |
 | `0008_profile_activity.sql` | `get_profile_activity(username)`: study days, current/best streak for My Page. **Must be run before merging the My Page PR.** |
-| `0009_profile_extras.sql` | `profiles.avatar_emoji/avatar_color/goal_level/goal_date/bio`, `set_my_profile_extras`, `get_profile_extras(username)` (extras + answered/correct per level and kanji/vocabulary). **Must be run before merging the badges/avatar PR.** |
+| `0009_profile_extras.sql` | `profiles.goal_level/goal_date/bio`, `set_my_profile_extras`, `get_profile_extras(username)` (extras + answered/correct per level and kanji/vocabulary). **Must be run before merging the badges PR.** |
 | `0006_events.sql` | Events & Announcements: `events`, `event_targets`, `event_confirmations`, functions for admin/teacher/student, RLS, Storage bucket `event-images` (admin-only upload). **Must be run before merging the Events PR.** |
 
 **Rule:** never edit a migration that has been run on the live project.
@@ -314,7 +314,7 @@ project with no automatic grants), applies every migration, and runs
 "studying for N days"), 🔥 streak / best / study days, keep-your-streak
 button on your own page, 12-week study calendar
 (`components/profile/level-ring.tsx`, `study-calendar.tsx`).
-Migration 0009 adds: emoji avatar with a colour, 🎯 JLPT goal with "N days
+Migration 0009 adds: 🎯 JLPT goal with "N days
 to go", short "about me", ✏️ Edit my page → Settings → My Page; 22
 collectible badges with progress bars (`lib/badges.ts`,
 `components/profile/badge-grid.tsx`); JLPT progress rings per level +

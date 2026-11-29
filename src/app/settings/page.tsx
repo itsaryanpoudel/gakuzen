@@ -5,7 +5,6 @@ import { ProfileExtrasForm } from '@/components/profile-extras-form'
 import { loadExamDates } from '@/lib/jlpt-exams-server'
 import { examCalendar } from '@/lib/jlpt-exams'
 import { LOCALES } from '@/lib/i18n'
-import type { AvatarColor } from '@/lib/profile-extras'
 import { CountryField } from '@/components/country-field'
 import { PasswordForm } from '@/components/password-form'
 import { SubmitButton } from '@/components/ui/submit-button'
@@ -24,9 +23,9 @@ export default async function SettingsPage({
     supabase.from('profiles').select('country_code').eq('id', user.id).maybeSingle<{ country_code: string | null }>(),
     supabase
       .from('profiles')
-      .select('avatar_emoji, avatar_color, goal_level, goal_date, bio')
+      .select('goal_level, goal_date, bio')
       .eq('id', user.id)
-      .maybeSingle<{ avatar_emoji: string | null; avatar_color: AvatarColor | null; goal_level: string | null; goal_date: string | null; bio: string | null }>(),
+      .maybeSingle<{ goal_level: string | null; goal_date: string | null; bio: string | null }>(),
     loadExamDates(supabase),
   ])
   // The next four JLPT exams (saved dates first, estimated ones marked).
@@ -68,17 +67,12 @@ export default async function SettingsPage({
           <ProfileExtrasForm
             action={saveProfileExtrasAction}
             initial={{
-              avatar_emoji: extras?.avatar_emoji ?? null,
-              avatar_color: extras?.avatar_color ?? null,
               goal_level: extras?.goal_level ?? null,
               goal_date: extras?.goal_date ?? null,
               bio: extras?.bio ?? null,
             }}
             examOptions={examOptions}
             labels={{
-              avatar: t('settings.avatar'),
-              color: t('settings.avatarColor'),
-              none: t('settings.noAvatar'),
               goalLevel: t('settings.goalLevel'),
               noGoal: t('settings.noGoal'),
               goalExam: t('settings.goalExam'),

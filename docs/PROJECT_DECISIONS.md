@@ -149,10 +149,9 @@ change; none is hard-coded beyond where noted.
   3/7/30 days, growth level 5/10/20, Explorer (all five levels), and a
   "Star" per level (50+ answers at that level with 80%+ correct). Locked
   badges are grey with a progress bar. Numbers can be changed later.
-- **Avatar:** one emoji from a fixed list of 32 + one of 8 colours (no
-  photo uploads, so nothing inappropriate can be posted). Goal = a JLPT
-  level + one of the next exam dates. "About me" up to 160 characters,
-  shown on the public My Page.
+- **No avatar** (owner's decision): My Page shows the flag and username
+  only. Goal = a JLPT level + one of the next exam dates. "About me" up
+  to 160 characters, shown on the public My Page.
 - **Study Notebook practice quizzes** give no credits and don't appear in
   activity/leaderboard/profile stats.
 - **Permanent deletion** removes login, profile, quiz history, notebook and

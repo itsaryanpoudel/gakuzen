@@ -1,25 +1,4 @@
-// Avatar, goal and bio on My Page (stored on profiles, migration 0009).
-
-/** Must match public._avatar_emojis() in supabase/migrations/0009_profile_extras.sql. */
-export const AVATAR_EMOJIS = [
-  '🐱', '🐶', '🦊', '🐼', '🐨', '🐯', '🦁', '🐸', '🐵', '🐰', '🐻', '🐧',
-  '🦉', '🐢', '🐬', '🦄', '🌸', '🌻', '🍙', '🍣', '🍵', '🗻', '⛩️', '🎌',
-  '📚', '✏️', '🎧', '⚽', '🎸', '🚀', '⭐', '🌈',
-] as const
-
-export const AVATAR_COLORS = ['indigo', 'sky', 'mint', 'sun', 'coral', 'grape', 'pink', 'teal'] as const
-export type AvatarColor = (typeof AVATAR_COLORS)[number]
-
-export const AVATAR_BG: Record<AvatarColor, string> = {
-  indigo: 'from-[#4C6EF5] to-[#364FC7]',
-  sky: 'from-[#74C0FC] to-[#1C7ED6]',
-  mint: 'from-[#63E6BE] to-[#0CA678]',
-  sun: 'from-[#FFD43B] to-[#F59F00]',
-  coral: 'from-[#FFA8A8] to-[#F03E3E]',
-  grape: 'from-[#B197FC] to-[#7048E8]',
-  pink: 'from-[#FAA2C1] to-[#D6336C]',
-  teal: 'from-[#66D9E8] to-[#1098AD]',
-}
+// Goal, bio and accuracy numbers on My Page (migration 0009).
 
 export interface LevelCount {
   answered: number
@@ -27,8 +6,6 @@ export interface LevelCount {
 }
 
 export interface ProfileExtras {
-  avatar_emoji: string | null
-  avatar_color: AvatarColor | null
   goal_level: string | null
   goal_date: string | null
   bio: string | null

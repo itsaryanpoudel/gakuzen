@@ -2,21 +2,21 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
-## 2026-11-29 — Badges, JLPT progress rings, avatar & goal, livelier quiz
+## 2026-11-29 — Badges, JLPT progress rings, goal & about me, livelier quiz
 
 Database (`supabase/migrations/0009_profile_extras.sql`, new — must be run
-in Supabase): optional `profiles.avatar_emoji`, `avatar_color`,
-`goal_level`, `goal_date`, `bio`; `set_my_profile_extras(...)` (checks
-every value) and `get_profile_extras(username)` (the extras + answered /
-correct per JLPT level and for kanji vs vocabulary). Tests added.
+in Supabase): optional `profiles.goal_level`, `goal_date`, `bio`;
+`set_my_profile_extras(...)` (checks every value) and
+`get_profile_extras(username)` (the extras + answered / correct per JLPT
+level and for kanji vs vocabulary). Tests added. An emoji avatar was tried
+in a draft and removed at the owner's request; the migration also tidies
+away the draft's avatar parts if that draft was ever run.
 
-- **My Page**: emoji avatar on a coloured circle (first letter of the
-  username if none), 🎯 goal chip ("Goal: N3 · Sun, 6 Dec 2026 · 6 days to
+- **My Page**: 🎯 goal chip ("Goal: N3 · Sun, 6 Dec 2026 · 6 days to
   go"), "about me" line, and an ✏️ Edit my page button (own page only).
   On day one only "Joined today" is shown (no repeated join date).
-- **Settings → My Page**: pick an emoji (32) and colour (8) with a live
-  preview, a JLPT goal level + one of the next exam dates, and "about me"
-  (160 characters, with a counter).
+- **Settings → My Page**: a JLPT goal level + one of the next exam dates,
+  and "about me" (160 characters, with a counter).
 - **Badges**: 22 collectible badges replace the 6 old achievements.
   Collected ones are colourful; locked ones are grey with a progress bar
   ("13/50"). "7 of 22 collected" at the top.
