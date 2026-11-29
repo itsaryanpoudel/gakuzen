@@ -144,9 +144,9 @@ export default async function ProfilePage({ params }: { params: { username: stri
       ) : (
         <ul className="mt-4 flex flex-wrap gap-3">
           {earned.map((a) => (
-            <li key={a.id} className="rounded-sm border border-indigo/30 bg-indigo/5 px-4 py-2" title={a.description}>
-              <p className="text-sm font-medium text-indigo">{a.title}</p>
-              <p className="text-xs text-ink/50">{a.description}</p>
+            <li key={a.id} className="rounded-sm border border-indigo/30 bg-indigo/5 px-4 py-2">
+              <p className="text-sm font-medium text-indigo">{t(`ach.${a.id}.title`)}</p>
+              <p className="text-xs text-ink/50">{t(`ach.${a.id}.desc`)}</p>
             </li>
           ))}
         </ul>

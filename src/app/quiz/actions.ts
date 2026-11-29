@@ -3,6 +3,7 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { friendlyError } from '@/lib/errors'
+import { getT } from '@/lib/i18n-server'
 import type { QuizCurrent, QuizResult } from '@/lib/types'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -14,7 +15,7 @@ export async function startQuizAction(formData: FormData) {
   const scope = String(formData.get('scope') ?? '')
   const category = String(formData.get('category') ?? '')
   if (!SCOPES.includes(scope) || !CATEGORIES.includes(category)) {
-    redirect('/jlpt?error=' + encodeURIComponent('Please choose a level and a category.'))
+    redirect('/jlpt?error=' + encodeURIComponent(getT()('err.invalidRequest')))
   }
   const supabase = createClient()
   const { data, error } = await supabase.rpc('start_quiz', { p_scope: scope, p_category: category })
@@ -38,7 +39,7 @@ export async function startNotebookQuizAction() {
 export async function getCurrentQuestion(
   sessionId: string
 ): Promise<{ data?: QuizCurrent; error?: string }> {
-  if (!UUID.test(sessionId)) return { error: 'Invalid quiz.' }
+  if (!UUID.test(sessionId)) return { error: getT()('err.invalidRequest') }
   const supabase = createClient()
   const { data, error } = await supabase.rpc('quiz_current', { p_session: sessionId })
   if (error) return { error: friendlyError(error) }
@@ -53,11 +54,11 @@ export async function submitAnswer(
   choice?: number
 ): Promise<{ data?: QuizResult; error?: string }> {
   if (!UUID.test(sessionId) || !Number.isInteger(position) || position < 1) {
-    return { error: 'Invalid request.' }
+    return { error: getT()('err.invalidRequest') }
   }
-  if (!['answer', 'skip', 'timeout'].includes(action)) return { error: 'Invalid request.' }
+  if (!['answer', 'skip', 'timeout'].includes(action)) return { error: getT()('err.invalidRequest') }
   if (action === 'answer' && (!Number.isInteger(choice) || (choice as number) < 0)) {
-    return { error: 'Please choose one of the answers.' }
+    return { error: getT()('err.invalid_choice') }
   }
   const supabase = createClient()
   const { data, error } = await supabase.rpc('quiz_submit', {
@@ -75,7 +76,7 @@ export async function saveToNotebook(
   sessionId: string,
   position: number
 ): Promise<{ ok?: true; error?: string }> {
-  if (!UUID.test(sessionId) || !Number.isInteger(position)) return { error: 'Invalid request.' }
+  if (!UUID.test(sessionId) || !Number.isInteger(position)) return { error: getT()('err.invalidRequest') }
   const supabase = createClient()
   const { error } = await supabase.rpc('notebook_save_from_quiz', {
     p_session: sessionId,

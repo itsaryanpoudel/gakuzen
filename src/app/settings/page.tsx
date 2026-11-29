@@ -1,5 +1,5 @@
 import { requireStudent } from '@/lib/auth'
-import { getT } from '@/lib/i18n-server'
+import { getLang, getT } from '@/lib/i18n-server'
 import { saveSettingsAction } from '@/app/actions/account'
 import { PasswordForm } from '@/components/password-form'
 
@@ -48,14 +48,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: { s
 
       <div className="mt-6 rounded-sm border border-sand/60 p-5">
         <h2 className="mb-4 font-heading text-lg text-ink">{t('settings.password')}</h2>
-        <PasswordForm
-          labels={{
-            newPassword: t('settings.newPassword'),
-            confirm: t('settings.confirmPassword'),
-            submit: t('settings.updatePassword'),
-            done: t('settings.passwordUpdated'),
-          }}
-        />
+        <PasswordForm lang={getLang()} />
       </div>
     </section>
   )

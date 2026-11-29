@@ -97,7 +97,7 @@ export default async function CommunityPage({
                 <thead>
                   <tr className="border-b border-sand text-left text-xs text-ink/50">
                     <th className="py-2 pr-2">#</th>
-                    <th className="py-2 pr-2">Username</th>
+                    <th className="py-2 pr-2">{t('community.username')}</th>
                     <th className="py-2 pr-2 text-right">{t('community.quizzes')}</th>
                     <th className="py-2 pr-2 text-right">{t('community.best')}</th>
                     <th className="py-2 text-right">{t('community.average')}</th>

@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import type { EmailOtpType } from '@supabase/supabase-js'
 import { createClient } from '@/lib/supabase/server'
+import { getT } from '@/lib/i18n-server'
 
 /**
  * Landing point for links in Supabase auth emails (sign-up confirmation,
@@ -52,9 +53,7 @@ export async function GET(request: NextRequest) {
     return redirectToLogin(origin, { error: error.message })
   }
 
-  return redirectToLogin(origin, {
-    error: 'That confirmation link is invalid. Please try logging in.',
-  })
+  return redirectToLogin(origin, { error: getT()('callback.invalid') })
 }
 
 /** Only allow same-site relative paths, so the link can't redirect off-site. */
