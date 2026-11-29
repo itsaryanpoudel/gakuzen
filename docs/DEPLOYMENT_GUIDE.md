@@ -27,6 +27,8 @@ non-programmer: follow the steps in order.
    starter questions).
 4. Do the same with `supabase/migrations/0003_explicit_grants.sql` (lets
    the website read the tables; safe to run again).
+5. Then `0004_japanese_language.sql` (allows Japanese as a language) and
+   `0005_teachers.sql` (teachers and classes).
 
 Run 0001 and 0002 **once** (0003 can be re-run safely). If 0001 says something "already exists", it was
 already installed — don't run it again.

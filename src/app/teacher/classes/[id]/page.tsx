@@ -53,7 +53,7 @@ export default async function TeacherClassPage({
       <div className="flex flex-wrap items-center gap-6 rounded-sm border border-sand/60 p-5">
         <div>
           <p className="text-xs text-ink/50">{t('teacher.code')}</p>
-          <p className="font-mono text-3xl tracking-[0.3em] text-ink">{cls.code}</p>
+          <p lang="en" className="font-mono text-3xl tracking-[0.3em] text-ink">{cls.code}</p>
         </div>
         <p className="max-w-sm text-sm text-ink/60">{t('teacher.shareHow')}</p>
       </div>
@@ -90,7 +90,7 @@ export default async function TeacherClassPage({
                   </td>
                   <td className="py-2 pr-3 text-ink/70">{s.username}</td>
                   <td className="py-2 pr-3 break-all text-ink/70">{s.email}</td>
-                  <td className="py-2 pr-3 text-ink/80">{growthLabel(s.level, s.level_name)}</td>
+                  <td className="py-2 pr-3 text-ink/80">{growthLabel(s.level, s.level_name, t('rules.level'))}</td>
                   <td className="py-2 pr-3 text-right tabular-nums">
                     {s.spendable_credits} / {s.lifetime_credits}
                   </td>

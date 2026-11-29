@@ -39,7 +39,7 @@ export default async function TeacherHomePage({ searchParams }: { searchParams: 
               <Link href={`/teacher/classes/${c.id}`} className="block rounded-sm border border-sand/60 p-5 hover:border-indigo hover:bg-indigo/5">
                 <p className="font-heading text-lg text-ink">{c.name}</p>
                 <p className="mt-2 text-sm text-ink/60">
-                  {t('teacher.code')}: <span className="font-mono tracking-widest text-ink">{c.code}</span>
+                  {t('teacher.code')}: <span lang="en" className="font-mono tracking-widest text-ink">{c.code}</span>
                 </p>
                 <p className="mt-1 text-sm text-ink/60">{t('teacher.members', { n: c.members })}</p>
               </Link>

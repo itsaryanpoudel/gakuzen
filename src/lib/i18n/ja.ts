@@ -7,8 +7,8 @@ export const ja: Partial<Dict> = {
   'nav.dashboard': 'ダッシュボード',
   'nav.jlpt': 'JLPT',
   'nav.notebook': '学習ノート',
-  'nav.community': 'アクティビティ・ランキング',
-  'nav.profile': 'マイプロフィール',
+  'nav.community': 'ランキング',
+  'nav.profile': 'プロフィール',
   'nav.history': 'クイズ履歴',
   'nav.settings': '設定',
   'nav.admin': '管理',
@@ -17,7 +17,7 @@ export const ja: Partial<Dict> = {
   'nav.login': 'アカウントをお持ちの方はこちらからログイン',
   'nav.register': '無料アカウント作成',
   'nav.menu': 'メニュー',
-  'nav.rules': 'クイズのルールとレベル',
+  'nav.rules': 'ルールとレベル',
 
   // dashboard
   'dash.welcome': 'おかえりなさい、{name}さん',

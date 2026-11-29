@@ -59,7 +59,7 @@ export default async function ProfilePage({ params }: { params: { username: stri
       <div className="mt-6 rounded-sm border border-sand/60 p-5">
         <p className="text-sm text-ink/60">{t('profile.level')}</p>
         <p className="mt-1 font-heading text-xl text-ink">
-          {growthLabel(p.growth.level, p.growth.name)}
+          {growthLabel(p.growth.level, p.growth.name, t('rules.level'))}
         </p>
         <div className="mt-3 h-2 w-full rounded-full bg-sand/50">
           <div className="h-2 rounded-full bg-indigo" style={{ width: `${Math.max(2, p.growth_percent)}%` }} />

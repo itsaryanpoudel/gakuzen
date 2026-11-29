@@ -49,7 +49,7 @@ export function StudentProgress({
       <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
         <div className="col-span-2 rounded-sm border border-sand/60 p-4">
           <p className="text-xs text-ink/50">{t('dash.growthLevel')}</p>
-          <p className="mt-1 font-heading text-xl text-ink">{growthLabel(growth.level, growth.name)}</p>
+          <p className="mt-1 font-heading text-xl text-ink">{growthLabel(growth.level, growth.name, t('rules.level'))}</p>
         </div>
         {card(t('teacher.balance'), spendable)}
         {card(t('teacher.lifetime'), growth.lifetime_credits ?? 0)}
