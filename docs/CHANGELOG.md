@@ -2,6 +2,18 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-11-29 — Japanese language and teachers
+
+- **Japanese interface** (EN / 日本語 / नेपाली switcher): all student,
+  teacher and public pages, login/registration and error messages.
+  Dictionaries split into `src/lib/i18n/{en,ja,ne}.ts`.
+  Migration `0004_japanese_language.sql` allows `ja` as a saved language.
+- **Teacher role** (migration `0005_teachers.sql`): classes with join
+  codes, read-only view of their students' progress, name, email, level and
+  credits (`/teacher`). Students join/leave in Settings → My classes. Admin
+  can set roles and manage classes (`/admin/classes`).
+- Header no longer wraps long labels; levels show as "レベル 1" in Japanese.
+
 ## 2026-11-29 — Quiz Rules & Levels page
 
 - New `/rules` page for students (linked from the dashboard and the JLPT

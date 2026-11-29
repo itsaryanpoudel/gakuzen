@@ -145,7 +145,7 @@ export default async function RulesPage() {
               return (
                 <tr key={l.level} className={`border-b border-sand/50 ${mine ? 'bg-indigo/10' : ''}`}>
                   <td className={`${td} ${mine ? 'font-medium text-ink' : 'text-ink/80'}`}>
-                    {growthLabel(l.level, l.name)}
+                    {growthLabel(l.level, l.name, t('rules.level'))}
                     {mine && <span className="ml-2 text-xs text-indigo">← {t('rules.you')}</span>}
                   </td>
                   <td className={`${td} text-right tabular-nums`}>{l.min_lifetime_credits.toLocaleString('en-US')}</td>

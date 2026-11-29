@@ -22,6 +22,7 @@ export async function SiteHeader() {
       ]
       if (profile) links.push({ href: `/u/${profile.username}`, label: dict['nav.profile'] })
       links.push({ href: '/settings', label: dict['nav.settings'] })
+      if (profile?.role === 'teacher' || profile?.role === 'admin') links.push({ href: '/teacher', label: dict['nav.teacher'] })
       if (profile?.role === 'admin') links.push({ href: '/admin', label: dict['nav.admin'] })
     }
   } catch {

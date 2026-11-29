@@ -65,14 +65,14 @@ export default async function DashboardPage() {
         <div className="rounded-sm border border-sand/60 p-5 sm:col-span-2">
           <p className="text-sm text-ink/60">{t('dash.growthLevel')}</p>
           <p className="mt-1 font-heading text-xl text-ink">
-            {growthLabel(s.growth.level, s.growth.name)}
+            {growthLabel(s.growth.level, s.growth.name, t('rules.level'))}
           </p>
           <div className="mt-3">
             <GrowthBar growth={s.growth} lifetime={lifetime} />
           </div>
           <p className="mt-2 text-xs text-ink/50">
             {s.growth.next_min != null
-              ? t('dash.toNext', { n: s.growth.next_min - lifetime, level: s.growth.next_name ?? '' })
+              ? t('dash.toNext', { n: s.growth.next_min - lifetime, level: s.growth.next_level ? growthLabel(s.growth.next_level, s.growth.next_name ?? '', t('rules.level')) : '' })
               : t('dash.maxLevel')}
           </p>
           <p className="mt-1 text-xs text-ink/50">

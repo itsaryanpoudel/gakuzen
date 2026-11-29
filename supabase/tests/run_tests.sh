@@ -18,6 +18,9 @@ echo "All migrations load: $(psql -Atd "${DB}_all" -c 'select count(*) from publ
 # 2) Behaviour tests on the schema alone (with small test questions).
 createdb "$DB"
 psql -q -v ON_ERROR_STOP=1 -d "$DB" -f tests/supabase_mock.sql
-psql -q -v ON_ERROR_STOP=1 -d "$DB" -f migrations/0001_initial_schema.sql
-psql -q -v ON_ERROR_STOP=1 -d "$DB" -f migrations/0003_explicit_grants.sql
+# Every migration except the big question bank (the tests use small test questions).
+for f in migrations/*.sql; do
+  case "$f" in *question_bank*) continue ;; esac
+  psql -q -v ON_ERROR_STOP=1 -d "$DB" -f "$f"
+done
 psql -q -v ON_ERROR_STOP=1 -d "$DB" -f tests/schema_test.sql 2>&1 | grep -E 'NOTICE|ERROR|PASSED|CONTEXT' | sed 's/^psql:[^ ]* //'

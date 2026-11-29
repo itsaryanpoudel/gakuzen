@@ -59,7 +59,7 @@ export default async function ProfilePage({ params }: { params: { username: stri
       <div className="mt-6 rounded-sm border border-sand/60 p-5">
         <p className="text-sm text-ink/60">{t('profile.level')}</p>
         <p className="mt-1 font-heading text-xl text-ink">
-          {growthLabel(p.growth.level, p.growth.name)}
+          {growthLabel(p.growth.level, p.growth.name, t('rules.level'))}
         </p>
         <div className="mt-3 h-2 w-full rounded-full bg-sand/50">
           <div className="h-2 rounded-full bg-indigo" style={{ width: `${Math.max(2, p.growth_percent)}%` }} />
@@ -144,9 +144,9 @@ export default async function ProfilePage({ params }: { params: { username: stri
       ) : (
         <ul className="mt-4 flex flex-wrap gap-3">
           {earned.map((a) => (
-            <li key={a.id} className="rounded-sm border border-indigo/30 bg-indigo/5 px-4 py-2" title={a.description}>
-              <p className="text-sm font-medium text-indigo">{a.title}</p>
-              <p className="text-xs text-ink/50">{a.description}</p>
+            <li key={a.id} className="rounded-sm border border-indigo/30 bg-indigo/5 px-4 py-2">
+              <p className="text-sm font-medium text-indigo">{t(`ach.${a.id}.title`)}</p>
+              <p className="text-xs text-ink/50">{t(`ach.${a.id}.desc`)}</p>
             </li>
           ))}
         </ul>

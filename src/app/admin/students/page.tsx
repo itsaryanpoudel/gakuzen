@@ -71,7 +71,7 @@ export default async function AdminStudentsPage({
                   <Link href={`/admin/students/${r.id}`} className="text-indigo hover:underline">
                     {r.username}
                   </Link>
-                  {r.role === 'admin' && <span className="ml-2 text-xs text-vermillion">admin</span>}
+                  {r.role !== 'student' && <span className="ml-2 text-xs text-vermillion">{r.role}</span>}
                 </td>
                 <td className="py-2 pr-3 text-ink/80">{`${r.first_name} ${r.last_name}`.trim() || '—'}</td>
                 <td className="py-2 pr-3 text-ink/80">{r.email}</td>

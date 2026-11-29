@@ -118,7 +118,7 @@ export function QuizRunner({ sessionId, lang }: { sessionId: string; lang: Lang 
         <p className="text-incorrect">{error}</p>
         <div className="mt-6 flex gap-6 text-sm">
           <button type="button" onClick={() => loadCurrent()} className="text-indigo hover:underline">
-            Try again
+            {t('quiz.tryAgain')}
           </button>
           <Link href="/jlpt" className="text-ink/60 hover:text-ink">
             {t('quiz.leave')}

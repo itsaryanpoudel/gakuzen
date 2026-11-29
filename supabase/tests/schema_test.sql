@@ -261,6 +261,12 @@ do $$ begin
   assert (select count(*) from public.get_leaderboard('all', 'most')) = 0;
   raise notice 'OK community opt-out';
 end $$;
+select public.update_my_settings(true, 'ja');
+do $$ begin
+  assert (select preferred_language from public.profiles where id = auth.uid()) = 'ja';
+  raise notice 'OK Japanese language setting';
+end $$;
+select pg_temp.expect_error($$select public.update_my_settings(true, 'fr')$$, 'invalid_language');
 select public.update_my_settings(true, 'en');
 
 -- ---------- username login ----------
@@ -382,5 +388,120 @@ do $$ begin
   assert (select username from public.profiles p join auth.users u on u.id = p.id where u.email = 'n@test.dev') = 'aryan_poudel';
   raise notice 'OK smallest free username reused';
 end $$;
+
+
+-- ---------- teachers & classes (0005) ----------
+set role authenticated;
+-- b = aryan_poudel1 (teacher), c = aryan_poudel2 & d = jose_nunezortiz (students)
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
+select pg_temp.expect_error($$select public.teacher_create_class('Mine')$$, 'teacher_only');
+select pg_temp.expect_error($$select public.admin_set_role('00000000-0000-0000-0000-00000000000b', 'teacher')$$, 'admin_only');
+
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000ad');
+select public.admin_set_role('00000000-0000-0000-0000-00000000000b', 'teacher');
+select pg_temp.expect_error($$select public.admin_set_role('00000000-0000-0000-0000-0000000000ad', 'student')$$, 'cannot_change_own_status');
+
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
+select public.teacher_create_class('N3 Morning') as cls \gset
+select set_config('test.cls', :'cls', false);
+select code as code from public.teacher_classes() \gset
+select set_config('test.code', :'code', false);
+do $$ begin
+  assert current_setting('test.code') ~ '^[A-HJ-NP-Z2-9]{6}$', current_setting('test.code');
+  assert (select count(*) from public.teacher_classes()) = 1;
+  raise notice 'OK teacher creates class with code';
+end $$;
+
+-- c joins with the code (lower case + spaces are fine) and takes a quiz
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
+do $$
+declare s uuid;
+begin
+  assert (public.join_class(' ' || lower(current_setting('test.code')) || ' ') ->> 'class_name') = 'N3 Morning';
+  assert (select count(*) from public.my_classes()) = 1;
+  begin
+    perform public.join_class('ZZZZZZ');
+    raise exception 'should fail';
+  exception when others then assert sqlerrm = 'class_not_found', sqlerrm;
+  end;
+  perform public.claim_daily_bonus();
+  s := public.start_quiz('N5', 'kanji');
+  perform public.quiz_current(s);
+  perform public.quiz_submit(s, 1, 'skip');
+  raise notice 'OK student joins class';
+end $$;
+-- d is not in the class
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000d');
+do $$ declare s uuid; begin
+  perform public.claim_daily_bonus();
+  s := public.start_quiz('N5', 'kanji'); perform public.quiz_current(s); perform public.quiz_submit(s, 1, 'skip');
+end $$;
+
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
+do $$
+declare
+  c uuid := '00000000-0000-0000-0000-00000000000c';
+  d uuid := '00000000-0000-0000-0000-00000000000d';
+  j jsonb;
+begin
+  assert (select count(*) from public.quiz_sessions where user_id = c) = 1, 'teacher sees class student quizzes';
+  assert (select count(*) from public.quiz_answers a join public.quiz_sessions s on s.id = a.session_id where s.user_id = c) = 1;
+  assert (select count(*) from public.notebook_entries where user_id = c) >= 1;
+  assert (select count(*) from public.quiz_sessions where user_id = d) = 0, 'teacher must not see other students';
+  assert (select count(*) from public.credit_transactions where user_id = c) = 0, 'no credit transaction rows for teachers';
+  j := public.teacher_get_student(c);
+  assert j ->> 'email' = 'c@test.dev' and (j ->> 'spendable_credits')::int = 6 and (j -> 'growth' ->> 'level')::int >= 1, j::text;
+  assert (select email from public.teacher_class_students(current_setting('test.cls')::uuid)) = 'c@test.dev';
+  begin
+    perform public.teacher_get_student(d);
+    raise exception 'should fail';
+  exception when others then assert sqlerrm = 'student_not_found', sqlerrm;
+  end;
+  begin
+    perform public.admin_list_students();
+    raise exception 'should fail';
+  exception when others then assert sqlerrm = 'admin_only', sqlerrm;
+  end;
+  raise notice 'OK teacher sees only own students (name, email, credits, level, quizzes)';
+end $$;
+select pg_temp.expect_error($$insert into public.class_members (class_id, student_id) values (current_setting('test.cls')::uuid, '00000000-0000-0000-0000-00000000000d')$$, 'permission denied');
+
+-- c leaves -> teacher loses access
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
+select public.leave_class(current_setting('test.cls')::uuid);
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
+do $$ begin
+  assert (select count(*) from public.quiz_sessions where user_id = '00000000-0000-0000-0000-00000000000c') = 0;
+  raise notice 'OK leaving a class removes teacher access';
+end $$;
+
+-- admin adds d manually; teacher sees d; new code; remove; delete
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000ad');
+select public.admin_class_add_student(current_setting('test.cls')::uuid, 'jose_nunezortiz');
+do $$ begin
+  assert (select members from public.admin_list_classes()) = 1;
+  raise notice 'OK admin adds student to class';
+end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
+do $$
+declare old text := current_setting('test.code'); new_code text;
+begin
+  assert (select count(*) from public.quiz_sessions where user_id = '00000000-0000-0000-0000-00000000000d') = 1;
+  new_code := public.teacher_new_class_code(current_setting('test.cls')::uuid);
+  assert new_code <> old;
+  perform public.teacher_remove_student(current_setting('test.cls')::uuid, '00000000-0000-0000-0000-00000000000d');
+  assert (select count(*) from public.quiz_sessions where user_id = '00000000-0000-0000-0000-00000000000d') = 0;
+  perform public.teacher_delete_class(current_setting('test.cls')::uuid);
+  assert (select count(*) from public.teacher_classes()) = 0;
+  raise notice 'OK new code / remove student / delete class';
+end $$;
+
+-- demoted teacher loses teacher functions
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000ad');
+select public.admin_set_role('00000000-0000-0000-0000-00000000000b', 'student');
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
+select pg_temp.expect_error($$select * from public.teacher_classes()$$, 'teacher_only');
+do $$ begin raise notice 'OK demoted teacher blocked'; end $$;
+reset role;
 
 \echo 'ALL TESTS PASSED'

@@ -39,6 +39,8 @@ English.
 | `notebook_entries` | Study Notebook: a copy of the question + answer, reason (`missed`/`saved`). One per student per question. | Own rows; admins |
 | `credit_transactions` | Every credit change: spendable change, lifetime change, type, reason, source, admin (if manual), unique `idempotency_key` that prevents the same reward being given twice. | Own rows; admins |
 | `daily_activity` | One row per student per Japan calendar day they visited (daily bonus + "daily active users"). | Admins |
+| `classes` | A teacher's class: name, teacher, unique 6-character join code. | Its teacher; its members; admins |
+| `class_members` | Which students are in which class, when they joined, and who added them (empty = joined with the code). | The student; the class's teacher; admins |
 | `admin_logs` | Every admin action: admin, action, student, reason, details. Kept even if the student is deleted. | Admins |
 
 ### Credits
@@ -55,6 +57,16 @@ English.
 The highest level whose `min_lifetime_credits` is ≤ the student's lifetime
 credits. Recalculated every time, so changing the table never loses data.
 
+### Teachers
+
+`profiles.role` can be `student`, `teacher` or `admin`. The helper
+`teaches(student)` is true only for an active teacher who has that student
+in one of their classes; Row Level Security uses it to let teachers **read**
+those students' profiles, quiz sessions, answered questions and notebook
+entries. Teachers never get write access, and never see
+`credit_transactions` rows (balance and level come from
+`teacher_get_student` / `teacher_class_students`).
+
 ## Main functions (called by the website)
 
 Students: `start_quiz(scope, category)`, `start_notebook_quiz()`,
@@ -67,7 +79,14 @@ Before login: `resolve_login_email(username, password)` — returns the email
 for a username **only if the password is correct**, so emails can't be
 discovered.
 
-Admins: `admin_list_students`, `admin_get_student`,
+Teachers: `teacher_create_class`, `teacher_rename_class`,
+`teacher_new_class_code`, `teacher_delete_class`, `teacher_remove_student`,
+`teacher_classes`, `teacher_class_info`, `teacher_class_students`,
+`teacher_get_student`. Students: `join_class(code)`, `leave_class`,
+`my_classes`.
+
+Admins: `admin_set_role`, `admin_list_classes`, `admin_create_class`,
+`admin_class_add_student`, `admin_list_students`, `admin_get_student`,
 `admin_set_student_status`, `admin_delete_student`, `admin_adjust_credits`,
 `admin_edit_credit_transaction`, `admin_delete_credit_transaction`,
 `admin_update_quiz_settings`, `admin_update_credit_rules`,

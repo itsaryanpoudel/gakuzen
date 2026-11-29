@@ -6,6 +6,23 @@ that hasn't seen the earlier discussion.
 
 ## Confirmed
 
+- **Interface languages:** English (default), Japanese and Nepali, switchable
+  in the header (EN / 日本語 / नेपाली) and in Settings. Japanese covers all
+  student, teacher and public pages. The admin panel stays in English (owner
+  only). Question explanations come from the question bank (English, or
+  Nepali where written); there is no Japanese explanation column yet.
+- **Teachers (sub-admins):** a "teacher" role that can only **view** the
+  students in their own classes: real name, username, email, growth level,
+  credit balance, lifetime credits, quiz history with every answer, score
+  distribution, JLPT progress and Study Notebook. Teachers can't change any
+  student data and can't open the admin panel. They don't see credit
+  transaction details.
+- **Linking students to teachers:** both — teachers create classes with a
+  6-character join code that students enter in Settings → My classes, and
+  the admin can add/remove students manually (Admin → Classes). Students
+  can leave a class at any time; the join box tells them what the teacher
+  will see.
+- Only the admin can make someone a teacher (Admin → Students → Role).
 - A time-out costs the same credits as a skip (still recorded separately
   as "timed out" in history).
 - Credit values per level (correct / wrong / skip) were set by the owner

@@ -1,205 +1,8 @@
-/**
- * Interface text in English (default) and Nepali.
- *
- * - Only INTERFACE text lives here. Japanese question content is never
- *   translated, and question explanations come from the question bank
- *   (explanation_en / explanation_ne).
- * - A key missing from `ne` falls back to English automatically, so a
- *   missing translation shows English rather than something invented.
- * - To add a language later: add it to LANGS and add a dictionary.
- *
- * NOTE: The Nepali text was drafted by the developer and should be
- * reviewed by a native speaker (see docs/PROJECT_DECISIONS.md).
- */
+// Nepali interface text. Missing keys fall back to English.
+// Drafted by the developer — should be reviewed by a native speaker.
+import type { Dict } from './index'
 
-export const LANGS = ['en', 'ne'] as const
-export type Lang = (typeof LANGS)[number]
-export const LANG_COOKIE = 'lang'
-
-const en = {
-  // navigation
-  'nav.dashboard': 'Dashboard',
-  'nav.jlpt': 'JLPT',
-  'nav.notebook': 'Study Notebook',
-  'nav.community': 'Activity & Leaderboard',
-  'nav.profile': 'My Profile',
-  'nav.history': 'Quiz History',
-  'nav.settings': 'Settings',
-  'nav.admin': 'Admin',
-  'nav.logout': 'Log out',
-  'nav.about': 'About',
-  'nav.login': 'Already a member? Login here',
-  'nav.register': 'Create Free Account',
-  'nav.menu': 'Menu',
-
-  // dashboard
-  'dash.welcome': 'Welcome back, {name}',
-  'dash.dailyBonus': 'Today’s login bonus: +{n} credits',
-  'dash.growthLevel': 'Growth level',
-  'dash.toNext': '{n} more lifetime credits to {level}',
-  'dash.maxLevel': 'You have reached the highest level.',
-  'dash.lifetime': 'Lifetime growth credits',
-  'dash.balance': 'Credit balance (private)',
-  'dash.completed': 'Quizzes completed',
-  'dash.sections': 'Learning sections',
-  'dash.recent': 'Recent results',
-  'dash.noRecent': 'No quizzes yet — start with JLPT Preparation above.',
-  'dash.viewAll': 'View all',
-  'dash.comingSoon': 'Coming soon',
-  'dash.start': 'Start',
-
-  // sections
-  'section.jlpt': 'JLPT Preparation',
-  'section.jlpt.desc': 'Kanji readings and vocabulary from N5 to N1, or every level mixed.',
-  'section.driving': 'Japanese Driving Test',
-  'section.driving.desc': 'Practice for the Japanese driving-license written exam.',
-  'section.daily_life': 'Daily Life in Japan',
-  'section.daily_life.desc': 'Practical knowledge for everyday life in Japan.',
-
-  // JLPT start page
-  'jlpt.title': 'JLPT Practice',
-  'jlpt.chooseLevel': 'Choose a level',
-  'jlpt.chooseCategory': 'Choose a category',
-  'jlpt.allLevels': 'All Levels',
-  'jlpt.kanji': 'Kanji',
-  'jlpt.vocabulary': 'Vocabulary',
-  'jlpt.mixed': 'Kanji + Vocabulary',
-  'jlpt.settings': '{count} questions · {seconds} seconds each',
-  'jlpt.start': 'Start Quiz',
-  'jlpt.notebookPractice': 'Or practice questions from your Study Notebook',
-
-  // quiz
-  'quiz.question': 'Question {n} of {total}',
-  'quiz.instruction.reading': 'Choose the correct reading.',
-  'quiz.instruction.meaning': 'Choose the correct meaning.',
-  'quiz.skip': 'Skip',
-  'quiz.next': 'Next Question',
-  'quiz.finish': 'See Results',
-  'quiz.correct': 'Correct!',
-  'quiz.wrong': 'Not quite.',
-  'quiz.skipped': 'Skipped.',
-  'quiz.timeout': 'Sorry, time is up.',
-  'quiz.correctAnswerIs': 'Correct answer: {answer}',
-  'quiz.credits': '{n} credits',
-  'quiz.saveNotebook': 'Save to Study Notebook',
-  'quiz.saved': 'Saved to your Study Notebook',
-  'quiz.autoSaved': 'Added to your Study Notebook for review',
-  'quiz.seconds': '{n}s',
-  'quiz.loading': 'Loading…',
-  'quiz.error': 'Something went wrong. Please reload the page.',
-  'quiz.notebookMode': 'Notebook practice (no credits)',
-  'quiz.leave': 'Leave quiz',
-
-  // results / history
-  'result.title': 'Quiz complete',
-  'result.score': 'You scored {score} out of {total}',
-  'result.breakdown': '{correct} correct · {wrong} wrong · {skipped} skipped · {timeout} timed out',
-  'result.credits': 'Credits from this quiz: {n}',
-  'result.review': 'Review answers',
-  'result.again': 'Take another quiz',
-  'result.dashboard': 'Back to dashboard',
-  'history.title': 'Quiz History',
-  'history.empty': 'You haven’t taken any quizzes yet.',
-  'history.abandoned': 'Not finished',
-  'history.inProgress': 'In progress — continue',
-  'history.yourAnswer': 'Your answer',
-
-  // notebook
-  'notebook.title': 'Study Notebook',
-  'notebook.intro': 'Questions you missed are added automatically. You can also save questions you answered correctly.',
-  'notebook.empty': 'Your notebook is empty. Missed and saved questions will appear here.',
-  'notebook.practice': 'Practice my notebook',
-  'notebook.show': 'Show answer',
-  'notebook.hide': 'Hide answer',
-  'notebook.remove': 'Remove',
-  'notebook.missed': 'Missed',
-  'notebook.saved': 'Saved',
-
-  // community
-  'community.title': 'Live Activity & Leaderboard',
-  'community.activity': 'Recent activity',
-  'community.noActivity': 'No completed quizzes yet.',
-  'community.completed': 'completed',
-  'community.leaderboard': 'Leaderboard',
-  'community.rank.highest': 'Highest score',
-  'community.rank.most': 'Most quizzes',
-  'community.rank.average': 'Highest average',
-  'community.filter.all': 'All Quizzes',
-  'community.quizzes': 'Quizzes',
-  'community.best': 'Best',
-  'community.average': 'Average',
-  'community.empty': 'No results for this filter yet.',
-  'community.privacyNote': 'Only usernames and quiz results are shown. You can hide yourself in Settings.',
-
-  // profile
-  'profile.joined': 'Joined {date}',
-  'profile.level': 'Growth level',
-  'profile.totalQuizzes': 'Quizzes completed',
-  'profile.totalQuestions': 'Questions answered',
-  'profile.average': 'Average score',
-  'profile.highest': 'Highest score',
-  'profile.distribution': 'Score distribution',
-  'profile.times': '{n} times',
-  'profile.progress': 'Progress over time',
-  'profile.noData': 'No completed quizzes yet.',
-  'profile.achievements': 'Achievements',
-  'profile.noAchievements': 'No achievements yet.',
-  'profile.sections': 'Progress by section',
-  'profile.notFound': 'This profile does not exist.',
-
-  // settings
-  'settings.title': 'Account Settings',
-  'settings.language': 'Interface language',
-  'settings.community': 'Show me in Live Activity and the Leaderboard',
-  'settings.communityHelp': 'Only your username and quiz results are shown — never your name, email or credits.',
-  'settings.save': 'Save settings',
-  'settings.saved': 'Settings saved.',
-  'settings.password': 'Change password',
-  'settings.newPassword': 'New password',
-  'settings.confirmPassword': 'Confirm new password',
-  'settings.updatePassword': 'Update password',
-  'settings.passwordUpdated': 'Password updated.',
-  'settings.account': 'Account',
-  'settings.username': 'Username',
-  'settings.email': 'Email',
-
-  // auth
-  'auth.forgot': 'Forgot password?',
-  'nav.rules': 'Quiz Rules & Levels',
-
-  // rules page
-  'rules.title': 'Quiz Rules & Growth Levels',
-  'rules.quizTitle': 'How quizzes work',
-  'rules.lock': 'Your first answer is final: it locks as soon as you tap it, and the timer stops.',
-  'rules.skip': 'Skip shows the correct answer and costs a small penalty (smaller than a wrong answer).',
-  'rules.timeout': 'If the timer reaches zero, the question counts as timed out and costs the same as a skip.',
-  'rules.shuffle': 'Questions and answer choices are shuffled every time, and no question repeats within a quiz.',
-  'rules.notebook': 'Questions you miss, skip or run out of time on are added to your Study Notebook automatically.',
-  'rules.settingsTitle': 'Questions and time per level',
-  'rules.level': 'Level',
-  'rules.questions': 'Questions',
-  'rules.seconds': 'Seconds each',
-  'rules.creditsTitle': 'Credits',
-  'rules.spendable': 'Credit balance: goes up and down with every answer. Only you can see it.',
-  'rules.lifetime': 'Lifetime growth credits: only go up (correct answers and daily bonuses). Your growth level is based on these, so mistakes never lower your level.',
-  'rules.daily': 'Daily login bonus: +{n} credits once per day (Japan time) when you open your dashboard.',
-  'rules.correct': 'Correct',
-  'rules.wrong': 'Wrong',
-  'rules.skipCol': 'Skip / time-out',
-  'rules.growthTitle': 'Growth levels',
-  'rules.growthIntro': 'Your growth level rises as your lifetime credits grow. The table shows the total lifetime credits needed for each level, and roughly how many correct answers that takes at each JLPT level.',
-  'rules.creditsNeeded': 'Lifetime credits',
-  'rules.estimate': 'Correct answers needed (approx.)',
-  'rules.estimateNote': 'Estimates count correct answers only, starting from zero, all at that JLPT level. Daily login bonuses get you there sooner, and wrong answers or skips never slow your growth.',
-  'rules.you': 'You are here',
-  'rules.yourCredits': 'Your lifetime growth credits: {n}',
-  'auth.suspended': 'This account has been suspended. Please contact the administrator.',
-}
-
-export type DictKey = keyof typeof en
-export type Dict = Record<DictKey, string>
-
-const ne: Partial<Dict> = {
+export const ne: Partial<Dict> = {
   'nav.dashboard': 'ड्यासबोर्ड',
   'nav.jlpt': 'JLPT',
   'nav.notebook': 'अध्ययन नोटबुक',
@@ -363,20 +166,73 @@ const ne: Partial<Dict> = {
   'rules.you': 'तपाईं यहाँ हुनुहुन्छ',
   'rules.yourCredits': 'तपाईंको आजीवन वृद्धि क्रेडिट: {n}',
   'auth.suspended': 'यो खाता निलम्बन गरिएको छ। कृपया प्रशासकलाई सम्पर्क गर्नुहोस्।',
-}
 
-const dictionaries: Record<Lang, Partial<Dict>> = { en, ne }
+  // public pages, auth, errors, achievements
+  'home.title': "जापानी सिक्नुहोस्। जापानमा बस्नुहोस्। निरन्तर अघि बढ्नुहोस्।",
+  'home.intro': "Gakuzen ले तपाईंलाई JLPT को तयारी, जापानको ड्राइभिङ परीक्षाको अभ्यास, र यहाँको जीवन सजिलो बनाउने दैनिक ज्ञान सिक्न मद्दत गर्छ — तपाईंको प्रगति हरेक कदममा रेकर्ड हुन्छ।",
+  'home.sectionsTitle': "सिक्ने तीन तरिका",
+  'home.available': "अहिले उपलब्ध",
+  'home.builtTitle': "जापानमा बस्ने र पढ्ने विद्यार्थीहरूका लागि",
+  'home.builtBody': "परीक्षाको तयारी होस् वा दैनिक जीवनमा बानी पर्दै हुनुहुन्छ, Gakuzen ले तपाईंले के सिक्नुभयो र अब के पढ्ने भनेर रेकर्ड राख्छ — त्यसैले प्रगति कहिल्यै हराउँदैन।",
+  'footer.tagline': "जापानी भाषा र जापानको जीवनका लागि सिकाइ प्लेटफर्म।",
+  'footer.about': "हाम्रो बारेमा",
+  'footer.contact': "सम्पर्क",
+  'footer.privacy': "गोपनीयता",
+  'footer.terms': "सर्तहरू",
+  'login.title': "लगइन",
+  'login.identifier': "इमेल वा प्रयोगकर्ता नाम",
+  'login.password': "पासवर्ड",
+  'login.submit': "लगइन",
+  'login.submitting': "लगइन हुँदैछ…",
+  'login.newHere': "नयाँ हुनुहुन्छ?",
+  'login.createAccount': "निःशुल्क खाता बनाउनुहोस्",
+  'login.confirmed': "तपाईंको इमेल पुष्टि भयो। कृपया लगइन गर्नुहोस्।",
+  'login.invalid': "लगइन विवरण मिलेन।",
+  'login.usernameUnavailable': "प्रयोगकर्ता नामबाट लगइन अझै तयार छैन — कृपया इमेल प्रयोग गर्नुहोस्।",
+  'register.title': "आफ्नो निःशुल्क खाता बनाउनुहोस्",
+  'register.firstName': "पहिलो नाम",
+  'register.lastName': "थर",
+  'register.usernamePreview': "तपाईंको प्रयोगकर्ता नाम {username} हुनेछ (पहिले नै लिइएको भए आफैं नम्बर थपिन्छ)।",
+  'register.email': "इमेल ठेगाना",
+  'register.password': "पासवर्ड",
+  'register.confirm': "पासवर्ड पुष्टि गर्नुहोस्",
+  'register.mismatch': "पासवर्ड मिलेन।",
+  'register.submitting': "खाता बनाइँदैछ…",
+  'register.already': "पहिले नै सदस्य हुनुहुन्छ?",
+  'register.loginHere': "यहाँ लगइन गर्नुहोस्",
+  'register.checkEmail': "आफ्नो इमेल हेर्नुहोस्",
+  'register.sent': "हामीले {email} मा पुष्टि लिंक पठाएका छौं। खाता बनाउन पूरा गर्न आफ्नो इमेल पुष्टि गर्नुहोस्।",
+  'forgot.title': "पासवर्ड बिर्सनुभयो?",
+  'forgot.intro': "दर्ता गर्दा प्रयोग गरेको इमेल लेख्नुहोस्, हामी रिसेट लिंक पठाउँछौं।",
+  'forgot.send': "रिसेट लिंक पठाउनुहोस्",
+  'forgot.sending': "पठाइँदैछ…",
+  'forgot.sent': "{email} को खाता भएमा, हामीले पासवर्ड रिसेट गर्ने लिंक पठाएका छौं। यही उपकरण र ब्राउजरमा खोल्नुहोस्।",
+  'forgot.back': "लगइनमा फर्कनुहोस्",
+  'reset.title': "नयाँ पासवर्ड छान्नुहोस्",
+  'reset.expired': "यो रिसेट लिंकको म्याद सकियो वा अर्कै ब्राउजरमा खोलियो।",
+  'reset.requestNew': "नयाँ लिंक माग्नुहोस्",
+  'reset.submit': "नयाँ पासवर्ड सेभ गर्नुहोस्",
+  'password.tooShort': "पासवर्ड कम्तीमा ८ अक्षरको हुनुपर्छ।",
+  'suspended.title': "खाता निलम्बित",
+  'notReady.title': "लगभग तयार",
+  'quiz.tryAgain': "फेरि प्रयास गर्नुहोस्",
+  'community.username': "प्रयोगकर्ता नाम",
+  'err.not_authenticated': "कृपया फेरि लगइन गर्नुहोस्।",
+  'err.account_suspended': "यो खाता निलम्बन गरिएको छ। कृपया प्रशासकलाई सम्पर्क गर्नुहोस्।",
+  'err.no_questions_available': "यो स्तर र विधामा अहिलेसम्म प्रश्न छैनन्।",
+  'err.notebook_empty': "तपाईंको अध्ययन नोटबुकमा अभ्यास गर्ने प्रश्न अहिलेसम्म छैनन्।",
+  'err.class_not_found': "कक्षा भेटिएन। कोड जाँचेर फेरि प्रयास गर्नुहोस्।",
+  'err.generic': "केही गडबड भयो। कृपया फेरि प्रयास गर्नुहोस्।",
 
-export function isLang(value: unknown): value is Lang {
-  return typeof value === 'string' && (LANGS as readonly string[]).includes(value)
-}
-
-/** Full dictionary for a language, with English filling any gaps. */
-export function getDictionary(lang: Lang): Dict {
-  return { ...en, ...dictionaries[lang] } as Dict
-}
-
-/** Replaces {placeholders} in a dictionary string. */
-export function format(text: string, values: Record<string, string | number> = {}): string {
-  return text.replace(/\{(\w+)\}/g, (_, k) => (k in values ? String(values[k]) : `{${k}}`))
+  // teachers and classes
+  'nav.teacher': "शिक्षक",
+  'classes.title': "मेरा कक्षाहरू",
+  'classes.intro': "शिक्षकले कक्षा कोड दिनुभएको छ भने यहाँ लेख्नुहोस्। त्यसपछि तपाईंको शिक्षकले तपाईंको प्रगति, नाम, इमेल, स्तर र क्रेडिट हेर्न सक्नुहुनेछ।",
+  'classes.code': "कक्षा कोड",
+  'classes.join': "सामेल हुनुहोस्",
+  'classes.joined': "तपाईं \"{name}\" मा सामेल हुनुभयो (शिक्षक: {teacher})।",
+  'classes.none': "तपाईं कुनै कक्षामा हुनुहुन्न।",
+  'classes.teacher': "शिक्षक: {name}",
+  'classes.leave': "छोड्नुहोस्",
+  'classes.left': "तपाईंले कक्षा छोड्नुभयो।",
 }

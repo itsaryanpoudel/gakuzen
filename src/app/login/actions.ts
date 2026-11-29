@@ -1,8 +1,7 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
-
-const GENERIC_ERROR = 'Invalid login credentials.'
+import { getT } from '@/lib/i18n-server'
 
 /**
  * Logs in with an email address OR a username.
@@ -10,6 +9,8 @@ const GENERIC_ERROR = 'Invalid login credentials.'
  * password is also correct, so this can't be used to discover emails.
  */
 export async function signInWithIdentifier(identifier: string, password: string) {
+  const t = getT()
+  const GENERIC_ERROR = t('login.invalid')
   const supabase = createClient()
   const id = identifier.trim()
   if (!id || !password) return { error: GENERIC_ERROR }
@@ -23,7 +24,7 @@ export async function signInWithIdentifier(identifier: string, password: string)
     if (error) {
       return {
         error: error.message.includes('Could not find the function')
-          ? 'Username login isn’t set up yet — please use your email address.'
+          ? t('login.usernameUnavailable')
           : GENERIC_ERROR,
       }
     }
@@ -33,7 +34,7 @@ export async function signInWithIdentifier(identifier: string, password: string)
 
   const { data, error } = await supabase.auth.signInWithPassword({ email, password })
   if (error || !data.user) {
-    return { error: error?.message ?? GENERIC_ERROR }
+    return { error: error?.message === 'Invalid login credentials' || !error ? GENERIC_ERROR : error.message }
   }
 
   // Suspended accounts can't log in.
@@ -44,7 +45,7 @@ export async function signInWithIdentifier(identifier: string, password: string)
     .maybeSingle()
   if (profile?.status === 'suspended') {
     await supabase.auth.signOut()
-    return { error: 'This account has been suspended. Please contact the administrator.' }
+    return { error: t('auth.suspended') }
   }
 
   return { error: null }

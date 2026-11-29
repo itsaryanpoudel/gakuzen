@@ -288,3 +288,60 @@ export async function applyImportAction(
     return { error: e instanceof Error ? e.message : 'Could not read the sheet.' }
   }
 }
+
+// ---------------------------------------------------------------- teachers & classes
+
+export async function setRoleAction(fd: FormData) {
+  const { supabase } = await requireAdmin()
+  const id = str(fd, 'id')
+  const role = str(fd, 'role')
+  const path = `/admin/students/${id}`
+  if (!UUID.test(id) || !['student', 'teacher'].includes(role)) back(path, { error: 'Invalid request.' })
+  const { error } = await supabase.rpc('admin_set_role', { p_user: id, p_role: role })
+  if (error) back(path, { error: error.message.includes('cannot_change_admin') ? 'Admin accounts can only be changed in the SQL Editor.' : friendlyError(error) })
+  revalidatePath(path)
+  back(path, { ok: role === 'teacher' ? 'This account is now a teacher.' : 'This account is now a student.' })
+}
+
+export async function adminCreateClassAction(fd: FormData) {
+  const { supabase } = await requireAdmin()
+  const teacher = str(fd, 'teacher')
+  if (!UUID.test(teacher)) back('/admin/classes', { error: 'Please choose a teacher.' })
+  const { data, error } = await supabase.rpc('admin_create_class', { p_teacher: teacher, p_name: str(fd, 'name') })
+  if (error || !data) back('/admin/classes', { error: friendlyError(error) })
+  revalidatePath('/admin/classes')
+  back(`/admin/classes/${data}`, { ok: 'Class created.' })
+}
+
+export async function adminAddToClassAction(fd: FormData) {
+  const { supabase } = await requireAdmin()
+  const id = str(fd, 'id')
+  const path = `/admin/classes/${id}`
+  if (!UUID.test(id)) back('/admin/classes', { error: 'Invalid request.' })
+  const { error } = await supabase.rpc('admin_class_add_student', { p_class: id, p_username: str(fd, 'username') })
+  if (error) back(path, { error: friendlyError(error) })
+  revalidatePath(path)
+  back(path, { ok: `Added ${str(fd, 'username')} to the class.` })
+}
+
+export async function adminRemoveFromClassAction(fd: FormData) {
+  const { supabase } = await requireAdmin()
+  const id = str(fd, 'id')
+  const student = str(fd, 'student')
+  const path = `/admin/classes/${id}`
+  if (!UUID.test(id) || !UUID.test(student)) back(path, { error: 'Invalid request.' })
+  const { error } = await supabase.rpc('teacher_remove_student', { p_class: id, p_student: student })
+  if (error) back(path, { error: friendlyError(error) })
+  revalidatePath(path)
+  back(path, { ok: 'Student removed from the class.' })
+}
+
+export async function adminDeleteClassAction(fd: FormData) {
+  const { supabase } = await requireAdmin()
+  const id = str(fd, 'id')
+  if (!UUID.test(id) || fd.get('confirm') !== 'on') back(`/admin/classes/${id}`, { error: 'Tick the box to confirm.' })
+  const { error } = await supabase.rpc('teacher_delete_class', { p_class: id })
+  if (error) back(`/admin/classes/${id}`, { error: friendlyError(error) })
+  revalidatePath('/admin/classes')
+  back('/admin/classes', { ok: 'Class deleted. Students’ own data was not changed.' })
+}

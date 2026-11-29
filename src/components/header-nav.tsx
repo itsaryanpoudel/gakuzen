@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { Logo } from './logo'
 import { setLanguageAction, signOutAction } from '@/app/actions/account'
-import type { Lang } from '@/lib/i18n'
+import { LANGS, LANG_LABELS, type Lang } from '@/lib/i18n'
 
 export interface NavLink {
   href: string
@@ -14,8 +14,8 @@ export interface NavLink {
 
 function LanguageToggle({ lang }: { lang: Lang }) {
   return (
-    <form action={setLanguageAction} className="flex items-center gap-1 text-xs">
-      {(['en', 'ne'] as const).map((l) => (
+    <form action={setLanguageAction} className="flex shrink-0 items-center gap-1 whitespace-nowrap text-xs">
+      {LANGS.map((l) => (
         <button
           key={l}
           type="submit"
@@ -24,7 +24,7 @@ function LanguageToggle({ lang }: { lang: Lang }) {
           aria-pressed={lang === l}
           className={`rounded-sm px-2 py-1 ${lang === l ? 'bg-ink/10 font-medium text-ink' : 'text-ink/50 hover:text-ink'}`}
         >
-          {l === 'en' ? 'EN' : 'नेपाली'}
+          <span lang={l}>{LANG_LABELS[l]}</span>
         </button>
       ))}
     </form>
@@ -47,16 +47,16 @@ export function HeaderNav({
   useEffect(() => setOpen(false), [pathname])
 
   const linkClass = (href: string) =>
-    `text-sm ${pathname === href || pathname.startsWith(href + '/') ? 'text-ink font-medium' : 'text-ink/60 hover:text-ink'}`
+    `whitespace-nowrap text-sm ${pathname === href || pathname.startsWith(href + '/') ? 'text-ink font-medium' : 'text-ink/60 hover:text-ink'}`
 
   return (
     <header className="sticky top-0 z-30 border-b border-sand/60 bg-paper/95 backdrop-blur">
-      <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-4">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4">
         <Link href={loggedIn ? '/dashboard' : '/'} className="shrink-0">
           <Logo />
         </Link>
 
-        <nav className="hidden items-center gap-5 lg:flex">
+        <nav className="hidden items-center gap-4 xl:flex">
           {links.map((l) => (
             <Link key={l.href} href={l.href} className={linkClass(l.href)}>
               {l.label}
@@ -65,13 +65,13 @@ export function HeaderNav({
           <LanguageToggle lang={lang} />
           {loggedIn ? (
             <form action={signOutAction}>
-              <button type="submit" className="text-sm text-ink/50 hover:text-ink">
+              <button type="submit" className="whitespace-nowrap text-sm text-ink/50 hover:text-ink">
                 {labels.logout}
               </button>
             </form>
           ) : (
             <>
-              <Link href="/login" className="text-sm text-ink/70 hover:text-ink">
+              <Link href="/login" className="whitespace-nowrap text-sm text-ink/70 hover:text-ink">
                 {labels.login}
               </Link>
               <Link
@@ -87,7 +87,7 @@ export function HeaderNav({
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
-          className="flex h-10 w-10 items-center justify-center lg:hidden"
+          className="flex h-10 w-10 items-center justify-center xl:hidden"
           aria-label={labels.menu}
           aria-expanded={open}
         >
@@ -100,7 +100,7 @@ export function HeaderNav({
       </div>
 
       {open && (
-        <div className="space-y-1 border-t border-sand/60 px-5 py-4 lg:hidden">
+        <div className="space-y-1 border-t border-sand/60 px-5 py-4 xl:hidden">
           {links.map((l) => (
             <Link key={l.href} href={l.href} className={`block py-2 ${linkClass(l.href)}`}>
               {l.label}

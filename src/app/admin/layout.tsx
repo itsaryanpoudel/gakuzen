@@ -6,6 +6,7 @@ export const dynamic = 'force-dynamic'
 const NAV = [
   { href: '/admin', label: 'Overview & Reports' },
   { href: '/admin/students', label: 'Students' },
+  { href: '/admin/classes', label: 'Classes' },
   { href: '/admin/questions', label: 'Questions' },
   { href: '/admin/settings/quiz', label: 'Quiz Settings' },
   { href: '/admin/settings/credits', label: 'Credit Settings' },

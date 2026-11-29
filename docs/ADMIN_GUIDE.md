@@ -39,6 +39,28 @@ Search by username, email or real name. Click a username to see:
   Administrator accounts can't be deleted here, and you can't delete or
   suspend yourself.
 
+## Teachers and classes
+
+Teachers are school staff who can **see** (never change) the progress of
+the students in their own classes: real name, username, email, growth
+level, credits, quiz history with every answer, score distribution, JLPT
+progress and Study Notebook.
+
+- **Make someone a teacher:** Students → open the account → **Role** →
+  Teacher → Save. (Change back to Student to remove access.)
+- **Teacher's page:** teachers see a **教師用 / Teacher** link in the header.
+  There they create classes; each class gets a 6-character code (e.g.
+  `7KX4PQ`). They can rename a class, make a new code, remove students, or
+  delete the class (students' own data is kept).
+- **Students join** in Settings → My classes by typing the code. They can
+  leave a class at any time.
+- **Admin → Classes:** every class with its teacher, code and size. Create
+  a class for a teacher, add a student by username, remove students, or
+  delete a class.
+
+Teachers can't open the admin panel, can't see students outside their
+classes, and can't see credit transaction details.
+
 ## Questions
 
 The JLPT question bank is updated from **one Google Sheet**.
