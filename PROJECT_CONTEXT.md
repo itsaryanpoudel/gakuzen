@@ -87,7 +87,7 @@ scripts/build-question-seed.mjs  CSV → supabase/migrations/0002_question_bank.
 docs/                     DECISIONS, OVERVIEW, DATABASE_STRUCTURE, ADMIN_GUIDE,
                           DEPLOYMENT_GUIDE, CHANGELOG
 supabase/
-  migrations/             0001–0005 (run in order in Supabase SQL Editor)
+  migrations/             0001–0006 (run in order in Supabase SQL Editor)
   tests/                  run_tests.sh, schema_test.sql, supabase_mock.sql
 src/
   middleware.ts           session refresh + protected-route redirect
@@ -107,11 +107,17 @@ src/
     community/            Live Activity + Leaderboard (filters, rankings)
     rules/                Quiz Rules & Growth Levels (live from settings)
     settings/             language, leaderboard opt-out, My classes, password
-    teacher/              teacher area: classes, class page, student progress
+    events/, events/[id]/ student Events & Announcements (Current/Past, detail + OK)
+    teacher/              teacher area: classes, class page, student progress,
+                          messages/ (send to own classes, got it / まだ)
     admin/                admin panel (English only): overview/reports, students,
-                          classes, questions (Google Sheet import), quiz settings,
-                          credit settings, growth levels, admin log
+                          classes, events (Events & Announcements), questions
+                          (Google Sheet import), quiz settings, credit settings,
+                          growth levels, admin log
     actions/account.ts    language switch, sign out, settings, join/leave class
+    actions/events.ts     all Events & Announcements server actions (admin save
+                          incl. image upload to Storage, status, delete, prize;
+                          teacher save/status/delete; student "OK, got it")
     suspended/, not-ready/  status pages
   components/
     header-nav.tsx / site-header.tsx   header (server picks links, client renders)
@@ -122,6 +128,9 @@ src/
     quiz/answer-review.tsx   one answered question in a review list
     student-progress.tsx     teacher's view of one student
     admin/*                  admin widgets (growth editor, question import, charts)
+    events/*                 admin event form, teacher message form, audience picker
+                             (classes / student search), confirmation list, image
+                             field, event rows, ConfirmSubmit (asks before delete)
     auth/*                   login/register/forgot forms (client, take `lang`)
     progress-chart.tsx, growth-bar.tsx, notebook-card.tsx, password-form.tsx …
   lib/
@@ -135,6 +144,8 @@ src/
     achievements.ts       placeholder achievements (computed, not stored)
     username.ts           username preview (must match SQL username_base)
     constants.ts          site name, learning sections
+    events.ts             event types, icons, JST date helpers, image URL, states
+    events-server.ts      loadAudience(): classes + students for the picker
 ```
 
 ---
@@ -151,6 +162,7 @@ Full plain-English description: `docs/DATABASE_STRUCTURE.md`.
 | `0003_explicit_grants.sql` | `grant select` to `authenticated` (newer Supabase projects don't auto-grant) + backfill missing profiles |
 | `0004_japanese_language.sql` | allow `preferred_language = 'ja'` |
 | `0005_teachers.sql` | `teacher` role, `classes` (6-char join code), `class_members`, teacher RLS + functions, admin class functions |
+| `0006_events.sql` | Events & Announcements: `events`, `event_targets`, `event_confirmations`, functions for admin/teacher/student, RLS, Storage bucket `event-images` (admin-only upload). **Must be run before merging the Events PR.** |
 
 **Rule:** never edit a migration that has been run on the live project.
 Add a new numbered file (e.g. `0006_...sql`), add tests to
@@ -168,7 +180,10 @@ explanation_en/ne, is_active) · `quiz_settings` (per scope N1–N5/ALL) ·
 `growth_levels` · `quiz_sessions` · `quiz_answers` (snapshot of each
 question + outcome) · `notebook_entries` · `credit_transactions`
 (spendable_delta, lifetime_delta, kind, idempotency_key) ·
-`daily_activity` · `admin_logs` · `classes` · `class_members`.
+`daily_activity` · `admin_logs` · `classes` · `class_members` ·
+`events` (category, audience, dates, prize, confirmation, status,
+created_by + role) · `event_targets` (class or student) ·
+`event_confirmations` ("OK, got it").
 
 ### Key SQL functions (called via `supabase.rpc`)
 - Quiz: `start_quiz(scope, category)`, `start_notebook_quiz()`,
@@ -192,6 +207,13 @@ question + outcome) · `notebook_entries` · `credit_transactions`
   `admin_save_growth_levels`, `admin_apply_question_import`,
   `admin_reports`, `admin_list_classes`, `admin_create_class`,
   `admin_class_add_student`.
+- Events: `save_event(id, jsonb)` (admin: anything; teacher: announcements
+  to own classes/students only), `set_event_status`, `delete_event`
+  (returns image path), `get_event`, `my_events(view, limit)`,
+  `my_pending_confirmations`, `confirm_event`, `event_confirmation_status`,
+  `event_counts`, `admin_list_events`, `teacher_list_events`,
+  `admin_award_event_reward` (credits, once per student). Visibility is
+  decided by `event_visible(id)` (RLS).
 
 ### Supabase project configuration (live)
 - Auth → URL Configuration: Site URL `https://gakuzen.vercel.app`,
@@ -259,6 +281,16 @@ project with no automatic grants), applies every migration, and runs
 - Teacher sees, read-only, for their students: real name, username,
   email, growth level, credit balance + lifetime credits, quiz history
   with every answer, score distribution, JLPT progress, Study Notebook.
+
+**Events & Announcements** (migration 0006 — live once the Events PR is merged)
+- Admin → Events & Announcements (megaphone): filters, search, create/edit
+  (category, image, prize, dates in Japan time, audience everyone /
+  classes / students, confirmation + deadline, status), publish /
+  unpublish / delete, who pressed OK, Give prize.
+- Teachers → Messages: announcements to own classes/students, 確認済み /
+  まだ list. Never "everyone", no images/prizes.
+- Students: up to 3 on the dashboard (waiting-for-OK first, number badge),
+  `/events` Current / Past, detail page with the orange "OK, got it".
 
 **Admin panel** (`/admin`, English only, owner use)
 - Reports (daily active users, registrations, quizzes; 7/30/90 days),
@@ -432,7 +464,8 @@ No known functional bugs at the time of writing.
 2. **Region alignment** — get the Supabase region from the owner; add
    `vercel.json` regions (or instruct a Vercel setting change).
 3. Commit a reusable **e2e test harness** (`tests/e2e/`: mock Supabase
-   API + Playwright flows) so future changes can be browser-tested.
+   API incl. a small Storage stand-in + Playwright flows) so future
+   changes can be browser-tested.
 4. Merge `claim_daily_bonus` + `my_summary` into one RPC (new migration).
 5. Optional: auto-select Japanese for `Accept-Language: ja` visitors
    (owner decision pending).

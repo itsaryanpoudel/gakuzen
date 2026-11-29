@@ -21,6 +21,18 @@ export default async function TeacherHomePage({ searchParams }: { searchParams: 
         <Notice ok={searchParams.ok} error={searchParams.error} />
       </div>
 
+      <Link
+        href="/teacher/messages"
+        className="mb-8 flex items-center gap-4 rounded-2xl bg-gradient-to-r from-vermillion to-sun p-4 text-white shadow-sm transition active:scale-[0.98]"
+      >
+        <span className="text-3xl" aria-hidden="true">📣</span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-heading text-lg">{t('msg.openMessages')}</span>
+          <span className="block text-sm text-white/90">{t('msg.openMessagesHint')}</span>
+        </span>
+        <span aria-hidden="true" className="text-xl">→</span>
+      </Link>
+
       <form action={createClassAction} className="flex max-w-xl flex-wrap items-end gap-3">
         <label className="block flex-1">
           <span className="mb-1 block text-sm text-ink/70">{t('teacher.newClass')}</span>

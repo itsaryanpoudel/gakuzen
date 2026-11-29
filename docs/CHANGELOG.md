@@ -2,6 +2,36 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-11-29 — Events & Announcements and teacher messages
+
+Database (`supabase/migrations/0006_events.sql`, new — must be run in
+Supabase): `events`, `event_targets` (classes or students),
+`event_confirmations` ("OK, got it"), checked functions for admins,
+teachers and students, Row Level Security, and a public Storage bucket
+`event-images` (2 MB, JPG/PNG/WebP, only admins can upload).
+
+- **Admin → Events & Announcements** (megaphone): list with category and
+  status filters and title search (table on desktop, cards on phones);
+  create/edit with category (Announcement / Event / Challenge), title,
+  description, optional image, optional prize in credits, start/end and
+  publication dates (Japan time), audience (everyone / classes /
+  students), "confirmation required" with an optional deadline, status
+  (Draft / Published / Completed); publish, unpublish, delete (asks
+  first); who has pressed OK and who hasn't; **Give prize** to winners by
+  username (normal credit system, once per student, logged).
+- **Teachers → Messages** (also "Send a message to this class" on each
+  class): announcements to their own classes or chosen students in them,
+  Send now or save as draft, and a **確認済み / まだ** list with a progress
+  bar. Teachers can't send to everyone, add images/prizes or see other
+  teachers' messages.
+- **Students:** the dashboard shows up to 3 current entries (ones waiting
+  for OK first, with a number badge) and **View all**; `/events` has
+  Current and Past tabs; the detail page shows image, dates, prize and
+  the big orange **OK, got it** button. Entries move to Past after their
+  end date or when marked Completed.
+- A draft that is published later counts as new (shown at the top).
+- Texts in English, Japanese and Nepali (the admin panel stays English).
+
 ## 2026-11-29 — Guided JLPT picker and compact quiz for phones
 
 - JLPT page is now step by step (`components/quiz/jlpt-picker.tsx`): no

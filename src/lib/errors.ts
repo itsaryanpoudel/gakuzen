@@ -10,6 +10,8 @@ const CODES = [
   'cannot_delete_self', 'cannot_delete_admin', 'cannot_change_own_status', 'invalid_amount',
   'skip_lighter_than_wrong', 'duplicate_ids_in_import', 'id_used_in_other_section',
   'class_not_found', 'invalid_class_name', 'student_not_found',
+  'teacher_audience', 'choose_audience', 'invalid_title', 'invalid_dates', 'event_not_found',
+  'confirmation_not_needed', 'no_reward',
 ] as const
 
 /** Turns a database error into a plain message in the visitor's language. */

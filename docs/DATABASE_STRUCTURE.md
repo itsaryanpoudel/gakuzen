@@ -41,6 +41,9 @@ English.
 | `daily_activity` | One row per student per Japan calendar day they visited (daily bonus + "daily active users"). | Admins |
 | `classes` | A teacher's class: name, teacher, unique 6-character join code. | Its teacher; its members; admins |
 | `class_members` | Which students are in which class, when they joined, and who added them (empty = joined with the code). | The student; the class's teacher; admins |
+| `events` | Events & Announcements: title, description, category (`announcement`/`event`/`challenge`), image path, prize credits, start/end, publication date, audience (`everyone`/`classes`/`students`), confirmation required + deadline, status (`draft`/`published`/`completed`), who created it (admin or teacher). | Its audience once published and its publication date has passed; the teacher who sent it; admins |
+| `event_targets` | The classes or students an entry is for. Class targets are checked against current membership, so students who join later see it and students who leave stop seeing it. | The sender; admins |
+| `event_confirmations` | Who pressed "OK, got it" and when. | The student; the sender; admins |
 | `admin_logs` | Every admin action: admin, action, student, reason, details. Kept even if the student is deleted. | Admins |
 
 ### Credits
@@ -67,6 +70,17 @@ entries. Teachers never get write access, and never see
 `credit_transactions` rows (balance and level come from
 `teacher_get_student` / `teacher_class_students`).
 
+### Events & Announcements
+
+"Everyone" means every active account except admins (students and
+teachers). Teachers can only send `announcement`s, only to their own
+classes or students in them, with no image or prize (`save_event` enforces
+this). Prizes are given with `admin_award_event_reward`, which writes a
+normal `credit_transactions` row (`admin_add`, source `event:<id>`) with an
+idempotency key, so each student gets a prize only once. Images are in the
+public Storage bucket `event-images`; only admins can upload, replace or
+delete them.
+
 ## Main functions (called by the website)
 
 Students: `start_quiz(scope, category)`, `start_notebook_quiz()`,
@@ -84,6 +98,12 @@ Teachers: `teacher_create_class`, `teacher_rename_class`,
 `teacher_classes`, `teacher_class_info`, `teacher_class_students`,
 `teacher_get_student`. Students: `join_class(code)`, `leave_class`,
 `my_classes`.
+
+Events: `save_event(id, fields)` (admins and teachers), `set_event_status`,
+`delete_event`, `get_event`, `event_confirmation_status`, `event_counts`,
+`admin_list_events(category, status, search)`, `teacher_list_events`,
+`admin_award_event_reward(id, usernames, reason)`. Students:
+`my_events(view, limit)`, `my_pending_confirmations()`, `confirm_event(id)`.
 
 Admins: `admin_set_role`, `admin_list_classes`, `admin_create_class`,
 `admin_class_add_student`, `admin_list_students`, `admin_get_student`,

@@ -504,4 +504,149 @@ select pg_temp.expect_error($$select * from public.teacher_classes()$$, 'teacher
 do $$ begin raise notice 'OK demoted teacher blocked'; end $$;
 reset role;
 
+
+-- ---------- events & announcements (0006) ----------
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000ad');
+select public.admin_set_role('00000000-0000-0000-0000-00000000000b', 'teacher');
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
+select public.teacher_create_class('Events Class') as ecls \gset
+select set_config('test.ecls', :'ecls', false);
+select code as ecode from public.teacher_classes() where name = 'Events Class' \gset
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
+select public.join_class(:'ecode');
+
+-- Students can't manage anything
+select pg_temp.expect_error($$select public.save_event(null, '{"title":"x","audience":"everyone"}')$$, 'teacher_only');
+select pg_temp.expect_error($$select * from public.admin_list_events()$$, 'admin_only');
+
+-- Admin creates entries
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000ad');
+select public.save_event(null, '{"title":"Welcome","description":"Hi all","category":"announcement","audience":"everyone","requires_confirmation":true,"status":"published"}') as e_all \gset
+select public.save_event(null, jsonb_build_object('title','Class event','category','event','audience','classes','class_ids', jsonb_build_array(current_setting('test.ecls')),'status','draft')) as e_draft \gset
+select public.save_event(null, '{"title":"Kanji challenge","category":"challenge","audience":"students","student_ids":["00000000-0000-0000-0000-00000000000d"],"reward_credits":50,"status":"published"}') as e_d \gset
+select public.save_event(null, jsonb_build_object('title','Future news','category','announcement','audience','everyone','status','published','publish_at',(now() + interval '1 day')::text)) as e_future \gset
+select set_config('test.e_all', :'e_all', false), set_config('test.e_draft', :'e_draft', false),
+       set_config('test.e_d', :'e_d', false), set_config('test.e_future', :'e_future', false);
+select pg_temp.expect_error($$select public.save_event(null, '{"title":"Bad","audience":"everyone","starts_at":"2026-12-10","ends_at":"2026-12-01"}')$$, 'invalid_dates');
+select pg_temp.expect_error($$select public.save_event(null, '{"title":"No class","audience":"classes"}')$$, 'choose_audience');
+do $$ begin
+  assert (select count(*) from public.admin_list_events()) = 4;
+  assert (select count(*) from public.admin_list_events('challenge')) = 1;
+  assert (select count(*) from public.admin_list_events(null, 'draft')) = 1;
+  assert (select count(*) from public.admin_list_events(null, null, 'kanji')) = 1;
+  raise notice 'OK admin creates and lists events';
+end $$;
+
+-- Student c (in Events Class): sees only "Welcome" (draft, other student's and future are hidden)
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
+do $$ begin
+  assert (select count(*) from public.my_events('current')) = 1, (select string_agg(title, ',') from public.my_events('current'));
+  assert (select title from public.my_events('current')) = 'Welcome';
+  assert (select count(*) from public.events) = 1, 'RLS must hide entries not meant for c';
+  assert public.get_event(current_setting('test.e_d')::uuid) is null;
+  assert public.get_event(current_setting('test.e_future')::uuid) is null;
+  assert public.my_pending_confirmations() = 1;
+  perform public.confirm_event(current_setting('test.e_all')::uuid);
+  perform public.confirm_event(current_setting('test.e_all')::uuid);  -- pressing twice is fine
+  assert public.my_pending_confirmations() = 0;
+  assert (public.get_event(current_setting('test.e_all')::uuid) ->> 'confirmed_at') is not null;
+  raise notice 'OK student sees only their entries and confirms';
+end $$;
+select pg_temp.expect_error(format('select public.confirm_event(%L)', :'e_d'), 'event_not_found');
+select pg_temp.expect_error(format('select public.set_event_status(%L, ''draft'')', :'e_all'), 'event_not_found');
+select pg_temp.expect_error(format('select public.delete_event(%L)', :'e_all'), 'event_not_found');
+select pg_temp.expect_error(format('select * from public.event_confirmation_status(%L)', :'e_all'), 'event_not_found');
+select pg_temp.expect_error($$insert into public.event_confirmations (event_id, user_id) values (current_setting('test.e_d')::uuid, auth.uid())$$, 'permission denied');
+
+-- Student d sees Welcome + their challenge
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000d');
+do $$ begin
+  assert (select count(*) from public.my_events('current')) = 2;
+  assert (select count(*) from public.event_confirmations) = 0, 'd must not see c''s confirmation';
+  raise notice 'OK targeted student sees their challenge';
+end $$;
+
+-- Admin publishes the class event -> c sees it, d doesn't; confirmation overview
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000ad');
+reset role;
+update public.events set publish_at = now() - interval '3 days' where id = :'e_draft';
+set role authenticated;
+select public.set_event_status(:'e_draft', 'published');
+do $$ begin
+  assert (select publish_at > now() - interval '1 minute' from public.events where id = current_setting('test.e_draft')::uuid),
+    'a draft published now counts as new';
+  assert (select count(*) from public.event_confirmation_status(current_setting('test.e_all')::uuid)) = 5, 'everyone = all active non-admin accounts';
+  assert (select count(*) from public.event_confirmation_status(current_setting('test.e_all')::uuid) where confirmed_at is not null) = 1;
+  assert (select confirmed from public.event_counts(array[current_setting('test.e_all')::uuid])) = 1;
+  raise notice 'OK admin sees who confirmed';
+end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
+do $$ begin assert (select count(*) from public.my_events('current')) = 2; end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000d');
+do $$ begin assert (select count(*) from public.my_events('current')) = 2; raise notice 'OK class targeting'; end $$;
+
+-- Teacher b: messages to own class only
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
+select pg_temp.expect_error($$select public.save_event(null, '{"title":"All","audience":"everyone","status":"published"}')$$, 'teacher_audience');
+select pg_temp.expect_error($$select public.save_event(null, '{"title":"Not mine","audience":"students","student_ids":["00000000-0000-0000-0000-00000000000d"],"status":"published"}')$$, 'teacher_audience');
+select public.save_event(null, jsonb_build_object('title','Test on Friday','description','Bring a pencil','category','challenge','reward_credits',999,'audience','classes','class_ids', jsonb_build_array(current_setting('test.ecls')),'requires_confirmation',true,'status','published')) as e_t \gset
+select set_config('test.e_t', :'e_t', false);
+do $$ begin
+  assert (select category from public.events where id = current_setting('test.e_t')::uuid) = 'announcement', 'teachers only send announcements';
+  assert (select reward_credits from public.events where id = current_setting('test.e_t')::uuid) is null, 'teachers cannot set rewards';
+  assert (select count(*) from public.teacher_list_events()) = 1;
+  assert (select count(*) from public.my_events('current') m where m.title = 'Test on Friday') = 0, 'sender does not get own message';
+  raise notice 'OK teacher sends message to own class';
+end $$;
+select pg_temp.expect_error(format('select public.set_event_status(%L, ''draft'')', :'e_all'), 'event_not_found');
+select pg_temp.expect_error(format('select * from public.event_confirmation_status(%L)', :'e_all'), 'event_not_found');
+
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
+select public.confirm_event(:'e_t');
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
+do $$ begin
+  assert (select count(*) from public.event_confirmation_status(current_setting('test.e_t')::uuid)) = 1;
+  assert (select confirmed_at from public.event_confirmation_status(current_setting('test.e_t')::uuid)) is not null;
+  assert (select class_names from public.event_confirmation_status(current_setting('test.e_t')::uuid)) = 'Events Class';
+  raise notice 'OK teacher sees who got it';
+end $$;
+
+-- Leaving the class removes the class message from c's list
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
+select public.leave_class(:'ecls');
+do $$ begin
+  assert (select count(*) from public.my_events('all') m where m.title = 'Test on Friday') = 0;
+  raise notice 'OK class membership decides visibility';
+end $$;
+
+-- Rewards (once per student), completion, delete
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000ad');
+do $$
+declare r jsonb;
+begin
+  r := public.admin_award_event_reward(current_setting('test.e_d')::uuid, array['jose_nunezortiz', 'nobody']);
+  assert (r ->> 'awarded')::int = 1 and r -> 'unknown' = '["nobody"]'::jsonb, r::text;
+  r := public.admin_award_event_reward(current_setting('test.e_d')::uuid, array['jose_nunezortiz']);
+  assert (r ->> 'already')::int = 1 and (r ->> 'awarded')::int = 0, r::text;
+  assert (select count(*) from public.credit_transactions where source = 'event:' || current_setting('test.e_d')) = 1;
+  begin
+    perform public.admin_award_event_reward(current_setting('test.e_all')::uuid, array['jose_nunezortiz']);
+    raise exception 'should fail';
+  exception when others then assert sqlerrm = 'no_reward', sqlerrm;
+  end;
+  perform public.set_event_status(current_setting('test.e_all')::uuid, 'completed');
+  assert public.delete_event(current_setting('test.e_future')::uuid) is null;
+  assert exists (select 1 from public.admin_logs where action = 'delete_event');
+  assert exists (select 1 from public.admin_logs where action = 'award_event_reward');
+  raise notice 'OK rewards, completion, delete';
+end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
+do $$ begin
+  assert (select count(*) from public.my_events('past') m where m.title = 'Welcome') = 1;
+  assert (select count(*) from public.my_events('current') m where m.title = 'Welcome') = 0;
+  raise notice 'OK completed entries move to past';
+end $$;
+reset role;
+
 \echo 'ALL TESTS PASSED'

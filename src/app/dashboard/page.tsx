@@ -4,6 +4,9 @@ import { getLang, getT } from '@/lib/i18n-server'
 import { categoryLabel, growthLabel, scopeLabel, signed, timeAgo } from '@/lib/labels'
 import { friendlyError } from '@/lib/errors'
 import { Celebrations } from '@/components/celebrations'
+import { EventRows } from '@/components/events/event-rows'
+import { LOCALES } from '@/lib/i18n'
+import type { EventRow } from '@/lib/events'
 import type { Growth } from '@/lib/types'
 
 export const dynamic = 'force-dynamic'
@@ -34,7 +37,14 @@ export default async function DashboardPage() {
 
   // Daily login bonus: awarded at most once per Tokyo calendar day.
   await supabase.rpc('claim_daily_bonus')
-  const { data, error } = await supabase.rpc('my_summary')
+  const [{ data, error }, eventsRes, pendingRes] = await Promise.all([
+    supabase.rpc('my_summary'),
+    supabase.rpc('my_events', { p_view: 'current', p_limit: 3 }),
+    supabase.rpc('my_pending_confirmations'),
+  ])
+  // Hidden (instead of an error) if the events migration hasn't been run yet.
+  const events = eventsRes.error ? null : ((eventsRes.data ?? []) as EventRow[])
+  const pending = typeof pendingRes.data === 'number' ? pendingRes.data : 0
 
   if (error || !data) {
     return (
@@ -121,6 +131,37 @@ export default async function DashboardPage() {
           →
         </span>
       </Link>
+
+      {/* Events & announcements: up to 3, the ones waiting for "OK" first */}
+      {events && (
+        <div className="mt-6" data-testid="dash-events">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="flex min-w-0 items-center gap-2 font-heading text-lg text-ink">
+              <span className="truncate">📣 {t('events.title')}</span>
+              {pending > 0 && (
+                <span
+                  className="flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-vermillion px-1.5 font-body text-xs font-bold text-white motion-safe:animate-pop"
+                  title={t('events.pendingCount', { n: pending })}
+                  data-testid="pending-badge"
+                >
+                  {pending}
+                  <span className="sr-only"> {t('events.pendingCount', { n: pending })}</span>
+                </span>
+              )}
+            </h2>
+            <Link href="/events" className="shrink-0 text-sm text-indigo hover:underline">
+              {t('events.viewAll')}
+            </Link>
+          </div>
+          {events.length === 0 ? (
+            <p className="mt-3 rounded-2xl bg-white px-4 py-3 text-sm text-ink/60 shadow-sm ring-1 ring-sand">{t('events.none')}</p>
+          ) : (
+            <div className="mt-3">
+              <EventRows rows={events} t={t} locale={LOCALES[lang]} />
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Learning sections */}
       <h2 className="mt-8 font-heading text-lg text-ink">{t('dash.sections')}</h2>
