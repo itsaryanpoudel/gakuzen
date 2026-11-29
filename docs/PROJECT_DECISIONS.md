@@ -6,6 +6,8 @@ that hasn't seen the earlier discussion.
 
 ## Confirmed
 
+- A time-out costs the same credits as a skip (still recorded separately
+  as "timed out" in history).
 - Credit values per level (correct / wrong / skip) were set by the owner
   in Admin → Credit Settings (Nov 2026). The live values are whatever that
   page shows — they are not written in the code or docs.
@@ -75,7 +77,6 @@ change; none is hard-coded beyond where noted.
 - **Question source:** Google **Sheets** (one sheet, columns in
   ADMIN_GUIDE.md), stable IDs like `N5-K-001`. Read via the sheet's share
   link or "Publish to web" CSV link.
-- **Time-out penalty:** same as the skip penalty.
 - **Growth levels (placeholders):** "Level 1" … "Level 29", "Master" at 30.
   Thresholds: 10·(n−1)² + 40·(n−1) lifetime credits (Level 2 = 50,
   Level 10 = 1,170, Master = 9,570).
