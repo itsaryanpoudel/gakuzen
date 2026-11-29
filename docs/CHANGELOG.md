@@ -2,6 +2,14 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-11-29 — Table permissions fix
+
+- `supabase/migrations/0003_explicit_grants.sql`: newer Supabase projects
+  don't let the website read new tables automatically, which showed
+  "Almost ready" after login. Grants the read permissions explicitly (Row
+  Level Security still limits which rows) and creates any missing profiles.
+- Database tests now simulate a new Supabase project.
+
 ## 2026-11-28 — Phases 2–6 (JLPT, student system, gamification, community, admin)
 
 Database (`supabase/migrations/0001_initial_schema.sql`, new — must be run

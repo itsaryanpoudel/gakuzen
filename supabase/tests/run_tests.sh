@@ -19,4 +19,5 @@ echo "All migrations load: $(psql -Atd "${DB}_all" -c 'select count(*) from publ
 createdb "$DB"
 psql -q -v ON_ERROR_STOP=1 -d "$DB" -f tests/supabase_mock.sql
 psql -q -v ON_ERROR_STOP=1 -d "$DB" -f migrations/0001_initial_schema.sql
+psql -q -v ON_ERROR_STOP=1 -d "$DB" -f migrations/0003_explicit_grants.sql
 psql -q -v ON_ERROR_STOP=1 -d "$DB" -f tests/schema_test.sql 2>&1 | grep -E 'NOTICE|ERROR|PASSED|CONTEXT' | sed 's/^psql:[^ ]* //'
