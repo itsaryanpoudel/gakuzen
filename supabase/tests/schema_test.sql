@@ -977,4 +977,109 @@ set role anon;
 select pg_temp.expect_error($$select public.get_profile_extras('streak_er')$$, 'permission denied');
 reset role;
 
+-- =====================================================================
+-- 0010: grammar test type, grammar seconds, time per question
+-- =====================================================================
+insert into auth.users (id, email, raw_user_meta_data, email_confirmed_at) values
+  ('00000000-0000-0000-0000-0000000000b9', 'gram@test.dev', '{"first_name":"Gram","last_name":"Mar"}', now());
+insert into public.questions (id, level, category, question_type, prompt, correct_answer, wrong_answers, explanation_en) values
+  ('T-N4-G1', 'N4', 'grammar', 'blank', '雨が降っている（　）、試合は中止になりました。', 'ので', '{のに,ても,ながら}', E'雨が降っているので、試合は中止になりました。\n"Because it is raining, the match was cancelled."\n〜ので = because'),
+  ('T-N4-G2', 'N4', 'grammar', 'blank', '音楽を聞き（　）、勉強します。', 'ながら', '{ので,のに,ても}', null),
+  ('T-N4-K1', 'N4', 'kanji', 'reading', '運動', 'うんどう', '{うんど,うんとう,うんどお}', null);
+update public.quiz_settings set question_count = 3, seconds_per_question = 10 where scope = 'N4';
+do $$ begin
+  assert (select grammar_seconds from public.quiz_settings where scope = 'N4') = 30, 'grammar seconds default 30';
+  raise notice 'OK grammar category accepted, grammar seconds default 30';
+end $$;
+select pg_temp.expect_error($$insert into public.questions (id, level, category, question_type, prompt, correct_answer, wrong_answers) values ('T-BAD', 'N4', 'grammer', 'blank', 'x', 'y', '{z}')$$, 'questions_category_check');
+select pg_temp.expect_error($$insert into public.questions (id, level, category, question_type, prompt, correct_answer, wrong_answers) values ('T-BAD', 'N4', 'grammar', 'order', 'x', 'y', '{z}')$$, 'questions_question_type_check');
+
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000b9');
+select pg_temp.expect_error($$select public.start_quiz('N4', 'grammer')$$, 'invalid_category');
+reset role;  -- (run as the owner so the checks can look at the stored rows; the functions still act as the student)
+do $$
+declare sid uuid; v jsonb; r jsonb;
+begin
+  -- a grammar quiz: only grammar questions, 30 s each
+  sid := public.start_quiz('N4', 'grammar');
+  assert (select count(*) from public.quiz_answers where session_id = sid) = 2;
+  assert not exists (select 1 from public.quiz_answers where session_id = sid and (category <> 'grammar' or seconds <> 30));
+  assert (select seconds_per_question from public.quiz_sessions where id = sid) = 30;
+  v := public.quiz_current(sid);
+  assert (v -> 'question' ->> 'seconds')::int = 30, v::text;
+  assert (v ->> 'remaining_ms')::int between 25000 and 30000, v::text;
+  assert v::text not like '%correct_index%', 'no answer leaked';
+  -- 20 s after showing: still in time for grammar (30 s)
+  update public.quiz_answers set shown_at = now() - interval '20 seconds' where session_id = sid and position = 1;
+  v := public.quiz_current(sid);
+  assert v -> 'result' is null and (v ->> 'remaining_ms')::int between 5000 and 10500, v::text;
+  r := public.quiz_submit(sid, 1, 'answer', (select correct_index from public.quiz_answers where session_id = sid and position = 1));
+  assert r ->> 'outcome' = 'correct', r::text;
+  assert (r ->> 'credit_change')::int > 0, 'grammar earns the normal N4 credits';
+  -- 40 s after showing: too late
+  perform public.quiz_current(sid);
+  update public.quiz_answers set shown_at = now() - interval '40 seconds' where session_id = sid and position = 2;
+  r := public.quiz_submit(sid, 2, 'answer', 0);
+  assert r ->> 'outcome' = 'timeout', r::text;
+  raise notice 'OK grammar quiz: 30 s per question checked on the server, normal credits';
+
+  -- a mixed quiz: kanji keeps 10 s, grammar gets 30 s
+  sid := public.start_quiz('N4', 'mixed');
+  assert (select count(*) from public.quiz_answers where session_id = sid) = 3;
+  assert not exists (select 1 from public.quiz_answers where session_id = sid and category <> 'grammar' and seconds <> 10);
+  assert exists (select 1 from public.quiz_answers where session_id = sid and category = 'grammar');
+  assert not exists (select 1 from public.quiz_answers where session_id = sid and category = 'grammar' and seconds <> 30);
+  assert (select seconds_per_question from public.quiz_sessions where id = sid) = 10;
+  -- a kanji/vocabulary question 20 s after showing is late; a grammar one is not
+  update public.quiz_answers set shown_at = now() - interval '20 seconds' where session_id = sid;
+  for v in select jsonb_build_object('pos', position, 'cat', category) from public.quiz_answers where session_id = sid order by position loop
+    r := public.quiz_current(sid);
+    if v ->> 'cat' <> 'grammar' then
+      assert r -> 'result' ->> 'outcome' = 'timeout', r::text;
+    else
+      assert r -> 'result' is null, r::text;
+      perform public.quiz_submit(sid, (v ->> 'pos')::int, 'answer', 0);
+    end if;
+  end loop;
+  raise notice 'OK mixed quiz: kanji/vocabulary 10 s, grammar 30 s';
+end $$;
+-- quizzes started before this update (no time per question) still work
+do $$
+declare sid uuid; v jsonb;
+begin
+  sid := public.start_quiz('N4', 'kanji');
+  update public.quiz_answers set seconds = null where session_id = sid;
+  v := public.quiz_current(sid);
+  assert (v ->> 'remaining_ms')::int between 8000 and 10000 and v -> 'question' -> 'seconds' = 'null'::jsonb, v::text;
+  raise notice 'OK old quizzes fall back to the quiz time';
+end $$;
+-- My Page grammar numbers
+set role authenticated;
+do $$
+declare e jsonb := public.get_profile_extras('gram_mar');
+begin
+  assert (e -> 'grammar' ->> 'quizzes')::int = 1, e::text;
+  assert (e -> 'grammar' -> 'levels' -> 'N4' ->> 'answered')::int = 4 and (e -> 'grammar' -> 'levels' -> 'N4' ->> 'correct')::int >= 1, e::text;
+  assert (e -> 'categories' -> 'grammar' ->> 'answered')::int = 4, e::text;
+  raise notice 'OK grammar numbers for My Page';
+end $$;
+-- admin: grammar seconds can be changed (and left out)
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000ad');
+do $$ begin
+  perform public.admin_update_quiz_settings('[{"scope":"N4","question_count":3,"seconds_per_question":12,"grammar_seconds":45}]');
+  assert (select grammar_seconds from public.quiz_settings where scope = 'N4') = 45;
+  perform public.admin_update_quiz_settings('[{"scope":"N4","question_count":3,"seconds_per_question":12}]');
+  assert (select grammar_seconds from public.quiz_settings where scope = 'N4') = 45, 'left out = unchanged';
+  begin
+    perform public.admin_update_quiz_settings('[{"scope":"N4","question_count":3,"seconds_per_question":12,"grammar_seconds":2}]');
+    raise exception 'should fail';
+  exception when check_violation then null;
+  end;
+  raise notice 'OK admin grammar seconds';
+end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000b9');
+select pg_temp.expect_error($$select public.admin_update_quiz_settings('[]')$$, 'admin_only');
+reset role;
+
 \echo 'ALL TESTS PASSED'
