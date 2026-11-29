@@ -361,4 +361,7 @@ export const en = {
   'levelup.body': "You reached {level}. Keep going!",
   'levelup.ok': "Yay!",
   'result.perfect': "Perfect score! 🎉",
+  'jlpt.startWith': "Start quiz · {level} · {category}",
+  'jlpt.pickBoth': "Choose a level and a category to start.",
+  'jlpt.settingsShort': "{count} Q · {seconds}s",
 }

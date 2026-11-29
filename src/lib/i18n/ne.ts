@@ -257,4 +257,7 @@ export const ne: Partial<Dict> = {
   'levelup.body': "तपाईं {level} मा पुग्नुभयो। यसरी नै अघि बढ्नुहोस्!",
   'levelup.ok': "वाह!",
   'result.perfect': "पूरा अंक! 🎉",
+  'jlpt.startWith': "क्विज सुरु गर्नुहोस् · {level} · {category}",
+  'jlpt.pickBoth': "सुरु गर्न स्तर र विधा छान्नुहोस्।",
+  'jlpt.settingsShort': "{count} प्रश्न · {seconds}s",
 }

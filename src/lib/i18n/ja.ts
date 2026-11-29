@@ -354,4 +354,7 @@ export const ja: Partial<Dict> = {
   'levelup.body': "{level}になりました。この調子でがんばろう！",
   'levelup.ok': "やった！",
   'result.perfect': "全問正解！🎉",
+  'jlpt.startWith': "クイズを始める・{level}・{category}",
+  'jlpt.pickBoth': "レベルとカテゴリーを選ぶと始められます。",
+  'jlpt.settingsShort': "{count}問・{seconds}秒",
 }
