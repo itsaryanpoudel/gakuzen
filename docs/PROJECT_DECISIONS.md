@@ -143,9 +143,16 @@ change; none is hard-coded beyond where noted.
   spent with credits yet).
 - **Admin "add credits"** counts toward lifetime growth by default (a
   checkbox can turn this off per entry). Admin deductions never lower growth.
-- **Achievements (placeholders):** First Step, Steady Learner (10 quizzes),
-  Dedicated (50), Perfect Score, Explorer (all five levels), Growing Strong
-  (level 10). Calculated from results, defined in `src/lib/achievements.ts`.
+- **Badges (replace the old placeholder achievements):** 22 badges, calculated
+  from results (not stored), defined in `src/lib/badges.ts`: quizzes
+  1/10/50/100, answers 100/500/1,000, perfect scores 1/5/20, best streak
+  3/7/30 days, growth level 5/10/20, Explorer (all five levels), and a
+  "Star" per level (50+ answers at that level with 80%+ correct). Locked
+  badges are grey with a progress bar. Numbers can be changed later.
+- **Avatar:** one emoji from a fixed list of 32 + one of 8 colours (no
+  photo uploads, so nothing inappropriate can be posted). Goal = a JLPT
+  level + one of the next exam dates. "About me" up to 160 characters,
+  shown on the public My Page.
 - **Study Notebook practice quizzes** give no credits and don't appear in
   activity/leaderboard/profile stats.
 - **Permanent deletion** removes login, profile, quiz history, notebook and

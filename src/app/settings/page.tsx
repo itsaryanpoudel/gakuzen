@@ -1,6 +1,11 @@
 import { requireStudent } from '@/lib/auth'
 import { getLang, getT } from '@/lib/i18n-server'
-import { joinClassAction, leaveClassAction, saveCountryAction, saveSettingsAction } from '@/app/actions/account'
+import { joinClassAction, leaveClassAction, saveCountryAction, saveProfileExtrasAction, saveSettingsAction } from '@/app/actions/account'
+import { ProfileExtrasForm } from '@/components/profile-extras-form'
+import { loadExamDates } from '@/lib/jlpt-exams-server'
+import { examCalendar } from '@/lib/jlpt-exams'
+import { LOCALES } from '@/lib/i18n'
+import type { AvatarColor } from '@/lib/profile-extras'
 import { CountryField } from '@/components/country-field'
 import { PasswordForm } from '@/components/password-form'
 import { SubmitButton } from '@/components/ui/submit-button'
@@ -10,14 +15,35 @@ export const dynamic = 'force-dynamic'
 export default async function SettingsPage({
   searchParams,
 }: {
-  searchParams: { saved?: string; error?: string; classOk?: string; classError?: string; countrySaved?: string; countryError?: string }
+  searchParams: { saved?: string; error?: string; classOk?: string; classError?: string; countrySaved?: string; countryError?: string; mypageSaved?: string; mypageError?: string }
 }) {
   const { supabase, user, profile } = await requireStudent()
   const t = getT()
-  const [{ data: classData }, { data: me }] = await Promise.all([
+  const [{ data: classData }, { data: me }, { data: extras }, exams] = await Promise.all([
     supabase.rpc('my_classes'),
     supabase.from('profiles').select('country_code').eq('id', user.id).maybeSingle<{ country_code: string | null }>(),
+    supabase
+      .from('profiles')
+      .select('avatar_emoji, avatar_color, goal_level, goal_date, bio')
+      .eq('id', user.id)
+      .maybeSingle<{ avatar_emoji: string | null; avatar_color: AvatarColor | null; goal_level: string | null; goal_date: string | null; bio: string | null }>(),
+    loadExamDates(supabase),
   ])
+  // The next four JLPT exams (saved dates first, estimated ones marked).
+  const lang = getLang()
+  const examOptions = examCalendar(exams)
+    .filter((e) => e.date >= new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10))
+    .slice(0, 4)
+    .map((e) => ({
+      date: e.date,
+      label:
+        new Date(`${e.date}T00:00:00+09:00`).toLocaleDateString(LOCALES[lang], {
+          timeZone: 'Asia/Tokyo',
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric',
+        }) + (e.estimated ? ` ${t('settings.estimated')}` : ''),
+    }))
   const classes = (classData ?? []) as { class_id: string; name: string; teacher_username: string }[]
 
   return (
@@ -33,6 +59,36 @@ export default async function SettingsPage({
           <dd className="col-span-2 break-all text-ink">{user.email}</dd>
         </dl>
       </div>
+
+      {extras !== undefined && (
+        <div id="mypage" className="mt-6 scroll-mt-24 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-sand">
+          <h2 className="mb-4 font-heading text-lg text-ink">{t('settings.profileTitle')}</h2>
+          {searchParams.mypageSaved && <p className="mb-3 text-sm text-correct">{t('settings.profileSaved')}</p>}
+          {searchParams.mypageError && <p className="mb-3 text-sm text-incorrect">{searchParams.mypageError}</p>}
+          <ProfileExtrasForm
+            action={saveProfileExtrasAction}
+            initial={{
+              avatar_emoji: extras?.avatar_emoji ?? null,
+              avatar_color: extras?.avatar_color ?? null,
+              goal_level: extras?.goal_level ?? null,
+              goal_date: extras?.goal_date ?? null,
+              bio: extras?.bio ?? null,
+            }}
+            examOptions={examOptions}
+            labels={{
+              avatar: t('settings.avatar'),
+              color: t('settings.avatarColor'),
+              none: t('settings.noAvatar'),
+              goalLevel: t('settings.goalLevel'),
+              noGoal: t('settings.noGoal'),
+              goalExam: t('settings.goalExam'),
+              bio: t('settings.bio'),
+              bioPlaceholder: t('settings.bioPlaceholder'),
+              save: t('settings.profileSave'),
+            }}
+          />
+        </div>
+      )}
 
       <form id="country" action={saveCountryAction} className="mt-6 scroll-mt-24 space-y-3 rounded-2xl bg-white shadow-sm ring-1 ring-sand p-5">
         <h2 className="font-heading text-lg text-ink">{t('settings.country')}</h2>

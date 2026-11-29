@@ -51,6 +51,24 @@ export async function saveCountryAction(formData: FormData) {
   redirect('/settings?countrySaved=1#country')
 }
 
+/** Saves avatar, JLPT goal and bio (Settings → My Page). */
+export async function saveProfileExtrasAction(formData: FormData) {
+  const str = (k: string) => String(formData.get(k) ?? '').trim()
+  const goalLevel = str('goal_level')
+  const goalDate = str('goal_date')
+  const supabase = createClient()
+  const { error } = await supabase.rpc('set_my_profile_extras', {
+    p_avatar_emoji: str('avatar_emoji') || null,
+    p_avatar_color: str('avatar_color') || null,
+    p_goal_level: goalLevel || null,
+    p_goal_date: goalLevel && /^\d{4}-\d{2}-\d{2}$/.test(goalDate) ? goalDate : null,
+    p_bio: String(formData.get('bio') ?? '').slice(0, 160),
+  })
+  if (error) redirect('/settings?mypageError=' + encodeURIComponent(friendlyError(error)) + '#mypage')
+  revalidatePath('/', 'layout')
+  redirect('/settings?mypageSaved=1#mypage')
+}
+
 /** Student joins a class with the code from their teacher. */
 export async function joinClassAction(formData: FormData) {
   const code = String(formData.get('code') ?? '')
