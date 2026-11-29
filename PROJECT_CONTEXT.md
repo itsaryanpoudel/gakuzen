@@ -1,0 +1,482 @@
+# Gakuzen (学善) — Project Context & Handoff
+
+> **Read this first in any new Claude Code session.** It is the single
+> source of truth for continuing the project without previous chat
+> history. Last updated: 2026-11-29.
+>
+> Companion docs (more detail on specific areas):
+> `docs/PROJECT_DECISIONS.md` (what is confirmed vs provisional — never
+> re-decide these without asking), `docs/DATABASE_STRUCTURE.md`,
+> `docs/ADMIN_GUIDE.md`, `docs/DEPLOYMENT_GUIDE.md`, `docs/CHANGELOG.md`,
+> `docs/PROJECT_OVERVIEW.md`.
+
+---
+
+## 0. The owner and how to work with them
+
+- The owner (GitHub `itsaryanpoudel`) is **not an experienced
+  programmer**. Explain in plain, short English. Avoid jargon; when a step
+  needs them (Supabase SQL Editor, Vercel settings), give exact click paths.
+- They work mostly from an **iPad / phone** (Safari). They can't run
+  terminal commands. They can paste SQL into Supabase and click around
+  Vercel/GitHub.
+- They often say **"talk before doing anything"** for design/product
+  questions → propose options (with screenshots/mockups when visual) and
+  wait for a choice. For clear bug fixes, just do them.
+- They decide merges: open a PR, report, and **merge only when they say
+  "merge"**. Never push to `main` directly.
+- Ask **one important question at a time** for open product decisions.
+- The original long "master prompt" used the name *Manabimori* — **that
+  name is dropped; the product is Gakuzen** (confirmed).
+- Long-term goal: sell to **Japanese language schools (日本語学校)**;
+  users are young international students in Japan (often Nepali), plus
+  Japanese teachers.
+
+---
+
+## 1. Architecture & technology stack
+
+| Layer | Technology | Notes |
+| --- | --- | --- |
+| Framework | **Next.js 14.2 (App Router)**, React 18, TypeScript (strict) | Server Components + Server Actions; almost every page is dynamic |
+| Styling | **Tailwind CSS 3.4** | Colors/fonts in `tailwind.config.ts`; `.input` class in `globals.css` |
+| Fonts | Zen Old Mincho (headings), Noto Sans (body) via `next/font/google` | |
+| Backend | **Supabase**: Postgres + Auth + Row Level Security | All business logic lives in SQL functions (RPC) |
+| Supabase client | `@supabase/ssr` 0.5 + `@supabase/supabase-js` 2.x (2.119 installed) | `src/lib/supabase/{server,client}.ts` |
+| Hosting | **Vercel** (Hobby), project `gakuzen` (team "chautarix") | Production: https://gakuzen.vercel.app — auto-deploys `main` |
+| Source | GitHub `itsaryanpoudel/gakuzen` | Working branch: `claude/vigilant-cori-yu3o5h` |
+| Question source | One **Google Sheet** (CSV export) | Imported via Admin → Questions |
+
+### Request flow
+1. `src/middleware.ts` runs on every non-static request: refreshes the
+   Supabase session cookie and verifies it with `auth.getClaims()`;
+   redirects logged-out users away from protected paths (`/dashboard`,
+   `/jlpt`, `/quiz`, `/history`, `/notebook`, `/u`, `/community`,
+   `/settings`, `/rules`, `/teacher`, `/admin`). Skips the auth call for
+   link **prefetch** requests (speed).
+2. Pages call `requireStudent()` / `requireTeacher()` / `requireAdmin()`
+   from `src/lib/auth.ts`. `getSessionUser()` is wrapped in React
+   `cache()` (one check per request shared by header + page) and uses
+   `getClaims()` (local JWT verification when the project uses Supabase
+   signing keys; falls back to a network `getUser()` with a legacy secret).
+3. Pages read data with the **user's own JWT**, so **RLS applies**.
+   All writes go through SQL functions (`supabase.rpc(...)`) that check
+   `auth.uid()`, role and status. No service-role key is used anywhere.
+
+### Security model (essential)
+- RLS is on for every table. Students read only their own rows; teachers
+  read (never write) rows of students in their classes; admins read all.
+- Students never write tables directly (exception: deleting their own
+  notebook entries). Quiz answers are checked **in the database**; the
+  correct answer is never sent to the browser before answering.
+- Credit balances are always `SUM()` of `credit_transactions` (no stored
+  balance to drift). Idempotency keys prevent double rewards.
+- Questions are never hard-deleted (deactivated), so history/notebooks
+  stay valid.
+- Admin role can only be granted via the Supabase SQL Editor.
+
+---
+
+## 2. Folder & file structure
+
+```
+PROJECT_CONTEXT.md        ← this file
+README.md                 Overview + setup summary
+content/questions.csv     500 starter JLPT questions (import into Google Sheets)
+scripts/build-question-seed.mjs  CSV → supabase/migrations/0002_question_bank.sql
+docs/                     DECISIONS, OVERVIEW, DATABASE_STRUCTURE, ADMIN_GUIDE,
+                          DEPLOYMENT_GUIDE, CHANGELOG
+supabase/
+  migrations/             0001–0005 (run in order in Supabase SQL Editor)
+  tests/                  run_tests.sh, schema_test.sql, supabase_mock.sql
+src/
+  middleware.ts           session refresh + protected-route redirect
+  app/
+    layout.tsx            root layout: NavigationProgress, banner, header, footer
+    page.tsx              public landing page
+    about|contact|privacy|terms/page.tsx   placeholder info pages (translated)
+    login/ (page + actions.ts: email OR username login, suspension check)
+    register/, forgot-password/, reset-password/   auth pages
+    auth/callback/route.ts  email confirmation / password reset landing
+    dashboard/            student home (daily bonus, level, credits, recent)
+    jlpt/                 level + category picker → startQuizAction
+    quiz/[id]/ + quiz/actions.ts   quiz screen + server actions (RPC calls)
+    history/, history/[id]/        quiz history + answer review
+    notebook/ (+ actions.ts)       Study Notebook (flash cards, practice quiz)
+    u/[username]/         public profile (stats, distribution, chart, achievements)
+    community/            Live Activity + Leaderboard (filters, rankings)
+    rules/                Quiz Rules & Growth Levels (live from settings)
+    settings/             language, leaderboard opt-out, My classes, password
+    teacher/              teacher area: classes, class page, student progress
+    admin/                admin panel (English only): overview/reports, students,
+                          classes, questions (Google Sheet import), quiz settings,
+                          credit settings, growth levels, admin log
+    actions/account.ts    language switch, sign out, settings, join/leave class
+    suspended/, not-ready/  status pages
+  components/
+    header-nav.tsx / site-header.tsx   header (server picks links, client renders)
+    navigation-progress.tsx  top progress bar + "Loading…" pill on link clicks
+    ui/submit-button.tsx     form button with spinner (useFormStatus)
+    ui/spinner.tsx
+    quiz/quiz-runner.tsx     the quiz UI (timer, options, feedback, next)
+    quiz/answer-review.tsx   one answered question in a review list
+    student-progress.tsx     teacher's view of one student
+    admin/*                  admin widgets (growth editor, question import, charts)
+    auth/*                   login/register/forgot forms (client, take `lang`)
+    progress-chart.tsx, growth-bar.tsx, notebook-card.tsx, password-form.tsx …
+  lib/
+    auth.ts               getSessionUser (cached), requireStudent/Teacher/Admin
+    i18n/{index,en,ja,ne}.ts  interface text; ja/ne fall back to en per key
+    i18n-server.ts        getLang() (cookie `lang`), getT()
+    errors.ts             DB error code → translated message
+    labels.ts             scope/category labels, dates, growthLabel(), timeAgo()
+    types.ts              shared TypeScript types for DB rows/RPC results
+    questions/sheet.ts    CSV parse, validation, Google-Sheets URL → CSV, diff
+    achievements.ts       placeholder achievements (computed, not stored)
+    username.ts           username preview (must match SQL username_base)
+    constants.ts          site name, learning sections
+```
+
+---
+
+## 3. Database schema & Supabase configuration
+
+Full plain-English description: `docs/DATABASE_STRUCTURE.md`.
+
+### Migrations (all already run on the live Supabase project)
+| File | Purpose |
+| --- | --- |
+| `0001_initial_schema.sql` | Tables, RLS, quiz engine, credits, notebook, community, admin functions, initial settings (quiz 10 q / 15 s; placeholder credits; 30 placeholder growth levels) |
+| `0002_question_bank.sql` | 500 starter questions (generated from `content/questions.csv`) |
+| `0003_explicit_grants.sql` | `grant select` to `authenticated` (newer Supabase projects don't auto-grant) + backfill missing profiles |
+| `0004_japanese_language.sql` | allow `preferred_language = 'ja'` |
+| `0005_teachers.sql` | `teacher` role, `classes` (6-char join code), `class_members`, teacher RLS + functions, admin class functions |
+
+**Rule:** never edit a migration that has been run on the live project.
+Add a new numbered file (e.g. `0006_...sql`), add tests to
+`supabase/tests/schema_test.sql`, and tell the owner to run it in the
+Supabase SQL Editor **before** merging the PR that needs it.
+
+### Tables (public schema)
+`profiles` (username unique, first/last name, role student|teacher|admin,
+status active|suspended, show_in_community, preferred_language en|ja|ne) ·
+`questions` (stable text id, level N1–N5, category kanji|vocabulary,
+question_type reading|meaning, prompt, correct_answer, wrong_answers[],
+explanation_en/ne, is_active) · `quiz_settings` (per scope N1–N5/ALL) ·
+`credit_rules` (per level; skip < wrong enforced) · `platform_settings`
+(single row: daily bonus, question source URL, "confirmed" flags) ·
+`growth_levels` · `quiz_sessions` · `quiz_answers` (snapshot of each
+question + outcome) · `notebook_entries` · `credit_transactions`
+(spendable_delta, lifetime_delta, kind, idempotency_key) ·
+`daily_activity` · `admin_logs` · `classes` · `class_members`.
+
+### Key SQL functions (called via `supabase.rpc`)
+- Quiz: `start_quiz(scope, category)`, `start_notebook_quiz()`,
+  `quiz_current(session)` (starts the question timer once; auto time-out),
+  `quiz_submit(session, position, action, choice)` (idempotent),
+  `notebook_save_from_quiz`.
+- Student: `claim_daily_bonus()`, `my_summary()`, `update_my_settings`,
+  `get_public_profile`, `get_activity_feed`, `get_leaderboard`,
+  `join_class(code)`, `leave_class`, `my_classes`.
+- Login: `resolve_login_email(username, password)` (anon; returns email
+  only if password matches — username login without exposing emails).
+- Teacher: `teacher_create_class`, `teacher_rename_class`,
+  `teacher_new_class_code`, `teacher_delete_class`, `teacher_remove_student`,
+  `teacher_classes`, `teacher_class_info`, `teacher_class_students`,
+  `teacher_get_student`; RLS helper `teaches(student)`.
+- Admin: `admin_list_students`, `admin_get_student`,
+  `admin_set_student_status`, `admin_delete_student`, `admin_set_role`,
+  `admin_adjust_credits`, `admin_edit_credit_transaction`,
+  `admin_delete_credit_transaction`, `admin_update_quiz_settings`,
+  `admin_update_credit_rules`, `admin_preview_growth_levels`,
+  `admin_save_growth_levels`, `admin_apply_question_import`,
+  `admin_reports`, `admin_list_classes`, `admin_create_class`,
+  `admin_class_add_student`.
+
+### Supabase project configuration (live)
+- Auth → URL Configuration: Site URL `https://gakuzen.vercel.app`,
+  Redirect URLs `https://gakuzen.vercel.app/**`.
+- Sign-up email confirmation is ON; confirmation and password-reset links
+  go through `/auth/callback` (PKCE code exchange; falls back gracefully
+  when opened on another device).
+- API keys: the site uses the **publishable** key. Never use the secret /
+  service-role key in the app.
+- The owner's account has `role = 'admin'` (set via SQL).
+- Region: **unknown to the developer** — see §6 (performance).
+- Supabase email templates are still the defaults (English only).
+
+### Testing the database locally
+`supabase/tests/run_tests.sh` creates throw-away databases on a local
+PostgreSQL 15+, loads `tests/supabase_mock.sql` (fake `auth` schema,
+roles, `auth.uid()`, pgcrypto in `extensions`; mimics a *new* Supabase
+project with no automatic grants), applies every migration, and runs
+`schema_test.sql` (~35 checks). Example:
+`PGHOST=/var/tmp/pgtest PGPORT=54329 PGUSER=postgres supabase/tests/run_tests.sh`
+(In the cloud container the developer ran its own PostgreSQL 16 as the
+`postgres` OS user with data in `/var/tmp/pgtest`.)
+
+---
+
+## 4. Completed features (all live on production)
+
+**Accounts & auth**
+- Free registration (first/last name, email, password); automatic
+  usernames `first_last`, then `first_last1`, `first_last2`… (race-safe).
+- Email confirmation via `/auth/callback`; login with **email or
+  username**; forgot/reset password; suspended accounts blocked at login
+  and in every function.
+
+**JLPT quiz engine**
+- N5–N1 and All Levels; Kanji (choose reading), Vocabulary (choose
+  English meaning), or both. Random questions, no repeats, shuffled
+  options. Timer per question with server-side deadline (+2 s grace);
+  reload doesn't reset it. Answer locks instantly; ✓/✗ + green/red;
+  explanation; Skip; "Sorry, time is up."; results + full review; history.
+- Leaving a quiz mid-question records it as timed out.
+- Study Notebook: missed/skipped/timed-out added automatically; correct
+  ones saved on request; flash cards; notebook practice quiz (no credits).
+
+**Gamification**
+- Spendable credits + lifetime growth credits; per-level rewards/penalties
+  (values set by the owner in Admin); time-out costs the same as a skip;
+  daily login bonus (+5, once per Japan day, on opening the dashboard).
+- 30 growth levels from lifetime credits (never decrease); placeholder
+  names/thresholds; Rules page shows estimated correct answers per level.
+- Placeholder achievements on profiles.
+
+**Community**
+- Public profiles (logged-in users only): level, totals, average/highest,
+  score distribution, progress chart, achievements, per-section progress.
+  Never shows email, real name or credits.
+- Live Activity + Leaderboard (filters All/N1–N5/Driving/Daily; rankings
+  highest score / most quizzes / highest average). Opt-out in Settings.
+
+**Teachers (sub-admins)**
+- Admin makes a user a teacher (Admin → Students → Role).
+- Teacher (`/teacher`, label 教師用 in Japanese) creates classes with a
+  6-character code; students join in Settings → My classes (and can
+  leave). Admin can also add/remove students (Admin → Classes).
+- Teacher sees, read-only, for their students: real name, username,
+  email, growth level, credit balance + lifetime credits, quiz history
+  with every answer, score distribution, JLPT progress, Study Notebook.
+
+**Admin panel** (`/admin`, English only, owner use)
+- Reports (daily active users, registrations, quizzes; 7/30/90 days),
+  students (search, details, suspend/reactivate, permanent delete with
+  typed confirmation, role), credits (add/deduct/correct/delete with
+  reasons), classes, quiz settings, credit settings, growth levels with
+  preview, Google Sheet question import (new/edited/unchanged/removed
+  preview, row errors, fingerprint check), admin log.
+
+**Languages**
+- Interface in **English (default), Japanese, Nepali** — header switcher
+  (EN / 日本語 / नेपाली) + Settings. Japanese covers all student, teacher
+  and public pages; admin stays English. Japanese question content is
+  never translated.
+
+**UX / performance**
+- Instant feedback: top progress bar on every link click, "Loading…" pill
+  after 0.5 s, spinner on every form button, spinners in the quiz.
+- Fewer Supabase round trips (cached session, `getClaims`, prefetch skip).
+
+**Content**
+- 500 questions (50 kanji + 50 vocabulary per level), drafted by the AI
+  developer; connected Google Sheet shows "500 unchanged" in Admin.
+
+---
+
+## 5. Feature currently being developed: mobile design refresh ("A + B mix")
+
+**Status:** design direction **approved by the owner** ("go with A and B
+mix"); implementation **not started**. Mockups were built in a throw-away
+copy and are not in the repo.
+
+**Goal:** the mobile version looks pale; young students want it more
+colorful and interactive, while the site must still look professional to
+schools.
+
+**Approved direction ("mix"):**
+- **Option A (site-wide):** brighter, cleaner palette; white rounded cards
+  with soft shadows (`rounded-2xl`, `shadow-sm`, `ring-1`) instead of beige
+  borders; stronger buttons; thicker progress bars.
+  Mockup palette A (tailwind colors): `ink #18212F`, `indigo #2F5BD3`,
+  `paper #F3F6FB`, `sand #DCE3EF`, `correct #1F9D55`, `incorrect #E5484D`,
+  `vermillion #EF6C33`; extra accents `sun #F5A524`, `mint #16A673`,
+  `coral #EF6C33`, `grape #7048E8`.
+- **Option B touches (mainly mobile):** gradient welcome card on the
+  dashboard (grape → pink → coral) with ⭐ level badge and 🎁 bonus badge;
+  colorful emoji stat tiles (📝 quizzes, 🪙 credits, 🔥 lifetime); colored
+  answer-letter bubbles; "🎉 Correct!"; "🔥 N in a row!" streak chip
+  (display only, no credit effect).
+- **Both:** mobile **bottom tab bar** (Home · Quiz · Notebook · Ranking ·
+  Me) shown below the `xl` breakpoint — must be rendered **outside** the
+  `<header>` (its `backdrop-blur` breaks `position: fixed` children) and
+  `<main>` needs bottom padding; big "Start quiz" button on the dashboard;
+  timer bar colored green → yellow → red; correct answer solid green.
+- **Animations (short, respect `prefers-reduced-motion`):** correct option
+  "pop", wrong option "shake", cards "rise", buttons scale down on press
+  (`active:scale-95`). Mockup keyframes: pop 300 ms, shake 300 ms, rise
+  250 ms.
+- **Proposed extras to confirm with the owner while implementing:**
+  confetti on a perfect score; vibration on answers (`navigator.vibrate`,
+  Android only); results screen count-up + 1–3 stars; "Level up!"
+  celebration; daily-bonus pop-up; circular timer. **No sound** (classroom).
+- Desktop: same palette; bottom bar and the biggest effects are
+  mobile-only. Teacher/admin pages keep a calmer look.
+- Keep all text translatable (EN/JA/NE) — mockup strings like "Quizzes",
+  "Start a quiz 🚀", "3 in a row!" need dictionary keys.
+
+**How to verify:** take phone-size screenshots (Playwright, iPhone 13
+viewport) of dashboard, JLPT picker, quiz (question + correct + wrong),
+results; show the owner before/after; run all browser tests.
+
+---
+
+## 6. Outstanding bugs, risks & performance issues
+
+**Performance**
+- **Region mismatch (biggest remaining speed issue, unresolved):** Vercel
+  functions run in `iad1` (Washington, US) by default (build logs show
+  iad1). If Supabase is in Tokyo, each DB round trip crosses the Pacific
+  (~150 ms). Ask the owner for Supabase → Project Settings → General →
+  Region, then set the Vercel function region to match (e.g. `hnd1`
+  Tokyo) via `vercel.json` `{"regions": ["hnd1"]}` or Vercel Settings →
+  Functions. Owner was asked; no answer yet.
+- `getClaims()` only avoids a network call if the Supabase project uses
+  **asymmetric JWT signing keys** (Supabase → Project Settings → JWT
+  Keys). With a legacy HS256 secret it falls back to `getUser()`. Not
+  verified for the live project.
+- Measured locally with 150 ms simulated latency: page change ~355 ms,
+  2–3 Supabase requests. Dashboard does 2 sequential RPCs
+  (`claim_daily_bonus` then `my_summary`) — could be merged into one.
+- At larger scale: `get_leaderboard`, `credit_totals` (SUM per student)
+  and `admin_list_students` compute on the fly; fine now, may need
+  indexes/materialized summaries with thousands of students.
+
+**Known limitations / not done**
+- Admin panel is English only (by decision).
+- No `explanation_ja` column — Japanese UI shows English explanations.
+- Supabase auth emails (confirmation, reset) are English-only defaults.
+- Header shows the full link row only at ≥1280 px (`xl`); below that a
+  ☰ menu (bottom tab bar planned, §5).
+- Spendable balance can go negative (nothing to spend credits on yet).
+- Placeholders still in production: growth level names/thresholds,
+  achievements, About/Contact/Privacy/Terms text.
+- The browser end-to-end test harness (a Node mock of the Supabase
+  Auth/REST API + Playwright scripts for student, admin and teacher flows)
+  existed only in the developer's temporary scratch folder and is **not
+  in the repo**. Recreating/committing it (e.g. `tests/e2e/`) is a
+  worthwhile task.
+
+**Content review needed**
+- The 500 questions were written by the AI developer: needs review by a
+  qualified Japanese teacher before showing to schools.
+- Japanese and Nepali interface text: native-speaker review.
+
+No known functional bugs at the time of writing.
+
+---
+
+## 7. Environment variables
+
+| Name | Where | Purpose |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Vercel (Production/Preview) + `.env.local` for local dev | `https://<project-ref>.supabase.co` |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | same | Supabase **publishable** key (`sb_publishable_…`) or legacy anon key |
+| `NEXT_PUBLIC_SITE_URL` | may exist in Vercel (owner asked about it) | currently **unused** by the code — safe to leave or remove |
+
+- `NEXT_PUBLIC_*` values are inlined at **build** time → after changing
+  them, redeploy the **newest** deployment in Vercel.
+- **Never** add the Supabase secret / service-role key or DB password to
+  the app or to any `NEXT_PUBLIC_` variable.
+- `.env*.local` is git-ignored.
+
+---
+
+## 8. Important design decisions (summary — details in docs/PROJECT_DECISIONS.md)
+
+- Name/brand: **Gakuzen (学善)**; colors indigo/paper/sand/vermillion
+  (to be refreshed per §5); headings Zen Old Mincho, body Noto Sans.
+- JLPT first; Driving Test & Daily-Life shown as "Coming soon".
+- Kanji = choose reading; Vocabulary = choose English meaning (provisional
+  format); categories extensible via `question_type`.
+- Quiz defaults 10 questions / 15 s, admin-configurable per level + ALL.
+- Credits: two pools (spendable vs lifetime); skip penalty < wrong
+  penalty; time-out = skip; values set by owner in admin; daily bonus +5
+  per Japan calendar day; levels from lifetime credits only.
+- Question source: one Google Sheet; stable IDs; preview/confirm import;
+  deactivate instead of delete.
+- Privacy: public profiles/leaderboard show username + results only;
+  students shown in community by default with opt-out (provisional).
+- Teachers: read-only access to their class students incl. name, email,
+  level, credits; linking by class code **and** admin assignment.
+- Languages: EN default, JA, NE; admin English only; no auto-translation
+  of question content.
+- Security: all writes via checked SQL functions; RLS everywhere; no
+  service key in the app.
+- Still open: backups schedule/retention; auto-switch to Japanese for
+  Japanese browsers; final growth levels/achievements; legal pages;
+  leaderboard tie-breaks; Driving/Daily formats; grammar.
+
+---
+
+## 9. Next development tasks (suggested order)
+
+1. **Mobile design refresh (A + B mix)** — §5. Confirm the optional extras
+   (confetti, vibration, stars, level-up) with the owner, implement,
+   screenshot, PR.
+2. **Region alignment** — get the Supabase region from the owner; add
+   `vercel.json` regions (or instruct a Vercel setting change).
+3. Commit a reusable **e2e test harness** (`tests/e2e/`: mock Supabase
+   API + Playwright flows) so future changes can be browser-tested.
+4. Merge `claim_daily_bonus` + `my_summary` into one RPC (new migration).
+5. Optional: auto-select Japanese for `Accept-Language: ja` visitors
+   (owner decision pending).
+6. `explanation_ja` column + sheet column + UI fallback (owner decision).
+7. Real About / Contact / Privacy Policy / Terms content (owner to supply;
+   privacy policy must mention teachers can see name/email/progress).
+8. Final growth level names/thresholds (owner can do in Admin).
+9. Backups plan (Supabase Pro daily backups and/or scheduled dumps) —
+   owner decision.
+10. Later phases: Driving Test and Daily-Life sections (formats TBD),
+    grammar questions, spending credits.
+
+---
+
+## 10. Continuing in a fresh Claude Code session
+
+1. **Read** this file, then `docs/PROJECT_DECISIONS.md`. Don't re-ask
+   confirmed decisions; do ask (one at a time) about open ones.
+2. **Git:** work on branch `claude/vigilant-cori-yu3o5h` (or the branch
+   the session specifies). Start from the latest `main`:
+   `git fetch origin main && git checkout -B <branch> origin/main`. If the
+   remote branch has older (already squash-merged) commits, merge it
+   (`git merge origin/<branch>`) rather than force-pushing. Open a PR to
+   `main`; the owner says "merge" → squash-merge. Vercel deploys `main`.
+3. **Install & check:** `npm install`, then `npx tsc --noEmit` and
+   `npm run build` (needs the two `NEXT_PUBLIC_` env vars; any dummy
+   values work for a build). Revert the auto-modified `next-env.d.ts`
+   before committing if the build changed it.
+4. **Database changes:** new migration file + tests in
+   `supabase/tests/schema_test.sql`; run `supabase/tests/run_tests.sh`
+   against a local PostgreSQL; in the PR description put a clear
+   "⚠️ run this SQL in Supabase before merging" section with the file
+   name; give the owner the GitHub link to the file on the branch
+   (`…/blob/<branch>/supabase/migrations/<file>`) because files are not
+   on `main` until merged.
+5. **Interface text:** add keys to `src/lib/i18n/en.ts` (source of truth
+   for the key type) and translations to `ja.ts` / `ne.ts`. Server code
+   uses `getT()`; client components receive `lang` and use `makeT(lang)`.
+6. **Forms:** use `SubmitButton` for server-action forms; long client
+   actions should show a `Spinner`.
+7. **Auth in pages:** always start with `requireStudent()` /
+   `requireTeacher()` / `requireAdmin()`; never trust client input —
+   validate in server actions and rely on SQL functions + RLS.
+8. **Verify visually:** for UI changes, run the production build against
+   a local mock or real Supabase project and take Playwright screenshots
+   at phone size (iPhone 13) and desktop; check no horizontal overflow
+   and no hydration warnings.
+9. **Docs:** update `docs/CHANGELOG.md` (and DECISIONS / DATABASE_STRUCTURE
+   / ADMIN_GUIDE when relevant) in the same PR.
+10. **Explain** results to the owner in short, plain English: what changed,
+    what they need to do (SQL / settings), what to test.
