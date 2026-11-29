@@ -352,4 +352,13 @@ export const ne: Partial<Dict> = {
   'profile.dayNone': "{date}: क्विज छैन",
   'profile.toNext': "लेभल {level} सम्म {pct}%",
   'profile.maxLevel': "उच्च लेभल पुगियो",
+  'jlpt.lv.N5': "आधारभूत",
+  'jlpt.lv.N4': "प्रारम्भिक",
+  'jlpt.lv.N3': "मध्यम",
+  'jlpt.lv.N2': "उच्च-मध्यम",
+  'jlpt.lv.N1': "उन्नत",
+  'jlpt.lv.ALL': "N5–N1 मिश्रित",
+  'jlpt.best': "उत्कृष्ट {pct}%",
+  'jlpt.new': "नयाँ ✨",
+  'jlpt.quizzesDone': "{n} क्विज",
 }

@@ -494,4 +494,13 @@ export const ja: Partial<Dict> = {
   'profile.dayNone': "{date}：なし",
   'profile.toNext': "レベル{level}まで{pct}%",
   'profile.maxLevel': "最高レベル達成",
+  'jlpt.lv.N5': "入門",
+  'jlpt.lv.N4': "初級",
+  'jlpt.lv.N3': "中級",
+  'jlpt.lv.N2': "中上級",
+  'jlpt.lv.N1': "上級",
+  'jlpt.lv.ALL': "N5〜N1ミックス",
+  'jlpt.best': "最高{pct}%",
+  'jlpt.new': "はじめて ✨",
+  'jlpt.quizzesDone': "クイズ{n}回",
 }

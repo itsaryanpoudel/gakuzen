@@ -3,15 +3,28 @@
 import { useMemo, useRef, useState } from 'react'
 import { startQuizAction } from '@/app/quiz/actions'
 import { SubmitButton } from '@/components/ui/submit-button'
-import { makeT, type Lang } from '@/lib/i18n'
+import { makeT, type DictKey, type Lang } from '@/lib/i18n'
 import { QUIZ_SCOPES, type QuizScope } from '@/lib/types'
 import type { ExamDate } from '@/lib/jlpt-exams'
 import { JlptCountdown } from './jlpt-countdown'
 
-// A colour per level so the choice is friendly and easy to scan.
-const TINT: Record<string, string> = { N5: 'bg-mint', N4: 'bg-sky', N3: 'bg-sun', N2: 'bg-coral', N1: 'bg-grape', ALL: 'bg-indigo' }
+// A bright colour per level so the choice is friendly and easy to scan
+// (N5 green … N1 purple, white text).
+const LEVEL_BG: Record<string, string> = {
+  N5: 'from-[#20C997] to-[#0CA678]',
+  N4: 'from-[#4DABF7] to-[#1C7ED6]',
+  N3: 'from-[#F59F00] to-[#E8590C]',
+  N2: 'from-[#FF6B6B] to-[#E03131]',
+  N1: 'from-[#9775FA] to-[#6741D9]',
+  ALL: 'from-indigo via-grape to-coral',
+}
 const CATEGORIES = ['kanji', 'vocabulary', 'mixed'] as const
 const CATEGORY_ICON: Record<string, string> = { kanji: '漢', vocabulary: '語', mixed: '漢語' }
+const CATEGORY_TONE: Record<string, { text: string; idle: string; on: string }> = {
+  kanji: { text: 'text-coral', idle: 'bg-coral/10 ring-1 ring-coral/30', on: 'bg-white ring-4 ring-coral' },
+  vocabulary: { text: 'text-indigo', idle: 'bg-sky/10 ring-1 ring-sky/30', on: 'bg-white ring-4 ring-sky' },
+  mixed: { text: 'text-grape', idle: 'bg-grape/10 ring-1 ring-grape/30', on: 'bg-white ring-4 ring-grape' },
+}
 
 function scrollToEl(el: HTMLElement | null) {
   if (!el) return
@@ -27,10 +40,13 @@ export function JlptPicker({
   lang,
   settings,
   exams,
+  stats = {},
 }: {
   lang: Lang
   settings: { scope: QuizScope; question_count: number; seconds_per_question: number }[]
   exams: ExamDate[]
+  /** The student's best score (%) and number of finished quizzes per level. */
+  stats?: Partial<Record<QuizScope, { best: number; count: number }>>
 }) {
   const t = useMemo(() => makeT(lang), [lang])
   const [scope, setScope] = useState<QuizScope | null>(null)
@@ -48,27 +64,54 @@ export function JlptPicker({
     <form action={startQuizAction} className="mt-4 space-y-5">
       <fieldset>
         <legend className="text-sm font-semibold text-ink/70">1. {t('jlpt.chooseLevel')}</legend>
-        <div className="mt-2 grid grid-cols-3 gap-2">
-          {QUIZ_SCOPES.map((s) => {
+        <div className="mt-2 grid grid-cols-3 gap-2.5">
+          {QUIZ_SCOPES.map((s, i) => {
             const st = byScope.get(s)
+            const mine = stats[s]
+            const picked = scope === s
             return (
-              <label key={s} className="cursor-pointer">
+              <label key={s} className="h-full cursor-pointer" data-testid={`level-${s}`}>
                 <input
                   type="radio"
                   name="scope"
                   value={s}
-                  checked={scope === s}
+                  checked={picked}
                   onChange={() => {
                     setScope(s)
                     window.setTimeout(() => scrollToEl(category ? startRef.current : categoryRef.current), 60)
                   }}
                   className="peer sr-only"
                 />
-                <span className="block rounded-xl bg-white px-2 py-2.5 text-center shadow-sm ring-1 ring-sand transition active:scale-[0.96] peer-checked:bg-indigo/5 peer-checked:ring-2 peer-checked:ring-indigo peer-focus-visible:ring-2 peer-focus-visible:ring-indigo">
-                  <span className={`mx-auto mb-1 block h-1 w-6 rounded-full ${TINT[s]}`} aria-hidden />
-                  <span className="block font-heading text-lg leading-tight text-ink">{scopeName(s)}</span>
+                <span
+                  className={`relative flex h-full flex-col items-center overflow-hidden rounded-2xl bg-gradient-to-br ${LEVEL_BG[s]} px-2 pb-2 pt-2.5 text-center text-white shadow-md transition-transform duration-150 active:scale-[0.94] peer-focus-visible:ring-4 peer-focus-visible:ring-ink/40 motion-safe:animate-rise ${
+                    picked
+                      ? 'scale-[1.03] ring-4 ring-ink/80 ring-offset-2 ring-offset-paper motion-safe:animate-bounce-in'
+                      : scope
+                        ? 'opacity-75 saturate-[0.8]'
+                        : ''
+                  }`}
+                  style={picked ? undefined : { animationDelay: `${i * 45}ms` }}
+                >
+                  {/* soft shine in the corner */}
+                  <span className="pointer-events-none absolute -right-4 -top-4 h-12 w-12 rounded-full bg-white/20" aria-hidden />
+                  {picked && (
+                    <span className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-white text-[11px] font-bold text-ink" aria-hidden>
+                      ✓
+                    </span>
+                  )}
+                  <span className={`block whitespace-nowrap font-heading leading-none drop-shadow-sm ${s === 'ALL' ? 'text-lg leading-6' : 'text-2xl'}`}>
+                    {scopeName(s)}
+                  </span>
+                  <span className="mt-0.5 block max-w-full truncate text-[10px] font-medium leading-tight text-white/90">{t(`jlpt.lv.${s}` as DictKey)}</span>
+                  <span
+                    className="mt-1.5 inline-block max-w-full truncate rounded-full bg-white/25 px-2 py-0.5 text-[10px] font-semibold leading-tight"
+                    title={mine ? t('jlpt.quizzesDone', { n: mine.count }) : undefined}
+                    data-testid={`best-${s}`}
+                  >
+                    {mine ? `🏆 ${t('jlpt.best', { pct: mine.best })}` : t('jlpt.new')}
+                  </span>
                   {st && (
-                    <span className="mt-0.5 block text-[10px] leading-tight text-ink/50">
+                    <span className="mt-1 block text-[10px] leading-tight text-white/80">
                       {t('jlpt.settingsShort', { count: st.question_count, seconds: st.seconds_per_question })}
                     </span>
                   )}
@@ -98,11 +141,19 @@ export function JlptPicker({
                 }}
                 className="peer sr-only"
               />
-              <span className="block rounded-xl bg-white px-2 py-2.5 text-center shadow-sm ring-1 ring-sand transition active:scale-[0.96] peer-checked:bg-indigo/5 peer-checked:ring-2 peer-checked:ring-indigo peer-focus-visible:ring-2 peer-focus-visible:ring-indigo">
-                <span lang="ja" className="block font-heading text-lg leading-tight text-indigo" aria-hidden>
+              <span
+                className={`relative block rounded-2xl px-2 py-2.5 text-center transition-transform duration-150 active:scale-[0.94] peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-indigo ${CATEGORY_TONE[c].text} ${
+                  category === c ? `scale-[1.03] shadow-md motion-safe:animate-bounce-in ${CATEGORY_TONE[c].on}` : `shadow-sm ${CATEGORY_TONE[c].idle}`
+                }`}
+              >
+                <span
+                  lang="ja"
+                  className={`block font-heading text-2xl leading-tight ${category === c ? 'motion-safe:animate-wiggle' : ''}`}
+                  aria-hidden
+                >
                   {CATEGORY_ICON[c]}
                 </span>
-                <span className="mt-0.5 block text-xs font-medium leading-tight text-ink">{categoryName(c)}</span>
+                <span className="mt-0.5 block text-xs font-semibold leading-tight text-ink">{categoryName(c)}</span>
               </span>
             </label>
           ))}

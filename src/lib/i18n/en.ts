@@ -503,4 +503,13 @@ export const en = {
   'profile.dayNone': "{date}: no quiz",
   'profile.toNext': "{pct}% to Level {level}",
   'profile.maxLevel': "Top level reached",
+  'jlpt.lv.N5': "Basic",
+  'jlpt.lv.N4': "Elementary",
+  'jlpt.lv.N3': "Intermediate",
+  'jlpt.lv.N2': "Upper-intermediate",
+  'jlpt.lv.N1': "Advanced",
+  'jlpt.lv.ALL': "N5–N1 mixed",
+  'jlpt.best': "Best {pct}%",
+  'jlpt.new': "New ✨",
+  'jlpt.quizzesDone': "{n} quizzes done",
 }
