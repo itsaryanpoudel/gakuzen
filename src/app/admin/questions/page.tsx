@@ -1,5 +1,7 @@
 import { requireAdmin } from '@/lib/auth'
 import { QuestionImport } from '@/components/admin/question-import'
+import { BUILTIN_QUESTIONS_CSV } from '@/lib/questions/builtin'
+import { parseCsv, validateRows } from '@/lib/questions/sheet'
 
 export default async function AdminQuestionsPage() {
   const { supabase } = await requireAdmin()
@@ -22,10 +24,10 @@ export default async function AdminQuestionsPage() {
     <div className="max-w-4xl">
       <h1 className="font-heading text-2xl text-ink">Questions</h1>
       <p className="mt-2 text-sm text-ink/60">
-        The JLPT question bank is updated from one Google Sheet. Edit the sheet, then press Update to see exactly what
-        will change before applying it. Questions are matched by their ID, so never reuse or change an ID. Questions
-        removed from the sheet stop appearing in new quizzes, but past results and Study Notebooks keep them. See
-        docs/ADMIN_GUIDE.md for the sheet format.
+        The JLPT question bank is updated from Gakuzen&apos;s built-in question list (or, if you prefer, your own Google
+        Sheet). Press Update to see exactly what will change before applying it. Questions are matched by their ID.
+        Questions missing from the source stop appearing in new quizzes, but past results and Study Notebooks keep them.
+        See docs/ADMIN_GUIDE.md.
       </p>
 
       <div className="mt-6 overflow-x-auto">
@@ -53,7 +55,7 @@ export default async function AdminQuestionsPage() {
       </div>
 
       <div className="mt-8 rounded-2xl bg-white shadow-sm ring-1 ring-sand p-5">
-        <QuestionImport savedUrl={platform?.question_source_url ?? ''} />
+        <QuestionImport savedUrl={platform?.question_source_url ?? ''} builtinCount={validateRows(parseCsv(BUILTIN_QUESTIONS_CSV)).questions.length} />
       </div>
     </div>
   )

@@ -18,6 +18,7 @@ import {
   type ImportDiff,
   type RowError,
 } from '@/lib/questions/sheet'
+import { BUILTIN_SOURCE } from '@/lib/questions/sources'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const str = (fd: FormData, key: string) => String(fd.get(key) ?? '').trim()
@@ -216,6 +217,11 @@ export interface ImportPreview {
 }
 
 async function loadSheet(sourceUrl: string) {
+  if (sourceUrl === BUILTIN_SOURCE) {
+    const { BUILTIN_QUESTIONS_CSV } = await import('@/lib/questions/builtin')
+    const { questions, errors } = validateRows(parseCsv(BUILTIN_QUESTIONS_CSV))
+    return { csvUrl: BUILTIN_SOURCE, questions, errors }
+  }
   const csvUrl = toCsvUrl(sourceUrl)
   if (!/^https:\/\//.test(csvUrl)) throw new Error('Please enter an https:// link.')
   let res: Response

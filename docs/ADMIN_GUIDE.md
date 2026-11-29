@@ -128,6 +128,21 @@ Admin → **Referrals**:
 
 The JLPT question bank is updated from **one Google Sheet**.
 
+### Built-in question list (easiest)
+
+Gakuzen comes with its own question list (`content/questions.csv` in the
+project — 1,500 questions since Nov 2026). In **Admin → Questions** press
+**Update from built-in list — check for changes**, check the preview (new
+/ edited / unchanged / removed) and press **Confirm and apply update**.
+When the developer adds or fixes questions, they change that file; after
+the update is merged, press the button again.
+
+You can still use your own Google Sheet instead (below), but then the sheet
+must contain **every** question you want to keep — questions missing from
+it are switched off. If you used the built-in list, don't go back to an
+older sheet without adding the new questions to it first (the preview warns
+you in red when 20 or more questions would be switched off).
+
 ### Setting up the sheet (once)
 
 1. In Google Sheets: **File → Import → Upload** and choose
