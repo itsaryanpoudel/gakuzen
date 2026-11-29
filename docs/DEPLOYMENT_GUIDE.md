@@ -25,8 +25,10 @@ non-programmer: follow the steps in order.
    You should see "Success. No rows returned".
 3. Do the same with `supabase/migrations/0002_question_bank.sql` (the 500
    starter questions).
+4. Do the same with `supabase/migrations/0003_explicit_grants.sql` (lets
+   the website read the tables; safe to run again).
 
-Run each file **once**. If 0001 says something "already exists", it was
+Run 0001 and 0002 **once** (0003 can be re-run safely). If 0001 says something "already exists", it was
 already installed — don't run it again.
 
 Accounts that registered before this step get a profile and username

@@ -30,6 +30,6 @@ $$;
 
 grant usage on schema auth, extensions, public to anon, authenticated;
 grant execute on function auth.uid() to anon, authenticated;
--- Supabase grants table privileges in public to the API roles by default.
-alter default privileges in schema public grant all on tables to anon, authenticated;
-alter default privileges in schema public grant execute on functions to anon, authenticated;
+-- Like newer Supabase projects, tables are NOT readable by the API roles
+-- automatically (0003_explicit_grants.sql grants what the site needs).
+-- Functions are executable by PUBLIC by default, as in plain PostgreSQL.
