@@ -3,6 +3,7 @@ import { requireTeacher } from '@/lib/auth'
 import { getT } from '@/lib/i18n-server'
 import { Notice } from '@/components/admin/notice'
 import { createClassAction } from './actions'
+import { SubmitButton } from '@/components/ui/submit-button'
 
 export const dynamic = 'force-dynamic'
 
@@ -25,9 +26,9 @@ export default async function TeacherHomePage({ searchParams }: { searchParams: 
           <span className="mb-1 block text-sm text-ink/70">{t('teacher.newClass')}</span>
           <input name="name" required maxLength={80} className="input" placeholder="N3 …" />
         </label>
-        <button className="rounded-sm bg-indigo px-5 py-2.5 text-sm font-medium text-paper hover:bg-indigo/90">
+        <SubmitButton className="rounded-sm bg-indigo px-5 py-2.5 text-sm font-medium text-paper hover:bg-indigo/90">
           {t('teacher.create')}
-        </button>
+        </SubmitButton>
       </form>
 
       {classes.length === 0 ? (

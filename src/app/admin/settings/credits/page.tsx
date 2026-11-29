@@ -1,6 +1,7 @@
 import { requireAdmin } from '@/lib/auth'
 import { Notice, Warning } from '@/components/admin/notice'
 import { saveCreditRulesAction } from '@/app/admin/actions'
+import { SubmitButton } from '@/components/ui/submit-button'
 
 const LEVELS = ['N5', 'N4', 'N3', 'N2', 'N1']
 
@@ -72,7 +73,7 @@ export default async function CreditSettingsPage({ searchParams }: { searchParam
             <input type="checkbox" name="confirmed" className="accent-indigo" /> These are the confirmed values
           </label>
         )}
-        <button className="mt-6 rounded-sm bg-indigo px-5 py-2.5 text-sm font-medium text-paper">Save credit settings</button>
+        <SubmitButton className="mt-6 rounded-sm bg-indigo px-5 py-2.5 text-sm font-medium text-paper">Save credit settings</SubmitButton>
       </form>
     </div>
   )

@@ -5,7 +5,9 @@ import { SiteHeader } from '@/components/site-header'
 import { SiteFooter } from '@/components/site-footer'
 import { SupabaseStatusBanner } from '@/components/supabase-status-banner'
 import { SITE_NAME } from '@/lib/constants'
-import { getLang } from '@/lib/i18n-server'
+import { getLang, getT } from '@/lib/i18n-server'
+import { Suspense } from 'react'
+import { NavigationProgress } from '@/components/navigation-progress'
 
 const notoSans = Noto_Sans({
   subsets: ['latin'],
@@ -34,6 +36,9 @@ export default function RootLayout({
   return (
     <html lang={getLang()} className={`${notoSans.variable} ${zenOldMincho.variable}`}>
       <body className="flex min-h-screen flex-col font-body">
+        <Suspense fallback={null}>
+          <NavigationProgress label={getT()('quiz.loading')} />
+        </Suspense>
         <SupabaseStatusBanner />
         <SiteHeader />
         <main className="flex-1">{children}</main>

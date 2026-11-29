@@ -5,6 +5,7 @@ import { getLang, getT } from '@/lib/i18n-server'
 import { formatDate, growthLabel } from '@/lib/labels'
 import { Notice } from '@/components/admin/notice'
 import { deleteClassAction, newClassCodeAction, removeStudentAction, renameClassAction } from '../../actions'
+import { SubmitButton } from '@/components/ui/submit-button'
 
 export const dynamic = 'force-dynamic'
 
@@ -101,7 +102,7 @@ export default async function TeacherClassPage({
                     <form action={removeStudentAction}>
                       <input type="hidden" name="id" value={cls.id} />
                       <input type="hidden" name="student" value={s.student_id} />
-                      <button className="text-xs text-ink/40 hover:text-incorrect">{t('teacher.remove')}</button>
+                      <SubmitButton className="text-xs text-ink/40 hover:text-incorrect">{t('teacher.remove')}</SubmitButton>
                     </form>
                   </td>
                 </tr>
@@ -118,12 +119,12 @@ export default async function TeacherClassPage({
             <span className="mb-1 block text-sm text-ink/70">{t('teacher.rename')}</span>
             <input name="name" required maxLength={80} defaultValue={cls.name} className="input" />
           </label>
-          <button className="mt-3 rounded-sm border border-indigo px-4 py-2 text-sm text-indigo">{t('teacher.rename')}</button>
+          <SubmitButton className="mt-3 rounded-sm border border-indigo px-4 py-2 text-sm text-indigo">{t('teacher.rename')}</SubmitButton>
         </form>
         <form action={newClassCodeAction} className="rounded-sm border border-sand/60 p-4">
           <input type="hidden" name="id" value={cls.id} />
           <p className="text-sm text-ink/70">{t('teacher.newCodeHelp')}</p>
-          <button className="mt-3 rounded-sm border border-indigo px-4 py-2 text-sm text-indigo">{t('teacher.newCode')}</button>
+          <SubmitButton className="mt-3 rounded-sm border border-indigo px-4 py-2 text-sm text-indigo">{t('teacher.newCode')}</SubmitButton>
         </form>
         <form action={deleteClassAction} className="rounded-sm border border-incorrect/40 p-4">
           <input type="hidden" name="id" value={cls.id} />
@@ -131,7 +132,7 @@ export default async function TeacherClassPage({
             <input type="checkbox" name="confirm" required className="mt-1 accent-incorrect" />
             {t('teacher.deleteConfirm')}
           </label>
-          <button className="mt-3 rounded-sm border border-incorrect px-4 py-2 text-sm text-incorrect">{t('teacher.deleteClass')}</button>
+          <SubmitButton className="mt-3 rounded-sm border border-incorrect px-4 py-2 text-sm text-incorrect">{t('teacher.deleteClass')}</SubmitButton>
         </form>
       </div>
     </section>

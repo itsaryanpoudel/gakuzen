@@ -3,6 +3,7 @@ import { requireAdmin } from '@/lib/auth'
 import { formatDate } from '@/lib/labels'
 import { Notice } from '@/components/admin/notice'
 import { adminCreateClassAction } from '@/app/admin/actions'
+import { SubmitButton } from '@/components/ui/submit-button'
 
 interface ClassRow {
   id: string
@@ -52,7 +53,7 @@ export default async function AdminClassesPage({ searchParams }: { searchParams:
           <span className="mb-1 block text-xs text-ink/60">Class name</span>
           <input name="name" required maxLength={80} className="input" />
         </label>
-        <button className="rounded-sm bg-indigo px-4 py-2 text-sm text-paper">Create class</button>
+        <SubmitButton className="rounded-sm bg-indigo px-4 py-2 text-sm text-paper">Create class</SubmitButton>
       </form>
 
       <div className="mt-6 overflow-x-auto">

@@ -13,6 +13,13 @@ export async function middleware(request: NextRequest) {
     return response
   }
 
+  // Background prefetches of links don't need a login check here (each page
+  // checks again when it's actually opened) — skipping it saves a round trip
+  // to Supabase for every link on the screen.
+  if (request.headers.get('next-router-prefetch') || request.headers.get('purpose') === 'prefetch') {
+    return response
+  }
+
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
@@ -38,9 +45,10 @@ export async function middleware(request: NextRequest) {
     }
   )
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  // Refreshes the login session if needed and verifies the token (locally
+  // when Supabase signing keys are used). Pages check again themselves.
+  const { data } = await supabase.auth.getClaims()
+  const user = data?.claims?.sub ? data.claims : null
 
   const path = request.nextUrl.pathname
   const isProtected = PROTECTED.some((p) => path === p || path.startsWith(p + '/'))

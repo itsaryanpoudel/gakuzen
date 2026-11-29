@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { getCurrentQuestion, saveToNotebook, submitAnswer } from '@/app/quiz/actions'
+import { Spinner } from '@/components/ui/spinner'
 import { format, getDictionary, type DictKey, type Lang } from '@/lib/i18n'
 import { categoryLabel, scopeLabel, signed } from '@/lib/labels'
 import type { PublicQuestion, QuizResult, QuizSessionInfo } from '@/lib/types'
@@ -32,6 +33,9 @@ export function QuizRunner({ sessionId, lang }: { sessionId: string; lang: Lang 
   const [pendingChoice, setPendingChoice] = useState<number | null>(null)
   const [error, setError] = useState('')
   const [saved, setSaved] = useState(false)
+  // True while "Next Question" / "See Results" is loading (shows a spinner).
+  const [advancing, setAdvancing] = useState(false)
+  const [skipping, setSkipping] = useState(false)
   const [now, setNow] = useState(() => Date.now())
   const deadline = useRef<number>(0)
   const frozenRemaining = useRef<number | null>(null)
@@ -42,8 +46,8 @@ export function QuizRunner({ sessionId, lang }: { sessionId: string; lang: Lang 
     router.refresh()
   }, [router, sessionId])
 
-  const loadCurrent = useCallback(async () => {
-    setPhase('loading')
+  const loadCurrent = useCallback(async (showLoading = true) => {
+    if (showLoading) setPhase('loading')
     const res = await getCurrentQuestion(sessionId)
     if (res.error || !res.data) {
       setError(res.error ?? t('quiz.error'))
@@ -238,6 +242,7 @@ export function QuizRunner({ sessionId, lang }: { sessionId: string; lang: Lang 
                 <span lang={question.question_type === 'reading' ? 'ja' : undefined} className="text-lg">
                   {option}
                 </span>
+                {isPending && <Spinner className="ml-auto h-4 w-4 text-indigo" />}
               </button>
             </li>
           )
@@ -289,10 +294,20 @@ export function QuizRunner({ sessionId, lang }: { sessionId: string; lang: Lang 
             )}
             <button
               type="button"
-              onClick={() => (result.finished ? goToResults() : loadCurrent())}
-              className="rounded-sm bg-indigo px-6 py-3 text-sm font-medium text-paper hover:bg-indigo/90"
+              disabled={advancing}
+              onClick={async () => {
+                setAdvancing(true)
+                if (result.finished) {
+                  goToResults()
+                  return
+                }
+                await loadCurrent(false)
+                setAdvancing(false)
+              }}
+              className="inline-flex items-center gap-2 rounded-sm bg-indigo px-6 py-3 text-sm font-medium text-paper hover:bg-indigo/90 disabled:cursor-wait disabled:opacity-80"
               autoFocus
             >
+              {advancing && <Spinner className="h-3.5 w-3.5" />}
               {result.finished ? t('quiz.finish') : t('quiz.next')}
             </button>
           </div>
@@ -305,9 +320,13 @@ export function QuizRunner({ sessionId, lang }: { sessionId: string; lang: Lang 
           <button
             type="button"
             disabled={locked}
-            onClick={() => submit('skip')}
+            onClick={() => {
+              setSkipping(true)
+              submit('skip').finally(() => setSkipping(false))
+            }}
             className="rounded-sm border border-sand px-5 py-2.5 text-sm text-ink/70 hover:border-ink/40 disabled:opacity-50"
           >
+            {skipping && <Spinner className="mr-2 inline h-3.5 w-3.5 align-[-2px]" />}
             {t('quiz.skip')}
           </button>
         </div>

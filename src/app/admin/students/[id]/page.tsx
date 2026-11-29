@@ -13,6 +13,7 @@ import {
   setStudentStatusAction,
 } from '@/app/admin/actions'
 import type { Growth, NotebookEntry, QuizSessionRow } from '@/lib/types'
+import { SubmitButton } from '@/components/ui/submit-button'
 
 interface Student {
   id: string
@@ -148,7 +149,7 @@ export default async function AdminStudentPage({
                 <option value="teacher">Teacher</option>
               </select>
             </label>
-            <button className="rounded-sm bg-indigo px-4 py-2 text-sm text-paper">Save role</button>
+            <SubmitButton className="rounded-sm bg-indigo px-4 py-2 text-sm text-paper">Save role</SubmitButton>
           </form>
         )}
         <p className="mt-3 text-xs text-ink/50">
@@ -168,9 +169,9 @@ export default async function AdminStudentPage({
               <span className="mb-1 block text-xs text-ink/60">Reason (recorded in the admin log)</span>
               <input name="reason" required className="input" />
             </label>
-            <button className="rounded-sm border border-incorrect px-4 py-2 text-sm text-incorrect hover:bg-incorrect/5">
+            <SubmitButton className="rounded-sm border border-incorrect px-4 py-2 text-sm text-incorrect hover:bg-incorrect/5">
               Suspend account
-            </button>
+            </SubmitButton>
           </form>
         ) : (
           <form action={setStudentStatusAction} className="flex flex-wrap items-end gap-3">
@@ -184,7 +185,7 @@ export default async function AdminStudentPage({
               <span className="mb-1 block text-xs text-ink/60">Reason</span>
               <input name="reason" className="input" />
             </label>
-            <button className="rounded-sm bg-indigo px-4 py-2 text-sm text-paper">Reactivate account</button>
+            <SubmitButton className="rounded-sm bg-indigo px-4 py-2 text-sm text-paper">Reactivate account</SubmitButton>
           </form>
         )}
         <p className="mt-3 text-xs text-ink/50">
@@ -218,7 +219,7 @@ export default async function AdminStudentPage({
             <span className="mb-1 block text-xs text-ink/60">Reason</span>
             <input name="reason" required className="input" />
           </label>
-          <button className="rounded-sm bg-indigo px-4 py-2 text-sm text-paper sm:col-span-1">Save</button>
+          <SubmitButton className="rounded-sm bg-indigo px-4 py-2 text-sm text-paper sm:col-span-1">Save</SubmitButton>
           <label className="flex items-center gap-2 text-xs text-ink/60 sm:col-span-6">
             <input type="checkbox" name="count_toward_growth" defaultChecked className="accent-indigo" />
             Added credits also count toward lifetime growth (deductions never lower growth)
@@ -256,13 +257,13 @@ export default async function AdminStudentPage({
                           <input name="lifetime_delta" type="number" step={1} defaultValue={x.lifetime_delta} className="input w-24" aria-label="Lifetime change" />
                         </div>
                         <input name="reason" required placeholder="Reason for correction" className="input" />
-                        <button className="rounded-sm border border-indigo px-3 py-1 text-xs text-indigo">Save correction</button>
+                        <SubmitButton className="rounded-sm border border-indigo px-3 py-1 text-xs text-indigo">Save correction</SubmitButton>
                       </form>
                       <form action={deleteCreditTransactionAction} className="mt-2 grid gap-2">
                         <input type="hidden" name="student" value={s.id} />
                         <input type="hidden" name="transaction" value={x.id} />
                         <input name="reason" required placeholder="Reason for deleting" className="input" />
-                        <button className="rounded-sm border border-incorrect px-3 py-1 text-xs text-incorrect">Delete entry</button>
+                        <SubmitButton className="rounded-sm border border-incorrect px-3 py-1 text-xs text-incorrect">Delete entry</SubmitButton>
                       </form>
                     </details>
                   </td>
@@ -380,7 +381,7 @@ export default async function AdminStudentPage({
               <span className="mb-1 block text-xs text-ink/60">Reason</span>
               <input name="reason" required className="input" />
             </label>
-            <button className="rounded-sm bg-incorrect px-4 py-2 text-sm text-paper">Delete permanently</button>
+            <SubmitButton className="rounded-sm bg-incorrect px-4 py-2 text-sm text-paper">Delete permanently</SubmitButton>
           </form>
         </section>
       )}

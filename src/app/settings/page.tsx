@@ -2,6 +2,7 @@ import { requireStudent } from '@/lib/auth'
 import { getLang, getT } from '@/lib/i18n-server'
 import { joinClassAction, leaveClassAction, saveSettingsAction } from '@/app/actions/account'
 import { PasswordForm } from '@/components/password-form'
+import { SubmitButton } from '@/components/ui/submit-button'
 
 export const dynamic = 'force-dynamic'
 
@@ -47,9 +48,9 @@ export default async function SettingsPage({
         </label>
         {searchParams.saved && <p className="text-sm text-correct">{t('settings.saved')}</p>}
         {searchParams.error && <p className="text-sm text-incorrect">{searchParams.error}</p>}
-        <button type="submit" className="rounded-sm bg-indigo px-5 py-2.5 text-sm font-medium text-paper hover:bg-indigo/90">
+        <SubmitButton type="submit" className="rounded-sm bg-indigo px-5 py-2.5 text-sm font-medium text-paper hover:bg-indigo/90">
           {t('settings.save')}
-        </button>
+        </SubmitButton>
       </form>
 
       <div id="classes" className="mt-6 scroll-mt-24 rounded-sm border border-sand/60 p-5">
@@ -62,9 +63,9 @@ export default async function SettingsPage({
             <span className="mb-1.5 block text-sm text-ink/70">{t('classes.code')}</span>
             <input name="code" required maxLength={12} autoComplete="off" className="input font-mono uppercase tracking-widest" />
           </label>
-          <button type="submit" className="rounded-sm bg-indigo px-5 py-2.5 text-sm font-medium text-paper hover:bg-indigo/90">
+          <SubmitButton type="submit" className="rounded-sm bg-indigo px-5 py-2.5 text-sm font-medium text-paper hover:bg-indigo/90">
             {t('classes.join')}
-          </button>
+          </SubmitButton>
         </form>
         {classes.length === 0 ? (
           <p className="mt-4 text-sm text-ink/50">{t('classes.none')}</p>
@@ -78,9 +79,9 @@ export default async function SettingsPage({
                 </span>
                 <form action={leaveClassAction}>
                   <input type="hidden" name="id" value={c.class_id} />
-                  <button type="submit" className="text-xs text-ink/40 hover:text-incorrect">
+                  <SubmitButton type="submit" className="text-xs text-ink/40 hover:text-incorrect">
                     {t('classes.leave')}
-                  </button>
+                  </SubmitButton>
                 </form>
               </li>
             ))}

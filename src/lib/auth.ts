@@ -1,14 +1,22 @@
+import { cache } from 'react'
 import { notFound, redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import type { Profile } from '@/lib/types'
 
-/** The logged-in user and their profile, or nulls when logged out. */
-export async function getSessionUser() {
+/**
+ * The logged-in user and their profile, or nulls when logged out.
+ * Cached for the duration of one request, so the header and the page share
+ * a single check instead of each asking Supabase again.
+ */
+export const getSessionUser = cache(async function getSessionUser() {
   const supabase = createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) return { supabase, user: null, profile: null }
+  // getClaims() checks the login token's signature locally when the project
+  // uses Supabase's signing keys (no network round trip), and falls back to
+  // asking the Auth server otherwise.
+  const { data } = await supabase.auth.getClaims()
+  const claims = data?.claims
+  if (!claims?.sub) return { supabase, user: null, profile: null }
+  const user = { id: claims.sub, email: typeof claims.email === 'string' ? claims.email : '' }
 
   const { data: profile } = await supabase
     .from('profiles')
@@ -17,7 +25,7 @@ export async function getSessionUser() {
     .maybeSingle<Profile>()
 
   return { supabase, user, profile }
-}
+})
 
 /**
  * For pages only logged-in, active students may see. Logged-out visitors
