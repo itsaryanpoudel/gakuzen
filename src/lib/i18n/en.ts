@@ -482,4 +482,10 @@ export const en = {
   'err.invalid_country': "Please choose a country from the list.",
   'err.exam_date_exists': "There is already an exam on that date.",
   'err.invalid_exam': "Please enter a valid exam date and start times.",
+  'jlpt.countdown.short': "JLPT",
+  'jlpt.countdown.d': "d",
+  'jlpt.countdown.h': "h",
+  'jlpt.countdown.m': "m",
+  'jlpt.countdown.s': "s",
+  'jlpt.countdown.est': "estimated",
 }

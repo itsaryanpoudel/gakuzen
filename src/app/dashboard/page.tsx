@@ -8,6 +8,8 @@ import { EventRows } from '@/components/events/event-rows'
 import { LOCALES } from '@/lib/i18n'
 import type { EventRow } from '@/lib/events'
 import { Flag } from '@/components/flag'
+import { JlptCountdown } from '@/components/quiz/jlpt-countdown'
+import { loadExamDates } from '@/lib/jlpt-exams-server'
 import { countryName, isCountryCode } from '@/lib/countries'
 import type { Growth } from '@/lib/types'
 
@@ -39,11 +41,12 @@ export default async function DashboardPage() {
 
   // Daily login bonus: awarded at most once per Tokyo calendar day.
   await supabase.rpc('claim_daily_bonus')
-  const [{ data, error }, eventsRes, pendingRes, countryRes] = await Promise.all([
+  const [{ data, error }, eventsRes, pendingRes, countryRes, exams] = await Promise.all([
     supabase.rpc('my_summary'),
     supabase.rpc('my_events', { p_view: 'current', p_limit: 3 }),
     supabase.rpc('my_pending_confirmations'),
     supabase.from('profiles').select('country_code').eq('id', user.id).maybeSingle<{ country_code: string | null }>(),
+    loadExamDates(supabase),
   ])
   const country = countryRes.data?.country_code ?? null
   // Hidden (instead of an error) if the events migration hasn't been run yet.
@@ -75,6 +78,9 @@ export default async function DashboardPage() {
   return (
     <section className="mx-auto max-w-4xl px-4 py-5 sm:px-5 sm:py-10">
       <Celebrations lang={lang} userId={user.id} day={tokyoDay} bonus={s.daily_bonus_today} level={s.growth.level} levelLabel={levelText} />
+
+      {/* Thin JLPT exam countdown (tap → JLPT page) */}
+      <JlptCountdown exams={exams} lang={lang} href="/jlpt" className="mb-3" />
 
       {/* Welcome card */}
       <div className="motion-safe:animate-rise rounded-3xl bg-gradient-to-br from-grape via-[#9B5CFF] to-coral p-5 text-white shadow-lg sm:p-7">
