@@ -2,6 +2,27 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-11-29 — My Page: hero card and study streak
+
+Database (`supabase/migrations/0008_profile_activity.sql`, new — must be
+run in Supabase): `get_profile_activity(username)` returns the Japan days
+with finished quizzes (last 12 weeks), current streak, best streak and
+total study days (dates and counts only).
+
+- My Page (the "Me" tab, `/u/<username>`) starts with a colourful hero
+  card: flag, username, country, "Studying for N days", join date, a round
+  level ring that fills up (% to the next level), and 🔥 day streak / 🏆
+  best streak / 📅 study days.
+- On your own page: "Studied today — streak safe ✓", or a button "Do a
+  quiz today to keep your N-day streak!" / "…to start a streak!" (opens
+  the JLPT page). Visitors see the numbers but not the button.
+- Study calendar: last 12 weeks, one square per day, greener = more
+  quizzes (tooltips with the count). Next to the score numbers on larger
+  screens.
+- A streak counts Japan calendar days with at least one finished quiz
+  (normal or notebook practice); it stays alive until the end of the day
+  after the last quiz.
+
 ## 2026-11-29 — Countdown label and sticky bar
 
 - The bar now says "Countdown to next JLPT exam" (次のJLPT試験までの
