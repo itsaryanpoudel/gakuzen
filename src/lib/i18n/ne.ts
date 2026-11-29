@@ -362,4 +362,7 @@ export const ne: Partial<Dict> = {
   'jlpt.new': "नयाँ ✨",
   'jlpt.quizzesDone': "{n} क्विज",
   'jlpt.nowChooseType': "अब परीक्षाको प्रकार छान्नुहोस्",
+  'nav.events': "कार्यक्रम",
+  'nav.back': "फिर्ता",
+  'nav.menuTitle': "मेनु",
 }

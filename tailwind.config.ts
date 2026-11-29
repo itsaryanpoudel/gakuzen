@@ -36,6 +36,8 @@ const config: Config = {
           '60%': { transform: 'scale(1.06)' },
           '100%': { transform: 'scale(1.03)' },
         },
+        'menu-in': { '0%': { opacity: '0', transform: 'translateY(-10px) scale(0.96)' }, '100%': { opacity: '1', transform: 'none' } },
+        'tile-in': { '0%': { opacity: '0', transform: 'translateY(8px) scale(0.9)' }, '100%': { opacity: '1', transform: 'none' } },
         wiggle: { '0%, 100%': { transform: 'rotate(0deg)' }, '25%': { transform: 'rotate(-8deg)' }, '75%': { transform: 'rotate(8deg)' } },
         // level ring on My Page fills from empty (uses the --ring-c CSS variable)
         'ring-fill': { '0%': { strokeDashoffset: 'var(--ring-c)' } },
@@ -48,6 +50,8 @@ const config: Config = {
         'ring-fill': 'ring-fill 900ms ease-out both',
         'bounce-in': 'bounce-in 420ms ease-out both',
         wiggle: 'wiggle 400ms ease-in-out',
+        'menu-in': 'menu-in 220ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both',
+        'tile-in': 'tile-in 260ms ease-out both',
       },
       fontFamily: {
         body: ['var(--font-body)', 'sans-serif'],

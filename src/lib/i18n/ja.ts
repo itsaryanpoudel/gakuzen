@@ -504,4 +504,7 @@ export const ja: Partial<Dict> = {
   'jlpt.new': "はじめて ✨",
   'jlpt.quizzesDone': "クイズ{n}回",
   'jlpt.nowChooseType': "次はテストの種類を選んでください",
+  'nav.events': "イベント",
+  'nav.back': "戻る",
+  'nav.menuTitle': "メニュー",
 }
