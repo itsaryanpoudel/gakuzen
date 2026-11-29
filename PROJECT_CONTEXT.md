@@ -82,7 +82,7 @@
 ```
 PROJECT_CONTEXT.md        ← this file
 README.md                 Overview + setup summary
-content/questions.csv     500 starter JLPT questions (import into Google Sheets)
+content/questions.csv     1,500 JLPT questions (import into Google Sheets)
 scripts/build-question-seed.mjs  CSV → supabase/migrations/0002_question_bank.sql
 docs/                     DECISIONS, OVERVIEW, DATABASE_STRUCTURE, ADMIN_GUIDE,
                           DEPLOYMENT_GUIDE, CHANGELOG
@@ -338,8 +338,9 @@ button on your own page, 12-week study calendar
 - Fewer Supabase round trips (cached session, `getClaims`, prefetch skip).
 
 **Content**
-- 500 questions (50 kanji + 50 vocabulary per level), drafted by the AI
-  developer; connected Google Sheet shows "500 unchanged" in Admin.
+- 1,500 questions (150 kanji + 150 vocabulary per level; 1,000 added on
+  29 Nov 2026), drafted by the AI developer, in `content/questions.csv`;
+  they reach the site through the connected Google Sheet (Admin → Questions).
 
 ---
 

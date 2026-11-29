@@ -165,6 +165,13 @@ First row = column names (order doesn't matter):
    listed with their row number — fix them in the sheet and check again.
 4. Press **Confirm and apply update**.
 
+**Adding a big batch from a CSV file** (e.g. the 1,000 added in Nov 2026):
+in the Google Sheet use **File → Import → Upload**, choose the file, then
+either **Replace current sheet** (with the full `content/questions.csv`) or
+**Append to current sheet** (with a file that has no header row, e.g.
+`content/questions_new_1000_no_header.csv`). Then preview and apply as
+above — the preview should show only **new** questions and **0 removed**.
+
 Safety rules built in:
 
 - Questions are matched by **ID**. Changing a question's text keeps its
