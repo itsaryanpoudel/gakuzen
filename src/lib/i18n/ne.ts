@@ -331,4 +331,10 @@ export const ne: Partial<Dict> = {
   'jlpt.countdown.forLevel': "{level} सुरु हुने समय {time} (जापान समय) सम्मको काउन्टडाउन",
   'jlpt.countdown.estimated': "अनुमानित मिति — आधिकारिक मिति अझै घोषणा भएको छैन।",
   'err.invalid_country': "कृपया सूचीबाट देश छान्नुहोस्।",
+  'jlpt.countdown.short': "JLPT",
+  'jlpt.countdown.d': "दिन",
+  'jlpt.countdown.h': "घ",
+  'jlpt.countdown.m': "मि",
+  'jlpt.countdown.s': "से",
+  'jlpt.countdown.est': "अनुमानित",
 }

@@ -473,4 +473,10 @@ export const ja: Partial<Dict> = {
   'jlpt.countdown.forLevel': "{level}の開始時刻 {time}（日本時間）までのカウントダウン",
   'jlpt.countdown.estimated': "予定日です。公式の試験日はまだ発表されていません。",
   'err.invalid_country': "リストから国・地域を選んでください。",
+  'jlpt.countdown.short': "JLPT",
+  'jlpt.countdown.d': "日",
+  'jlpt.countdown.h': "時間",
+  'jlpt.countdown.m': "分",
+  'jlpt.countdown.s': "秒",
+  'jlpt.countdown.est': "予定",
 }

@@ -5,7 +5,7 @@ import { startNotebookQuizAction } from '@/app/quiz/actions'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { JlptPicker } from '@/components/quiz/jlpt-picker'
 import type { QuizScope } from '@/lib/types'
-import type { ExamDate } from '@/lib/jlpt-exams'
+import { loadExamDates } from '@/lib/jlpt-exams-server'
 
 export const dynamic = 'force-dynamic'
 
@@ -13,7 +13,7 @@ export default async function JlptPage({ searchParams }: { searchParams: { error
   const { supabase, user } = await requireStudent()
   const t = getT()
 
-  const [{ data: settings }, { data: inProgress }, { data: examRows }] = await Promise.all([
+  const [{ data: settings }, { data: inProgress }, exams] = await Promise.all([
     supabase.from('quiz_settings').select('scope, question_count, seconds_per_question'),
     supabase
       .from('quiz_sessions')
@@ -22,17 +22,8 @@ export default async function JlptPage({ searchParams }: { searchParams: { error
       .eq('status', 'in_progress')
       .limit(1)
       .maybeSingle(),
-    // Upcoming exams (from a day ago, so today's exam still counts until it starts).
-    supabase
-      .from('jlpt_exams')
-      .select('exam_date, morning_start, afternoon_start')
-      .gte('exam_date', new Date(Date.now() - 86400000).toISOString().slice(0, 10))
-      .order('exam_date')
-      .limit(6),
+    loadExamDates(supabase),
   ])
-  const exams: ExamDate[] = ((examRows ?? []) as { exam_date: string; morning_start: string; afternoon_start: string }[]).map(
-    (e) => ({ date: e.exam_date, morning: e.morning_start.slice(0, 5), afternoon: e.afternoon_start.slice(0, 5) }),
-  )
 
   return (
     <section className="mx-auto max-w-2xl px-4 py-5 sm:px-5 sm:py-10">

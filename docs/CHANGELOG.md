@@ -2,6 +2,13 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-11-29 — Thin JLPT countdown on the dashboard
+
+- The JLPT countdown is now a thin one-line bar (days, hours, minutes,
+  seconds; short units on phones, full words on larger screens; start
+  times in the tooltip). It is at the top of the dashboard (tap → JLPT
+  page) and on the JLPT page (shows the chosen level's start time).
+
 ## 2026-11-29 — JLPT countdown, country & flag, referrals, staff-only Live Activity
 
 Database (`supabase/migrations/0007_countdown_country_referrals.sql`, new —

@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
 import { LOCALES, makeT, type Lang } from '@/lib/i18n'
 import { examCalendar, examStart, nextExam, type ExamDate } from '@/lib/jlpt-exams'
@@ -7,12 +8,25 @@ import { examCalendar, examStart, nextExam, type ExamDate } from '@/lib/jlpt-exa
 const pad = (n: number) => String(n).padStart(2, '0')
 
 /**
- * Live countdown (days, hours, minutes, seconds) to the next JLPT exam.
- * Updates every second and moves on to the next exam by itself once the
- * start time has passed. With a level chosen, it counts to that level's
- * start time (N1/N2 morning, N3–N5 afternoon in Japan).
+ * Thin one-line countdown (days, hours, minutes, seconds) to the next JLPT
+ * exam. Updates every second and moves on to the next exam by itself once
+ * the start time has passed. With a level chosen (JLPT page) it counts to
+ * that level's start (N1/N2 morning, N3–N5 afternoon in Japan); otherwise
+ * to the first start of the day. Full details are in the tooltip.
  */
-export function JlptCountdown({ exams, lang, level }: { exams: ExamDate[]; lang: Lang; level: string | null }) {
+export function JlptCountdown({
+  exams,
+  lang,
+  level = null,
+  href,
+  className = '',
+}: {
+  exams: ExamDate[]
+  lang: Lang
+  level?: string | null
+  href?: string
+  className?: string
+}) {
   const t = useMemo(() => makeT(lang), [lang])
   const [now, setNow] = useState<number | null>(null)
 
@@ -31,56 +45,66 @@ export function JlptCountdown({ exams, lang, level }: { exams: ExamDate[]; lang:
       ? null
       : [Math.floor(left / 86400000), Math.floor(left / 3600000) % 24, Math.floor(left / 60000) % 60, Math.floor(left / 1000) % 60]
 
-  const dateText = exam
-    ? new Date(examStart(exam, null)).toLocaleDateString(LOCALES[lang], {
-        timeZone: 'Asia/Tokyo',
-        weekday: 'short',
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-      })
+  const date = (o: Intl.DateTimeFormatOptions) =>
+    exam ? new Date(examStart(exam, null)).toLocaleDateString(LOCALES[lang], { timeZone: 'Asia/Tokyo', ...o }) : ''
+  const levelTime = exam && lvl ? (['N3', 'N4', 'N5'].includes(lvl) ? exam.afternoon : exam.morning) : null
+  const details = exam
+    ? [
+        lvl && levelTime
+          ? t('jlpt.countdown.forLevel', { level: lvl, time: levelTime })
+          : t('jlpt.countdown.times', { morning: exam.morning, afternoon: exam.afternoon }),
+        exam.estimated ? t('jlpt.countdown.estimated') : '',
+      ]
+        .filter(Boolean)
+        .join(' ')
     : ''
-  const units = [t('jlpt.countdown.days'), t('jlpt.countdown.hours'), t('jlpt.countdown.minutes'), t('jlpt.countdown.seconds')]
+  const short = [t('jlpt.countdown.d'), t('jlpt.countdown.h'), t('jlpt.countdown.m'), t('jlpt.countdown.s')]
+  const long = [t('jlpt.countdown.days'), t('jlpt.countdown.hours'), t('jlpt.countdown.minutes'), t('jlpt.countdown.seconds')]
 
-  return (
-    <section
-      className="mt-4 rounded-2xl bg-gradient-to-br from-indigo to-grape p-4 text-white shadow-md sm:p-5"
-      aria-labelledby="jlpt-countdown-title"
-      data-testid="jlpt-countdown"
-    >
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-        <h2 id="jlpt-countdown-title" className="text-sm font-semibold text-white/90">
-          ⏳ {t('jlpt.countdown.title')}
-        </h2>
-        <p className="text-sm font-bold" data-testid="countdown-date">
-          {dateText}
-        </p>
-      </div>
-      <div className="mt-3 grid grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr] items-start text-center" role="timer" aria-live="off">
-        {units.map((u, i) => (
-          <div key={u} className="contents">
-            <div>
-              <p className="font-heading text-3xl tabular-nums leading-none sm:text-4xl" data-testid={`countdown-${i}`}>
-                {parts ? pad(parts[i]) : '--'}
-              </p>
-              <p className="mt-1 text-[11px] text-white/80 sm:text-xs">{u}</p>
-            </div>
-            {i < 3 && (
-              <span className="font-heading text-2xl leading-none text-white/50 sm:text-3xl" aria-hidden="true">
+  const body = (
+    <>
+      <span aria-hidden="true">⏳</span>
+      <span className="shrink-0 font-semibold">
+        <span className="sm:hidden">{t('jlpt.countdown.short')}</span>
+        <span className="hidden sm:inline">{t('jlpt.countdown.title')}</span>
+      </span>
+      <span className="min-w-0 truncate text-white/85" data-testid="countdown-date">
+        <span className="sm:hidden">{date({ month: 'short', day: 'numeric' })}</span>
+        <span className="hidden sm:inline">{date({ weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' })}</span>
+        {levelTime && (
+          <span data-testid="countdown-times">
+            {' · '}
+            {lvl} {levelTime}
+          </span>
+        )}
+        {exam?.estimated && <span className="text-sun"> ({t('jlpt.countdown.est')})</span>}
+      </span>
+      <span className="ml-auto flex shrink-0 items-baseline gap-1 font-bold tabular-nums" role="timer" aria-live="off">
+        {short.map((u, i) => (
+          <span key={u + i} className="flex items-baseline">
+            {i > 0 && (
+              <span className="mx-1 hidden font-normal text-white/50 sm:inline" aria-hidden="true">
                 :
               </span>
             )}
-          </div>
+            <span data-testid={`countdown-${i}`}>{parts ? pad(parts[i]) : '--'}</span>
+            <span className="ml-px text-[10px] font-medium text-white/75 sm:hidden">{u}</span>
+            <span className="ml-1 hidden text-xs font-medium text-white/75 sm:inline">{long[i]}</span>
+          </span>
         ))}
-      </div>
-      {exam && (
-        <p className="mt-3 text-[11px] leading-snug text-white/85 sm:text-xs" data-testid="countdown-times">
-          {lvl
-            ? t('jlpt.countdown.forLevel', { level: lvl, time: ['N3', 'N4', 'N5'].includes(lvl) ? exam.afternoon : exam.morning })
-            : t('jlpt.countdown.times', { morning: exam.morning, afternoon: exam.afternoon })}
-          {exam.estimated && <span className="mt-0.5 block text-sun">{t('jlpt.countdown.estimated')}</span>}
-        </p>
-      )}
-    </section>
+      </span>
+      {details && <span className="sr-only">{details}</span>}
+    </>
+  )
+
+  const cls = `flex items-center gap-1.5 rounded-full bg-gradient-to-r from-indigo to-grape px-3 py-1.5 text-xs text-white shadow-sm sm:gap-2 sm:px-4 sm:text-sm ${className}`
+  return href ? (
+    <Link href={href} title={details} className={`${cls} transition active:scale-[0.99]`} data-testid="jlpt-countdown">
+      {body}
+    </Link>
+  ) : (
+    <div title={details} className={cls} data-testid="jlpt-countdown">
+      {body}
+    </div>
   )
 }
