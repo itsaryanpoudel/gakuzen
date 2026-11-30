@@ -97,6 +97,16 @@ Totals count only accounts with a confirmed email; Referral Impact is the
 sum of the referred people's **current** growth levels (calculated each
 time from lifetime credits, so it follows increases and decreases).
 
+### Badges won (migration 0014)
+
+- `badge_awards` (user, badge_id e.g. `quiz-1` / `star-N3`, earned_at): which
+  badges a student has been congratulated for, and when they were first won.
+  Badges themselves are still calculated by the app (`lib/badges.ts`). A
+  `_baseline` row marks an account that existed when 0014 was installed:
+  its first check records its badges without a pop-up. No table access for
+  users: only `claim_badges(text[])` → the ids not seen before (each once,
+  even with two tabs open).
+
 ### Flashcards (migration 0013)
 
 - `questions.flashcard text[]` — a **generated** column (filled by the

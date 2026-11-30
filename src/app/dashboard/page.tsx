@@ -78,7 +78,7 @@ export default async function DashboardPage() {
 
   return (
     <section className="mx-auto max-w-4xl px-4 py-5 sm:px-5 sm:py-10">
-      <Celebrations lang={lang} userId={user.id} bonus={s.daily_bonus_unseen ?? 0} level={s.growth.level} levelLabel={levelText} />
+      <Celebrations lang={lang} userId={user.id} bonus={s.daily_bonus_unseen ?? 0} level={s.growth.level} levelLabel={levelText} checkBadges />
 
       {/* Thin JLPT exam countdown (tap → JLPT page) */}
       <JlptCountdown exams={exams} lang={lang} href="/jlpt" sticky className="-mt-2 mb-1 sm:-mt-4" />

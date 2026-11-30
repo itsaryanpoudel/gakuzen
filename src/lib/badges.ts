@@ -4,7 +4,7 @@
 // (level stars use `badge.star.*`, grammar stars `badge.gstar.*`, with {level}).
 // Popup texts: `badge.m.<group>` (what it means) and `badge.h.<group>` or
 // `badge.h.<id>` (how to get it; the id version is for the "first …" badges).
-import { pct, type LevelCount } from './profile-extras'
+import { pct, type LevelCount, type ProfileExtras } from './profile-extras'
 
 export interface BadgeStats {
   total_quizzes: number
@@ -108,4 +108,28 @@ export function computeBadges(s: BadgeStats): Badge[] {
     count('grammar-500', '🎓', T.teal, grammarAnswered, 500),
     ...levelStars('gstar', 'badge.gstar', '💮', T.teal, s.grammar_levels),
   ]
+}
+
+/** The numbers the badges are calculated from (get_public_profile + get_profile_activity + get_profile_extras). */
+export function badgeStatsFrom(
+  p: { total_quizzes: number; total_questions: number; perfect_count: number; levels_tried: number; growth: { level: number } },
+  bestStreak: number,
+  extras: ProfileExtras,
+): BadgeStats {
+  return {
+    total_quizzes: p.total_quizzes,
+    total_questions: p.total_questions,
+    perfect_count: p.perfect_count,
+    levels_tried: p.levels_tried,
+    growth_level: p.growth.level,
+    best_streak: bestStreak,
+    levels: extras.levels,
+    grammar_quizzes: extras.grammar?.quizzes ?? 0,
+    grammar_levels: extras.grammar?.levels ?? {},
+  }
+}
+
+/** i18n keys for a badge's name and "what it means" (with the {level} value for the stars). */
+export function badgeTextKeys(b: Badge) {
+  return { title: `${b.i18n ?? `badge.${b.id}`}.title`, meaning: `badge.m.${b.group}`, values: { level: b.level ?? '' } }
 }

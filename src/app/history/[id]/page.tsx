@@ -54,6 +54,7 @@ export default async function QuizResultPage({
           level={growth?.level}
           levelLabel={growth ? growthLabel(growth.level, growth.name, t('rules.level')) : undefined}
           confettiNow={scorePct >= 80}
+          checkBadges
         />
       )}
       <p className="text-sm text-ink/50">

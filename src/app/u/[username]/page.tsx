@@ -9,9 +9,9 @@ import { LevelRing } from '@/components/profile/level-ring'
 import { JlptRings } from '@/components/profile/jlpt-rings'
 import { BadgeGrid } from '@/components/profile/badge-grid'
 import { CountUp } from '@/components/profile/count-up'
-import { computeBadges } from '@/lib/badges'
+import { badgeStatsFrom, computeBadges } from '@/lib/badges'
 import { countryName, isCountryCode } from '@/lib/countries'
-import type { Activity, ProfileExtras } from '@/lib/profile-extras'
+import { EMPTY_EXTRAS, type Activity, type ProfileExtras } from '@/lib/profile-extras'
 
 export const dynamic = 'force-dynamic'
 
@@ -28,15 +28,6 @@ interface PublicProfile {
   levels_tried: number
   distribution: { score: number; out_of: number; count: number }[]
   progress: { date: string; percent: number; scope: string }[]
-}
-
-const EMPTY_EXTRAS: ProfileExtras = {
-  goal_level: null,
-  goal_date: null,
-  bio: null,
-  levels: {},
-  categories: {},
-  grammar: { quizzes: 0, levels: {} },
 }
 
 export default async function ProfilePage({ params }: { params: { username: string } }) {
@@ -87,17 +78,7 @@ export default async function ProfilePage({ params }: { params: { username: stri
     goalText = t('profile.goal', { level: extras.goal_level, date: '' }).replace(/\s*·\s*$/, '')
   }
 
-  const badges = computeBadges({
-    total_quizzes: p.total_quizzes,
-    total_questions: p.total_questions,
-    perfect_count: p.perfect_count,
-    levels_tried: p.levels_tried,
-    growth_level: p.growth.level,
-    best_streak: activity?.best_streak ?? 0,
-    levels: extras.levels,
-    grammar_quizzes: extras.grammar?.quizzes ?? 0,
-    grammar_levels: extras.grammar?.levels ?? {},
-  })
+  const badges = computeBadges(badgeStatsFrom(p, activity?.best_streak ?? 0, extras))
 
   // The four headline numbers, in one compact row.
   const stats: { id: string; label: string; value: number | null; suffix?: string; decimals?: number }[] = [

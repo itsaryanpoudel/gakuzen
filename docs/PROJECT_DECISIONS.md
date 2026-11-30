@@ -104,6 +104,15 @@ that hasn't seen the earlier discussion.
   times and not yet learned well; the deck's "known" count = cards whose
   last answer was "I know it"; links on Home, the JLPT page and the desktop header
   (not added as a bottom-tab or MENU tile yet).
+- **Badge won pop-up** (owner, Dec 2026): "Congratulations, you won the
+  badge" with a "See all my badges" link to the badge section. Developer
+  choices: once per badge per account (stored in the database); several
+  badges won together share one pop-up; shown on the quiz results screen,
+  Home and the Flashcards page, after the daily bonus / level-up; badges
+  students already had are not announced; nothing during View As.
+- **Cash prizes**: discussion started (Dec 2026) — options: contest prizes
+  (recommended), effort prize draw, both; converting credits to money not
+  recommended. Waiting for the owner's choice; nothing built.
 - **More roles** (moderator, sub-admin, support, quality control): the owner
   wants to discuss these later — not decided.
 - **Learning system**: investigated in Nov 2026 (`docs/LEARNING_SYSTEM_PLAN.md`).

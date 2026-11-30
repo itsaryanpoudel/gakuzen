@@ -1,8 +1,10 @@
 'use client'
 
+import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { makeT, type Lang } from '@/lib/i18n'
 import { markDailyBonusSeenAction } from '@/app/actions/popups'
+import { checkNewBadgesAction, type WonBadge } from '@/app/actions/badges'
 
 const COLORS = ['#2F5BD3', '#F5A524', '#16A673', '#F76B5B', '#7048E8', '#3B9EFF']
 
@@ -68,6 +70,26 @@ interface Item {
   body: string
   ok: string
   confetti: boolean
+  /** "You won a badge!": the new badges and the link to them on My Page. */
+  badges?: WonBadge[]
+  link?: { href: string; label: string }
+}
+
+/** A won badge: the same round, colourful medal as on My Page. */
+function WonMedal({ b, big }: { b: WonBadge; big: boolean }) {
+  return (
+    <span
+      className={`relative flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br shadow-md ${b.tone} ${
+        big ? 'h-20 w-20 text-4xl' : 'h-12 w-12 text-2xl'
+      }`}
+      aria-hidden
+    >
+      {b.emoji}
+      {b.level && (
+        <span className="absolute -bottom-1 rounded-full bg-white px-1.5 text-[10px] font-bold leading-4 text-ink shadow-sm">{b.level}</span>
+      )}
+    </span>
+  )
 }
 
 function read(key: string) {
@@ -92,6 +114,8 @@ function write(key: string, value: string) {
  *
  * - "Level up!" when the growth level is higher than the last one seen on
  *   this device (the first visit just remembers the level).
+ * - "You won a badge!" (checkBadges): badges won since the last check, once
+ *   per account (the database remembers them), with a link to My Page.
  * Optionally fires confetti straight away (e.g. a perfect quiz score).
  */
 export function Celebrations({
@@ -101,6 +125,7 @@ export function Celebrations({
   level,
   levelLabel,
   confettiNow = false,
+  checkBadges = false,
 }: {
   lang: Lang
   userId: string
@@ -109,6 +134,8 @@ export function Celebrations({
   level?: number
   levelLabel?: string
   confettiNow?: boolean
+  /** Look for newly won badges (dashboard, quiz results, flashcards). */
+  checkBadges?: boolean
 }) {
   const t = useMemo(() => makeT(lang), [lang])
   const [queue, setQueue] = useState<Item[]>([])
@@ -149,8 +176,34 @@ export function Celebrations({
       .finally(() => setBonusPending(false))
   }, [bonus, t])
 
+  // New badges: the server works them out and the database hands each one
+  // out once; they are shown after the bonus / level-up pop-ups.
+  const [badgesPending, setBadgesPending] = useState(checkBadges)
+  useEffect(() => {
+    if (!checkBadges) return
+    checkNewBadgesAction()
+      .then((res) => {
+        if (!res) return
+        const n = res.badges.length
+        setQueue((q) => [
+          ...q,
+          {
+            emoji: '🏅',
+            title: t('badgeWon.title'),
+            body: n === 1 ? t('badgeWon.one') : t('badgeWon.many', { n }),
+            ok: t('badgeWon.close'),
+            confetti: true,
+            badges: res.badges,
+            link: { href: res.href, label: t('badgeWon.see') },
+          },
+        ])
+      })
+      .catch(() => {})
+      .finally(() => setBadgesPending(false))
+  }, [checkBadges, t])
+
   // Other pop-ups (announcements) wait while a celebration is open or still being checked.
-  const busy = bonusPending || queue.length > 0
+  const busy = bonusPending || badgesPending || queue.length > 0
   useEffect(() => {
     const el = document.documentElement
     if (busy) el.setAttribute('data-celebrating', '1')
@@ -175,24 +228,69 @@ export function Celebrations({
           onClick={() => setQueue((q) => q.slice(1))}
         >
           <div
-            className="w-full max-w-sm motion-safe:animate-pop rounded-3xl bg-white p-6 text-center shadow-xl"
+            className="max-h-[calc(100dvh-2rem)] w-full max-w-sm overflow-y-auto motion-safe:animate-pop rounded-3xl bg-white p-6 text-center shadow-xl"
             onClick={(e) => e.stopPropagation()}
+            data-testid={current.badges ? 'badge-won-popup' : 'celebration'}
           >
-            <p className="text-5xl" aria-hidden>
-              {current.emoji}
-            </p>
-            <h2 id="celebration-title" className="mt-3 font-heading text-2xl text-ink">
+            {!current.badges && (
+              <p className="text-5xl" aria-hidden>
+                {current.emoji}
+              </p>
+            )}
+            <h2 id="celebration-title" className={`font-heading text-2xl text-ink ${current.badges ? '' : 'mt-3'}`}>
               {current.title}
             </h2>
             <p className="mt-2 text-ink/70">{current.body}</p>
-            <button
-              type="button"
-              autoFocus
-              onClick={() => setQueue((q) => q.slice(1))}
-              className="mt-6 w-full rounded-xl bg-indigo px-5 py-3 font-semibold text-white shadow-sm transition active:scale-[0.97]"
-            >
-              {current.ok}
-            </button>
+            {current.badges?.length === 1 && (
+              <div className="mt-4 flex flex-col items-center" data-testid={`badge-won-${current.badges[0].id}`}>
+                <WonMedal b={current.badges[0]} big />
+                <p className="mt-3 font-heading text-xl text-ink">{current.badges[0].title}</p>
+                <p className="mt-1 text-sm text-ink/60">{current.badges[0].meaning}</p>
+              </div>
+            )}
+            {current.badges && current.badges.length > 1 && (
+              <ul className="mt-4 flex flex-wrap justify-center gap-x-2 gap-y-3">
+                {current.badges.slice(0, 6).map((b) => (
+                  <li key={b.id} className="flex w-[30%] flex-col items-center" data-testid={`badge-won-${b.id}`}>
+                    <WonMedal b={b} big={false} />
+                    <span className="mt-1.5 line-clamp-2 text-xs font-semibold leading-tight text-ink">{b.title}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {current.badges && current.badges.length > 6 && (
+              <p className="mt-2 text-xs text-ink/50">{t('badgeWon.more', { n: current.badges.length - 6 })}</p>
+            )}
+            {current.link ? (
+              <>
+                <Link
+                  href={current.link.href}
+                  autoFocus
+                  onClick={() => setQueue((q) => q.slice(1))}
+                  className="mt-6 block w-full rounded-xl bg-indigo px-5 py-3 font-semibold text-white shadow-sm transition active:scale-[0.97]"
+                  data-testid="badge-won-see"
+                >
+                  {current.link.label} →
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setQueue((q) => q.slice(1))}
+                  className="mt-2 block w-full py-1.5 text-sm text-ink/60 hover:text-ink"
+                  data-testid="badge-won-close"
+                >
+                  {current.ok}
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                autoFocus
+                onClick={() => setQueue((q) => q.slice(1))}
+                className="mt-6 w-full rounded-xl bg-indigo px-5 py-3 font-semibold text-white shadow-sm transition active:scale-[0.97]"
+              >
+                {current.ok}
+              </button>
+            )}
           </div>
         </div>
       )}

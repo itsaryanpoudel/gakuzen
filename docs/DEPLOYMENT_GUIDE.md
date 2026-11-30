@@ -41,7 +41,7 @@ non-programmer: follow the steps in order.
    `0012_popups_roles_bonus.sql` (popup announcements, the roles list used by
    View As, daily bonus pop-up once a day) and
    `0013_flashcards.sql` (vocabulary and kanji flashcards, made from the
-   questions).
+   questions) and `0014_badge_awards.sql` (the "You won a badge!" pop-up).
    After 0010 / 0011, load the questions with Admin → Questions →
    "Update from built-in list".
 

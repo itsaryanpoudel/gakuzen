@@ -2,6 +2,23 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-01 — "You won a badge!" pop-up
+
+Database (`supabase/migrations/0014_badge_awards.sql`, new — must be run in
+Supabase; safe to run twice; no existing data changed): remembers which
+badges each student has already been congratulated for. Tests added.
+
+- When a student wins a badge, a pop-up says **"Congratulations! 🎉 You won
+  a new badge"** with the badge, its name and meaning (several at once are
+  shown together), confetti, and **"See all my badges"**, which opens My
+  Page at the badge section. It appears after a quiz (results screen), on
+  Home, or on the Flashcards page (e.g. a 🔥 streak badge).
+- Once per badge for the account: not again on another phone, after
+  logging in again, or if the badge is lost and won again.
+- Students who already had badges are not shown pop-ups for them; only
+  badges won from now on.
+- English, Japanese and Nepali. Not shown during View As.
+
 ## 2026-11-30 — Start quiz button hidden during a quiz
 
 No database change. The red "▶ Start quiz" button no longer shows while a

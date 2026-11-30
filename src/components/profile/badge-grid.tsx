@@ -1,4 +1,4 @@
-import type { Badge } from '@/lib/badges'
+import { badgeTextKeys, type Badge } from '@/lib/badges'
 import { BadgeBoard, type BadgeView } from './badge-board'
 
 // "First …" badges have their own "how to get it" sentence (no "1 quizzes").
@@ -18,7 +18,7 @@ export function BadgeGrid({
 }) {
   const fmt = (n: number) => n.toLocaleString('en-US')
   const views: BadgeView[] = badges.map((b) => {
-    const base = b.i18n ?? `badge.${b.id}`
+    const keys = badgeTextKeys(b)
     const level = b.level ?? ''
     const star = b.group === 'star' || b.group === 'gstar'
     const g = b.group === 'gstar' ? 'Gstar' : 'Star'
@@ -28,8 +28,8 @@ export function BadgeGrid({
       tone: b.tone,
       earned: b.earned,
       level: b.level,
-      title: t(`${base}.title`, { level }),
-      meaning: t(`badge.m.${b.group}`, { level }),
+      title: t(keys.title, keys.values),
+      meaning: t(keys.meaning, keys.values),
       how: t(OWN_HOW.has(b.id) ? `badge.h.${b.id}` : `badge.h.${b.group}`, { target: fmt(b.target), level }),
       short: t(b.percent ? 'badge.progressPct' : 'badge.progress', { n: fmt(b.current), target: fmt(b.target) }),
       progress: star
