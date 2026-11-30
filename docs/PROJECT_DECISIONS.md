@@ -91,8 +91,8 @@ that hasn't seen the earlier discussion.
   (owner may change): "I know it" / "Review again" (two buttons); known cards
   come back after 1, 3, 7, 14, then 30 days; 20 cards per session with up to
   10 new; words missed in a quiz come first; "Difficult words" = missed 2+
-  times and not yet learned well; "learned" = known at least twice in a row
-  across days (box 2+); links on Home, the JLPT page and the desktop header
+  times and not yet learned well; the deck's "known" count = cards whose
+  last answer was "I know it"; links on Home, the JLPT page and the desktop header
   (not added as a bottom-tab or MENU tile yet).
 - **More roles** (moderator, sub-admin, support, quality control): the owner
   wants to discuss these later — not decided.

@@ -236,7 +236,7 @@ begin
 end;
 $$;
 
--- Overview per level and deck: cards, learned (known twice or more),
+-- Overview per level and deck: cards, known (last answer "I know it"),
 -- due now, new, difficult, missed in quizzes; plus cards reviewed today.
 create or replace function public.my_flashcard_summary()
 returns jsonb
@@ -273,7 +273,7 @@ begin
       from (
         select c.level, c.deck,
                count(*) as total,
-               count(*) filter (where fp.box >= 2) as learned,
+               count(*) filter (where fp.box >= 1) as learned,
                count(*) filter (where fp.user_id is not null and fp.due_at <= now()) as due,
                count(*) filter (where fp.user_id is null) as fresh,
                count(*) filter (where fp.lapses >= 2 and fp.box < 3) as difficult,

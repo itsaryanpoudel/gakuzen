@@ -646,7 +646,7 @@ export const en = {
   'fc.dueNow': "{n} to review",
   'fc.newN': "{n} new",
   'fc.missedN': "{n} missed in quizzes",
-  'fc.learnedBar': "{learned} of {total} learned",
+  'fc.learnedBar': "{learned} of {total} known",
   'fc.study': "Study",
   'fc.difficultN': "Difficult cards ({n})",
   'fc.tapToFlip': "Tap the card to see the answer",

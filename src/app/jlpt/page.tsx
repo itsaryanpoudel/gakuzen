@@ -70,7 +70,7 @@ export default async function JlptPage({ searchParams }: { searchParams: { error
           <SubmitButton className="text-sm text-indigo hover:underline">{t('jlpt.notebookPractice')} →</SubmitButton>
         </form>
         <Link href="/flashcards" className="text-sm text-indigo hover:underline" data-testid="jlpt-flashcards">
-          🃏 {t('fc.jlptLink')} →
+          🎴 {t('fc.jlptLink')} →
         </Link>
         <Link href="/rules" className="text-sm text-ink/60 hover:text-ink">
           {t('nav.rules')} →

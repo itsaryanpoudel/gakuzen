@@ -166,7 +166,7 @@ export default async function DashboardPage() {
         data-testid="dash-flashcards"
       >
         <span>
-          <span className="block font-semibold text-ink">🃏 {t('fc.title')}</span>
+          <span className="block font-semibold text-ink">🎴 {t('fc.title')}</span>
           <span className="block text-xs text-ink/60">{t('fc.homeSub')}</span>
         </span>
         <span className="text-xl text-indigo" aria-hidden>

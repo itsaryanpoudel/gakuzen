@@ -495,7 +495,7 @@ export const ne: Partial<Dict> = {
   'fc.dueNow': "{n} दोहोर्याउन",
   'fc.newN': "{n} नयाँ",
   'fc.missedN': "क्विजमा गलत {n}",
-  'fc.learnedBar': "{total} मध्ये {learned} सिकियो",
+  'fc.learnedBar': "{total} मध्ये {learned} जानेको",
   'fc.study': "अध्ययन गर्नुहोस्",
   'fc.difficultN': "गाह्रो कार्ड ({n})",
   'fc.tapToFlip': "उत्तर हेर्न कार्डमा थिच्नुहोस्",

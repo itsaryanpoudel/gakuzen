@@ -22,7 +22,7 @@ export default async function FlashcardsPage({ searchParams }: { searchParams: {
 
   return (
     <section className="mx-auto max-w-2xl px-4 py-5 sm:px-5 sm:py-10">
-      <h1 className="font-heading text-2xl text-ink sm:text-3xl">🃏 {t('fc.title')}</h1>
+      <h1 className="font-heading text-2xl text-ink sm:text-3xl">🎴 {t('fc.title')}</h1>
       <p className="mt-2 text-sm text-ink/60">{t('fc.intro')}</p>
       {error && <p className="mt-4 rounded-lg border border-incorrect/40 bg-incorrect/5 px-4 py-3 text-sm text-incorrect">{t('err.not_set_up')}</p>}
 
