@@ -1406,4 +1406,48 @@ begin
   raise notice 'OK 10+ flashcards in a day count for the streak (9 do not); no credits';
 end $$;
 
+-- =====================================================================
+-- 0014: "You won a badge!" pop-up (badge_awards, claim_badges)
+-- =====================================================================
+reset role;
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-0000000000e1', 'badge1@test.dev', '{"first_name":"New","last_name":"Badger"}'),
+  ('00000000-0000-0000-0000-0000000000e2', 'badge2@test.dev', '{"first_name":"Old","last_name":"Badger"}');
+-- e2 stands for an account that existed before the migration
+insert into public.badge_awards (user_id, badge_id) values ('00000000-0000-0000-0000-0000000000e2', '_baseline');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000e1');
+set role authenticated;
+select pg_temp.expect_error($$select * from public.badge_awards$$, 'permission denied');
+select pg_temp.expect_error($$insert into public.badge_awards (user_id, badge_id) values ('00000000-0000-0000-0000-0000000000e1', 'quiz-1')$$, 'permission denied');
+select pg_temp.expect_error($$select public.claim_badges(array['Quiz-1'])$$, 'invalid_request');
+select pg_temp.expect_error($$select public.claim_badges(array['quiz-1; drop table x'])$$, 'invalid_request');
+select pg_temp.expect_error($$select public.claim_badges(array['_baseline'])$$, 'invalid_request');
+select pg_temp.expect_error($$select public.claim_badges(null)$$, 'invalid_request');
+select pg_temp.expect_error($$select public.claim_badges(array(select 'quiz-' || g from generate_series(1, 201) g))$$, 'invalid_request');
+do $$
+begin
+  assert public.claim_badges('{}') = '{}'::text[], 'nothing earned yet';
+  assert public.claim_badges(array['quiz-1', 'star-N5', 'quiz-1']) = array['quiz-1', 'star-N5'], 'new badges come back once (sorted, no duplicates)';
+  assert public.claim_badges(array['quiz-1', 'star-N5']) = '{}'::text[], 'already congratulated: no second pop-up';
+  assert public.claim_badges(array['quiz-1', 'star-N5', 'streak-3']) = array['streak-3'], 'only the newly won badge';
+  assert public.claim_badges(array['quiz-1']) = '{}'::text[], 'a badge lost (e.g. accuracy dropped) and won again: no repeat';
+  raise notice 'OK new badges are returned once per account; repeats and duplicates are not';
+end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000e2');
+do $$
+begin
+  assert public.claim_badges(array['quiz-1', 'quiz-10', 'perfect-1']) = '{}'::text[], 'existing account: old badges recorded silently';
+  assert public.claim_badges(array['quiz-1', 'quiz-10', 'perfect-1', 'q-100']) = array['q-100'], 'after that, new badges get a pop-up';
+  raise notice 'OK accounts from before this feature: first check is silent, later badges get the pop-up';
+end $$;
+reset role;
+do $$
+begin
+  assert (select string_agg(badge_id, ',' order by badge_id) from public.badge_awards where user_id = '00000000-0000-0000-0000-0000000000e1') = 'quiz-1,star-N5,streak-3', 'stored per account';
+  assert not exists (select 1 from public.badge_awards where badge_id = '_baseline' and user_id = '00000000-0000-0000-0000-0000000000e2'), 'baseline mark removed';
+  assert (select count(*) from public.badge_awards where user_id = '00000000-0000-0000-0000-0000000000e2') = 4, 'other account separate';
+  assert (select earned_at > now() - interval '1 minute' from public.badge_awards where user_id = '00000000-0000-0000-0000-0000000000e1' and badge_id = 'quiz-1'), 'date won';
+  raise notice 'OK badges are stored per account with the date they were won';
+end $$;
+
 \echo 'ALL TESTS PASSED'

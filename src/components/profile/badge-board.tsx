@@ -72,7 +72,7 @@ export function BadgeBoard({ badges, labels }: { badges: BadgeView[]; labels: Ba
   const open = badges.find((b) => b.id === openId)
 
   return (
-    <section className="rounded-2xl bg-white p-3.5 shadow-sm ring-1 ring-sand sm:p-5" data-testid="badges">
+    <section id="badges" className="scroll-mt-[calc(var(--header-h,4.5rem)+0.75rem)] rounded-2xl bg-white p-3.5 shadow-sm ring-1 ring-sand sm:p-5" data-testid="badges">
       <div className="flex items-baseline justify-between gap-2">
         <h2 className="font-heading text-lg text-ink">🏅 {labels.heading}</h2>
         <span className="text-xs font-semibold text-ink/60" data-testid="badges-count">

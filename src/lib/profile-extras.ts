@@ -15,6 +15,16 @@ export interface ProfileExtras {
   grammar?: { quizzes: number; levels: Partial<Record<'N1' | 'N2' | 'N3' | 'N4' | 'N5', LevelCount>> }
 }
 
+/** Extras when the database has nothing (or before migration 0009). */
+export const EMPTY_EXTRAS: ProfileExtras = {
+  goal_level: null,
+  goal_date: null,
+  bio: null,
+  levels: {},
+  categories: {},
+  grammar: { quizzes: 0, levels: {} },
+}
+
 /** Ring / badge colour per JLPT level (same as the level cards). */
 export const LEVEL_HEX: Record<string, string> = {
   N5: '#0CA678',
