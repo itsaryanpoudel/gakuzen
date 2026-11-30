@@ -24,18 +24,23 @@ between **Today / 7 days / 30 days / 90 days** at the top (Japan time).
   filters, 50 at a time) with a floating **Back to dashboard** button.
 - **Accuracy by level:** % correct for N5–N1 × kanji / vocabulary /
   grammar; green is strong, red needs work.
-- **Questions to check:** the questions answered wrongly most often (10+
-  answers). A very low score often means a wrong answer key or an unclear
-  question — find it in the question sheet by its ID.
+- **Online now:** who has a page open (seen in the last 5 minutes), with
+  role and country; "studying" when they are answering questions.
+- **People:** everyone in tabs (All, Students, Teachers, Admins, other
+  roles) with a search bar, when each was last seen, joined date and
+  quizzes; tap a person to open their page in Students.
 - **Do students come back?** New students who returned the next day,
   within 7 days and after 30 days, and how many are on a streak.
-- **Where students are** (countries, interface languages), **Goal level**,
-  **Top students** (credits earned in the period).
+- **Where students are** (countries, interface languages), **Top
+  students** (credits earned in the period).
 - **Needs attention:** students active last week but not this week,
   suspended accounts, days to the JLPT, popup and event numbers. Tap a line
   to open the matching page.
-- **Day by day** charts, **Question bank**, **Credits & badges**, **Admin
-  log**.
+- **Question bank**, **Credits & badges**, **Admin log**.
+
+Students who untick "Show me in Live Activity and the Leaderboard" in their
+Settings still count in the numbers but are not listed by name in Live
+activity, Top students or Online now.
 
 ## Dashboard Settings
 

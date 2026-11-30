@@ -43,7 +43,8 @@ non-programmer: follow the steps in order.
    `0013_flashcards.sql` (vocabulary and kanji flashcards, made from the
    questions), `0014_badge_awards.sql` (the "You won a badge!" pop-up) and
    `0015_staff_dashboards.sql` (dashboards for admins and teachers, with
-   Dashboard settings).
+   Dashboard settings) and `0016_dashboard_online_people.sql` (Online now
+   and the People list).
    After 0010 / 0011, load the questions with Admin → Questions →
    "Update from built-in list".
 

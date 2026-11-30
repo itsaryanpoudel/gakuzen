@@ -4,7 +4,8 @@ import { getSessionUser } from '@/lib/auth'
 import { LOCALES } from '@/lib/i18n'
 import { friendlyError } from '@/lib/errors'
 import { AutoRefresh } from './auto-refresh'
-import { RoleChip, liveText, type TT } from './staff-dashboard'
+import { liveText, type TT } from './staff-dashboard'
+import { RoleChip } from './role-chip'
 import type { LiveItem } from '@/lib/staff-dashboard'
 
 const DAYS = [1, 7, 30] as const

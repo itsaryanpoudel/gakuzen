@@ -1506,7 +1506,7 @@ select pg_temp.expect_error($$select public.admin_set_dashboard_widgets('{"teach
 do $$
 declare d jsonb := public.staff_dashboard(1);
 begin
-  assert d -> 'widgets' = '["numbers","live","accuracy","questions","comeback","countries","goals","top","attention","charts"]'::jsonb, (d -> 'widgets')::text;
+  assert d -> 'widgets' = '["numbers","online","live","people","accuracy","comeback","countries","top","attention"]'::jsonb, (d -> 'widgets')::text;
   assert d ->> 'scope' = 'classes' and (d ->> 'classes')::int = 1 and d ->> 'role' = 'teacher', 'teacher scope';
   assert (d #>> '{numbers,students,v}')::int = 2, 'two students in the class';
   assert (d #>> '{numbers,active,v}')::int = 1 and (d #>> '{numbers,quizzes,v}')::int = 1, 'only their students: ' || (d -> 'numbers')::text;
@@ -1556,7 +1556,7 @@ select pg_temp.as_user('00000000-0000-0000-0000-0000000001a0');
 do $$
 declare d jsonb := public.staff_dashboard(7);
 begin
-  assert jsonb_array_length(d -> 'widgets') = 13 and d ->> 'scope' = 'all', (d -> 'widgets')::text;
+  assert jsonb_array_length(d -> 'widgets') = 12 and d ->> 'scope' = 'all', (d -> 'widgets')::text;
   assert (d #>> '{numbers,quizzes,v}')::int >= 2 and (d #>> '{numbers,active,v}')::int >= 2, 'everyone';
   assert d ? 'credits' and d ? 'adminlog' and d ? 'bank' and (d #>> '{attention,suspended}') is not null, 'admin-only boxes';
   assert (d #>> '{credits,earned}')::int >= 7, 'credits earned';
@@ -1612,5 +1612,72 @@ do $$ begin
       and b.earned_at >= ((public.tokyo_today() - 6)::timestamp at time zone 'Asia/Tokyo')), 'badges won = not silent';
   raise notice 'OK badges recorded silently are marked and left out of "badges won"';
 end $$;
+
+-- =====================================================================
+-- 0016: dashboards — Online now, People (tabs + search), opt-out respected
+-- =====================================================================
+reset role;
+delete from public.role_dashboard_widgets where role_key = 'teacher';  -- back to the defaults
+-- 1a3 opts out of "Show me in Live Activity"; 1a4 and 1a5 are online
+update public.profiles set show_in_community = false where id = '00000000-0000-0000-0000-0000000001a3';
+update public.profiles set first_name = 'Sakura' where id = '00000000-0000-0000-0000-0000000001a4';
+insert into public.user_presence (user_id, last_seen_at) values
+  ('00000000-0000-0000-0000-0000000001a4', now() - interval '1 minute'),
+  ('00000000-0000-0000-0000-0000000001a5', now() - interval '2 minutes'),
+  ('00000000-0000-0000-0000-0000000001a3', now() - interval '3 minutes'),
+  ('00000000-0000-0000-0000-0000000001a2', now() - interval '20 minutes')
+on conflict (user_id) do update set last_seen_at = excluded.last_seen_at;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001a4');
+set role authenticated;
+select pg_temp.expect_error($$select * from public.user_presence$$, 'permission denied');
+select pg_temp.expect_error($$select public.staff_people()$$, 'not_allowed');
+do $$
+declare before timestamptz;
+begin
+  perform public.touch_presence();
+  raise notice 'OK touch_presence';
+end $$;
+
+-- teacher 1a1: their class (1a3 opted out + online, 1a4 online); not 1a5 (other class)
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001a1');
+select pg_temp.expect_error($$select public.staff_people('All')$$, 'invalid_request');
+select pg_temp.expect_error($$select public.staff_people('all', repeat('x', 61))$$, 'invalid_request');
+do $$
+declare d jsonb := public.staff_dashboard(1); p jsonb;
+begin
+  assert d -> 'widgets' = '["numbers","online","live","people","accuracy","comeback","countries","top","attention"]'::jsonb, (d -> 'widgets')::text;
+  assert not (d ? 'questions') and not (d ? 'goals') and not (d ? 'charts'), 'three boxes removed';
+  assert (d #>> '{online,n}')::int = 2, 'online in my class: ' || (d -> 'online')::text;
+  assert (select string_agg(e ->> 'username', ',') from jsonb_array_elements(d #> '{online,items}') e)
+       = (select username from public.profiles where id = '00000000-0000-0000-0000-0000000001a4'), 'opted-out student not listed, other class not listed';
+  assert not exists (select 1 from jsonb_array_elements(d -> 'live') e
+                     where e ->> 'username' = (select username from public.profiles where id = '00000000-0000-0000-0000-0000000001a3')), 'live: opt-out respected';
+  assert not exists (select 1 from jsonb_array_elements(d -> 'top') e
+                     where e ->> 'username' = (select username from public.profiles where id = '00000000-0000-0000-0000-0000000001a3')), 'top: opt-out respected';
+  p := public.staff_people();
+  assert (p #>> '{counts,all}')::int = 2 and (p ->> 'total')::int = 2 and p ->> 'scope' = 'classes', p::text;
+  assert (p -> 'items' -> 0 ->> 'username') = (select username from public.profiles where id = '00000000-0000-0000-0000-0000000001a4'), 'most recently seen first';
+  assert (public.staff_people('all', 'sakura') ->> 'total')::int = 1, 'search by name';
+  assert (public.staff_people('teacher') ->> 'total')::int = 0, 'no teachers in a teacher''s list';
+  raise notice 'OK teacher: Online now and People only from their own class; opted-out students not listed by name; 3 boxes removed';
+end $$;
+
+-- admin: everyone, tabs per role, search, paging
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001a0');
+do $$
+declare p jsonb := public.staff_people(); d jsonb := public.staff_dashboard(1);
+begin
+  assert (d #>> '{online,n}')::int = 3 and jsonb_array_length(d #> '{online,items}') = 2, 'admin: everyone online (opted-out one counted, not listed)';
+  assert (p #>> '{counts,all}')::int = (select count(*) from public.profiles) and (p #>> '{counts,teacher}')::int >= 2, p -> 'counts';
+  assert jsonb_array_length(p -> 'items') = 20 and (p ->> 'has_more')::boolean, '20 at a time';
+  assert jsonb_array_length(public.staff_people('all', null, 20) -> 'items') >= 1, 'next page';
+  assert (select bool_and(e ->> 'role' = 'teacher') from jsonb_array_elements(public.staff_people('teacher') -> 'items') e), 'teacher tab';
+  assert exists (select 1 from jsonb_array_elements(p -> 'roles') r where r ->> 'key' = 'moderator'), 'roles added later get a tab';
+  assert (public.staff_people('all', 'dash') ->> 'total')::int >= 6, 'search by username part';
+  assert (public.staff_people('all', '%') ->> 'total')::int = 0, 'no wildcards';
+  raise notice 'OK admin: People with a tab per role, search, 20 at a time; Online now for everyone';
+end $$;
+reset role;
+update public.profiles set show_in_community = true where id = '00000000-0000-0000-0000-0000000001a3';
 
 \echo 'ALL TESTS PASSED'

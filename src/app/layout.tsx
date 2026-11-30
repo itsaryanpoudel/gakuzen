@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Noto_Sans, Zen_Old_Mincho } from 'next/font/google'
 import './globals.css'
+import { PresenceTracker } from '@/components/presence-tracker'
 import { SiteHeader } from '@/components/site-header'
 import { SiteFooter } from '@/components/site-footer'
 import { SupabaseStatusBanner } from '@/components/supabase-status-banner'
@@ -60,6 +61,9 @@ export default function RootLayout({
         <SiteTabBar />
         <Suspense fallback={null}>
           <LoginPopups />
+        </Suspense>
+        <Suspense fallback={null}>
+          <PresenceTracker />
         </Suspense>
       </body>
     </html>

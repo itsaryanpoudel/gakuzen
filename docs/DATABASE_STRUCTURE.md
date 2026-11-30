@@ -97,6 +97,22 @@ Totals count only accounts with a confirmed email; Referral Impact is the
 sum of the referred people's **current** growth levels (calculated each
 time from lifetime credits, so it follows increases and decreases).
 
+### Dashboards: Online now and People (migration 0016)
+
+- `user_presence` (user_id, last_seen_at): the last time a person had a page
+  open; written by `touch_presence()` (at most every 30 seconds). "Online
+  now" = seen in the last 5 minutes. No table access for users.
+- Boxes now: numbers, online, live, people, accuracy, comeback, countries,
+  top, attention, bank, credits*, adminlog* (Questions to check, Goal level
+  and Day by day removed; old saved ticks for them are ignored).
+- `staff_people(p_tab 'all' or a role, p_q, p_offset, p_view_as)`: counts per
+  role, the matching people (username, name, role, status, country, joined,
+  last seen, finished quizzes), 20 at a time, most recently seen first.
+  Same people rule as the dashboard; only for roles with the People box.
+- Students with `profiles.show_in_community = false` ("Show me in Live
+  Activity…" unticked) are counted but not listed by name in Live activity,
+  Top students and Online now.
+
 ### Staff dashboards (migration 0015)
 
 - `role_dashboard_widgets` (role_key → roles, widget, enabled, updated_at/by):

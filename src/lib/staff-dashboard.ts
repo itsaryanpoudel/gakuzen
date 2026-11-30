@@ -1,14 +1,14 @@
 import type { DictKey } from '@/lib/i18n'
 
 /**
- * Staff dashboards (admin, teacher, roles added later) — migration 0015.
+ * Staff dashboards (admin, teacher, roles added later) — migrations 0015–0016.
  * The database function staff_dashboard(days, view_as) returns only the
  * boxes the role may see, counted from the people it may see (admins:
  * everyone; other roles: the students in their own classes).
  */
 export const WIDGETS = [
-  'numbers', 'live', 'accuracy', 'questions', 'comeback', 'countries', 'goals',
-  'top', 'attention', 'charts', 'bank', 'credits', 'adminlog',
+  'numbers', 'online', 'live', 'people', 'accuracy', 'comeback', 'countries',
+  'top', 'attention', 'bank', 'credits', 'adminlog',
 ] as const
 export type Widget = (typeof WIDGETS)[number]
 export const PERIODS = [1, 7, 30, 90] as const
@@ -47,10 +47,9 @@ export interface DashboardData {
   numbers?: Record<'students' | 'active' | 'quizzes' | 'answers' | 'accuracy' | 'cards' | 'badges' | 'streak', Stat>
   live?: LiveItem[]
   accuracy?: { from: string; cells: { level: string; category: string; answered: number; correct: number }[] }
-  questions?: { from: string; min: number; items: { id: string; level: string; category: string; type: string; prompt: string; answered: number; correct: number }[] }
+  online?: { n: number; items: (Person & { country_code: string | null; at: string; studying: boolean })[] }
   comeback?: { s3: number; s7: number; s30: number; next_day?: [number, number]; week?: [number, number]; month?: [number, number] }
   countries?: { total: number; top: { code: string; n: number }[]; languages: { lang: string; n: number }[] }
-  goals?: { level: string; n: number }[]
   top?: (Person & { credits: number })[]
   attention?: {
     inactive: number
@@ -59,7 +58,6 @@ export interface DashboardData {
     popups: { title: string; seen: number; closed: number }[] | null
     events: { title: string; ok: number }[]
   }
-  charts?: { days: string[]; active: number[]; quizzes: number[]; joined: number[] }
   bank?: { cells: { level: string; category: string; n: number }[]; updated_at: string | null }
   credits?: { earned: number; penalties: number; kinds: { kind: string; n: number }[]; badges: number; top_badges: { badge: string; n: number }[] }
   adminlog?: (Person & { at: string; action: string; target: string | null })[]
