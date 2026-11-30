@@ -68,6 +68,24 @@ that hasn't seen the earlier discussion.
   メニュー / मेनु). Same menu as before.
 - **Logo**: a proper Gakuzen logo is a future task; none designed yet. Until
   then the name is drawn by one component so it can be swapped in one place.
+- **Popup announcements** (owner, Nov 2026): admins write popups after login
+  with optional title and link button (custom button text), for all users
+  or chosen roles (dynamic list), shown "once until closed" or time-based
+  (start/end, once per user or on every login). Closing is stored per user in
+  the database. Kept separate from Events & Announcements (a list with
+  confirmations). Developer choices: popups show one at a time, oldest first;
+  never during a quiz; after the daily-bonus pop-up; pages on this site open
+  in the same tab, other sites in a new tab; "All users" includes staff.
+- **Daily bonus pop-up** (owner, Nov 2026): once per Japan calendar day per
+  account, remembered in the database (not the browser); the bonus itself
+  unchanged.
+- **View As** (owner, Nov 2026): admins preview the site as any role in the
+  roles table. Developer choices (owner may change): a preview shows the
+  admin's own data with the role's screens; everything that writes is
+  switched off; admin pages are closed during it; ends with Exit, logout,
+  or after 8 hours.
+- **More roles** (moderator, sub-admin, support, quality control): the owner
+  wants to discuss these later — not decided.
 - **Learning system**: investigated in Nov 2026 (`docs/LEARNING_SYSTEM_PLAN.md`).
   Build only from existing data; no invented reading or listening content.
   Order still to be chosen by the owner.

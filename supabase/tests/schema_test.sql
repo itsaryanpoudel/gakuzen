@@ -1115,4 +1115,184 @@ begin
   raise notice 'OK writing type; sentence questions (grammar and vocabulary) get the sentence time';
 end $$;
 
+-- =====================================================================
+-- 0012: roles list, popup announcements, daily bonus pop-up once a day
+-- =====================================================================
+reset role;
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-0000000000c1', 'pop1@test.dev', '{"first_name":"Pop","last_name":"Student"}'),
+  ('00000000-0000-0000-0000-0000000000c2', 'pop2@test.dev', '{"first_name":"Pop","last_name":"Teacher"}');
+update public.profiles set role = 'teacher' where id = '00000000-0000-0000-0000-0000000000c2';
+create function pg_temp.login(p_id uuid, p_session text) returns void language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims', json_build_object('sub', p_id, 'session_id', p_session)::text, false);
+end $$;
+grant execute on all functions in schema pg_temp to authenticated, anon;
+do $$ begin
+  assert (select string_agg(key, ',' order by sort) from public.roles) = 'student,teacher,admin';
+  begin
+    update public.profiles set role = 'wizard' where id = '00000000-0000-0000-0000-0000000000c1';
+    raise exception 'should fail';
+  exception when foreign_key_violation then null;
+  end;
+  -- a role added later is accepted (and is what the admin screens will list)
+  insert into public.roles (key, name) values ('moderator', 'Moderator');
+  update public.profiles set role = 'moderator' where id = '00000000-0000-0000-0000-0000000000c1';
+  update public.profiles set role = 'student' where id = '00000000-0000-0000-0000-0000000000c1';
+  raise notice 'OK roles list: profiles.role must be a listed role; new roles can be added';
+end $$;
+
+-- admin creates popups
+select pg_temp.login('00000000-0000-0000-0000-0000000000ad', 'admin-1');
+set role authenticated;
+select pg_temp.expect_error($$select * from public.popup_announcements$$, 'permission denied');
+select pg_temp.expect_error($$select public.admin_save_popup(null, '{"message":"  "}')$$, 'popup_message_required');
+select pg_temp.expect_error($$select public.admin_save_popup(null, '{"message":"x","link_url":"javascript:alert(1)"}')$$, 'popup_invalid_link');
+select pg_temp.expect_error($$select public.admin_save_popup(null, '{"message":"x","audience_roles":["wizard"]}')$$, 'popup_invalid_role');
+select pg_temp.expect_error($$select public.admin_save_popup(null, '{"message":"x","display_type":"scheduled","starts_at":"2030-01-02T00:00:00Z","ends_at":"2030-01-01T00:00:00Z"}')$$, 'invalid_dates');
+create temp table pop_ids (name text primary key, id uuid);
+grant all on pop_ids to authenticated;
+insert into pop_ids values
+  ('all_once', public.admin_save_popup(null, '{"title":"Welcome","message":"Hello everyone","status":"published"}')),
+  ('students_link', public.admin_save_popup(null, '{"message":"New questions!","link_url":"/jlpt","link_label":"Try now","audience_roles":["student"],"status":"published"}')),
+  ('teachers', public.admin_save_popup(null, '{"message":"Teacher meeting","audience_roles":["teacher"],"status":"published"}')),
+  ('every_login', public.admin_save_popup(null, json_build_object('message', 'Exam week', 'display_type', 'scheduled', 'frequency', 'every_login',
+      'starts_at', now() - interval '1 hour', 'ends_at', now() + interval '1 day', 'status', 'published')::jsonb)),
+  ('future', public.admin_save_popup(null, json_build_object('message', 'Later', 'display_type', 'scheduled',
+      'starts_at', now() + interval '1 day', 'ends_at', now() + interval '2 days', 'status', 'published')::jsonb)),
+  ('expired', public.admin_save_popup(null, json_build_object('message', 'Old', 'display_type', 'scheduled',
+      'starts_at', now() - interval '2 days', 'ends_at', now() - interval '1 day', 'status', 'published')::jsonb)),
+  ('draft', public.admin_save_popup(null, '{"message":"Not yet"}')),
+  ('link_no_label', public.admin_save_popup(null, '{"message":"No link","link_label":"ignored","status":"published","audience_roles":["admin"]}'));
+do $$
+declare l jsonb := public.admin_list_popups();
+begin
+  assert jsonb_array_length(l) = 8;
+  assert (select x ->> 'state' from jsonb_array_elements(l) x where x ->> 'id' = (select id::text from pop_ids where name = 'future')) = 'scheduled';
+  assert (select x ->> 'state' from jsonb_array_elements(l) x where x ->> 'id' = (select id::text from pop_ids where name = 'expired')) = 'expired';
+  assert (select x ->> 'state' from jsonb_array_elements(l) x where x ->> 'id' = (select id::text from pop_ids where name = 'draft')) = 'draft';
+  assert (select x ->> 'state' from jsonb_array_elements(l) x where x ->> 'id' = (select id::text from pop_ids where name = 'all_once')) = 'active';
+  -- no link → no button text stored; until_closed → no dates, frequency once
+  assert (select link_label is null from public.admin_list_popups() a, jsonb_to_recordset(a) as r(id uuid, link_label text) where r.id = (select id from pop_ids where name = 'link_no_label'));
+  raise notice 'OK admin creates popups (checked: message, link, roles, dates) and sees draft/scheduled/active/expired';
+end $$;
+
+-- a student: sees "everyone" + "students" + "every login" (not teachers', future, expired, draft)
+select pg_temp.login('00000000-0000-0000-0000-0000000000c1', 'phone-1');
+do $$
+declare got text;
+begin
+  select string_agg(coalesce(title, message), ' | ' order by coalesce(title, message)) into got from public.my_popups();
+  assert got = 'Exam week | New questions! | Welcome', got;
+  assert (select link_url || ' ' || link_label from public.my_popups() where message = 'New questions!') = '/jlpt Try now';
+  perform public.popup_mark((select id from pop_ids where name = 'all_once'), 'shown');
+  perform public.popup_mark((select id from pop_ids where name = 'all_once'), 'shown');   -- page reload: no duplicate
+  perform public.popup_mark((select id from pop_ids where name = 'all_once'), 'closed');
+  perform public.popup_mark((select id from pop_ids where name = 'students_link'), 'clicked');
+  perform public.popup_mark((select id from pop_ids where name = 'every_login'), 'closed');
+  assert not exists (select 1 from public.my_popups()), 'all closed for this login';
+  perform pg_temp.expect_error(format('select public.popup_mark(%L, %L)', (select id from pop_ids where name = 'draft'), 'shown'), 'popup_not_found');
+  perform pg_temp.expect_error(format('select public.popup_mark(%L, %L)', (select id from pop_ids where name = 'all_once'), 'opened'), 'invalid_event');
+  raise notice 'OK student sees only popups for students/everyone, live now; closing, link clicks and reloads recorded once';
+end $$;
+-- the same student logs in again (new session) or on another phone: only the "every login" popup returns
+select pg_temp.login('00000000-0000-0000-0000-0000000000c1', 'laptop-2');
+do $$ begin
+  assert (select string_agg(message, ',') from public.my_popups()) = 'Exam week';
+  raise notice 'OK new login: closed "once" popups stay closed, the "every login" popup shows again';
+end $$;
+-- the teacher sees the teacher popup, not the students' one
+select pg_temp.login('00000000-0000-0000-0000-0000000000c2', 't-1');
+do $$
+declare got text;
+begin
+  select string_agg(message, ' | ' order by message) into got from public.my_popups();
+  assert got = 'Exam week | Hello everyone | Teacher meeting', got;
+  -- marking a popup not meant for you records nothing
+  perform public.popup_mark((select id from pop_ids where name = 'students_link'), 'closed');
+  raise notice 'OK teacher gets teacher + everyone popups only';
+end $$;
+reset role;
+do $$ begin
+  assert not exists (select 1 from public.popup_receipts where user_id = '00000000-0000-0000-0000-0000000000c2'
+                     and announcement_id = (select id from pop_ids where name = 'students_link')), 'nothing recorded for a popup not meant for the teacher';
+end $$;
+set role authenticated;
+select pg_temp.expect_error($$select * from public.my_popups('student')$$, 'admin_only');
+select pg_temp.expect_error($$select public.admin_list_popups()$$, 'admin_only');
+select pg_temp.expect_error($$select public.admin_save_popup(null, '{"message":"hi"}')$$, 'admin_only');
+
+-- admin: View As preview of popups, numbers, on/off, edit, delete
+select pg_temp.login('00000000-0000-0000-0000-0000000000ad', 'admin-1');
+do $$
+declare l jsonb; s jsonb;
+begin
+  assert (select string_agg(message, ' | ' order by message) from public.my_popups('student')) = 'Exam week | Hello everyone | New questions!';
+  assert (select string_agg(message, ' | ' order by message) from public.my_popups('teacher')) = 'Exam week | Hello everyone | Teacher meeting';
+  assert (select count(*) from public.my_popups('moderator')) = 2, 'a future role: everyone + every-login popups';
+  perform pg_temp.expect_error($q$select * from public.my_popups('wizard')$q$, 'popup_invalid_role');
+  l := public.admin_list_popups();
+  select x into s from jsonb_array_elements(l) x where x ->> 'id' = (select id::text from pop_ids where name = 'all_once');
+  assert (s ->> 'reached')::int = 1 and (s ->> 'closed')::int = 1 and (s ->> 'times_shown')::int = 1, s::text;
+  select x into s from jsonb_array_elements(l) x where x ->> 'id' = (select id::text from pop_ids where name = 'students_link');
+  assert (s ->> 'clicked')::int = 1 and (s ->> 'closed')::int = 1, s::text;
+  assert (s ->> 'audience_size')::int = (select count(*) from public.profiles where role = 'student' and status = 'active'), s::text;
+  select x into s from jsonb_array_elements(l) x where x ->> 'id' = (select id::text from pop_ids where name = 'every_login');
+  assert (s ->> 'times_shown')::int = 1, 'student closed it in one login so far';
+  -- turn off: nobody sees it; on again: it is back
+  perform public.admin_set_popup_status((select id from pop_ids where name = 'teachers'), 'off');
+  assert not exists (select 1 from public.my_popups('teacher') where message = 'Teacher meeting');
+  perform public.admin_set_popup_status((select id from pop_ids where name = 'teachers'), 'published');
+  assert exists (select 1 from public.my_popups('teacher') where message = 'Teacher meeting');
+  -- edit keeps the records; changing to "everyone" makes the students see it too
+  perform public.admin_save_popup((select id from pop_ids where name = 'teachers'), '{"message":"Teacher meeting","status":"published"}');
+  assert exists (select 1 from public.my_popups('student') where message = 'Teacher meeting');
+  perform public.admin_delete_popup((select id from pop_ids where name = 'expired'));
+  assert jsonb_array_length(public.admin_list_popups()) = 7;
+  perform pg_temp.expect_error(format('select public.admin_delete_popup(%L)', (select id from pop_ids where name = 'expired')), 'popup_not_found');
+  assert exists (select 1 from public.admin_logs where action = 'save_popup') and exists (select 1 from public.admin_logs where action = 'delete_popup');
+  raise notice 'OK admin: View As popups per role (incl. a new role), reached/closed/clicked numbers, on/off, edit, delete, log';
+end $$;
+-- deleting a popup removes its records
+reset role;
+do $$ begin
+  assert not exists (select 1 from public.popup_receipts r where not exists (select 1 from public.popup_announcements a where a.id = r.announcement_id));
+end $$;
+
+-- daily bonus pop-up: shown once per day, even on two devices
+update public.platform_settings set daily_login_bonus = 5 where id;
+select pg_temp.login('00000000-0000-0000-0000-0000000000c1', 'phone-1');
+set role authenticated;
+do $$
+declare a int; b int;
+begin
+  a := public.claim_daily_bonus();
+  b := public.claim_daily_bonus();      -- second device / second login the same day
+  assert a = 5 and b = 0, format('bonus given once: %s %s', a, b);
+  assert (public.my_summary() ->> 'daily_bonus_today')::int = 5;
+  assert (public.my_summary() ->> 'daily_bonus_unseen')::int = 5, 'not shown yet';
+  assert public.mark_daily_bonus_seen() = true, 'first device shows it';
+  assert public.mark_daily_bonus_seen() = false, 'second device / next login does not';
+  assert (public.my_summary() ->> 'daily_bonus_unseen')::int = 0;
+  assert (public.my_summary() ->> 'daily_bonus_today')::int = 5, 'the bonus itself is unchanged';
+  raise notice 'OK daily bonus: given once a day, pop-up shown once a day across devices';
+end $$;
+reset role;
+do $$ begin
+  assert (select count(*) from public.credit_transactions where kind = 'daily_login' and user_id = '00000000-0000-0000-0000-0000000000c1') = 1;
+  -- the next Japan day: available again
+  update public.daily_activity set day = day - 1 where user_id = '00000000-0000-0000-0000-0000000000c1';
+  update public.credit_transactions set idempotency_key = replace(idempotency_key, public.tokyo_today()::text, (public.tokyo_today() - 1)::text)
+  where user_id = '00000000-0000-0000-0000-0000000000c1' and kind = 'daily_login';
+end $$;
+select pg_temp.login('00000000-0000-0000-0000-0000000000c1', 'phone-1');
+set role authenticated;
+do $$ begin
+  assert public.claim_daily_bonus() = 5, 'new day, new bonus';
+  assert (public.my_summary() ->> 'daily_bonus_unseen')::int = 5;
+  assert public.mark_daily_bonus_seen();
+  raise notice 'OK daily bonus: next day it comes back once';
+end $$;
+reset role;
+
 \echo 'ALL TESTS PASSED'

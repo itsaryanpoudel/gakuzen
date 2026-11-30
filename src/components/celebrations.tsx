@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { makeT, type Lang } from '@/lib/i18n'
+import { markDailyBonusSeenAction } from '@/app/actions/popups'
 
 const COLORS = ['#2F5BD3', '#F5A524', '#16A673', '#F76B5B', '#7048E8', '#3B9EFF']
 
@@ -86,7 +87,9 @@ function write(key: string, value: string) {
 
 /**
  * Pop-ups for happy moments, shown one after another:
- * - the daily login bonus (once per day), and
+ * - the daily login bonus: once per Japan calendar day for the account (not
+ *   per device) — the database decides which page view gets to show it, and
+ *
  * - "Level up!" when the growth level is higher than the last one seen on
  *   this device (the first visit just remembers the level).
  * Optionally fires confetti straight away (e.g. a perfect quiz score).
@@ -94,7 +97,6 @@ function write(key: string, value: string) {
 export function Celebrations({
   lang,
   userId,
-  day,
   bonus = 0,
   level,
   levelLabel,
@@ -102,7 +104,7 @@ export function Celebrations({
 }: {
   lang: Lang
   userId: string
-  day?: string
+  /** Today's bonus if its pop-up hasn't been shown yet (my_summary.daily_bonus_unseen). */
   bonus?: number
   level?: number
   levelLabel?: string
@@ -114,13 +116,6 @@ export function Celebrations({
 
   useEffect(() => {
     const items: Item[] = []
-    if (bonus > 0 && day) {
-      const key = `gz-bonus-${userId}-${day}`
-      if (!read(key)) {
-        write(key, '1')
-        items.push({ emoji: '🎁', title: t('bonus.title'), body: t('bonus.body', { n: bonus }), ok: t('bonus.ok'), confetti: false })
-      }
-    }
     if (typeof level === 'number') {
       const key = `gz-level-${userId}`
       const prev = Number(read(key))
@@ -137,7 +132,31 @@ export function Celebrations({
     }
     setQueue(items)
     if (confettiNow) setFire(Date.now())
-  }, [bonus, day, level, levelLabel, userId, confettiNow, t])
+  }, [level, levelLabel, userId, confettiNow, t])
+
+  // Daily bonus: ask the database first. Only the first page view of the day
+  // (on any phone or computer) gets "true"; everything later shows nothing.
+  const [bonusPending, setBonusPending] = useState(bonus > 0)
+  useEffect(() => {
+    if (!(bonus > 0)) return
+    markDailyBonusSeenAction()
+      .then((first) => {
+        if (first) {
+          setQueue((q) => [{ emoji: '🎁', title: t('bonus.title'), body: t('bonus.body', { n: bonus }), ok: t('bonus.ok'), confetti: false }, ...q])
+        }
+      })
+      .catch(() => {})
+      .finally(() => setBonusPending(false))
+  }, [bonus, t])
+
+  // Other pop-ups (announcements) wait while a celebration is open or still being checked.
+  const busy = bonusPending || queue.length > 0
+  useEffect(() => {
+    const el = document.documentElement
+    if (busy) el.setAttribute('data-celebrating', '1')
+    else el.removeAttribute('data-celebrating')
+    return () => el.removeAttribute('data-celebrating')
+  }, [busy])
 
   const current = queue[0]
   useEffect(() => {

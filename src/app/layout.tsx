@@ -9,6 +9,7 @@ import { getLang, getT } from '@/lib/i18n-server'
 import { Suspense } from 'react'
 import { NavigationProgress } from '@/components/navigation-progress'
 import { SiteTabBar } from '@/components/site-tab-bar'
+import { LoginPopups } from '@/components/login-popups'
 
 const notoSans = Noto_Sans({
   subsets: ['latin'],
@@ -45,6 +46,9 @@ export default function RootLayout({
         <main className="flex-1">{children}</main>
         <SiteFooter />
         <SiteTabBar />
+        <Suspense fallback={null}>
+          <LoginPopups />
+        </Suspense>
       </body>
     </html>
   )

@@ -20,6 +20,8 @@ interface Summary {
   role: string
   spendable_credits: number
   daily_bonus_today: number
+  /** Today's bonus if its pop-up hasn't been shown yet (migration 0012). */
+  daily_bonus_unseen?: number
   growth: Growth
   completed_quizzes: number
   notebook_count: number
@@ -67,7 +69,6 @@ export default async function DashboardPage() {
   const from = s.growth.current_min ?? 0
   const to = s.growth.next_min ?? null
   const percent = to === null ? 100 : Math.max(2, Math.min(100, ((lifetime - from) / Math.max(1, to - from)) * 100))
-  const tokyoDay = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Tokyo' })
 
   const sections = [
     { key: 'jlpt' as const, emoji: '📘', href: '/jlpt', tint: 'bg-sky/15', available: true },
@@ -77,7 +78,7 @@ export default async function DashboardPage() {
 
   return (
     <section className="mx-auto max-w-4xl px-4 py-5 sm:px-5 sm:py-10">
-      <Celebrations lang={lang} userId={user.id} day={tokyoDay} bonus={s.daily_bonus_today} level={s.growth.level} levelLabel={levelText} />
+      <Celebrations lang={lang} userId={user.id} bonus={s.daily_bonus_unseen ?? 0} level={s.growth.level} levelLabel={levelText} />
 
       {/* Thin JLPT exam countdown (tap → JLPT page) */}
       <JlptCountdown exams={exams} lang={lang} href="/jlpt" sticky className="-mt-2 mb-1 sm:-mt-4" />

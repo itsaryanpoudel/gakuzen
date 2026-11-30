@@ -92,6 +92,65 @@ Teachers: **Teacher → Messages** (or "Send a message to this class" on a
 class). They can send announcements only to their own classes or
 students in them, and see who has read them.
 
+## Popup Announcements
+
+**Admin → Popup Announcements** (speech-bubble icon): short messages that pop
+up for users after they log in. Different from *Events & Announcements*
+(which is a list page with "OK, got it" confirmations).
+
+Press **＋ New popup** and fill in:
+
+- **Title** (optional) and **Message** (up to 2,000 characters; line breaks
+  are kept).
+- **Link button** (optional): a link starting with `https://`, or a page on
+  this site starting with `/` (e.g. `/jlpt`). Pages on this site open in the
+  same tab; other websites open in a new tab. **Button text** is up to 40
+  characters ("Read more" if left empty). No link = no button.
+- **Who sees it**: *All users*, or *Only these roles* (tick Students,
+  Teachers, Admins …). Roles added to the database later appear here
+  automatically.
+- **When it shows**:
+  - *Show once until closed*: from publishing, each user sees it after
+    logging in until they close it — then never again (also after logging
+    out, and on any other phone or computer).
+  - *Time-based*: only between a **start** and an **end** time (Japan time),
+    either **once per user** or **again on every login** until it ends.
+
+Press **👁 Preview** to see exactly what users will see, then **Save as
+draft** (nobody sees it) or **Publish**.
+
+The list shows each popup's state — **Active**, **Scheduled** (start time in
+the future), **Draft**, **Turned off**, **Expired** — with filters, and:
+*Seen by X of Y users · closed by X · link pressed by X* (and, for "every
+login" popups, how many times it was shown in all). **Edit**, **Turn
+off / Turn on** and **Delete** are on each popup. Editing keeps who has
+already closed it.
+
+How users see them: one at a time (oldest first, "1 of 3" when there are
+several), with ✕, a Close button, and closing by tapping outside or pressing
+Escape. Closing never leaves the page. They wait until the daily-bonus
+pop-up is closed and never appear during a quiz (they show on the next
+page instead). Popups for "All users" also show to admins and teachers.
+
+## View As
+
+**Admin → 👁 View As** (first item in the admin menu): see the website as
+a student, a teacher or any other role in the database.
+
+- Press **View as Student** (or Teacher …). The site switches to that role's
+  menus, dashboard, pages and buttons, including that role's popups.
+- A **purple bar** at the top says "Previewing as Student" with an **Exit
+  View As** button. Logging out also ends the preview; it ends by itself
+  after 8 hours.
+- It is a **preview only**: you stay logged in as yourself, your admin role
+  is never changed, and **everything that saves or changes data is switched
+  off** (starting a quiz, saving settings, sending messages, changing your
+  password…). Trying shows a message instead. Admin pages are closed during
+  the preview, just as for the previewed role.
+- Pages show **your own account's data** — e.g. as a teacher you have no
+  classes, as a student you see your own quiz history.
+- Students and teachers cannot use View As.
+
 ## JLPT Exam Dates
 
 Admin → **JLPT Exam Dates**. The JLPT page shows a live countdown (days,
@@ -216,7 +275,9 @@ after saving; quizzes in progress keep their settings.
 
 Per level: reward for a correct answer, penalty for a wrong answer, penalty
 for a skip (a time-out currently costs the same as a skip). Plus the daily
-login bonus (once per Japan calendar day).
+login bonus (once per Japan calendar day). Its "🎁 Daily login bonus!"
+pop-up shows once per day for each account — on whichever phone or
+computer opens the dashboard first — not again after logging out and in.
 
 - Penalties are entered as positive numbers (`2` = minus 2).
 - The skip penalty must be smaller than the wrong-answer penalty.

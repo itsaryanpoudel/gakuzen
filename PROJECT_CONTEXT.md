@@ -87,7 +87,7 @@ scripts/build-question-seed.mjs  CSV → supabase/migrations/0002_question_bank.
 docs/                     DECISIONS, OVERVIEW, DATABASE_STRUCTURE, ADMIN_GUIDE,
                           DEPLOYMENT_GUIDE, CHANGELOG
 supabase/
-  migrations/             0001–0011 (run in order in Supabase SQL Editor)
+  migrations/             0001–0012 (run in order in Supabase SQL Editor)
   tests/                  run_tests.sh, schema_test.sql, supabase_mock.sql
 src/
   middleware.ts           session refresh + protected-route redirect
@@ -172,6 +172,7 @@ Full plain-English description: `docs/DATABASE_STRUCTURE.md`.
 | `0008_profile_activity.sql` | `get_profile_activity(username)`: study days, current/best streak for My Page. **Must be run before merging the My Page PR.** |
 | `0010_grammar.sql` | `grammar` category / `blank` question type, `quiz_settings.grammar_seconds` (30), `quiz_answers.seconds` (time per question, checked by `quiz_current`/`quiz_submit`), new `start_quiz`/`start_notebook_quiz`/`_public_question`/`admin_update_quiz_settings`, grammar numbers in `get_profile_extras`. Safe to run twice. **Must be run before merging the grammar PR.** |
 | `0011_more_question_formats.sql` | `writing` question type (kanji "which kanji?"); new `start_quiz`/`start_notebook_quiz` give every `blank` question (grammar **and** vocabulary sentences) the sentence time `grammar_seconds`. Safe to run twice. **Must be run before merging the kanji/vocabulary expansion PR.** |
+| `0012_popups_roles_bonus.sql` | `roles` table (profiles.role → FK), `popup_announcements` + `popup_receipts` with `my_popups`/`popup_mark`/`admin_*_popup(s)`, `daily_activity.bonus_seen_at` + `mark_daily_bonus_seen`, `my_summary.daily_bonus_unseen`. Safe to run twice. **Must be run before merging the popups / View As PR.** |
 | `0009_profile_extras.sql` | `profiles.goal_level/goal_date/bio`, `set_my_profile_extras`, `get_profile_extras(username)` (extras + answered/correct per level and kanji/vocabulary). **Must be run before merging the badges PR.** |
 | `0006_events.sql` | Events & Announcements: `events`, `event_targets`, `event_confirmations`, functions for admin/teacher/student, RLS, Storage bucket `event-images` (admin-only upload). **Must be run before merging the Events PR.** |
 
@@ -358,6 +359,22 @@ menu button is an orange "MENU" (`bg-menu`, Tailwind colour `menu`). The
 brand is drawn only by `components/logo.tsx` (header + footer) — swap the
 future logo there. Investigation report and learning-system plan:
 `docs/LEARNING_SYSTEM_PLAN.md`.
+
+**Popup announcements, daily bonus once a day, View As** (migration 0012):
+`components/login-popups.tsx` (server, in the root layout) loads `my_popups`;
+`components/popup-announcements.tsx` shows them one at a time (waits for
+`data-celebrating` set by `celebrations.tsx`, skips `/quiz/*`, records
+shown/closed/clicked via `app/actions/popups.ts`). Admin pages
+`/admin/popups` (+ `new`, `[id]`, `components/admin/popup-form.tsx`,
+`lib/popups.ts`). Daily bonus pop-up: `Celebrations` asks
+`markDailyBonusSeenAction` (DB, first call of the day wins) instead of
+localStorage. **View As**: `lib/view-as.ts` (cookie `gz_view_as`, read-only
+client allow-list `READ_ONLY_RPCS`), `lib/supabase/server.ts` returns the
+read-only client whenever the cookie is set, `lib/auth.ts` swaps
+`profile.role` and exposes `realRole`/`viewAs`, middleware drops the cookie
+for non-admins, purple bar in `header-nav.tsx`, `/admin/view-as`,
+`app/actions/view-as.ts`. New read-only database functions must be added to
+`READ_ONLY_RPCS` or they are blocked during previews.
 
 **Quiz screens**: one progress dot per question (green/red/grey, kept after
 a reload), round countdown timer, question slides in, "+N 🪙" floats up
@@ -559,6 +576,10 @@ No known functional bugs at the time of writing.
     the order): weakness practice + "what next?" study plan → flashcards with
     spaced repetition → workbook per level → teacher/admin reports. A logo
     is a future task (owner).
+13. Roles to discuss with the owner (not started): moderator, sub-admin,
+    support, quality control — what each may see and do. The `roles` table,
+    popup audiences and View As already pick up new roles; permissions
+    need design + code.
 
 ---
 

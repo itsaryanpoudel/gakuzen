@@ -1,14 +1,15 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { cookies } from 'next/headers'
+import { readOnlyClient, readViewAsCookie } from '@/lib/view-as'
 
 /**
  * Supabase client for use in Server Components, Server Actions,
- * and Route Handlers.
+ * and Route Handlers. Read-only during an admin's View As preview.
  */
 export function createClient() {
   const cookieStore = cookies()
 
-  return createServerClient(
+  const client = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
@@ -36,4 +37,8 @@ export function createClient() {
       },
     }
   )
+  // Admin → View As: while an admin previews another role, every server-side
+  // connection is read-only, so nothing in a preview can change data.
+  // (The middleware removes this cookie from anyone who isn't an admin.)
+  return readViewAsCookie() ? readOnlyClient(client) : client
 }

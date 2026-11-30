@@ -15,7 +15,8 @@ export const QUIZ_SCOPES: QuizScope[] = ['N5', 'N4', 'N3', 'N2', 'N1', 'ALL']
 export interface Profile {
   id: string
   username: string
-  role: 'student' | 'teacher' | 'admin'
+  /** student / teacher / admin, or a role added later in public.roles (migration 0012). */
+  role: 'student' | 'teacher' | 'admin' | (string & {})
   status: 'active' | 'suspended'
   preferred_language: 'en' | 'ja' | 'ne'
   show_in_community: boolean

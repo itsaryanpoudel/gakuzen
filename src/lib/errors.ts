@@ -12,6 +12,7 @@ const CODES = [
   'class_not_found', 'invalid_class_name', 'student_not_found',
   'teacher_audience', 'choose_audience', 'invalid_title', 'invalid_dates', 'event_not_found',
   'confirmation_not_needed', 'no_reward', 'invalid_country', 'exam_date_exists', 'invalid_exam', 'invalid_goal', 'bio_too_long',
+  'preview_mode', 'popup_message_required', 'popup_invalid_link', 'popup_invalid_role', 'popup_not_found',
 ] as const
 
 /** Turns a database error into a plain message in the visitor's language. */

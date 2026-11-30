@@ -1,6 +1,9 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
+// (same name as VIEW_AS_COOKIE in lib/view-as.ts; that file uses next/headers, which middleware can't)
+const VIEW_AS_COOKIE = 'gz_view_as'
+
 // Pages that need a logged-in user. Pages also check this themselves (and
 // the database checks every request with Row Level Security) — this is a
 // first line of defense that also keeps the login session fresh.
@@ -57,7 +60,25 @@ export async function middleware(request: NextRequest) {
     const redirectUrl = request.nextUrl.clone()
     redirectUrl.pathname = '/login'
     redirectUrl.search = ''
-    return NextResponse.redirect(redirectUrl)
+    const out = NextResponse.redirect(redirectUrl)
+    if (request.cookies.has(VIEW_AS_COOKIE)) out.cookies.delete(VIEW_AS_COOKIE)
+    return out
+  }
+  // View As preview cookie: only real admins keep it (anyone else — logged
+  // out, or not an admin — loses it, so it can't make their connection read-only).
+  if (request.cookies.has(VIEW_AS_COOKIE)) {
+    let admin = false
+    if (user) {
+      const { data: me } = await supabase.from('profiles').select('role').eq('id', user.sub).maybeSingle<{ role: string }>()
+      admin = me?.role === 'admin'
+    }
+    if (!admin) {
+      request.cookies.delete(VIEW_AS_COOKIE)
+      const next = NextResponse.next({ request })
+      response.cookies.getAll().forEach((c) => next.cookies.set(c))
+      next.cookies.delete(VIEW_AS_COOKIE)
+      response = next
+    }
   }
 
   return response

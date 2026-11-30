@@ -8,6 +8,7 @@ export async function SiteHeader() {
   const lang = getLang()
   const dict = getDictionary(lang)
   let loggedIn = false
+  let viewAs: { banner: string; readOnly: string; exit: string } | null = null
   let links: NavLink[] = [{ href: '/about', label: dict['nav.about'] }]
   // Pop-up menu (☰ on phones/tablets): a grid of tiles, 3 per row.
   let menu: MenuItem[] = [
@@ -20,7 +21,14 @@ export async function SiteHeader() {
   ]
 
   try {
-    const { user, profile } = await getSessionUser()
+    const { user, profile, viewAs: preview } = await getSessionUser()
+    if (preview) {
+      viewAs = {
+        banner: dict['viewAs.banner'].replace('{role}', preview.name),
+        readOnly: dict['viewAs.readOnly'],
+        exit: dict['viewAs.exit'],
+      }
+    }
     if (user) {
       loggedIn = true
       const staff = profile?.role === 'teacher' || profile?.role === 'admin'
@@ -67,6 +75,7 @@ export async function SiteHeader() {
       menu={menu}
       loggedIn={loggedIn}
       lang={lang}
+      viewAs={viewAs}
       labels={{
         login: dict['nav.login'],
         register: dict['nav.register'],

@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Logo } from './logo'
 import { setLanguageAction, signOutAction } from '@/app/actions/account'
+import { exitViewAsAction } from '@/app/actions/view-as'
 import { LANGS, LANG_LABELS, type Lang } from '@/lib/i18n'
 import { SubmitButton } from '@/components/ui/submit-button'
 
@@ -69,12 +70,15 @@ export function HeaderNav({
   loggedIn,
   lang,
   labels,
+  viewAs = null,
 }: {
   links: NavLink[]
   menu: MenuItem[]
   loggedIn: boolean
   lang: Lang
   labels: { login: string; register: string; logout: string; menu: string; menuTitle: string; back: string }
+  /** Admin → View As: the role being previewed, with the bar's texts. */
+  viewAs?: { banner: string; readOnly: string; exit: string } | null
 }) {
   const [open, setOpen] = useState(false)
   const pathname = usePathname()
@@ -103,6 +107,23 @@ export function HeaderNav({
 
   return (
     <header ref={headerRef} className="sticky top-0 z-30 border-b border-sand/60 bg-white/90 backdrop-blur">
+      {viewAs && (
+        <div className="bg-grape text-white" role="status" data-testid="view-as-banner">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-1 px-5 py-1.5">
+            <p className="min-w-0 text-sm font-semibold">
+              👁 {viewAs.banner} <span className="font-normal text-white/80">· {viewAs.readOnly}</span>
+            </p>
+            <form action={exitViewAsAction}>
+              <SubmitButton
+                className="rounded-lg bg-white px-3 py-1 text-xs font-bold text-grape shadow-sm transition hover:bg-white/90 active:scale-95"
+                data-testid="view-as-exit"
+              >
+                {viewAs.exit}
+              </SubmitButton>
+            </form>
+          </div>
+        </div>
+      )}
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4">
         <Link href={loggedIn ? '/dashboard' : '/'} className="shrink-0">
           <Logo />

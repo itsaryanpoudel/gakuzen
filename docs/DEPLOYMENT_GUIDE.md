@@ -36,8 +36,10 @@ non-programmer: follow the steps in order.
    `0009_profile_extras.sql` (JLPT goal, "about me" and the
    accuracy numbers for badges and progress rings on My Page) and
    `0010_grammar.sql` (the Grammar test type and its own time per question)
-   and `0011_more_question_formats.sql` (kanji "which kanji?" questions;
-   vocabulary sentence questions use the sentence time).
+   `0011_more_question_formats.sql` (kanji "which kanji?" questions;
+   vocabulary sentence questions use the sentence time) and
+   `0012_popups_roles_bonus.sql` (popup announcements, the roles list used by
+   View As, daily bonus pop-up once a day).
    After 0010 / 0011, load the questions with Admin → Questions →
    "Update from built-in list".
 
