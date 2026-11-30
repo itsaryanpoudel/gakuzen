@@ -2,6 +2,26 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-11-30 — Flashcards (vocabulary and kanji)
+
+Database (`supabase/migrations/0013_flashcards.sql`, new — must be run in
+Supabase; safe to run twice; no existing data changed): cards made from the
+existing questions, each student's progress per card, and cards reviewed per
+day. Tests added (card making, order, spacing, quiz mistakes, difficult
+words, streak, other users' cards, bad input).
+
+- **Flashcards** (Home → Flashcards, the JLPT page, or the top menu on a
+  computer): pick a level, then the Vocabulary or Kanji deck. About 3,900
+  cards from the question bank (word, reading, meaning, and an example
+  sentence for many vocabulary words). Tap the card to flip it, then "I know
+  it" or "Review again". Known cards come back after 1, 3, 7, 14, then 30
+  days; "Review again" cards come back at the end of the session. Words
+  answered wrongly in a quiz come back first; a "Difficult words" pile
+  collects cards missed twice or more. 20 cards per session (up to 10 new).
+- **Streak**: reviewing 10 or more cards in a day counts as a study day for
+  the 🔥 streak. Flashcards give no credits.
+- English, Japanese and Nepali. Admin → View As can try it, nothing saved.
+
 ## 2026-11-30 — Popup announcements, daily bonus once a day, View As
 
 Database (`supabase/migrations/0012_popups_roles_bonus.sql`, new — must be

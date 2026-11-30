@@ -87,7 +87,7 @@ scripts/build-question-seed.mjs  CSV → supabase/migrations/0002_question_bank.
 docs/                     DECISIONS, OVERVIEW, DATABASE_STRUCTURE, ADMIN_GUIDE,
                           DEPLOYMENT_GUIDE, CHANGELOG
 supabase/
-  migrations/             0001–0012 (run in order in Supabase SQL Editor)
+  migrations/             0001–0013 (run in order in Supabase SQL Editor)
   tests/                  run_tests.sh, schema_test.sql, supabase_mock.sql
 src/
   middleware.ts           session refresh + protected-route redirect
@@ -173,6 +173,7 @@ Full plain-English description: `docs/DATABASE_STRUCTURE.md`.
 | `0010_grammar.sql` | `grammar` category / `blank` question type, `quiz_settings.grammar_seconds` (30), `quiz_answers.seconds` (time per question, checked by `quiz_current`/`quiz_submit`), new `start_quiz`/`start_notebook_quiz`/`_public_question`/`admin_update_quiz_settings`, grammar numbers in `get_profile_extras`. Safe to run twice. **Must be run before merging the grammar PR.** |
 | `0011_more_question_formats.sql` | `writing` question type (kanji "which kanji?"); new `start_quiz`/`start_notebook_quiz` give every `blank` question (grammar **and** vocabulary sentences) the sentence time `grammar_seconds`. Safe to run twice. **Must be run before merging the kanji/vocabulary expansion PR.** |
 | `0012_popups_roles_bonus.sql` | `roles` table (profiles.role → FK), `popup_announcements` + `popup_receipts` with `my_popups`/`popup_mark`/`admin_*_popup(s)`, `daily_activity.bonus_seen_at` + `mark_daily_bonus_seen`, `my_summary.daily_bonus_unseen`. Safe to run twice. **Must be run before merging the popups / View As PR.** |
+| `0013_flashcards.sql` | Flashcards: generated column `questions.flashcard` (word, reading, meaning, example from the explanation's last line; kanji/vocabulary only) + index, view `flashcard_cards` (one card per level/type/word), `flashcard_progress` (spaced-repetition box per user and card), `flashcard_days` (cards reviewed per Japan day), `my_flashcards`/`flashcard_answer`/`my_flashcard_summary`, new `get_profile_activity` (10+ cards in a day = study day). Safe to run twice; no existing data changed. **Must be run before merging the flashcards PR.** |
 | `0009_profile_extras.sql` | `profiles.goal_level/goal_date/bio`, `set_my_profile_extras`, `get_profile_extras(username)` (extras + answered/correct per level and kanji/vocabulary). **Must be run before merging the badges PR.** |
 | `0006_events.sql` | Events & Announcements: `events`, `event_targets`, `event_confirmations`, functions for admin/teacher/student, RLS, Storage bucket `event-images` (admin-only upload). **Must be run before merging the Events PR.** |
 
@@ -375,6 +376,21 @@ read-only client whenever the cookie is set, `lib/auth.ts` swaps
 for non-admins, purple bar in `header-nav.tsx`, `/admin/view-as`,
 `app/actions/view-as.ts`. New read-only database functions must be added to
 `READ_ONLY_RPCS` or they are blocked during previews.
+
+**Flashcards** (migration 0013): `/flashcards` (overview: level chips,
+vocabulary and kanji decks with learned/due/new/missed counts, "Study",
+"Difficult words") and `/flashcards/study?level=&deck=&mode=` (server page
+calling `my_flashcards`, then `components/flashcard-session.tsx`: tap to
+flip, "Review again" / "I know it" via `app/actions/flashcards.ts` →
+`flashcard_answer`; Space/Enter flips, ← / → answer). Types and deck look in
+`lib/flashcards.ts`. Cards come from the question bank (no separate content):
+the last line of each kanji/vocabulary explanation, "word（reading）—
+meaning". Boxes 1–5 come back after 1, 3, 7, 14, 30 days; "Review again"
+resets to box 0 (due now). Order: words missed in a quiz since the last
+review, then due cards, then up to 10 new ones (20 per session). No
+credits; 10+ cards in a Japan day counts for the 🔥 streak. Links: Home
+card under "Start quiz", JLPT page, desktop header. Grammar cards are
+planned for later.
 
 **Quiz screens**: one progress dot per question (green/red/grey, kept after
 a reload), round countdown timer, question slides in, "+N 🪙" floats up

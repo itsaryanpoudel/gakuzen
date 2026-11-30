@@ -97,6 +97,28 @@ Totals count only accounts with a confirmed email; Referral Impact is the
 sum of the referred people's **current** growth levels (calculated each
 time from lifetime credits, so it follows increases and decreases).
 
+### Flashcards (migration 0013)
+
+- `questions.flashcard text[]` — a **generated** column (filled by the
+  database, never written by the app): for kanji and vocabulary questions,
+  `{word, reading, meaning, example sentence, its English}` read from the
+  explanation's last line "word（reading）— meaning" (example only for
+  vocabulary sentence questions); null otherwise. Indexed with category,
+  level and word. Made by `_flashcard_parse(text)`.
+- View `flashcard_cards` (key `deck:level:word`, e.g. `vocabulary:N5:学校`,
+  deck, level, word, reading, meaning, question_ids, example): one card per
+  word, level and type, active questions only. No direct access for users.
+- `flashcard_progress` (user, card_key, box 0–5, due_at, reviews, lapses,
+  last_result, last_reviewed_at) and `flashcard_days` (user, Japan day,
+  cards). No table access for users: only functions —
+  `my_flashcards(level, deck, mode 'study'|'difficult')` (words missed in a
+  quiz since the last review, then due cards, then up to 10 new; 20 cards),
+  `flashcard_answer(key, known)` (box +1 → back after 1/3/7/14/30 days, or
+  back to the start; adds 1 to today's cards), `my_flashcard_summary()`.
+  "Difficult" = wrong 2+ times and box below 3.
+- `get_profile_activity` now also counts a day with 10+ flashcards as a study
+  day for the streak. Flashcards give no credits.
+
 ### Roles, popup announcements, daily bonus pop-up (migration 0012)
 
 - `roles` (key, name, description, sort, built_in): student, teacher, admin.

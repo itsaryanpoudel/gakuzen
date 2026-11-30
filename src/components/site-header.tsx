@@ -36,6 +36,7 @@ export async function SiteHeader() {
         { href: '/dashboard', label: dict['nav.dashboard'] },
         { href: '/jlpt', label: dict['nav.jlpt'] },
         { href: '/notebook', label: dict['nav.notebook'] },
+        { href: '/flashcards', label: dict['nav.flashcards'] },
       ]
       // Live Activity & Leaderboard: teachers and admins only.
       if (staff) links.push({ href: '/community', label: dict['nav.community'] })

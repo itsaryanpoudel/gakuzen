@@ -34,6 +34,8 @@ export const READ_ONLY_RPCS = new Set([
   'my_referrals',
   'my_referral_summary',
   'my_popups',
+  'my_flashcards',
+  'my_flashcard_summary',
   'get_event',
   'event_counts',
   'event_confirmation_status',

@@ -84,6 +84,16 @@ that hasn't seen the earlier discussion.
   admin's own data with the role's screens; everything that writes is
   switched off; admin pages are closed during it; ends with Exit, logout,
   or after 8 hours.
+- **Flashcards** (owner, Nov 2026): vocabulary and kanji first (grammar
+  cards later); reviewing 10+ cards in a day counts for the 🔥 streak; no
+  credits for flashcards. Cards come from the existing questions (word,
+  reading, meaning, example sentence when there is one). Developer choices
+  (owner may change): "I know it" / "Review again" (two buttons); known cards
+  come back after 1, 3, 7, 14, then 30 days; 20 cards per session with up to
+  10 new; words missed in a quiz come first; "Difficult words" = missed 2+
+  times and not yet learned well; "learned" = known at least twice in a row
+  across days (box 2+); links on Home, the JLPT page and the desktop header
+  (not added as a bottom-tab or MENU tile yet).
 - **More roles** (moderator, sub-admin, support, quality control): the owner
   wants to discuss these later — not decided.
 - **Learning system**: investigated in Nov 2026 (`docs/LEARNING_SYSTEM_PLAN.md`).

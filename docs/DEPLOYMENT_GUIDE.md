@@ -39,7 +39,9 @@ non-programmer: follow the steps in order.
    `0011_more_question_formats.sql` (kanji "which kanji?" questions;
    vocabulary sentence questions use the sentence time) and
    `0012_popups_roles_bonus.sql` (popup announcements, the roles list used by
-   View As, daily bonus pop-up once a day).
+   View As, daily bonus pop-up once a day) and
+   `0013_flashcards.sql` (vocabulary and kanji flashcards, made from the
+   questions).
    After 0010 / 0011, load the questions with Admin → Questions →
    "Update from built-in list".
 
