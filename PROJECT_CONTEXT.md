@@ -87,7 +87,7 @@ scripts/build-question-seed.mjs  CSV → supabase/migrations/0002_question_bank.
 docs/                     DECISIONS, OVERVIEW, DATABASE_STRUCTURE, ADMIN_GUIDE,
                           DEPLOYMENT_GUIDE, CHANGELOG
 supabase/
-  migrations/             0001–0014 (run in order in Supabase SQL Editor)
+  migrations/             0001–0015 (run in order in Supabase SQL Editor)
   tests/                  run_tests.sh, schema_test.sql, supabase_mock.sql
 src/
   middleware.ts           session refresh + protected-route redirect
@@ -175,6 +175,7 @@ Full plain-English description: `docs/DATABASE_STRUCTURE.md`.
 | `0012_popups_roles_bonus.sql` | `roles` table (profiles.role → FK), `popup_announcements` + `popup_receipts` with `my_popups`/`popup_mark`/`admin_*_popup(s)`, `daily_activity.bonus_seen_at` + `mark_daily_bonus_seen`, `my_summary.daily_bonus_unseen`. Safe to run twice. **Must be run before merging the popups / View As PR.** |
 | `0013_flashcards.sql` | Flashcards: generated column `questions.flashcard` (word, reading, meaning, example from the explanation's last line; kanji/vocabulary only) + index, view `flashcard_cards` (one card per level/type/word), `flashcard_progress` (spaced-repetition box per user and card), `flashcard_days` (cards reviewed per Japan day), `my_flashcards`/`flashcard_answer`/`my_flashcard_summary`, new `get_profile_activity` (10+ cards in a day = study day). Safe to run twice; no existing data changed. **Must be run before merging the flashcards PR.** |
 | `0014_badge_awards.sql` | `badge_awards` (user, badge id, earned_at; no table access) + `claim_badges(ids)`: returns the badges not congratulated before, once per account. Accounts that existed at install get a `_baseline` mark so their first check is silent. Safe to run twice. **Must be run before merging the badge pop-up PR.** |
+| `0015_staff_dashboards.sql` | Staff dashboards: `role_dashboard_widgets` (which boxes each role sees; defaults in `_dashboard_widgets()`: admin all, teacher 10, new roles none; `credits` + `adminlog` admin-only), `staff_dashboard(days 1/7/30/90, view_as)` (one JSON with only the allowed boxes; admin = everyone, any other role = students in classes they teach), `admin_dashboard_settings` / `admin_set_dashboard_widgets` (logged), 5 indexes, `badge_awards.silent` + new `claim_badges` (baseline badges marked silent). Safe to run twice. **Must be run before merging the dashboards PR.** |
 | `0009_profile_extras.sql` | `profiles.goal_level/goal_date/bio`, `set_my_profile_extras`, `get_profile_extras(username)` (extras + answered/correct per level and kanji/vocabulary). **Must be run before merging the badges PR.** |
 | `0006_events.sql` | Events & Announcements: `events`, `event_targets`, `event_confirmations`, functions for admin/teacher/student, RLS, Storage bucket `event-images` (admin-only upload). **Must be run before merging the Events PR.** |
 
@@ -387,6 +388,18 @@ read-only client whenever the cookie is set, `lib/auth.ts` swaps
 for non-admins, purple bar in `header-nav.tsx`, `/admin/view-as`,
 `app/actions/view-as.ts`. New read-only database functions must be added to
 `READ_ONLY_RPCS` or they are blocked during previews.
+
+**Staff dashboards** (migration 0015): `components/dashboard/staff-dashboard.tsx`
+(server component: header with username + `RoleChip`, live "studying now",
+period links `?days=1|7|30|90`, 8 tiles with sparklines, boxes; role chips
+next to every username) + `auto-refresh.tsx` (router.refresh every 60 s),
+types/helpers in `lib/staff-dashboard.ts` (`WIDGETS`, `badgeTitle`,
+`roleLabel`; built-in roles translated via `role.*`). Shown on `/admin`
+(replaces Overview & Reports) and at the top of `/teacher` (teachers; during
+View As with `p_view_as`). Admin → Dashboard settings
+(`/admin/dashboard-settings`, checkbox table, `actions.ts`). Texts `sd.*`.
+`staff_dashboard` is in `READ_ONLY_RPCS`. Data scope is enforced in SQL, so a
+ticked box can never show a teacher other teachers' students.
 
 **"You won a badge!" pop-up** (migration 0014): `Celebrations` with
 `checkBadges` (dashboard, quiz results after finishing, flashcards overview)
