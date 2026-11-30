@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 import { getCurrentQuestion, getQuizOutcomes, saveToNotebook, submitAnswer } from '@/app/quiz/actions'
 import { Spinner } from '@/components/ui/spinner'
 import { format, getDictionary, type DictKey, type Lang } from '@/lib/i18n'
-import { categoryLabel, scopeLabel, signed } from '@/lib/labels'
+import { categoryLabel, instructionKey, scopeLabel, signed } from '@/lib/labels'
 import type { PublicQuestion, QuizResult, QuizSessionInfo } from '@/lib/types'
 import { BlankSentence } from './blank-sentence'
 
@@ -267,17 +267,11 @@ export function QuizRunner({ sessionId, lang }: { sessionId: string; lang: Lang 
           </p>
         ) : (
           <p lang="ja" className="font-heading text-4xl text-ink sm:text-5xl">
-            {question.question_type === 'reading' ? `「${question.prompt}」` : question.prompt}
+            {question.question_type === 'reading' || question.question_type === 'writing' ? `「${question.prompt}」` : question.prompt}
           </p>
         )}
         <p className="mt-1 text-xs text-ink/60 sm:mt-3 sm:text-sm">
-          {t(
-            question.question_type === 'reading'
-              ? 'quiz.instruction.reading'
-              : question.question_type === 'blank'
-                ? 'quiz.instruction.blank'
-                : 'quiz.instruction.meaning',
-          )}
+          {t(instructionKey(question.question_type))}
         </p>
       </div>
 
@@ -315,7 +309,7 @@ export function QuizRunner({ sessionId, lang }: { sessionId: string; lang: Lang 
                 <span
                   lang={question.question_type === 'meaning' ? undefined : 'ja'}
                   className={
-                    question.question_type === 'reading'
+                    question.question_type === 'reading' || question.question_type === 'writing'
                       ? 'text-lg leading-tight'
                       : question.question_type === 'blank'
                         ? 'text-base leading-tight sm:text-lg'

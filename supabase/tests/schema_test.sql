@@ -1060,8 +1060,12 @@ do $$
 declare e jsonb := public.get_profile_extras('gram_mar');
 begin
   assert (e -> 'grammar' ->> 'quizzes')::int = 1, e::text;
-  assert (e -> 'grammar' -> 'levels' -> 'N4' ->> 'answered')::int = 4 and (e -> 'grammar' -> 'levels' -> 'N4' ->> 'correct')::int >= 1, e::text;
-  assert (e -> 'categories' -> 'grammar' ->> 'answered')::int = 4, e::text;
+  -- (the mixed quiz picks 3 of 4 questions at random, so count what was really answered)
+  assert (e -> 'grammar' -> 'levels' -> 'N4' ->> 'answered')::int = (
+    select count(*) from public.quiz_answers a join public.quiz_sessions s on s.id = a.session_id
+    where s.user_id = auth.uid() and s.mode = 'standard' and a.category = 'grammar' and a.outcome is not null), e::text;
+  assert (e -> 'grammar' -> 'levels' -> 'N4' ->> 'answered')::int >= 3 and (e -> 'grammar' -> 'levels' -> 'N4' ->> 'correct')::int >= 1, e::text;
+  assert (e -> 'categories' -> 'grammar' ->> 'answered') = (e -> 'grammar' -> 'levels' -> 'N4' ->> 'answered'), e::text;
   raise notice 'OK grammar numbers for My Page';
 end $$;
 -- admin: grammar seconds can be changed (and left out)
@@ -1081,5 +1085,34 @@ end $$;
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000b9');
 select pg_temp.expect_error($$select public.admin_update_quiz_settings('[]')$$, 'admin_only');
 reset role;
+
+-- =====================================================================
+-- 0011: kanji "writing" type; every sentence question gets the sentence time
+-- =====================================================================
+insert into public.questions (id, level, category, question_type, prompt, correct_answer, wrong_answers, explanation_en) values
+  ('T-N4-W1', 'N4', 'kanji', 'writing', 'うんてん', '運転', '{運伝,運点,雲転}', '運転（うんてん）— driving'),
+  ('T-N4-C1', 'N4', 'vocabulary', 'blank', 'この靴は（　）、もう履けない。', '古くて', '{若くて,高くて,早くて}', null);
+select pg_temp.expect_error($$insert into public.questions (id, level, category, question_type, prompt, correct_answer, wrong_answers) values ('T-BAD2', 'N4', 'kanji', 'spelling', 'x', 'y', '{z}')$$, 'questions_question_type_check');
+update public.quiz_settings set question_count = 10 where scope = 'N4';
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000b9');
+do $$
+declare sid uuid; v jsonb;
+begin
+  -- vocabulary quiz: the sentence question gets the sentence time (45), the meaning question the normal time (12)
+  sid := public.start_quiz('N4', 'vocabulary');
+  assert (select seconds from public.quiz_answers where session_id = sid and question_id = 'T-N4-C1') = 45;
+  assert (select seconds from public.quiz_answers where session_id = sid and question_id = 'NEW-1') = 12;
+  assert (select seconds_per_question from public.quiz_sessions where id = sid) = 12;
+  -- kanji quiz: the writing question is a normal (short) question
+  sid := public.start_quiz('N4', 'kanji');
+  assert (select seconds from public.quiz_answers where session_id = sid and question_id = 'T-N4-W1') = 12;
+  v := public.quiz_current(sid);
+  assert v::text not like '%correct_index%';
+  -- grammar keeps its sentence time
+  sid := public.start_quiz('N4', 'grammar');
+  assert not exists (select 1 from public.quiz_answers where session_id = sid and seconds <> 45);
+  update public.quiz_sessions set status = 'abandoned' where id = sid;
+  raise notice 'OK writing type; sentence questions (grammar and vocabulary) get the sentence time';
+end $$;
 
 \echo 'ALL TESTS PASSED'

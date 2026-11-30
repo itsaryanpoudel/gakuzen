@@ -59,11 +59,16 @@ export function JlptPicker({
   const scopeName = (s: QuizScope) => (s === 'ALL' ? t('jlpt.allLevels') : s)
   const categoryName = (c: string) =>
     t(c === 'kanji' ? 'jlpt.kanji' : c === 'vocabulary' ? 'jlpt.vocabulary' : c === 'grammar' ? 'jlpt.grammar' : 'jlpt.mixed')
-  // Seconds per question for a test type at the picked level (grammar has its own, longer time).
-  const secondsFor = (c: string) => {
+  // Time per question for a test type at the picked level. Sentence questions (all grammar, some
+  // vocabulary) have their own, longer time, so vocabulary shows a range.
+  const secondsFor = (c: string): string | null => {
     const st = scope ? byScope.get(scope) : undefined
     if (!st || c === 'mixed') return null
-    return c === 'grammar' ? (st.grammar_seconds ?? st.seconds_per_question) : st.seconds_per_question
+    const sentence = st.grammar_seconds ?? st.seconds_per_question
+    if (c === 'grammar') return t('jlpt.secondsShort', { n: sentence })
+    if (c === 'vocabulary' && sentence !== st.seconds_per_question)
+      return t('jlpt.secondsRange', { a: Math.min(st.seconds_per_question, sentence), b: Math.max(st.seconds_per_question, sentence) })
+    return t('jlpt.secondsShort', { n: st.seconds_per_question })
   }
 
   return (
@@ -178,7 +183,7 @@ export function JlptPicker({
                 <span className="mt-0.5 block text-xs font-semibold leading-tight text-ink">{categoryName(c)}</span>
                 {secondsFor(c) !== null && (
                   <span className="mt-0.5 block text-[10px] leading-tight text-ink/50" data-testid={`type-seconds-${c}`}>
-                    ⏱ {t('jlpt.secondsShort', { n: secondsFor(c) as number })}
+                    ⏱ {secondsFor(c)}
                   </span>
                 )}
               </span>

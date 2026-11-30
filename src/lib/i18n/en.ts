@@ -587,8 +587,8 @@ export const en = {
   'jlpt.grammar': "Grammar",
   'jlpt.secondsShort': "{n}s each",
   'quiz.instruction.blank': "Choose the best word for the gap.",
-  'rules.grammarSeconds': "Grammar seconds",
-  'rules.grammar': "Grammar questions (fill in the gap) have their own, longer time — also inside Mixed quizzes.",
+  'rules.grammarSeconds': "Sentence seconds",
+  'rules.grammar': "Questions with a whole sentence (grammar, and vocabulary \"which word fits?\") have their own, longer time — also inside Mixed quizzes.",
   'badge.grammar-1.title': "Grammar Start",
   'badge.grammar-1.desc': "Finished your first Grammar quiz",
   'badge.grammar-100.title': "Grammar Fan",
@@ -597,4 +597,6 @@ export const en = {
   'badge.grammar-500.desc': "Answered 500 grammar questions",
   'badge.gstar.title': "{level} Grammar Star",
   'badge.gstar.desc': "80% or more correct over 50+ {level} grammar questions",
+  'quiz.instruction.writing': "Choose the correct kanji.",
+  'jlpt.secondsRange': "{a}–{b}s each",
 }

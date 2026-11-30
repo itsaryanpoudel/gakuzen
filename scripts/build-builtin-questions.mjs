@@ -11,4 +11,11 @@ const out = `// GENERATED from content/questions.csv by scripts/build-builtin-qu
 export const BUILTIN_QUESTIONS_CSV: string = ${JSON.stringify(csv)}
 `
 writeFileSync(new URL('../src/lib/questions/builtin.ts', import.meta.url), out)
-console.log(`builtin questions: ${csv.trim().split('\n').length - 1} rows`)
+// Count rows, not lines: explanations can contain line breaks inside quotes.
+let rows = 0
+let quoted = false
+for (const ch of csv.trim()) {
+  if (ch === '"') quoted = !quoted
+  else if (ch === '\n' && !quoted) rows++
+}
+console.log(`builtin questions: ${rows} rows`)

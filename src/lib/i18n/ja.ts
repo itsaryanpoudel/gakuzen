@@ -578,8 +578,8 @@ export const ja: Partial<Dict> = {
   'jlpt.grammar': "文法",
   'jlpt.secondsShort': "1問{n}秒",
   'quiz.instruction.blank': "（　）に入る最もよいものを選んでください。",
-  'rules.grammarSeconds': "文法の秒数",
-  'rules.grammar': "文法問題（穴うめ）は専用の長めの制限時間です。ミックスのクイズでも同じです。",
+  'rules.grammarSeconds': "文の問題の秒数",
+  'rules.grammar': "文を読む問題（文法と、語彙の「文に合う言葉」）は専用の長めの制限時間です。ミックスのクイズでも同じです。",
   'badge.grammar-1.title': "文法デビュー",
   'badge.grammar-1.desc': "初めての文法クイズを完了",
   'badge.grammar-100.title': "文法ファン",
@@ -588,4 +588,6 @@ export const ja: Partial<Dict> = {
   'badge.grammar-500.desc': "文法問題に500問回答",
   'badge.gstar.title': "{level}文法スター",
   'badge.gstar.desc': "{level}の文法問題50問以上で正答率80%以上",
+  'quiz.instruction.writing': "正しい漢字を選んでください。",
+  'jlpt.secondsRange': "1問{a}〜{b}秒",
 }

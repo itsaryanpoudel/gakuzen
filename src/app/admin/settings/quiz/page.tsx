@@ -14,8 +14,8 @@ export default async function QuizSettingsPage({ searchParams }: { searchParams:
     <div className="max-w-2xl">
       <h1 className="font-heading text-2xl text-ink">Quiz Settings</h1>
       <p className="mt-2 text-sm text-ink/60">
-        Number of questions and seconds per question for each level. Grammar questions have their own (longer) time,
-        also inside Mixed quizzes. Changes apply to quizzes started after saving — quizzes already in progress keep
+        Number of questions and seconds per question for each level. Sentence questions (grammar, and vocabulary
+        &ldquo;which word fits the sentence?&rdquo;) have their own, longer time — also inside Mixed quizzes. Changes apply to quizzes started after saving — quizzes already in progress keep
         their original settings.
       </p>
       <div className="mt-6">
@@ -28,7 +28,7 @@ export default async function QuizSettingsPage({ searchParams }: { searchParams:
               <th className="py-2">Level</th>
               <th className="py-2">Questions per quiz</th>
               <th className="py-2">Seconds per question</th>
-              <th className="py-2">Grammar seconds</th>
+              <th className="py-2">Sentence seconds</th>
             </tr>
           </thead>
           <tbody>

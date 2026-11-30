@@ -139,7 +139,7 @@ export async function saveQuizSettingsAction(fd: FormData) {
   for (const s of settings) {
     if (!(s.question_count >= 1 && s.question_count <= 100)) back(path, { error: `${s.scope}: questions must be 1–100.` })
     if (!(s.seconds_per_question >= 3 && s.seconds_per_question <= 600)) back(path, { error: `${s.scope}: seconds must be 3–600.` })
-    if (!(s.grammar_seconds >= 3 && s.grammar_seconds <= 600)) back(path, { error: `${s.scope}: grammar seconds must be 3–600.` })
+    if (!(s.grammar_seconds >= 3 && s.grammar_seconds <= 600)) back(path, { error: `${s.scope}: sentence seconds must be 3–600.` })
   }
   const { error } = await supabase.rpc('admin_update_quiz_settings', { p_settings: settings })
   if (error) back(path, { error: friendlyError(error) })
@@ -251,12 +251,21 @@ export async function previewImportAction(sourceUrl: string): Promise<{ data?: I
   const { supabase } = await requireAdmin()
   try {
     const { csvUrl, questions, errors } = await loadSheet(sourceUrl)
-    const { data: dbRows, error } = await supabase
-      .from('questions')
-      .select('id, level, category, question_type, prompt, correct_answer, wrong_answers, explanation_en, explanation_ne, is_active')
-      .eq('section', 'jlpt')
-    if (error) return { error: friendlyError(error) }
-    const diff = diffQuestions(questions, (dbRows ?? []) as DbQuestion[])
+    // Read the bank in pages: Supabase returns at most 1,000 rows per request,
+    // and the bank is far bigger than that.
+    const dbRows: DbQuestion[] = []
+    for (let from = 0; from < 100_000; from += 1000) {
+      const { data, error } = await supabase
+        .from('questions')
+        .select('id, level, category, question_type, prompt, correct_answer, wrong_answers, explanation_en, explanation_ne, is_active')
+        .eq('section', 'jlpt')
+        .order('id')
+        .range(from, from + 999)
+      if (error) return { error: friendlyError(error) }
+      dbRows.push(...((data ?? []) as DbQuestion[]))
+      if (!data || data.length < 1000) break
+    }
+    const diff = diffQuestions(questions, dbRows)
     return {
       data: {
         sourceUrl,

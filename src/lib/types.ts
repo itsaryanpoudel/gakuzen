@@ -4,8 +4,9 @@
 export type JlptLevel = 'N1' | 'N2' | 'N3' | 'N4' | 'N5'
 export type QuizScope = JlptLevel | 'ALL'
 export type QuizCategory = 'kanji' | 'vocabulary' | 'grammar' | 'mixed'
-/** reading = choose the hiragana; meaning = choose the English; blank = fill in the （　） (grammar). */
-export type QuestionType = 'reading' | 'meaning' | 'blank'
+/** reading = choose the hiragana; writing = choose the kanji; meaning = choose the English;
+ *  blank = fill in the （　） in a sentence (grammar, vocabulary). */
+export type QuestionType = 'reading' | 'writing' | 'meaning' | 'blank'
 export type Outcome = 'correct' | 'wrong' | 'skipped' | 'timeout'
 
 export const JLPT_LEVELS: JlptLevel[] = ['N5', 'N4', 'N3', 'N2', 'N1']
