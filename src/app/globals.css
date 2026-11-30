@@ -17,14 +17,20 @@
   }
 }
 
-/* Furigana (readings above kanji, N5 vocabulary): small, a little lighter, same colour as the text. */
+/* Furigana (readings above kanji, N5 vocabulary): bright blue and easy to see;
+   on coloured answers (green / red / white text) they take that colour. */
 ruby {
   ruby-position: over;
 }
 ruby rt {
-  font-size: 0.5em;
-  font-weight: 500;
+  font-size: 0.55em;
+  font-weight: 700;
   letter-spacing: 0;
-  opacity: 0.75;
+  color: #2f5bd3; /* indigo */
   font-family: var(--font-body), sans-serif;
+}
+.text-white ruby rt,
+.text-correct ruby rt,
+.text-incorrect ruby rt {
+  color: inherit;
 }
