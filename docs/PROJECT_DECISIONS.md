@@ -120,6 +120,15 @@ that hasn't seen the earlier discussion.
   90 days; refresh every minute; replaces Overview & Reports; the checkboxes
   control what a role can see, not what it can do (permissions come with
   the roles discussion).
+- **Dashboards v2** (owner, Dec 2026): removed Questions to check, Goal
+  level and Day by day; added Online now (teachers too) and a People list
+  with tabs per role and a search bar. Developer choices: "online" = a page
+  open in the last 5 minutes (a small signal about once a minute); teachers
+  see only their own students in both; the People list links to Admin →
+  Students (admins) or the teacher's student page; students who opted out
+  of "Show me in Live Activity" are not listed by name in Live activity,
+  Top students and Online now (privacy fix), but stay in People (a
+  management list like Admin → Students).
 - **Cash prizes**: discussion started (Dec 2026) — options: contest prizes
   (recommended), effort prize draw, both; converting credits to money not
   recommended. Waiting for the owner's choice; nothing built.

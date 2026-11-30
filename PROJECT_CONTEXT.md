@@ -87,7 +87,7 @@ scripts/build-question-seed.mjs  CSV → supabase/migrations/0002_question_bank.
 docs/                     DECISIONS, OVERVIEW, DATABASE_STRUCTURE, ADMIN_GUIDE,
                           DEPLOYMENT_GUIDE, CHANGELOG
 supabase/
-  migrations/             0001–0015 (run in order in Supabase SQL Editor)
+  migrations/             0001–0016 (run in order in Supabase SQL Editor)
   tests/                  run_tests.sh, schema_test.sql, supabase_mock.sql
 src/
   middleware.ts           session refresh + protected-route redirect
@@ -176,6 +176,7 @@ Full plain-English description: `docs/DATABASE_STRUCTURE.md`.
 | `0013_flashcards.sql` | Flashcards: generated column `questions.flashcard` (word, reading, meaning, example from the explanation's last line; kanji/vocabulary only) + index, view `flashcard_cards` (one card per level/type/word), `flashcard_progress` (spaced-repetition box per user and card), `flashcard_days` (cards reviewed per Japan day), `my_flashcards`/`flashcard_answer`/`my_flashcard_summary`, new `get_profile_activity` (10+ cards in a day = study day). Safe to run twice; no existing data changed. **Must be run before merging the flashcards PR.** |
 | `0014_badge_awards.sql` | `badge_awards` (user, badge id, earned_at; no table access) + `claim_badges(ids)`: returns the badges not congratulated before, once per account. Accounts that existed at install get a `_baseline` mark so their first check is silent. Safe to run twice. **Must be run before merging the badge pop-up PR.** |
 | `0015_staff_dashboards.sql` | Staff dashboards: `role_dashboard_widgets` (which boxes each role sees; defaults in `_dashboard_widgets()`: admin all, teacher 10, new roles none; `credits` + `adminlog` admin-only), `staff_dashboard(days 1/7/30/90, view_as)` (one JSON with only the allowed boxes; admin = everyone, any other role = students in classes they teach), `admin_dashboard_settings` / `admin_set_dashboard_widgets` (logged), 5 indexes, `badge_awards.silent` + new `claim_badges` (baseline badges marked silent). Safe to run twice. **Must be run before merging the dashboards PR.** |
+| `0016_dashboard_online_people.sql` | Dashboards v2: boxes Questions to check / Goal level / Day by day removed; new `online` and `people` boxes (on for admins and teachers); `user_presence` + `touch_presence()` (last time a page was open); `staff_people(tab, q, offset, view_as)` (tabs per role, search, 20 per page); `_staff_live`, `staff_dashboard` replaced — students with `show_in_community = false` are no longer listed by name in Live activity, Top students or Online now. Safe to run twice. **Must be run before merging the PR.** |
 | `0009_profile_extras.sql` | `profiles.goal_level/goal_date/bio`, `set_my_profile_extras`, `get_profile_extras(username)` (extras + answered/correct per level and kanji/vocabulary). **Must be run before merging the badges PR.** |
 | `0006_events.sql` | Events & Announcements: `events`, `event_targets`, `event_confirmations`, functions for admin/teacher/student, RLS, Storage bucket `event-images` (admin-only upload). **Must be run before merging the Events PR.** |
 
@@ -399,7 +400,13 @@ types/helpers in `lib/staff-dashboard.ts` (`WIDGETS`, `badgeTitle`,
 View As with `p_view_as`). Live box "See all" → `/admin/activity` or
 `/teacher/activity` (`components/dashboard/activity-page.tsx`, RPC
 `staff_activity`, 50 per page with `?before=`, `?days=1|7|30`, `?kind=`;
-floating "Back to dashboard" button above the phone tab bar). Admin → Dashboard settings
+floating "Back to dashboard" button above the phone tab bar). "Online now"
+(seen in the last 5 minutes) comes from `components/presence-tracker.tsx` →
+`presence-ping.tsx` (root layout; calls `touch_presence` on open and about
+once a minute while visible; not during View As). "People" box:
+`components/dashboard/people-box.tsx` (client; tabs, debounced search, Show
+more) → `app/actions/people.ts` → `staff_people`. `RoleChip` lives in
+`components/dashboard/role-chip.tsx`. Admin → Dashboard settings
 (`/admin/dashboard-settings`, checkbox table, `actions.ts`). Texts `sd.*`.
 `staff_dashboard` is in `READ_ONLY_RPCS`. Data scope is enforced in SQL, so a
 ticked box can never show a teacher other teachers' students.

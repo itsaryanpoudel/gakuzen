@@ -8,21 +8,15 @@ import { countryName } from '@/lib/countries'
 import { friendlyError } from '@/lib/errors'
 import { Flag } from '@/components/flag'
 import { AutoRefresh } from './auto-refresh'
+import { RoleChip } from './role-chip'
+import { PeopleBox, type PeopleData } from './people-box'
+export { RoleChip }
 import { PERIODS, badgeTitle, roleLabel, type DashboardData, type LiveItem, type Stat } from '@/lib/staff-dashboard'
 
 export type TT = (key: string, values?: Record<string, string | number>) => string
 
 const LEVELS = ['N5', 'N4', 'N3', 'N2', 'N1'] as const
 const CATS = ['kanji', 'vocabulary', 'grammar'] as const
-const LEVEL_COLOR: Record<string, string> = {
-  N5: '#0CA678',
-  N4: '#1C7ED6',
-  N3: '#E8590C',
-  N2: '#7048E8',
-  N1: '#D6336C',
-  none: '#ADB5BD',
-}
-
 const fmt = (n: number | null | undefined) => (n ?? 0).toLocaleString('en-US')
 
 /** Accuracy colour: green (strong) → amber → red (needs work). */
@@ -55,28 +49,6 @@ function Sparkline({ values, color }: { values: (number | null)[]; color: string
       <polyline points={pts.join(' ')} fill="none" stroke={color} strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" />
       <circle cx={last[0]} cy={last[1]} r="2.3" fill={color} />
     </svg>
-  )
-}
-
-/** The person's role, next to their username. */
-export function RoleChip({ role, name, t, dark = false }: { role: string; name: string | null; t: TT; dark?: boolean }) {
-  const tone = dark
-    ? 'bg-white/15 text-white ring-1 ring-white/25'
-    : role === 'admin'
-      ? 'bg-vermillion/15 text-[#C2410C]'
-      : role === 'teacher'
-        ? 'bg-mint/15 text-[#087F5B]'
-        : role === 'student'
-          ? 'bg-sky/15 text-[#1864AB]'
-          : 'bg-grape/15 text-grape'
-  return (
-    <span
-      className={`inline-flex shrink-0 items-center rounded-full px-1.5 py-px text-[10px] font-bold leading-4 ${tone}`}
-      data-testid="sd-role-chip"
-      data-role={role}
-    >
-      {roleLabel(role, name, t as (k: DictKey) => string)}
-    </span>
   )
 }
 
@@ -169,34 +141,6 @@ export function liveText(e: LiveItem, t: TT): { emoji: string; text: string; tag
   }
 }
 
-function MiniBars({ title, values, days, color, t }: { title: string; values: number[]; days: string[]; color: string; t: TT }) {
-  const max = Math.max(1, ...values)
-  const total = values.reduce((a, b) => a + b, 0)
-  return (
-    <div>
-      <p className="flex justify-between text-[11px] font-semibold text-ink/70">
-        <span>{title}</span>
-        <span className="font-normal text-ink/45">{t('sd.ch.total', { n: fmt(total) })}</span>
-      </p>
-      <div className="mt-1 flex h-14 items-end gap-[2px]" role="img" aria-label={title}>
-        {values.map((v, i) => (
-          <span
-            key={days[i]}
-            title={`${days[i]}: ${v}`}
-            className="block flex-1 rounded-t-[2px]"
-            style={{
-              height: `${(v / max) * 100}%`,
-              minHeight: v ? 2 : 0,
-              background: color,
-              opacity: i === values.length - 1 ? 1 : 0.7,
-            }}
-          />
-        ))}
-      </div>
-    </div>
-  )
-}
-
 /**
  * The dashboard for admins, teachers and other staff roles. Shows only the
  * boxes the role may see (Admin → Dashboard settings), counted from the
@@ -216,6 +160,9 @@ export async function StaffDashboard({ days, basePath, viewAs = null }: { days: 
   }
   const d = data as DashboardData
   const on = new Set(d.widgets)
+  const people = on.has('people')
+    ? ((await supabase.rpc('staff_people', { p_tab: 'all', p_q: null, p_offset: 0, p_view_as: viewAs })).data as PeopleData | null)
+    : null
   const isAdmin = d.scope === 'all'
   const now = d.generated_at
   const hour = Number(
@@ -315,7 +262,6 @@ export async function StaffDashboard({ days, basePath, viewAs = null }: { days: 
 
   const accCell = (lv: string, cat: string) => d.accuracy?.cells.find((c) => c.level === lv && c.category === cat)
   const bankCell = (lv: string, cat: string) => d.bank?.cells.find((c) => c.level === lv && c.category === cat)?.n ?? 0
-  const goalsTotal = (d.goals ?? []).reduce((a, g) => a + g.n, 0)
   const langTotal = (d.countries?.languages ?? []).reduce((a, l) => a + l.n, 0)
   const LANG_COLOR: Record<string, string> = {
     en: '#2F5BD3',
@@ -351,16 +297,15 @@ export async function StaffDashboard({ days, basePath, viewAs = null }: { days: 
               </p>
             </div>
           </div>
-          {on.has('live') && (
-            <span
-              className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1.5 text-xs font-bold"
-              data-testid="sd-studying"
-            >
+          {(on.has('online') || on.has('live')) && (
+            <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1.5 text-xs font-bold" data-testid="sd-studying">
               <span className="relative flex h-2.5 w-2.5">
                 <span className="absolute inline-flex h-full w-full rounded-full bg-[#40E0A0] opacity-60 motion-safe:animate-ping" />
                 <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#40E0A0]" />
               </span>
-              {t('sd.studyingNow', { n: d.studying_now ?? 0 })}
+              {on.has('online') && <span data-testid="sd-online-count">{t('sd.heroOnline', { n: d.online?.n ?? 0 })}</span>}
+              {on.has('online') && on.has('live') && <span className="opacity-60">·</span>}
+              {on.has('live') && <span>{t('sd.heroStudying', { n: d.studying_now ?? 0 })}</span>}
             </span>
           )}
           <nav className="flex gap-1" aria-label={t('sd.title')}>
@@ -426,9 +371,37 @@ export async function StaffDashboard({ days, basePath, viewAs = null }: { days: 
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-flow-row-dense grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+        {on.has('online') && d.online && (
+          <Box id="online" title={`🟢 ${t('sd.online')}`} sub={t('sd.onlineSub')}>
+            {d.online.items.length ? (
+              <ul className="max-h-72 divide-y divide-sand/50 overflow-y-auto">
+                {d.online.items.map((u) => (
+                  <li key={u.username} className="flex items-center gap-2 py-1.5 text-[12px]" data-testid="sd-online-row">
+                    <span className="h-2 w-2 shrink-0 rounded-full bg-correct" aria-hidden />
+                    {u.country_code && <Flag code={u.country_code} className="h-3 w-4" />}
+                    <b className="truncate font-semibold text-ink">{u.username}</b>
+                    <RoleChip role={u.role} name={u.role_name} t={t} />
+                    {u.studying && (
+                      <span className="shrink-0 rounded-full bg-grape/10 px-1.5 text-[10px] font-bold text-grape" data-testid="sd-online-studying">
+                        📝 {t('sd.studying')}
+                      </span>
+                    )}
+                    <span className="ml-auto shrink-0 text-[10px] text-ink/40">{ago(u.at, now, t)}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-xs text-ink/50">{t('sd.noOnline')}</p>
+            )}
+            {d.online.n > d.online.items.length && (
+              <p className="mt-1 text-[10px] text-ink/45">{t('sd.onlineHidden', { n: d.online.n - d.online.items.length })}</p>
+            )}
+          </Box>
+        )}
+
         {on.has('live') && (
-          <Box id="live" title={`⚡ ${t('sd.live')}`} sub={t('sd.liveSub')} className="md:col-span-2 xl:col-span-1">
+          <Box id="live" title={`⚡ ${t('sd.live')}`} sub={t('sd.liveSub')}>
             {d.live?.length ? (
               <ul className="divide-y divide-sand/50">
                 {d.live.map((e, i) => {
@@ -455,6 +428,12 @@ export async function StaffDashboard({ days, basePath, viewAs = null }: { days: 
           <Link href={`${basePath}/activity`} className="mt-1.5 inline-flex items-center gap-1 text-[12px] font-semibold text-indigo hover:underline" data-testid="sd-live-all">
               {t('sd.seeAll')} →
             </Link>
+          </Box>
+        )}
+
+        {on.has('people') && people && (
+          <Box id="people" title={`👥 ${t('sd.people')}`} sub={t('sd.peopleSub', { n: fmt(people.counts.all ?? 0) })} className="md:col-span-2">
+            <PeopleBox initial={people} lang={lang} />
           </Box>
         )}
 
@@ -501,31 +480,6 @@ export async function StaffDashboard({ days, basePath, viewAs = null }: { days: 
               </tbody>
             </table>
             <p className="mt-1 text-[10px] text-ink/45">{t('sd.accLegend')}</p>
-          </Box>
-        )}
-
-        {on.has('questions') && d.questions && (
-          <Box id="questions" title={`⚠️ ${t('sd.questions')}`} sub={t('sd.questionsSub', { n: d.questions.min })}>
-            {d.questions.items.length ? (
-              <ul className="divide-y divide-sand/50">
-                {d.questions.items.map((q) => (
-                  <li key={q.id} className="flex items-center gap-2 py-1.5 text-[12px]" data-testid="sd-question">
-                    <span className="shrink-0 rounded-md bg-paper px-1.5 py-px font-mono text-[10px] text-ink/70">{q.id}</span>
-                    <span className="min-w-0 flex-1 truncate" lang="ja">
-                      {q.prompt}
-                    </span>
-                    <span className="shrink-0 text-[10px] text-ink/45">
-                      {q.level}·{categoryLabel(q.category, t as (k: DictKey) => string)}
-                    </span>
-                    <b className="w-9 shrink-0 text-right text-incorrect">{pct(q.correct, q.answered)}</b>
-                    <span className="w-14 shrink-0 text-right text-[10px] text-ink/40">{t('sd.answersN', { n: q.answered })}</span>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-xs text-ink/50">{t('sd.noQuestions')}</p>
-            )}
-            <p className="mt-1.5 text-[10px] leading-snug text-ink/45">{isAdmin ? t('sd.questionsNote') : t('sd.questionsNoteClass')}</p>
           </Box>
         )}
 
@@ -598,28 +552,6 @@ export async function StaffDashboard({ days, basePath, viewAs = null }: { days: 
           </Box>
         )}
 
-        {on.has('goals') && d.goals && (
-          <Box id="goals" title={`🎓 ${t('sd.goals')}`}>
-            {[...LEVELS, 'none'].map((lv) => {
-              const g = d.goals!.find((x) => x.level === lv)?.n ?? 0
-              return (
-                <div key={lv} className="grid grid-cols-[2.6rem_1fr_2rem] items-center gap-1.5 py-[3px] text-[11px] font-semibold">
-                  <span className="truncate text-ink/70">{lv === 'none' ? t('sd.goalNone') : lv}</span>
-                  <span className="h-1.5 overflow-hidden rounded-full bg-paper">
-                    <span
-                      className="block h-full rounded-full"
-                      style={{
-                        width: `${goalsTotal ? (100 * g) / goalsTotal : 0}%`,
-                        background: LEVEL_COLOR[lv],
-                      }}
-                    />
-                  </span>
-                  <span className="text-right text-ink/70">{pct(g, goalsTotal)}</span>
-                </div>
-              )
-            })}
-          </Box>
-        )}
         {on.has('top') && d.top && (
           <Box id="top" title={`🏆 ${t('sd.top')}`} sub={t('sd.topSub', { period: periodLabel })}>
             {d.top.length ? (
@@ -724,26 +656,6 @@ export async function StaffDashboard({ days, basePath, viewAs = null }: { days: 
                 ))
               })()}
             </ul>
-          </Box>
-        )}
-
-        {on.has('charts') && d.charts && (
-          <Box
-            id="charts"
-            title={`📊 ${t('sd.charts')}`}
-            sub={`${d.charts.days[0]?.slice(5)} – ${d.charts.days[d.charts.days.length - 1]?.slice(5)}`}
-          >
-            <div className="space-y-2">
-              <MiniBars title={t('sd.ch.active')} values={d.charts.active} days={d.charts.days} color="#16A673" t={t} />
-              <MiniBars title={t('sd.ch.quizzes')} values={d.charts.quizzes} days={d.charts.days} color="#7048E8" t={t} />
-              <MiniBars
-                title={isAdmin ? t('sd.ch.joined') : t('sd.ch.joinedClass')}
-                values={d.charts.joined}
-                days={d.charts.days}
-                color="#2F5BD3"
-                t={t}
-              />
-            </div>
           </Box>
         )}
 

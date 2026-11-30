@@ -2,6 +2,24 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-01 — Dashboards: Online now and People
+
+Database (`supabase/migrations/0016_dashboard_online_people.sql`, new — must
+be run in Supabase; safe to run twice; no existing data changed). Tests added.
+
+- Removed from the dashboards: Questions to check, Goal level, Day by day.
+- **Online now** (admins and teachers): everyone who has a page open (seen
+  in the last 5 minutes), with their role and country, and "studying" when
+  they are answering questions or flashcards. The header shows "N online ·
+  N studying". Teachers see only their own students.
+- **People**: students, teachers, admins and any other role in tabs with
+  counts, a search bar (username or name), "online" or when last seen,
+  joined date and quizzes; 20 at a time with "Show more"; tap someone to
+  open their page. Teachers see only their own students.
+- Fixed: students who untick "Show me in Live Activity and the Leaderboard"
+  are no longer listed by name in Live activity, Top students or Online now
+  (they still count in the numbers).
+
 ## 2026-12-01 — Dashboards for admins and teachers
 
 Database (`supabase/migrations/0015_staff_dashboards.sql`, new — must be run
