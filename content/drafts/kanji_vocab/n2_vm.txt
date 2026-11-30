@@ -1,0 +1,101 @@
+# N2 vocabulary meaning (+100). word|reading|meaning|wrong1|wrong2|wrong3
+相次ぐ|あいつぐ|to happen one after another|to happen rarely|to stop suddenly|to be postponed
+明らか|あきらか|clear, obvious|doubtful|secret|complicated
+憧れる|あこがれる|to long for, to admire|to look down on|to be afraid of|to be tired of
+当てはまる|あてはまる|to apply to, to fit|to be different from|to be against|to fall behind
+争い|あらそい|dispute, conflict|cooperation|celebration|greeting
+改めて|あらためて|again, anew|for the last time|never|by chance
+ありのまま|ありのまま|as it is|exaggerated|secretly|half-heartedly
+言い出す|いいだす|to start talking about, to suggest|to stop talking|to whisper|to listen
+生き甲斐|いきがい|something worth living for|a cause of stress|a final wish|a past regret
+一斉に|いっせいに|all at once|one by one|from time to time|alone
+一段と|いちだんと|even more|a little less|as before|suddenly
+一変|いっぺん|complete change|small improvement|no change|repetition
+威張る|いばる|to act big, to be bossy|to be modest|to apologise|to hide
+嫌がる|いやがる|to dislike, to be unwilling|to look forward to|to agree|to admire
+受け持つ|うけもつ|to be in charge of|to hand over|to refuse|to forget
+打ち合わせ|うちあわせ|meeting (to plan something)|argument|party|contract
+うなずく|うなずく|to nod|to shake one's head|to wave|to bow
+上回る|うわまわる|to exceed|to fall below|to equal|to cancel
+下回る|したまわる|to fall below|to exceed|to equal|to double
+大幅|おおはば|large, substantial (change)|slight|temporary|regular
+惜しむ|おしむ|to value, to regret losing|to waste|to ignore|to enjoy
+恐れ|おそれ|fear, risk|hope|confidence|joy
+思い切り|おもいきり|with all one's might|a little|carefully|reluctantly
+及ぶ|およぶ|to reach, to extend to|to fall short|to retreat|to start
+改正|かいせい|revision (of a law)|abolition|proposal|violation
+回答|かいとう|answer, reply|question|request|complaint
+書き留める|かきとめる|to write down|to erase|to read aloud|to look up
+覚悟|かくご|readiness, resolve|hesitation|regret|carelessness
+駆けつける|かけつける|to rush to (a place)|to walk slowly to|to run away from|to wait at
+重ねる|かさねる|to pile up|to spread out|to throw away|to divide
+賢明|けんめい|wise|foolish|cowardly|careless
+傍ら|かたわら|beside; while (doing)|far away|in front|underneath
+かつて|かつて|once, formerly|in the future|never|right now
+我慢強い|がまんづよい|patient, enduring|short-tempered|lazy|cheerful
+乾杯|かんぱい|a toast ("Cheers!")|a speech|a prayer|a greeting
+気がする|きがする|to have a feeling (that)|to be sure|to forget|to decide
+気が済む|きがすむ|to be satisfied|to be worried|to be bored|to be shocked
+気が散る|きがちる|to be distracted|to concentrate|to calm down|to be excited
+気が長い|きがながい|patient|short-tempered|forgetful|nervous
+気が短い|きがみじかい|short-tempered|patient|kind|honest
+規則正しい|きそくただしい|regular, orderly|irregular|strict|lazy
+期待外れ|きたいはずれ|disappointing|better than expected|as expected|exciting
+きっかけ|きっかけ|trigger, chance (to start something)|result|end|excuse
+器用|きよう|skilful (with one's hands)|clumsy|lazy|shy
+恐縮|きょうしゅく|feeling grateful or sorry (polite)|feeling proud|feeling angry|feeling bored
+切り替える|きりかえる|to switch|to repeat|to cut off|to keep
+緊急|きんきゅう|emergency|routine|holiday|celebration
+口癖|くちぐせ|favourite phrase|bad breath|accent|whisper
+口を出す|くちをだす|to interfere, to butt in|to keep quiet|to agree|to apologise
+悔やむ|くやむ|to regret|to celebrate|to forgive|to boast
+区切る|くぎる|to divide, to mark off|to join|to cover|to lengthen
+繰り返す|くりかえす|to repeat|to stop|to begin|to skip
+経歴|けいれき|career history|address|hobby|salary
+結果的|けっかてき|as a result, in the end|at first|on purpose|temporarily
+下品|げひん|vulgar|elegant|modest|polite
+好意|こうい|goodwill, liking|hatred|indifference|fear
+好都合|こうつごう|convenient|inconvenient|dangerous|expensive
+御無沙汰|ごぶさた|not being in touch for a long time|visiting often|a gift|a celebration
+根気|こんき|patience, perseverance|anger|luck|talent
+再開|さいかい|resumption, reopening|end|postponement|cancellation
+先送り|さきおくり|putting off, postponing|bringing forward|cancelling|completing
+差し支え|さしつかえ|hindrance, objection|advantage|reason|permission
+自覚|じかく|awareness (of oneself)|forgetfulness|pride|jealousy
+仕方がない|しかたがない|it can't be helped|it's easy|it's important|it's interesting
+下調べ|したしらべ|preliminary research|final check|summary|party
+実感|じっかん|real feeling|false rumour|imagination|memory
+締め切る|しめきる|to close (applications)|to open|to extend|to announce
+若干|じゃっかん|a few, some|a lot|none|all
+主役|しゅやく|leading role|supporting role|audience|director
+上達|じょうたつ|improvement (in a skill)|decline|beginning|talent
+初心者|しょしんしゃ|beginner|expert|teacher|judge
+知り合い|しりあい|acquaintance|stranger|enemy|relative
+素人|しろうと|amateur|professional|teacher|child
+好き嫌い|すききらい|likes and dislikes|good and bad|ups and downs|rights and wrongs
+少なくとも|すくなくとも|at least|at most|exactly|not at all
+済ませる|すませる|to finish, to get done|to postpone|to start|to forget
+責任感|せきにんかん|sense of responsibility|sense of humour|sense of direction|sense of fashion
+世間話|せけんばなし|small talk, chit-chat|lecture|argument|secret
+絶好|ぜっこう|perfect, ideal (chance)|worst|ordinary|risky
+前向き|まえむき|positive, forward-looking|negative|backward-looking|passive
+相当|そうとう|considerably, quite|slightly|hardly|never
+速やか|すみやか|quick, prompt|slow|careful|polite
+断言|だんげん|declaring, asserting|hinting|denying|questioning
+違いない|ちがいない|must be, no doubt|can't be|might not be|should not be
+着々|ちゃくちゃく|steadily|by chance|suddenly|reluctantly
+注意深い|ちゅういぶかい|careful|careless|brave|lazy
+手探り|てさぐり|groping, feeling one's way|running|shouting|sleeping
+照れる|てれる|to be shy, to feel embarrassed|to be proud|to be angry|to be bored
+途方に暮れる|とほうにくれる|to be at a loss|to be in a hurry|to be satisfied|to be excited
+取り返す|とりかえす|to get back|to give away|to throw away|to lend
+何気ない|なにげない|casual, unintentional|deliberate|serious|formal
+悩ましい|なやましい|troubling, hard to decide|easy|cheerful|boring
+日常|にちじょう|everyday life|holiday|special occasion|emergency
+根強い|ねづよい|deep-rooted|shallow|new|temporary
+寝付く|ねつく|to fall asleep|to wake up|to dream|to snore
+控えめ|ひかえめ|modest, moderate|showy|excessive|rude
+引き返す|ひきかえす|to turn back|to go ahead|to stop|to hurry
+ひそか|ひそか|secret, private|public|noisy|official
+不安定|ふあんてい|unstable|stable|safe|calm
+不意に|ふいに|suddenly, unexpectedly|as planned|slowly|regularly
