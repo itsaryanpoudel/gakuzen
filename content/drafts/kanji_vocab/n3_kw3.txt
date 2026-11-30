@@ -1,0 +1,73 @@
+# N3 kanji writing (3/3). reading|kanji|wrong1|wrong2|wrong3|meaning
+ひてい|否定|否足|呑定|否宝|denial
+ひよう|費用|貴用|費甩|費角|cost, expenses
+ふあん|不安|不案|否安|不宴|anxiety
+ふうけい|風景|風影|凪景|風京|scenery
+ふごうかく|不合格|不合各|否合格|不会格|failing (an exam)
+ぶっか|物価|物佃|牛価|物両|prices (of goods)
+ふんいき|雰囲気|雰因気|紛囲気|雰囲汽|atmosphere
+へいわ|平和|平話|半和|平知|peace
+へんこう|変更|変吏|恋更|変便|change
+ほうもん|訪問|訪門|防問|訪間|visit
+ぼしゅう|募集|墓集|募隼|慕集|recruitment
+ほんもの|本物|本牛|木物|本初|the real thing
+まいご|迷子|迷字|米子|送子|lost child
+みらい|未来|末来|未米|味来|the future
+めいわく|迷惑|迷或|米惑|迷感|trouble, nuisance
+めんきょ|免許|免評|勉許|免午|licence
+めんせつ|面接|面摂|而接|面按|interview
+もくひょう|目標|目票|自標|目漂|goal, target
+ゆうじょう|友情|友清|反情|友晴|friendship
+よさん|予算|予箕|矛算|予管|budget
+よやく|予約|予的|矛約|予給|reservation
+りえき|利益|利盆|和益|利溢|profit
+りかい|理解|理角|埋解|理触|understanding
+りこん|離婚|難婚|離昏|離姻|divorce
+りそう|理想|理相|埋想|理惣|ideal
+りよう|利用|利甩|和用|利角|use
+るすばん|留守番|留寺番|溜守番|留守審|looking after the house
+れいがい|例外|列外|例夕|倒外|exception
+あきらめる|諦める|締める|蹄める|啼める|to give up
+あやまる|謝る|詞る|討る|諸る|to apologise
+いわう|祝う|祈う|視う|神う|to celebrate
+うやまう|敬う|警う|驚う|苟う|to respect
+かくす|隠す|穏す|陰す|際す|to hide
+かぞえる|数える|類える|楼える|敬える|to count
+きざむ|刻む|核む|劾む|該む|to chop, to carve
+くばる|配る|酌る|記る|酎る|to hand out
+けずる|削る|消る|硝る|梢る|to shave, to cut down
+こおる|凍る|東る|棟る|陳る|to freeze
+ことなる|異なる|果なる|畢なる|黒なる|to differ
+しずむ|沈む|枕む|沖む|決む|to sink
+したがう|従う|徒う|縦う|健う|to follow, to obey
+しばる|縛る|博る|簿る|薄る|to tie up
+すくう|救う|求う|球う|枚う|to rescue
+ためす|試す|誠す|式す|拭す|to try out
+ちぢむ|縮む|宿む|紹む|縦む|to shrink
+つまる|詰まる|結まる|吉まる|話まる|to be blocked, to be packed
+なやむ|悩む|脳む|胸む|惰む|to worry
+ぬすむ|盗む|盛む|次む|盆む|to steal
+まもる|守る|寺る|宇る|字る|to protect, to keep (a promise)
+まよう|迷う|送う|述う|逆う|to get lost, to hesitate
+むすぶ|結ぶ|給ぶ|紬ぶ|吉ぶ|to tie, to link
+やとう|雇う|顧う|扉う|戸う|to employ
+ゆずる|譲る|嬢る|壌る|醸る|to give up (a seat), to hand over
+よろこぶ|喜ぶ|善ぶ|吉ぶ|書ぶ|to be glad
+あやしい|怪しい|径しい|軽しい|茎しい|suspicious
+くわしい|詳しい|洋しい|祥しい|鮮しい|detailed
+けわしい|険しい|検しい|験しい|剣しい|steep
+するどい|鋭い|説い|悦い|脱い|sharp
+はげしい|激しい|敷しい|傲しい|檄しい|intense, violent
+まずしい|貧しい|貪しい|賃しい|貸しい|poor
+ゆるい|緩い|暖い|援い|媛い|loose, gentle
+かしこい|賢い|腎い|覧い|監い|clever
+おさない|幼い|幻い|効い|劫い|very young
+ゆたか|豊か|農か|豆か|礼か|rich, abundant
+ぶじ|無事|無争|舞事|無車|safe, without incident
+むだ|無駄|無駅|舞駄|無馳|waste, useless
+ようす|様子|様字|標子|様了|appearance, state
+ふしぎ|不思議|不思義|否思議|不志議|strange, mysterious
+せいけつ|清潔|晴潔|清契|精潔|clean
+しんけん|真剣|真険|慎剣|真検|serious, earnest
+とくい|得意|徳意|得億|待意|good at, proud
+にがて|苦手|若手|苦毛|苦乎|weak at, not good with

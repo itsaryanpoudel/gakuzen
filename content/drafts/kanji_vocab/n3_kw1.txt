@@ -9,7 +9,6 @@
 げんいん|原因|源因|原困|原囚|cause
 せきにん|責任|積任|責妊|債任|responsibility
 いはん|違反|違坂|偉反|違返|violation
-ふつう|普通|晋通|普涌|譜通|ordinary
 ちょきん|貯金|貯全|財金|貯余|savings
 きゅうりょう|給料|給科|級料|紹料|salary
 ほぞん|保存|保在|俣存|保孝|keeping, saving (data)
@@ -19,9 +18,7 @@
 そうだん|相談|想談|相淡|柏談|consultation
 かんしゃ|感謝|感射|惑謝|感詞|gratitude
 どりょく|努力|努刀|怒力|奴力|effort
-せいこう|成功|成巧|城功|成攻|success
 しっぱい|失敗|失販|矢敗|失財|failure
-ぞうか|増加|贈加|増架|層加|increase
 せいせき|成績|成積|成債|城績|grades, results
 ひかく|比較|比校|批較|比効|comparison
 かこ|過去|渦去|過法|週去|the past
@@ -41,26 +38,21 @@
 もどる|戻る|涙る|房る|扉る|to return
 よごれる|汚れる|汗れる|江れる|活れる|to get dirty
 さけぶ|叫ぶ|叶ぶ|吐ぶ|吽ぶ|to shout
-うえる|植える|殖える|値える|置える|to plant
 いのる|祈る|折る|析る|所る|to pray
 ぐうぜん|偶然|遇然|隅然|偶燃|by chance
 ぜったい|絶対|絶村|色対|絶討|absolutely
 いしき|意識|意職|億識|意織|consciousness, awareness
-いどう|移動|移働|多動|移勤|moving
 いんしょう|印象|印像|即象|印衆|impression
 えんき|延期|廷期|延基|延旗|postponement
 おうえん|応援|応媛|心援|応緩|support, cheering
 かかく|価格|価各|佃格|価客|price
 かいけつ|解決|解快|角決|解訣|solution
-かいふく|回復|回腹|回複|囲復|recovery
-かくじつ|確実|確寒|碓実|確宝|certain
 かんけい|関係|閑係|関系|関孫|relationship
 きろく|記録|記緑|紀録|記禄|record
 きんがく|金額|全額|金顔|金頭|amount of money
 くんれん|訓練|訓錬|川練|訓棟|training
 けつろん|結論|結倫|給論|結輪|conclusion
 けんちく|建築|健築|建策|建箋|architecture
-こうこく|広告|広吉|応告|広造|advertisement
 こんざつ|混雑|混維|昆雑|混離|congestion
 さいがい|災害|災割|炎害|災宮|disaster
 ざいりょう|材料|財料|材科|村料|ingredients, materials
@@ -68,20 +60,16 @@
 しげん|資源|資原|貸源|資願|resources
 じじょう|事情|事清|事晴|争情|circumstances
 じっさい|実際|実祭|宝際|実察|actually, reality
-しどう|指導|指道|拾導|指尊|guidance
 しゅうにゅう|収入|収人|叔入|収八|income
 じゅうよう|重要|重腰|動要|重票|important
 しゅだん|手段|手投|毛段|手殺|means
 しゅっしん|出身|出耳|山身|出射|one's hometown, origin
 じょうけん|条件|条仲|余件|条伴|condition
 じょうし|上司|上詞|土司|上伺|boss
-じょうたい|状態|状熊|伏態|状能|condition, state
 ほうこく|報告|報吉|執告|報造|report
 しょくぎょう|職業|識業|職叢|織業|occupation
 しんごう|信号|信弓|言号|借号|traffic light
-せいちょう|成長|成張|城長|成帳|growth
 せつやく|節約|節的|範約|節給|saving, economising
-せんきょ|選挙|選拳|遅挙|選誉|election
 ぜんたい|全体|金体|全休|全本|the whole
 あいて|相手|想手|相毛|箱手|partner, opponent
 たいど|態度|熊度|態席|能度|attitude
