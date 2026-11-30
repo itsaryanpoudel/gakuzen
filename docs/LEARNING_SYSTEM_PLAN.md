@@ -122,6 +122,8 @@ is stored.
 
 ### Step 1 — "Practise my weak spots" and "What next?" (highest value, smallest change)
 
+> **Status (Nov 2026): dropped for now by the owner.** Kept here for reference.
+
 **Purpose**: stop students repeating what they already know. Send them
 straight to what they get wrong.
 
@@ -145,6 +147,13 @@ Database: one or two new read-only SQL functions (`my_weak_spots`,
 `start_review_quiz`). No new tables. Tested like every migration.
 
 ### Step 2 — Flashcards with spaced repetition
+
+> **Status (Nov 2026): built for vocabulary and kanji** (migration
+> `0013_flashcards.sql`). Differences from this plan: the word key is a
+> generated column `questions.flashcard` filled by the database from the
+> explanation (no build-script step), and two tables were added
+> (`flashcard_progress`, plus `flashcard_days` for the streak). Grammar cards
+> are still to do.
 
 **Purpose**: memorise words and kanji efficiently. Cards a student finds hard
 come back sooner; known cards come back later.

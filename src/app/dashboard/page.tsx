@@ -159,6 +159,21 @@ export default async function DashboardPage() {
         </span>
       </Link>
 
+      {/* Flashcards */}
+      <Link
+        href="/flashcards"
+        className="mt-3 flex items-center justify-between rounded-2xl bg-white px-5 py-3 shadow-sm ring-1 ring-sand transition active:scale-[0.97] hover:ring-indigo"
+        data-testid="dash-flashcards"
+      >
+        <span>
+          <span className="block font-semibold text-ink">🎴 {t('fc.title')}</span>
+          <span className="block text-xs text-ink/60">{t('fc.homeSub')}</span>
+        </span>
+        <span className="text-xl text-indigo" aria-hidden>
+          →
+        </span>
+      </Link>
+
       {/* Events & announcements: up to 3, the ones waiting for "OK" first */}
       {events && (
         <div className="mt-6" data-testid="dash-events">

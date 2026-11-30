@@ -1295,4 +1295,115 @@ do $$ begin
 end $$;
 reset role;
 
+-- =====================================================================
+-- 0013: flashcards (vocabulary and kanji), spaced repetition, streak
+-- =====================================================================
+reset role;
+insert into public.questions (id, level, category, question_type, prompt, correct_answer, wrong_answers, explanation_en, is_active) values
+  ('FC-K1', 'N3', 'kanji', 'reading', '状況', 'じょうきょう', '{じょきょう,じょうけい,しょうきょう}', '状況（じょうきょう）— situation', true),
+  ('FC-W1', 'N3', 'kanji', 'writing', 'じょうきょう', '状況', '{状兄,伏況,状祝}', '状況（じょうきょう）— situation', true),
+  ('FC-K2', 'N3', 'kanji', 'reading', '環境', 'かんきょう', '{かんけい,かんきゅう,がんきょう}', '環境（かんきょう）— environment', true),
+  ('FC-V1', 'N3', 'vocabulary', 'meaning', '曖昧', 'vague', '{clear,strict,early}', '曖昧（あいまい）— vague', true),
+  ('FC-C1', 'N3', 'vocabulary', 'blank', '返事が（　）で、分かりません。', '曖昧', '{派手,地味,平気}', E'返事が曖昧で、分かりません。\n“The reply is vague, so I don''t know.”\n曖昧（あいまい）— vague', true),
+  ('FC-C2', 'N3', 'vocabulary', 'blank', '朝まで（　）眠りました。', 'ぐっすり', '{ぴったり,はっきり,にっこり}', E'朝までぐっすり眠りました。\n“I slept soundly until morning.”\nぐっすり — (sleep) soundly', true),
+  ('FC-V2', 'N3', 'vocabulary', 'meaning', '退屈', 'boring', '{fun,busy,quiet}', '退屈（たいくつ）— boring', true),
+  ('FC-OFF', 'N3', 'vocabulary', 'meaning', '昔', 'old days', '{future,now,today}', '昔（むかし）— the old days', false),
+  ('FC-G1', 'N3', 'grammar', 'blank', 'x（　）', 'a', '{b,c,d}', E'x\n“x”\n〜ので — because', true);
+do $$ begin
+  assert (select count(*) from public.flashcard_cards where level = 'N3' and key like '%:N3:%' and key not like '%T-%') >= 4;
+  assert (select array_to_string(array[word, reading, meaning, array_length(question_ids, 1)::text], '|') from public.flashcard_cards where key = 'kanji:N3:状況') = '状況|じょうきょう|situation|2', 'reading + writing questions = one card';
+  assert (select example_jp || ' / ' || example_en from public.flashcard_cards where key = 'vocabulary:N3:曖昧') = '返事が曖昧で、分かりません。 / The reply is vague, so I don''t know.', 'example from the sentence question';
+  assert (select reading is null and meaning = '(sleep) soundly' from public.flashcard_cards where key = 'vocabulary:N3:ぐっすり'), 'kana word: no reading';
+  assert not exists (select 1 from public.flashcard_cards where key = 'vocabulary:N3:昔'), 'inactive questions are not cards';
+  assert not exists (select 1 from public.flashcard_cards where deck not in ('kanji', 'vocabulary')), 'no grammar cards yet';
+  raise notice 'OK flashcards are made from the question bank (one card per word, example sentences, no grammar, only active questions)';
+end $$;
+
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-0000000000d1', 'fc1@test.dev', '{"first_name":"Flash","last_name":"Card"}');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000d1');
+set role authenticated;
+select pg_temp.expect_error($$select * from public.flashcard_progress$$, 'permission denied');
+select pg_temp.expect_error($$select * from public.flashcard_cards$$, 'permission denied');
+select pg_temp.expect_error($$select * from public.my_flashcards('N9', 'vocabulary')$$, 'invalid_request');
+select pg_temp.expect_error($$select public.flashcard_answer('vocabulary:N3:存在しない', true)$$, 'flashcard_not_found');
+select pg_temp.expect_error($$select public.flashcard_answer('grammar:N3:x', true)$$, 'invalid_request');
+do $$
+declare got text; r jsonb;
+begin
+  -- a first session: new cards in question-bank order, at most p_new
+  select string_agg(word || ':' || state, ',' order by word) into got from public.my_flashcards('N3', 'vocabulary');
+  assert got like '%曖昧:new%' and got like '%ぐっすり:new%' and got like '%退屈:new%', got;
+  assert (select count(*) from public.my_flashcards('N3', 'vocabulary', 'study', 20, 2)) = 2, 'p_new limits new cards';
+  -- "I know it": back tomorrow (box 1); "Review again": due now (box 0)
+  r := public.flashcard_answer('vocabulary:N3:曖昧', true);
+  assert (r ->> 'box')::int = 1 and (r ->> 'due_at')::timestamptz between now() + interval '23 hours' and now() + interval '25 hours', r::text;
+  r := public.flashcard_answer('vocabulary:N3:退屈', false);
+  assert (r ->> 'box')::int = 0 and (r ->> 'due_at')::timestamptz <= now(), r::text;
+  select string_agg(word || ':' || state, ',' order by state, word) into got from public.my_flashcards('N3', 'vocabulary');
+  assert got = 'ぐっすり:new,退屈:review', got;
+  raise notice 'OK flashcard session: new cards, "I know it" comes back tomorrow, "Review again" right away';
+end $$;
+-- spacing: 1, 3, 7, 14, 30 days
+do $$
+declare d text := '';
+begin
+  for i in 1..6 loop
+    d := d || round(extract(epoch from ((public.flashcard_answer('kanji:N3:環境', true) ->> 'due_at')::timestamptz - now())) / 86400) || ',';
+  end loop;
+  assert d = '1,3,7,14,30,30,', d;
+  assert (select (public.flashcard_answer('kanji:N3:環境', false) ->> 'box')::int) = 0, 'forgotten: back to the start';
+  raise notice 'OK spacing 1 → 3 → 7 → 14 → 30 days; forgetting starts again';
+end $$;
+-- difficult pile: wrong twice and not mastered
+do $$
+declare got text;
+begin
+  perform public.flashcard_answer('vocabulary:N3:退屈', false);  -- second "again"
+  select string_agg(word, ',') into got from public.my_flashcards('N3', 'vocabulary', 'difficult');
+  assert got = '退屈', coalesce(got, '(none)');
+  raise notice 'OK difficult pile';
+end $$;
+-- a quiz mistake brings the card back first ("missed"), until it is reviewed again
+reset role;
+do $$
+declare sid uuid := gen_random_uuid();
+begin
+  insert into public.quiz_sessions (id, user_id, scope, category, question_count, seconds_per_question, status, correct_count, wrong_count, completed_at)
+  values (sid, '00000000-0000-0000-0000-0000000000d1', 'N3', 'kanji', 1, 15, 'completed', 0, 1, now());
+  insert into public.quiz_answers (session_id, position, question_id, level, category, question_type, prompt, options, correct_index, outcome, answered_at)
+  values (sid, 1, 'FC-W1', 'N3', 'kanji', 'writing', 'じょうきょう', '{状況,状兄}', 0, 'wrong', now());
+end $$;
+set role authenticated;
+do $$
+declare got text; s jsonb; credits int;
+begin
+  select word || ':' || state into got from public.my_flashcards('N3', 'kanji') limit 1;
+  assert got = '状況:missed', got;
+  s := (select x from jsonb_array_elements(public.my_flashcard_summary() -> 'decks') x where x ->> 'level' = 'N3' and x ->> 'deck' = 'kanji');
+  assert (s ->> 'missed')::int = 1 and (s ->> 'total')::int >= 2, s::text;
+  perform public.flashcard_answer('kanji:N3:状況', true);
+  assert not exists (select 1 from public.my_flashcards('N3', 'kanji') where state = 'missed'), 'reviewed: no longer missed';
+  s := (select x from jsonb_array_elements(public.my_flashcard_summary() -> 'decks') x where x ->> 'level' = 'N3' and x ->> 'deck' = 'vocabulary');
+  assert (s ->> 'difficult')::int = 1 and (s ->> 'new')::int >= 1 and (s ->> 'due')::int = 1, s::text;
+  raise notice 'OK quiz mistakes come back first as "missed"; the overview counts total / new / due / difficult / missed';
+end $$;
+-- the 🔥 streak: a day with 10+ cards counts; no credits for flashcards
+reset role;
+do $$
+declare a jsonb;
+begin
+  delete from public.quiz_sessions where user_id = '00000000-0000-0000-0000-0000000000d1';
+  update public.flashcard_days set cards = 9 where user_id = '00000000-0000-0000-0000-0000000000d1';
+  perform set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-0000000000d1')::text, false);
+  a := public.get_profile_activity((select username from public.profiles where id = '00000000-0000-0000-0000-0000000000d1'));
+  assert (a ->> 'study_days')::int = 0 and not (a ->> 'studied_today')::boolean, '9 cards: not a study day ' || a::text;
+  insert into public.flashcard_days (user_id, day, cards) values ('00000000-0000-0000-0000-0000000000d1', public.tokyo_today() - 1, 12);
+  update public.flashcard_days set cards = 10 where user_id = '00000000-0000-0000-0000-0000000000d1' and day = public.tokyo_today();
+  a := public.get_profile_activity((select username from public.profiles where id = '00000000-0000-0000-0000-0000000000d1'));
+  assert (a ->> 'study_days')::int = 2 and (a ->> 'current_streak')::int = 2 and (a ->> 'studied_today')::boolean, a::text;
+  assert not exists (select 1 from public.credit_transactions where user_id = '00000000-0000-0000-0000-0000000000d1' and kind <> 'daily_login'), 'no credits for flashcards';
+  raise notice 'OK 10+ flashcards in a day count for the streak (9 do not); no credits';
+end $$;
+
 \echo 'ALL TESTS PASSED'
