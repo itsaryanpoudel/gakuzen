@@ -24,6 +24,7 @@ export function JlptRings({
         <h2 className="font-heading text-lg text-ink">🎯 {labels.title}</h2>
         <span className="text-xs text-ink/50">{labels.sub}</span>
       </div>
+      <div className="md:grid md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:items-center md:gap-6">
       <ul className="mt-3 grid grid-cols-5 gap-1 text-center">
         {(['N5', 'N4', 'N3', 'N2', 'N1'] as const).map((lv) => {
           const lc = extras.levels[lv]
@@ -60,14 +61,14 @@ export function JlptRings({
           )
         })}
       </ul>
-      <div className="mt-4 space-y-2">
+      <div className="mt-4 space-y-2 md:mt-3">
         <p className="text-xs font-semibold text-ink/60">{labels.accuracyBy}</p>
         {(['kanji', 'vocabulary', 'grammar'] as const).map((k) => {
           const p = pct(extras.categories[k])
           const look = TYPE_LOOK[k]
           return (
             <div key={k} className="flex items-center gap-3 text-sm">
-              <span className="w-24 shrink-0 text-ink/70">
+              <span className="w-[6.5rem] shrink-0 whitespace-nowrap text-ink/70">
                 <span lang="ja" className={look.text} aria-hidden>
                   {look.icon}{' '}
                 </span>
@@ -82,6 +83,7 @@ export function JlptRings({
             </div>
           )
         })}
+      </div>
       </div>
     </section>
   )

@@ -103,7 +103,7 @@ src/
     quiz/[id]/ + quiz/actions.ts   quiz screen + server actions (RPC calls)
     history/, history/[id]/        quiz history + answer review
     notebook/ (+ actions.ts)       Study Notebook (flash cards, practice quiz)
-    u/[username]/         My Page (hero, goal, bio, streak, calendar, badges, JLPT rings, chart)
+    u/[username]/         My Page (hero, goal, bio, streak, stats row, JLPT rings, badges + popup, charts)
     community/            Live Activity + Leaderboard (filters, rankings)
     rules/                Quiz Rules & Growth Levels (live from settings)
     settings/             language, leaderboard opt-out, My classes, password
@@ -314,8 +314,9 @@ project with no automatic grants), applies every migration, and runs
 
 **My Page** (`/u/<username>`, migration 0008): hero card (flag, level ring,
 "studying for N days"), 🔥 streak / best / study days, keep-your-streak
-button on your own page, 12-week study calendar
-(`components/profile/level-ring.tsx`, `study-calendar.tsx`).
+button on your own page (`components/profile/level-ring.tsx`). The 12-week
+study calendar was removed in Nov 2026 (owner: too much space); its data and
+`get_profile_activity` are kept for the streak numbers.
 Migration 0009 adds: 🎯 JLPT goal with "N days
 to go", short "about me", ✏️ Edit my page → Settings → My Page; 22
 collectible badges with progress bars (`lib/badges.ts`,
@@ -345,6 +346,18 @@ seconds" (Admin → Quiz Settings; DB column still `grammar_seconds`), so the
 Vocabulary card shows a range ("⏱ 15–30s each"). Labels: `lib/labels.ts`
 `instructionKey()`. Admin import preview now reads the bank in pages of
 1,000 (Supabase's row limit).
+
+**My Page clean-up, badge popups, MENU button** (Nov 2026, no migration):
+My Page order is hero → one row of 4 numbers (quizzes completed, questions
+answered, average, highest) → JLPT progress → badges → score charts → a
+one-line "coming soon". Badges are buttons (`components/profile/badge-board.tsx`,
+client) that open a small popup: what it means (`badge.m.<group>`), how to
+get it (`badge.h.<group>` / `badge.h.<id>`), progress; texts built server-side
+in `badge-grid.tsx`; every badge has a `group` in `lib/badges.ts`. The header
+menu button is an orange "MENU" (`bg-menu`, Tailwind colour `menu`). The
+brand is drawn only by `components/logo.tsx` (header + footer) — swap the
+future logo there. Investigation report and learning-system plan:
+`docs/LEARNING_SYSTEM_PLAN.md`.
 
 **Quiz screens**: one progress dot per question (green/red/grey, kept after
 a reload), round countdown timer, question slides in, "+N 🪙" floats up
@@ -458,7 +471,7 @@ results; show the owner before/after; run all browser tests.
 - No `explanation_ja` column — Japanese UI shows English explanations.
 - Supabase auth emails (confirmation, reset) are English-only defaults.
 - Header shows the full link row only at ≥1280 px (`xl`); below that a
-  ☰ menu plus the bottom tab bar.
+  bright orange MENU button plus the bottom tab bar.
 - Spendable balance can go negative (nothing to spend credits on yet).
 - Placeholders still in production: growth level names/thresholds,
   achievements, About/Contact/Privacy/Terms text.
@@ -542,6 +555,10 @@ No known functional bugs at the time of writing.
     spending credits.
 11. A Japanese teacher should review the AI-written questions (grammar and
     the 3,500 kanji/vocabulary added in Nov 2026), N2/N1 first.
+12. Learning system (plan in `docs/LEARNING_SYSTEM_PLAN.md`, owner to choose
+    the order): weakness practice + "what next?" study plan → flashcards with
+    spaced repetition → workbook per level → teacher/admin reports. A logo
+    is a future task (owner).
 
 ---
 

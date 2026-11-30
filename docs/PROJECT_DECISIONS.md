@@ -58,6 +58,19 @@ that hasn't seen the earlier discussion.
     and checked automatically (no wrong choice that is also correct, e.g. no
     other valid spelling or reading of the same word). A Japanese teacher
     should still review them, especially N2/N1.
+- **My Page clean-up** (owner, Nov 2026): the Study Calendar is removed (too
+  much space; the study history stays in the database). The page is compact
+  and shows learning information first: the 4 headline numbers in one row,
+  then JLPT progress, then badges. Every badge, collected or not, opens a
+  small popup: what it means, how to get it, and progress.
+- **Menu button** (owner, Nov 2026): a bright orange button with white
+  "MENU" text replaces the three-line icon (translated in Japanese/Nepali:
+  メニュー / मेनु). Same menu as before.
+- **Logo**: a proper Gakuzen logo is a future task; none designed yet. Until
+  then the name is drawn by one component so it can be swapped in one place.
+- **Learning system**: investigated in Nov 2026 (`docs/LEARNING_SYSTEM_PLAN.md`).
+  Build only from existing data; no invented reading or listening content.
+  Order still to be chosen by the owner.
 - Name and branding: **Gakuzen (学善)**. The "Manabimori" name from the
   original master prompt is dropped (confirmed by the owner, Nov 2026).
 - Stack: Next.js + TypeScript + Tailwind, Supabase (Postgres/Auth/RLS),
