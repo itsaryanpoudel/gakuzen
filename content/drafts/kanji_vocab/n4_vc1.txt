@@ -1,0 +1,86 @@
+# N4 vocabulary in a sentence (1/3). sentence{}|answer|w1|w2|w3|English|note
+レストランに電話して、七時に席を{}しました。|予約|約束|割引|準備|I phoned the restaurant and booked a table for seven o'clock|予約（よやく）— reservation
+友だちと駅で会う{}をしました。|約束|予約|割引|挨拶|I arranged to meet a friend at the station|約束（やくそく）— promise, appointment
+学生は映画が三割{}になります。|引き|足し|貸し|消し|Students get thirty per cent off at the cinema|〜割引（わりびき）— discount
+旅行先で買って帰る、家族や友だちへのプレゼントを{}と言います。|お土産|お祝い|お見舞い|お礼|Presents you buy on a trip and bring back for family and friends are called "omiyage"|お土産（おみやげ）— souvenir
+山の上から見た{}は本当にきれいでした。|景色|気分|季節|習慣|The view from the top of the mountain was truly beautiful|景色（けしき）— scenery, view
+{}が来るので、窓を閉めて家にいてください。|台風|地震|火事|事故|A typhoon is coming, so please close the windows and stay indoors|台風（たいふう）— typhoon
+{}でビルが揺れて、とても怖かったです。|地震|台風|火事|事故|The building shook in the earthquake, and it was very frightening|地震（じしん）— earthquake
+隣の家で{}があって、消防車が来ました。|火事|地震|台風|泥棒|There was a fire at the house next door, and the fire engines came|火事（かじ）— fire
+交差点で車の{}があって、道が込んでいます。|事故|怪我|地震|熱|There's been a car accident at the crossroads, so the roads are busy|事故（じこ）— accident
+サッカーの試合で足に{}をしてしまいました。|怪我|事故|火事|病気|I hurt my leg in the football match|怪我（けが）— injury
+{}が三十八度もあるので、きょうは休みます。|熱|汗|力|味|I have a temperature of 38 degrees, so I'm staying at home today|熱（ねつ）— fever
+この{}は一日三回、ご飯のあとに飲んでください。|薬|熱|汗|味|Please take this medicine three times a day, after meals|薬（くすり）— medicine
+夜、家に{}が入って、お金を盗まれました。|泥棒|警官|店員|社長|A burglar got into the house at night and stole our money|泥棒（どろぼう）— thief
+{}の部屋の人は、毎晩遅くまでピアノを弾いています。|隣|港|間|昔|The person in the next room plays the piano until late every night|隣（となり）— next door
+国の{}に、毎月手紙を書いています。|両親|両方|親切|将来|I write to my parents back home every month|両親（りょうしん）— parents
+山田先生はとても{}ので、学生に人気があります。|優しい|恥ずかしい|寂しい|眠い|Mr. Yamada is very kind, so he's popular with the students|優しい（やさしい）— kind
+父は{}人で、ゲームは一日一時間だけです。|厳しい|優しい|珍しい|眠い|My father is strict: games for only an hour a day|厳しい（きびしい）— strict
+雪がこんなに降るのは、この町では{}です。|珍しい|恥ずかしい|寂しい|眠い|It's unusual for this much snow to fall in this town|珍しい（めずらしい）— rare, unusual
+みんなの前で転んで、とても{}かったです。|恥ずかし|珍し|厳し|苦|I fell over in front of everyone and was really embarrassed|恥ずかしい（はずかしい）— embarrassed
+家族と離れて一人で住んでいるので、ときどき{}なります。|寂しく|恥ずかしく|珍しく|危なく|I live alone away from my family, so I sometimes get lonely|寂しい（さびしい）— lonely
+ゆうべ遅くまで起きていたので、とても{}です。|眠い|寂しい|珍しい|厳しい|I stayed up late last night, so I'm very sleepy|眠い（ねむい）— sleepy
+{}から、道で遊んではいけません。|危ない|丁寧|簡単|複雑|It's dangerous, so you mustn't play in the road|危ない（あぶない）— dangerous
+先生に話すときは、{}な言葉を使いましょう。|丁寧|複雑|残念|盛ん|Let's use polite language when speaking to teachers|丁寧（ていねい）— polite
+この問題はとても{}なので、子どもでもできます。|簡単|複雑|丁寧|残念|This problem is very easy, so even children can do it|簡単（かんたん）— easy, simple
+この機械の使い方は{}で、よくわかりません。|複雑|簡単|丁寧|安全|The way this machine works is complicated, and I don't really understand it|複雑（ふくざつ）— complicated
+この町に住む外国人が、だんだん{}きました。|増えて|減って|壊れて|拾って|The number of foreigners living in this town has gradually increased|増える（ふえる）— to increase
+子どもが少なくなって、学校の数が{}います。|減って|増えて|割れて|揺れて|There are fewer children, so the number of schools is going down|減る（へる）— to decrease
+テレビが{}しまったので、新しいのを買いました。|壊れて|壊して|減って|拾って|The TV broke, so I bought a new one|壊れる（こわれる）— to break
+自転車が壊れたので、自分で{}。|直しました|治しました|拾いました|届きました|My bicycle broke, so I fixed it myself|直す（なおす）— to repair
+ごみは決まった日に{}ください。|捨てて|拾って|足して|届いて|Please put the rubbish out on the right day|捨てる（すてる）— to throw away
+道で財布を{}、交番に届けました。|拾って|捨てて|落ちて|壊して|I picked up a wallet in the street and took it to the police box|拾う（ひろう）— to pick up
+きのう出した手紙は、もう友だちに{}でしょう。|届いた|届けた|拾った|迎えた|The letter I sent yesterday will probably have reached my friend by now|届く（とどく）— to arrive, to reach
+約束の時間に遅れたので、友だちに{}。|謝りました|褒めました|叱りました|喜びました|I was late for our meeting, so I apologised to my friend|謝る（あやまる）— to apologise
+テストで百点を取って、先生に{}。|褒められました|叱られました|謝られました|驚かれました|I got full marks on the test and was praised by my teacher|褒める（ほめる）— to praise
+宿題を忘れて、先生に{}。|叱られました|褒められました|喜ばれました|迎えられました|I forgot my homework and was told off by the teacher|叱る（しかる）— to scold
+プレゼントをあげたら、母はとても{}くれました。|喜んで|疲れて|謝って|叱って|When I gave her the present, my mother was very happy|喜ぶ（よろこぶ）— to be glad
+急に大きい音がして、{}しまいました。|びっくりして|がっかりして|ゆっくりして|はっきりして|There was a sudden loud noise, and I got a fright|びっくりする — to be startled
+空港まで友だちを{}に行きます。|迎え|送れ|返し|遅れ|I'm going to the airport to meet a friend|迎える（むかえる）— to meet, to welcome
+日本語の勉強を十年間{}います。|続けて|始まって|足りて|慣れて|I've been studying Japanese for ten years|続ける（つづける）— to continue
+日本の生活にもう{}ました。|慣れ|続け|迎え|片付け|I've got used to life in Japan now|慣れる（なれる）— to get used to
+お客さんが来る前に、部屋を{}ください。|片付けて|汚して|壊して|捨てて|Please tidy the room before the guests arrive|片付ける（かたづける）— to tidy up
+急いだので、電車に{}ました。|間に合い|遅れ|乗り換え|慣れ|I hurried, so I made it in time for the train|間に合う（まにあう）— to be in time
+引っ越しを{}くれて、ありがとう。|手伝って|伝えて|誘って|触って|Thank you for helping me move house|手伝う（てつだう）— to help
+朝、会社の人に会ったら、「おはようございます」と{}します。|挨拶|遠慮|お礼|約束|When I see my colleagues in the morning, I greet them with "Good morning"|挨拶（あいさつ）— greeting
+どうぞ{}しないで、たくさん食べてください。|遠慮|挨拶|約束|予約|Please don't hold back — help yourself|遠慮（えんりょ）— holding back
+姉の結婚の{}に、時計をあげました。|お祝い|お見舞い|お土産|お礼|I gave my older sister a watch as a wedding present|お祝い（おいわい）— celebration, gift
+手伝ってもらったので、友だちにお{}を言いました。|礼|祝い|土産|見舞い|My friend helped me, so I thanked her|お礼（おれい）— thanks
+出かける前に、{}で顔を見ました。|鏡|窓|壁|棚|Before going out, I looked at my face in the mirror|鏡（かがみ）— mirror
+このクッキーは星の{}をしていて、かわいいです。|形|色|味|音|These cookies are star-shaped and cute|形（かたち）— shape
+部屋の{}に家族の写真をかけています。|壁|床|棚|窓|I've hung photos of my family on the wall of my room|壁（かべ）— wall
+暑いので、{}を短く切りました。|髪|首|腕|指|It's hot, so I've had my hair cut short|髪（かみ）— hair
+工場では、大きな{}が一日中動いています。|機械|機会|道具|家具|At the factory, big machines run all day|機械（きかい）— machine
+熱が下がって、だいぶ{}がよくなりました。|気分|電気|元気|人気|My fever has gone down, and I'm feeling much better|気分（きぶん）— mood, how you feel
+町の中心より、{}のほうが家賃が安いです。|郊外|近所|場所|住所|Rent is cheaper in the suburbs than in the city centre|郊外（こうがい）— suburbs
+{}を洗って、炊飯器でご飯を炊きます。|米|砂|指|壁|I wash the rice and cook it in the rice cooker|米（こめ）— rice (uncooked)
+この{}を上ると、きれいな公園があります。|坂|島|港|森|If you go up this slope, there's a lovely park|坂（さか）— slope
+日本には、小さい{}がたくさんあります。船で行けます。|島|坂|森|港|Japan has lots of small islands. You can get to them by boat|島（しま）— island
+料理をしていて、包丁で{}を切ってしまいました。|指|首|背中|髪|I was cooking and cut my finger with a knife|指（ゆび）— finger
+子どもたちが海で、{}の山を作って遊んでいます。|砂|米|壁|棚|The children are playing at the beach, making sandcastles|砂（すな）— sand
+重い荷物を運んだので、{}が痛いです。|背中|髪|指|鏡|I carried heavy luggage, so my back hurts|背中（せなか）— back (of the body)
+旅館の部屋には{}があって、そこに布団をしきます。|畳|棚|壁|窓|The inn room has tatami mats, and you lay out your futon on them|畳（たたみ）— tatami mat
+本は全部{}の上に並べてください。|棚|壁|窓|空|Please line up all the books on the shelf|棚（たな）— shelf
+兄は{}が強くて、重い箱も一人で運べます。|力|心|味|形|My older brother is strong and can carry heavy boxes on his own|力（ちから）— strength
+寒いので、{}をして自転車に乗ります。|手袋|靴下|帽子|指輪|It's cold, so I wear gloves when I ride my bike|手袋（てぶくろ）— gloves
+江戸{}には、まだ電気がありませんでした。|時代|時間|時計|時期|There was no electricity yet in the Edo period|時代（じだい）— era, period
+台所から、カレーのいい{}がします。|匂い|音|味|声|There's a lovely smell of curry coming from the kitchen|匂い（におい）— smell
+朝になって、窓から太陽の{}が入ってきました。|光|影|音|声|Morning came, and sunlight came in through the window|光（ひかり）— light
+{}に乗って、島へ行きました。|船|港|空港|駅|I took a boat to the island|船（ふね）— ship, boat
+田舎の夜は、空に{}がたくさん見えます。|星|光|雲|港|At night in the countryside you can see lots of stars|星（ほし）— star
+スキーで転んで、足の{}を折ってしまいました。|骨|力|指輪|背中|I fell over skiing and broke a bone in my leg|骨（ほね）— bone
+{}にはたくさんの船が止まっています。|港|島|坂|森|There are lots of ships in the harbour|港（みなと）— harbour, port
+{}、この辺りには大きな森がありました。|昔|最近|将来|今度|Long ago there was a big forest around here|昔（むかし）— long ago
+夏の夜は、部屋に{}が入ってくるので、窓を閉めます。|虫|星|光|匂い|On summer nights insects come into the room, so I close the window|虫（むし）— insect
+{}の中を歩くと、鳥の声がたくさん聞こえます。|森|港|坂|島|When you walk through the forest, you can hear lots of birds|森（もり）— forest
+ゆうべ、空を飛ぶ{}を見ました。|夢|港|坂|骨|Last night I dreamed I was flying in the sky|夢（ゆめ）— dream
+ちょっと{}があるので、今日は早く帰ります。|用事|用意|留守|挨拶|I have something to do, so I'm going home early today|用事（ようじ）— errand, things to do
+友だちの家に行きましたが、{}でした。|留守|返事|用事|約束|I went to my friend's house, but nobody was home|留守（るす）— being out
+この川は{}ので、子どもが遊んでも大丈夫です。|浅い|深い|固い|細かい|This river is shallow, so it's safe for children to play in|浅い（あさい）— shallow
+この湖はとても{}ので、泳いではいけません。|深い|浅い|細かい|苦い|This lake is very deep, so swimming is not allowed|深い（ふかい）— deep
+このパンは古くなって、{}なってしまいました。|固く|深く|浅く|細かく|This bread has gone stale and hard|固い（かたい）— hard
+野菜を{}切って、スープに入れます。|細かく|固く|深く|浅く|Chop the vegetables finely and put them in the soup|細かい（こまかい）— small, fine
+{}答えを一つ選んでください。|正しい|嬉しい|悲しい|苦い|Please choose one correct answer|正しい（ただしい）— correct
+大学に合格して、本当に{}です。|嬉しい|悲しい|苦い|寂しい|I got into university, and I'm really happy|嬉しい（うれしい）— happy
+かわいがっていた犬が死んで、とても{}です。|悲しい|嬉しい|正しい|苦い|The dog I loved has died, and I'm very sad|悲しい（かなしい）— sad
+この薬は{}けど、よく効きます。|苦い|悲しい|正しい|嬉しい|This medicine is bitter, but it works well|苦い（にがい）— bitter
