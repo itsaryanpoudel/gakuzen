@@ -34,7 +34,7 @@ export async function SiteHeader() {
       const staff = profile?.role === 'teacher' || profile?.role === 'admin'
       links = [
         { href: '/dashboard', label: dict['nav.dashboard'] },
-        { href: '/jlpt', label: dict['nav.jlpt'] },
+        // (no "JLPT" link here: the red Start quiz button opens /jlpt)
         { href: '/notebook', label: dict['nav.notebook'] },
         { href: '/flashcards', label: dict['nav.flashcards'] },
       ]
@@ -84,6 +84,7 @@ export async function SiteHeader() {
         menu: dict['nav.menu'],
         menuTitle: dict['nav.menuTitle'],
         back: dict['nav.back'],
+        startQuiz: dict['nav.startQuiz'],
       }}
     />
   )

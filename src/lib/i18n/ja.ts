@@ -17,6 +17,7 @@ export const ja: Partial<Dict> = {
   'nav.login': 'アカウントをお持ちの方はこちらからログイン',
   'nav.register': '無料アカウント作成',
   'nav.menu': 'メニュー',
+  'nav.startQuiz': "クイズ開始",
   'nav.rules': 'ルールとレベル',
 
   // dashboard

@@ -24,10 +24,22 @@ const zenOldMincho = Zen_Old_Mincho({
   display: 'swap',
 })
 
+// Full web address, so the link-sharing picture (opengraph-image.png) works
+// in LINE, WhatsApp, Facebook… Vercel provides the production address.
+const SITE_URL = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  : 'https://gakuzen.vercel.app'
+
+const TITLE = `${SITE_NAME} — Learn Japanese, Live in Japan`
+const DESCRIPTION = 'Gakuzen helps you prepare for the JLPT, the Japanese driving test, and everyday life in Japan.'
+
 export const metadata: Metadata = {
-  title: `${SITE_NAME} — Learn Japanese, Live in Japan`,
-  description:
-    'Gakuzen helps you prepare for the JLPT, the Japanese driving test, and everyday life in Japan.',
+  metadataBase: new URL(SITE_URL),
+  title: TITLE,
+  description: DESCRIPTION,
+  openGraph: { title: TITLE, description: DESCRIPTION, siteName: SITE_NAME, type: 'website' },
+  // Name under the icon when added to an iPhone home screen
+  appleWebApp: { title: SITE_NAME },
 }
 
 export default function RootLayout({

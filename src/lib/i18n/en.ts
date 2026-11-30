@@ -16,6 +16,7 @@ export const en = {
   'nav.login': 'Already a member? Login here',
   'nav.register': 'Create Free Account',
   'nav.menu': 'Menu',
+  'nav.startQuiz': "Start quiz",
 
   // dashboard
   'dash.welcome': 'Welcome back, {name}',

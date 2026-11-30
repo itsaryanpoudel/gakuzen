@@ -356,9 +356,18 @@ one-line "coming soon". Badges are buttons (`components/profile/badge-board.tsx`
 client) that open a small popup: what it means (`badge.m.<group>`), how to
 get it (`badge.h.<group>` / `badge.h.<id>`), progress; texts built server-side
 in `badge-grid.tsx`; every badge has a `group` in `lib/badges.ts`. The header
-menu button is an orange "MENU" (`bg-menu`, Tailwind colour `menu`). The
-brand is drawn only by `components/logo.tsx` (header + footer) — swap the
-future logo there. Investigation report and learning-system plan:
+menu button is an orange "MENU" (`bg-menu`, Tailwind colour `menu`); left
+of it (logged in) a red "▶ Start quiz" button to `/jlpt` (`bg-quiz`,
+testid `start-quiz-button`; on computers `start-quiz-desktop` in the link
+row, which has no separate "JLPT" link). The logo is the owner's design (Nov
+2026): `components/logo.tsx` draws the emblem `public/brand/logo-mark.png`
++ "Gakuzen" (header, footer; `compact` hides 学善 when logged in so the
+buttons fit), `FullLogo` = `public/brand/logo-full.png` (home page). Icons
+via Next.js file conventions: `src/app/favicon.ico` (sakura flower),
+`apple-icon.png` (iPhone home screen), `opengraph-image.png` (link
+previews; `metadataBase` in `layout.tsx`). All of these are made from
+`docs/brand/logo-original.png` by `python3 scripts/brand-assets.py`.
+Investigation report and learning-system plan:
 `docs/LEARNING_SYSTEM_PLAN.md`.
 
 **Popup announcements, daily bonus once a day, View As** (migration 0012):
@@ -590,8 +599,9 @@ No known functional bugs at the time of writing.
     the 3,500 kanji/vocabulary added in Nov 2026), N2/N1 first.
 12. Learning system (plan in `docs/LEARNING_SYSTEM_PLAN.md`, owner to choose
     the order): weakness practice + "what next?" study plan → flashcards with
-    spaced repetition → workbook per level → teacher/admin reports. A logo
-    is a future task (owner).
+    spaced repetition → workbook per level → teacher/admin reports.
+    Weak-spot practice was dropped for now; flashcards (vocabulary + kanji)
+    are built; grammar cards later.
 13. Roles to discuss with the owner (not started): moderator, sub-admin,
     support, quality control — what each may see and do. The `roles` table,
     popup audiences and View As already pick up new roles; permissions

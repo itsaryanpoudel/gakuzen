@@ -66,8 +66,17 @@ that hasn't seen the earlier discussion.
 - **Menu button** (owner, Nov 2026): a bright orange button with white
   "MENU" text replaces the three-line icon (translated in Japanese/Nepali:
   メニュー / मेनु). Same menu as before.
-- **Logo**: a proper Gakuzen logo is a future task; none designed yet. Until
-  then the name is drawn by one component so it can be swapped in one place.
+- **Logo** (owner, Nov 2026): the owner's logo — open book, cherry blossom,
+  rays, 学善, Gakuzen ("crop or do whatever you like"). Developer choices:
+  header/footer show the emblem + "Gakuzen" (学善 hidden for logged-in users
+  on phones and computers so the buttons fit); the whole logo on the home
+  page; tab icon = the cherry blossom; iPhone home-screen icon and the
+  link-preview picture use the logo.
+- **Start quiz button** (owner, Nov 2026): a red "▶ Start quiz" button left
+  of MENU, opening the quiz start screen (JLPT page). Developer choices:
+  logged-in users only (visitors have Register / Log in); Japan-flag red so
+  it stands apart from the orange MENU; on computers it replaces the "JLPT"
+  text link in the top row.
 - **Popup announcements** (owner, Nov 2026): admins write popups after login
   with optional title and link button (custom button text), for all users
   or chosen roles (dynamic list), shown "once until closed" or time-based

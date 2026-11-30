@@ -16,6 +16,7 @@ export const ne: Partial<Dict> = {
   'nav.login': 'पहिले नै सदस्य हुनुहुन्छ? यहाँ लगइन गर्नुहोस्',
   'nav.register': 'निःशुल्क खाता बनाउनुहोस्',
   'nav.menu': 'मेनु',
+  'nav.startQuiz': "क्विज सुरु",
 
   'dash.welcome': 'फेरि स्वागत छ, {name}',
   'dash.dailyBonus': 'आजको लगइन बोनस: +{n} क्रेडिट',
