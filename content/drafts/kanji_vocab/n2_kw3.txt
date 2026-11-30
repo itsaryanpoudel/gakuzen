@@ -1,0 +1,71 @@
+# N2 kanji writing (3/3). reading|kanji|wrong1|wrong2|wrong3|meaning
+あやつる|操る|繰る|燥る|躁る|to operate, to manipulate
+いだく|抱く|包く|泡く|砲く|to hold (a feeling), to embrace
+うけたまわる|承る|丞る|拯る|蒸る|to receive (humble), to hear
+うばう|奪う|奮う|套う|尊う|to take by force
+うらむ|恨む|根む|很む|限む|to resent
+おこたる|怠る|台る|怨る|急る|to neglect
+おそう|襲う|龍う|製う|裂う|to attack
+きずく|築く|策く|筑く|篤く|to build
+くだく|砕く|粋く|枠く|酔く|to smash
+くみたてる|組み立てる|粗み立てる|組み泣てる|組み位てる|to assemble
+こころみる|試みる|誠みる|拭みる|式みる|to attempt
+こばむ|拒む|巨む|距む|炬む|to refuse
+さずける|授ける|受ける|拐ける|採ける|to grant, to teach
+さばく|裁く|栽く|載く|戴く|to judge
+しいる|強いる|弘いる|張いる|弱いる|to force
+しげる|茂る|戊る|筏る|菱る|to grow thick
+したう|慕う|墓う|募う|暮う|to adore, to long for
+そそぐ|注ぐ|往ぐ|柱ぐ|駐ぐ|to pour
+ただよう|漂う|標う|票う|瓢う|to drift, to float
+つぐなう|償う|賞う|嘗う|債う|to make up for
+なぐさめる|慰める|尉める|熨める|蔚める|to comfort
+にごる|濁る|蜀る|触る|属る|to become cloudy
+ねばる|粘る|粕る|粧る|糊る|to persevere, to be sticky
+ばける|化ける|花ける|北ける|比ける|to turn into, to take the form of
+はさむ|挟む|狭む|峡む|侠む|to put between
+はぶく|省く|少く|首く|看く|to omit
+ひかえる|控える|空える|腔える|椌える|to refrain from
+ひきいる|率いる|卒いる|宰いる|幸いる|to lead
+ひたす|浸す|侵す|漫す|寝す|to soak
+ふさぐ|塞ぐ|寒ぐ|賽ぐ|寨ぐ|to block
+もよおす|催す|推す|摧す|誰す|to hold (an event)
+ゆがむ|歪む|否む|杏む|歩む|to be warped
+あわい|淡い|談い|炎い|啖い|pale, faint
+おそろしい|恐ろしい|怒ろしい|恋ろしい|思ろしい|terrifying
+きよい|清い|晴い|精い|情い|pure, clean
+こころよい|快い|決い|怏い|抉い|pleasant
+にくい|憎い|増い|贈い|僧い|hateful
+あざやか|鮮やか|鯨やか|解やか|漁やか|vivid
+おろか|愚か|遇か|隅か|寓か|foolish
+かすか|微か|徴か|徽か|徹か|faint
+きよらか|清らか|晴らか|精らか|情らか|pure
+すこやか|健やか|建やか|鍵やか|腱やか|healthy
+なごやか|和やか|知やか|私やか|利やか|friendly, harmonious
+ほがらか|朗らか|郎らか|浪らか|狼らか|cheerful
+ゆるやか|緩やか|暖やか|援やか|媛やか|gentle (slope), slow
+わずか|僅か|勤か|謹か|菫か|only a little
+いでんし|遺伝子|遣伝子|遺伝字|遺云子|gene
+うちゅうじん|宇宙人|宇宇人|宇宙入|字宙人|alien
+かいせつ|解説|解税|角説|解悦|commentary
+かくう|架空|架究|加空|架突|imaginary
+かじょうがき|箇条書き|個条書き|箇条昼き|箇粂書き|bullet points
+かんそく|観測|観側|歓測|観則|observation (weather, stars)
+きゅうじょ|救助|求助|救肋|救勤|rescue
+けいび|警備|警借|敬備|警偏|security, guarding
+こうずい|洪水|港水|洪氷|供水|flood
+さいしゅう|最終|最経|再終|最絡|final
+さんちょう|山頂|山項|出頂|山頃|summit
+しじょう|市場|市湯|布場|市揚|market
+しゅうきょう|宗教|崇教|宗孝|宗致|religion
+じょうはつ|蒸発|烝発|蒸登|蒸撥|evaporation
+しんりん|森林|森材|木林|森淋|forest
+せいのう|性能|性態|姓能|性熊|performance (of a machine)
+ぜいきん|税金|脱金|税全|説金|tax
+たんじゅん|単純|単鈍|戦純|単紬|simple
+ちょうみりょう|調味料|調味科|周味料|調昧料|seasoning
+てきおう|適応|摘応|適心|敵応|adaptation
+とうみん|冬眠|冬眼|冬民|各眠|hibernation
+ぼうさい|防災|防炎|妨災|防巡|disaster prevention
+ゆうしゅう|優秀|優季|憂秀|優透|excellent
+れいぞう|冷蔵|冷臓|冷贈|令蔵|refrigeration
