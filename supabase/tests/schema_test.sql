@@ -1450,4 +1450,167 @@ begin
   raise notice 'OK badges are stored per account with the date they were won';
 end $$;
 
+-- =====================================================================
+-- 0015: dashboards for admins, teachers and other staff roles
+-- =====================================================================
+reset role;
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-0000000001a0', 'dash-admin@test.dev', '{"first_name":"Dash","last_name":"Admin"}'),
+  ('00000000-0000-0000-0000-0000000001a1', 'dash-t1@test.dev', '{"first_name":"Dash","last_name":"Teacher"}'),
+  ('00000000-0000-0000-0000-0000000001a2', 'dash-t2@test.dev', '{"first_name":"Other","last_name":"Teacher"}'),
+  ('00000000-0000-0000-0000-0000000001a3', 'dash-s1@test.dev', '{"first_name":"Dash","last_name":"One"}'),
+  ('00000000-0000-0000-0000-0000000001a4', 'dash-s2@test.dev', '{"first_name":"Dash","last_name":"Two"}'),
+  ('00000000-0000-0000-0000-0000000001a5', 'dash-s3@test.dev', '{"first_name":"Dash","last_name":"Three"}'),
+  ('00000000-0000-0000-0000-0000000001a6', 'dash-mod@test.dev', '{"first_name":"Dash","last_name":"Mod"}');
+update public.profiles set role = 'admin' where id = '00000000-0000-0000-0000-0000000001a0';
+update public.profiles set role = 'teacher' where id in ('00000000-0000-0000-0000-0000000001a1', '00000000-0000-0000-0000-0000000001a2');
+update public.profiles set country_code = 'NP', goal_level = 'N4' where id = '00000000-0000-0000-0000-0000000001a3';
+insert into public.classes (id, teacher_id, name, code) values
+  ('00000000-0000-0000-0000-00000000c001', '00000000-0000-0000-0000-0000000001a1', 'Class One', 'DASHAA'),
+  ('00000000-0000-0000-0000-00000000c002', '00000000-0000-0000-0000-0000000001a2', 'Class Two', 'DASHBB');
+insert into public.class_members (class_id, student_id) values
+  ('00000000-0000-0000-0000-00000000c001', '00000000-0000-0000-0000-0000000001a3'),
+  ('00000000-0000-0000-0000-00000000c001', '00000000-0000-0000-0000-0000000001a4'),
+  ('00000000-0000-0000-0000-00000000c002', '00000000-0000-0000-0000-0000000001a5');
+insert into public.daily_activity (user_id, day) values
+  ('00000000-0000-0000-0000-0000000001a3', public.tokyo_today()),
+  ('00000000-0000-0000-0000-0000000001a5', public.tokyo_today()),
+  ('00000000-0000-0000-0000-0000000001a4', public.tokyo_today() - 9);
+insert into public.quiz_sessions (id, user_id, scope, category, question_count, seconds_per_question, status, correct_count, wrong_count, completed_at) values
+  ('00000000-0000-0000-0000-00000000d001', '00000000-0000-0000-0000-0000000001a3', 'N3', 'kanji', 2, 15, 'completed', 1, 1, now()),
+  ('00000000-0000-0000-0000-00000000d002', '00000000-0000-0000-0000-0000000001a5', 'N3', 'kanji', 1, 15, 'completed', 1, 0, now());
+insert into public.quiz_answers (session_id, position, question_id, level, category, question_type, prompt, options, correct_index, outcome, answered_at) values
+  ('00000000-0000-0000-0000-00000000d001', 1, 'FC-K1', 'N3', 'kanji', 'reading', '状況', '{a,b}', 0, 'correct', now()),
+  ('00000000-0000-0000-0000-00000000d001', 2, 'FC-K2', 'N3', 'kanji', 'reading', '環境', '{a,b}', 0, 'wrong', now()),
+  ('00000000-0000-0000-0000-00000000d002', 1, 'FC-K1', 'N3', 'kanji', 'reading', '状況', '{a,b}', 0, 'correct', now());
+insert into public.flashcard_days (user_id, day, cards) values ('00000000-0000-0000-0000-0000000001a3', public.tokyo_today(), 12);
+insert into public.badge_awards (user_id, badge_id, silent) values
+  ('00000000-0000-0000-0000-0000000001a3', 'quiz-1', false),
+  ('00000000-0000-0000-0000-0000000001a5', 'quiz-1', false),
+  ('00000000-0000-0000-0000-0000000001a4', 'quiz-10', true);
+insert into public.credit_transactions (user_id, spendable_delta, lifetime_delta, kind, reason) values
+  ('00000000-0000-0000-0000-0000000001a3', 7, 7, 'quiz_correct', 'test');
+
+-- a student never gets this dashboard; bad input is refused
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001a3');
+set role authenticated;
+select pg_temp.expect_error($$select public.staff_dashboard(1)$$, 'not_allowed');
+select pg_temp.expect_error($$select public.admin_dashboard_settings()$$, 'admin_only');
+select pg_temp.expect_error($$select * from public.role_dashboard_widgets$$, 'permission denied');
+
+-- a teacher: the teacher boxes, counted only from their own class
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001a1');
+select pg_temp.expect_error($$select public.staff_dashboard(5)$$, 'invalid_request');
+select pg_temp.expect_error($$select public.staff_dashboard(1, 'admin')$$, 'admin_only');
+select pg_temp.expect_error($$select public.admin_set_dashboard_widgets('{"teacher": ["numbers"]}')$$, 'admin_only');
+do $$
+declare d jsonb := public.staff_dashboard(1);
+begin
+  assert d -> 'widgets' = '["numbers","live","accuracy","questions","comeback","countries","goals","top","attention","charts"]'::jsonb, (d -> 'widgets')::text;
+  assert d ->> 'scope' = 'classes' and (d ->> 'classes')::int = 1 and d ->> 'role' = 'teacher', 'teacher scope';
+  assert (d #>> '{numbers,students,v}')::int = 2, 'two students in the class';
+  assert (d #>> '{numbers,active,v}')::int = 1 and (d #>> '{numbers,quizzes,v}')::int = 1, 'only their students: ' || (d -> 'numbers')::text;
+  assert (d #>> '{numbers,answers,v}')::int = 2 and (d #>> '{numbers,accuracy,v}')::numeric = 50 and (d #>> '{numbers,cards,v}')::int = 12, (d -> 'numbers')::text;
+  assert (d #>> '{numbers,badges,v}')::int = 1, 'silent badges are not counted';
+  assert jsonb_array_length(d #> '{numbers,active,s}') = 14, 'two-week trend line for "today"';
+  assert not exists (select 1 from jsonb_array_elements(d -> 'live') e where e ->> 'username' not in (
+    select username from public.profiles where id in ('00000000-0000-0000-0000-0000000001a3', '00000000-0000-0000-0000-0000000001a4'))), 'live: only their students';
+  assert exists (select 1 from jsonb_array_elements(d -> 'live') e where e ->> 'kind' = 'quiz' and e ->> 'role' = 'student' and e ->> 'role_name' = 'Student'), 'live with role';
+  assert (d #>> '{attention,inactive}')::int = 1 and d #> '{attention,suspended}' = 'null'::jsonb and d #> '{attention,popups}' = 'null'::jsonb, (d -> 'attention')::text;
+  assert not (d ? 'credits') and not (d ? 'adminlog') and not (d ? 'bank'), 'no admin-only boxes';
+  assert (select (e ->> 'credits')::int from jsonb_array_elements(d -> 'top') e limit 1) = 7, 'top: credits earned';
+  assert (select (c ->> 'n')::int from jsonb_array_elements(d #> '{countries,top}') c where c ->> 'code' = 'NP') = 1, 'countries';
+  assert (d #>> '{comeback,s3}') is not null and jsonb_array_length(d #> '{comeback,next_day}') = 2, 'come back + streaks';
+  raise notice 'OK a teacher sees the teacher boxes, counted only from their own classes, with roles next to usernames';
+end $$;
+
+-- "See all" page of Live activity (teacher: own class only)
+select pg_temp.expect_error($$select public.staff_activity(5)$$, 'invalid_request');
+select pg_temp.expect_error($$select public.staff_activity(7, 'nope')$$, 'invalid_request');
+select pg_temp.expect_error($$select public._staff_live('00000000-0000-0000-0000-0000000001a1', true, '{}', now() - interval '1 day', null, null, 10)$$, 'permission denied');
+do $$
+declare a jsonb := public.staff_activity(7);
+begin
+  assert jsonb_array_length(a -> 'items') >= 3 and not (a ->> 'has_more')::boolean and a ->> 'scope' = 'classes', a::text;
+  assert not exists (select 1 from jsonb_array_elements(a -> 'items') e where e ->> 'username' not in (
+    select username from public.profiles where id in ('00000000-0000-0000-0000-0000000001a3', '00000000-0000-0000-0000-0000000001a4'))), 'only their students';
+  assert (select string_agg(distinct e ->> 'kind', ',') from jsonb_array_elements(public.staff_activity(7, 'quiz') -> 'items') e) = 'quiz', 'one kind';
+  assert exists (select 1 from jsonb_array_elements(public.staff_activity(7, 'joined') -> 'items') e where e ->> 'kind' = 'joined_class'), 'class joins';
+  assert jsonb_array_length(public.staff_activity(7, null, (a -> 'items' -> 0 ->> 'at')::timestamptz) -> 'items') = jsonb_array_length(a -> 'items') - 1, 'older than the first one';
+  raise notice 'OK "See all" activity: newest first, kinds, older pages, only the teacher''s own students';
+end $$;
+reset role;
+insert into public.role_dashboard_widgets (role_key, widget, enabled) values ('teacher', 'live', false)
+  on conflict (role_key, widget) do update set enabled = false;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001a1');
+set role authenticated;
+select pg_temp.expect_error($$select public.staff_activity(7)$$, 'not_allowed');
+reset role;
+delete from public.role_dashboard_widgets where role_key = 'teacher';
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001a3');
+select pg_temp.expect_error($$select public.staff_activity(7)$$, 'not_allowed');
+
+-- the admin: every box, everyone
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001a0');
+do $$
+declare d jsonb := public.staff_dashboard(7);
+begin
+  assert jsonb_array_length(d -> 'widgets') = 13 and d ->> 'scope' = 'all', (d -> 'widgets')::text;
+  assert (d #>> '{numbers,quizzes,v}')::int >= 2 and (d #>> '{numbers,active,v}')::int >= 2, 'everyone';
+  assert d ? 'credits' and d ? 'adminlog' and d ? 'bank' and (d #>> '{attention,suspended}') is not null, 'admin-only boxes';
+  assert (d #>> '{credits,earned}')::int >= 7, 'credits earned';
+  assert jsonb_array_length(d #> '{numbers,active,s}') = 7, 'one point per day';
+  d := public.staff_dashboard(1, 'teacher');
+  assert d ->> 'role' = 'teacher' and (d ->> 'preview')::boolean and (d #>> '{numbers,students,v}')::int = 0 and not (d ? 'credits'),
+    'View As teacher: teacher boxes, the admin''s own (empty) classes';
+  raise notice 'OK the admin sees every box and everyone; View As shows the teacher boxes';
+end $$;
+
+-- Admin → Dashboard settings
+select pg_temp.expect_error($$select public.admin_set_dashboard_widgets('{"teacher": ["credits"]}')$$, 'admin_only_widget');
+select pg_temp.expect_error($$select public.admin_set_dashboard_widgets('{"student": []}')$$, 'invalid_role');
+select pg_temp.expect_error($$select public.admin_set_dashboard_widgets('{"teacher": ["nope"]}')$$, 'invalid_request');
+select pg_temp.expect_error($$select public.admin_set_dashboard_widgets('["teacher"]')$$, 'invalid_request');
+reset role;
+insert into public.roles (key, name, description, sort) values ('moderator', 'Moderator', 'test role', 40) on conflict do nothing;
+update public.profiles set role = 'moderator' where id = '00000000-0000-0000-0000-0000000001a6';
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001a0');
+set role authenticated;
+do $$
+declare s jsonb := public.admin_dashboard_settings();
+begin
+  assert not exists (select 1 from jsonb_array_elements(s -> 'roles') r where r ->> 'key' = 'student'), 'no student column';
+  assert (select r -> 'enabled' from jsonb_array_elements(s -> 'roles') r where r ->> 'key' = 'moderator') = '[]'::jsonb, 'a new role starts with nothing';
+  assert (select count(*) from jsonb_array_elements(s -> 'widgets') w where (w ->> 'admin_only')::boolean) = 2, 'two admin-only boxes';
+  perform public.admin_set_dashboard_widgets('{"teacher": ["numbers", "live"], "moderator": ["numbers"]}');
+  assert exists (select 1 from public.admin_logs l where l.action = 'dashboard_settings'), 'logged';
+end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001a1');
+do $$
+declare d jsonb := public.staff_dashboard(1);
+begin
+  assert d -> 'widgets' = '["numbers","live"]'::jsonb and not (d ? 'accuracy'), 'saved choice: ' || (d -> 'widgets')::text;
+end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001a6');
+do $$
+declare d jsonb := public.staff_dashboard(1);
+begin
+  assert d -> 'widgets' = '["numbers"]'::jsonb and (d #>> '{numbers,students,v}')::int = 0 and (d #>> '{numbers,quizzes,v}')::int = 0,
+    'a new role sees only its ticked boxes, and no students without classes: ' || d::text;
+  raise notice 'OK Admin → Dashboard settings: per-role checkboxes saved and logged; admin-only boxes locked; new roles start empty and see no one';
+end $$;
+
+-- badges recorded silently (accounts from before 0014) are marked
+reset role;
+do $$ begin
+  assert (select string_agg(badge_id || ':' || silent, ',' order by badge_id) from public.badge_awards
+          where user_id = '00000000-0000-0000-0000-0000000000e2') = 'perfect-1:true,q-100:false,quiz-1:true,quiz-10:true', 'silent baseline';
+  perform set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-0000000001a0')::text, false);
+  assert (public.staff_dashboard(7) #>> '{numbers,badges,v}')::int = (
+    select count(*) from public.badge_awards b where not b.silent and b.badge_id <> '_baseline'
+      and b.earned_at >= ((public.tokyo_today() - 6)::timestamp at time zone 'Asia/Tokyo')), 'badges won = not silent';
+  raise notice 'OK badges recorded silently are marked and left out of "badges won"';
+end $$;
+
 \echo 'ALL TESTS PASSED'

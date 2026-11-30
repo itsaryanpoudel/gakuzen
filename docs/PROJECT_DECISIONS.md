@@ -110,6 +110,16 @@ that hasn't seen the earlier discussion.
   badges won together share one pop-up; shown on the quiz results screen,
   Home and the Flashcards page, after the daily bonus / level-up; badges
   students already had are not announced; nothing during View As.
+- **Dashboards** (owner, Dec 2026): a "cool", information-dense dashboard
+  for admins and teachers; boxes per role chosen with checkboxes in Admin →
+  Dashboard settings (recommended option chosen); the role is shown next to
+  every username. Developer choices: admins see everyone, every other role
+  only the students in classes they teach (enforced in the database);
+  credits and admin log are admin-only; defaults admin = all, teacher = all
+  but question bank/credits/admin log, new roles = none; periods Today/7/30/
+  90 days; refresh every minute; replaces Overview & Reports; the checkboxes
+  control what a role can see, not what it can do (permissions come with
+  the roles discussion).
 - **Cash prizes**: discussion started (Dec 2026) — options: contest prizes
   (recommended), effort prize draw, both; converting credits to money not
   recommended. Waiting for the owner's choice; nothing built.

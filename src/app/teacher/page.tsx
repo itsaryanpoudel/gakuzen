@@ -4,17 +4,25 @@ import { getT } from '@/lib/i18n-server'
 import { Notice } from '@/components/admin/notice'
 import { createClassAction } from './actions'
 import { SubmitButton } from '@/components/ui/submit-button'
+import { StaffDashboard } from '@/components/dashboard/staff-dashboard'
 
 export const dynamic = 'force-dynamic'
 
-export default async function TeacherHomePage({ searchParams }: { searchParams: { ok?: string; error?: string } }) {
-  const { supabase } = await requireTeacher()
+export default async function TeacherHomePage({ searchParams }: { searchParams: { ok?: string; error?: string; days?: string } }) {
+  const { supabase, profile, viewAs } = await requireTeacher()
   const t = getT()
   const { data } = await supabase.rpc('teacher_classes')
   const classes = (data ?? []) as { id: string; name: string; code: string; members: number }[]
 
   return (
-    <section className="mx-auto max-w-4xl px-5 py-10">
+    <section className="mx-auto max-w-6xl px-4 py-5 sm:px-5 sm:py-8">
+      {/* The teacher's dashboard (counted from their own classes). An admin
+          sees theirs on /admin; during View As this shows the previewed role's. */}
+      {(profile.role !== 'admin' || viewAs) && (
+        <div className="mb-10">
+          <StaffDashboard days={Number(searchParams.days) || 1} basePath="/teacher" viewAs={viewAs?.role ?? null} />
+        </div>
+      )}
       <h1 className="font-heading text-3xl text-ink">{t('teacher.title')}</h1>
       <p className="mt-2 max-w-2xl text-sm text-ink/60">{t('teacher.intro')}</p>
       <div className="mt-6">

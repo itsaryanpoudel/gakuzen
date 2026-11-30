@@ -7,13 +7,45 @@ Students who open /admin just see "page not found".
 Every admin change is recorded in **Admin Log** (who, when, what, why) and
 can't be edited or deleted from the site.
 
-## Overview & Reports
+## Dashboard
 
-Totals plus three daily charts for the last 7 / 30 / 90 days (Japan time):
+The first page of the admin area. It updates itself every minute; switch
+between **Today / 7 days / 30 days / 90 days** at the top (Japan time).
 
-- **Daily active users:** students who opened their dashboard that day.
-- **New registrations.**
-- **Quizzes completed.**
+- **Header:** your username with your role, and how many people are
+  studying right now (answered a question or a flashcard in the last 15
+  minutes).
+- **Number tiles:** students (+ new), active, quizzes, answers, accuracy,
+  flashcards, badges won, students on a 3+ day streak — each with a small
+  trend line and ▲▼ compared with the period before.
+- **Live activity:** the latest 10 quizzes, badges, new students,
+  flashcards and "OK" presses (last 3 days), with each person's role next
+  to their username. **See all** opens the full list (today / 7 / 30 days,
+  filters, 50 at a time) with a floating **Back to dashboard** button.
+- **Accuracy by level:** % correct for N5–N1 × kanji / vocabulary /
+  grammar; green is strong, red needs work.
+- **Questions to check:** the questions answered wrongly most often (10+
+  answers). A very low score often means a wrong answer key or an unclear
+  question — find it in the question sheet by its ID.
+- **Do students come back?** New students who returned the next day,
+  within 7 days and after 30 days, and how many are on a streak.
+- **Where students are** (countries, interface languages), **Goal level**,
+  **Top students** (credits earned in the period).
+- **Needs attention:** students active last week but not this week,
+  suspended accounts, days to the JLPT, popup and event numbers. Tap a line
+  to open the matching page.
+- **Day by day** charts, **Question bank**, **Credits & badges**, **Admin
+  log**.
+
+## Dashboard Settings
+
+Choose which boxes each role sees on its dashboard: tick, untick, **Save**.
+There is a column per role (teacher, admin, and any role added later;
+students have their own Home page). **Credits & badges** and **Admin log**
+are admin-only (🔒). Admins see everyone; every other role sees only the
+students in the classes they teach — the database enforces this. Teachers
+see their dashboard at the top of their teacher page. Use **View As** to
+check what a role sees.
 
 ## Students
 

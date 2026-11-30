@@ -2,6 +2,33 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-01 — Dashboards for admins and teachers
+
+Database (`supabase/migrations/0015_staff_dashboards.sql`, new — must be run
+in Supabase; safe to run twice; no existing data changed). Tests added
+(teachers see only their own classes, admin-only boxes locked, settings,
+View As, new roles).
+
+- **Admin dashboard** (Admin → Dashboard, replaces Overview & Reports): a
+  greeting with your username and role, "N studying right now", Today / 7 /
+  30 / 90 days; 8 number tiles with trend lines and ▲▼ changes; live
+  activity; accuracy by level (coloured grid); questions to check (lowest %
+  correct); do students come back + streaks; countries and languages; goal
+  levels; top students; needs attention; day-by-day charts; question bank;
+  credits & badges; admin log. The role is shown next to every username.
+  Updates itself every minute.
+- **Live activity → "See all"**: a full page (admins: Admin → Dashboard;
+  teachers: their dashboard) with everything from today / 7 / 30 days,
+  newest first and grouped by day, 50 at a time ("Older"), filters (quizzes,
+  badges, new students, flashcards, OKs), and a floating **← Back to
+  dashboard** button.
+- **Teacher dashboard** (top of the teacher page): the same look, counted
+  only from the students in the teacher's own classes.
+- **Admin → Dashboard settings**: tick which boxes each role sees (teacher,
+  admin, and any role added later). Credits and the admin log stay
+  admin-only. Check the result with View As.
+- English, Japanese and Nepali.
+
 ## 2026-12-01 — "You won a badge!" pop-up
 
 Database (`supabase/migrations/0014_badge_awards.sql`, new — must be run in

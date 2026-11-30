@@ -97,6 +97,32 @@ Totals count only accounts with a confirmed email; Referral Impact is the
 sum of the referred people's **current** growth levels (calculated each
 time from lifetime credits, so it follows increases and decreases).
 
+### Staff dashboards (migration 0015)
+
+- `role_dashboard_widgets` (role_key → roles, widget, enabled, updated_at/by):
+  the ticks from Admin → Dashboard settings. Boxes: numbers, live, accuracy,
+  questions, comeback, countries, goals, top, attention, charts, bank,
+  credits*, adminlog* (* admin only, refused for other roles). With no row
+  saved: admin sees all, teacher all except bank/credits/adminlog, roles
+  added later nothing. Students never get a dashboard. No table access for
+  users.
+- `staff_dashboard(p_days, p_view_as)` → JSON with only the allowed boxes.
+  Admin: everyone. Any other role: only students in classes where
+  `classes.teacher_id` is the caller. `p_view_as` (admins only) shows that
+  role's boxes, counted from the admin's own classes. Every list of people
+  includes `role` and `role_name`.
+- `staff_activity(p_days 1/7/30, p_kind, p_before, p_view_as)`: the
+  "See all" page of Live activity — 50 at a time, newest first, same people
+  rule; only for roles whose dashboard has the Live box. Both use the
+  internal `_staff_live(...)` (not callable by users).
+- `admin_dashboard_settings()`, `admin_set_dashboard_widgets(jsonb)`
+  (logged as `dashboard_settings`).
+- `badge_awards.silent`: badges recorded at an account's first check
+  (accounts older than 0014) — not counted as "won".
+- New indexes: quiz_answers(answered_at), credit_transactions(created_at),
+  badge_awards(earned_at), flashcard_progress(last_reviewed_at),
+  profiles(created_at).
+
 ### Badges won (migration 0014)
 
 - `badge_awards` (user, badge_id e.g. `quiz-1` / `star-N3`, earned_at): which
