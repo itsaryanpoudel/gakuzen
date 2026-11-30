@@ -251,12 +251,21 @@ export async function previewImportAction(sourceUrl: string): Promise<{ data?: I
   const { supabase } = await requireAdmin()
   try {
     const { csvUrl, questions, errors } = await loadSheet(sourceUrl)
-    const { data: dbRows, error } = await supabase
-      .from('questions')
-      .select('id, level, category, question_type, prompt, correct_answer, wrong_answers, explanation_en, explanation_ne, is_active')
-      .eq('section', 'jlpt')
-    if (error) return { error: friendlyError(error) }
-    const diff = diffQuestions(questions, (dbRows ?? []) as DbQuestion[])
+    // Read the bank in pages: Supabase returns at most 1,000 rows per request,
+    // and the bank is far bigger than that.
+    const dbRows: DbQuestion[] = []
+    for (let from = 0; from < 100_000; from += 1000) {
+      const { data, error } = await supabase
+        .from('questions')
+        .select('id, level, category, question_type, prompt, correct_answer, wrong_answers, explanation_en, explanation_ne, is_active')
+        .eq('section', 'jlpt')
+        .order('id')
+        .range(from, from + 999)
+      if (error) return { error: friendlyError(error) }
+      dbRows.push(...((data ?? []) as DbQuestion[]))
+      if (!data || data.length < 1000) break
+    }
+    const diff = diffQuestions(questions, dbRows)
     return {
       data: {
         sourceUrl,

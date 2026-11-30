@@ -30,7 +30,7 @@ English.
 | --- | --- | --- |
 | `profiles` | One row per account: username (unique), first/last name, role (`student`/`admin`), status (`active`/`suspended`), language, leaderboard opt-in. Created automatically on sign-up. | Own row; admins |
 | `questions` | The question bank. Stable `id`, level, category (`kanji`/`vocabulary`), question type (`reading`/`meaning`), prompt, correct answer, wrong answers, explanations (EN/NE), `is_active`. Never deleted, only deactivated. | Admins only (contains answers) |
-| `quiz_settings` | Questions per quiz, seconds per question and `grammar_seconds` (0010) for N1–N5 and ALL. | Logged-in users |
+| `quiz_settings` | Questions per quiz, seconds per question and `grammar_seconds` (0010; shown as "Sentence seconds" and used for every `blank` question since 0011) for N1–N5 and ALL. | Logged-in users |
 | `credit_rules` | Correct reward / wrong penalty / skip penalty per level. Database enforces skip < wrong. | Logged-in users |
 | `platform_settings` | Single row: daily login bonus, question source link, "values confirmed" flags. | Logged-in users |
 | `growth_levels` | Level number, name, lifetime credits needed. | Logged-in users |
@@ -96,6 +96,17 @@ and inserts the `referrals` row if the code belongs to someone else.
 Totals count only accounts with a confirmed email; Referral Impact is the
 sum of the referred people's **current** growth levels (calculated each
 time from lifetime credits, so it follows increases and decreases).
+
+### More question formats (migration 0011)
+
+`questions.question_type` may also be `writing` (kanji "which kanji?": the
+prompt is hiragana, the choices are kanji). Allowed pairs (checked by the
+sheet reader): kanji → `reading` / `writing`; vocabulary → `meaning` /
+`blank` ("which word fits?", a sentence with one （　） gap); grammar →
+`blank`. `start_quiz` and `start_notebook_quiz` now give **every** `blank`
+question (grammar or vocabulary) the level's `grammar_seconds` (the
+"Sentence seconds" setting) and all other questions `seconds_per_question`.
+Nothing else changed; safe to run twice.
 
 ### Grammar (migration 0010)
 

@@ -45,15 +45,28 @@ that hasn't seen the earlier discussion.
     AI developer (not copied from textbooks or past exams) and checked
     automatically; a Japanese teacher should still review them, especially N2/N1.
   - "Mixed" now means kanji + vocabulary + grammar.
+- **More kanji and vocabulary** (owner, Nov 2026): **500 kanji and 500
+  vocabulary questions per level** (was 150 each), using two more JLPT-style
+  formats (owner chose "Add 2 JLPT-style formats"):
+  - Kanji: 250 "reading" (see the kanji, choose the reading) + 250 **"which
+    kanji?"** (see the hiragana, choose the kanji — like the JLPT 表記).
+  - Vocabulary: 250 "meaning" (choose the English meaning) + 250 **"which
+    word fits the sentence?"** (a sentence with a gap — like the JLPT 文脈規定).
+  - Sentence questions (grammar and vocabulary) use the longer time; the Admin
+    setting is renamed **"Sentence seconds"** (was "Grammar seconds").
+  - 3,500 new questions, all added at once, written fresh by the AI developer
+    and checked automatically (no wrong choice that is also correct, e.g. no
+    other valid spelling or reading of the same word). A Japanese teacher
+    should still review them, especially N2/N1.
 - Name and branding: **Gakuzen (学善)**. The "Manabimori" name from the
   original master prompt is dropped (confirmed by the owner, Nov 2026).
 - Stack: Next.js + TypeScript + Tailwind, Supabase (Postgres/Auth/RLS),
   Vercel, GitHub.
 - JLPT levels: N1–N5 plus "All Levels"; All Levels draws across levels, a
   specific level never mixes other levels.
-- Initial JLPT categories: Vocabulary and Kanji only (no grammar yet).
+- Initial JLPT categories: Vocabulary and Kanji only (grammar added Nov 2026).
 - Kanji question format: show the word, choose the correct reading from
-  multiple-choice options.
+  multiple-choice options ("which kanji?" added Nov 2026, see above).
 - Quiz defaults: 10 questions, 15 seconds per question — both
   admin-configurable, separately per level (N1–N5) and for All Levels.
 - No repeated questions within a quiz; question order and answer-option

@@ -87,7 +87,7 @@ scripts/build-question-seed.mjs  CSV → supabase/migrations/0002_question_bank.
 docs/                     DECISIONS, OVERVIEW, DATABASE_STRUCTURE, ADMIN_GUIDE,
                           DEPLOYMENT_GUIDE, CHANGELOG
 supabase/
-  migrations/             0001–0010 (run in order in Supabase SQL Editor)
+  migrations/             0001–0011 (run in order in Supabase SQL Editor)
   tests/                  run_tests.sh, schema_test.sql, supabase_mock.sql
 src/
   middleware.ts           session refresh + protected-route redirect
@@ -171,6 +171,7 @@ Full plain-English description: `docs/DATABASE_STRUCTURE.md`.
 | `0007_countdown_country_referrals.sql` | `jlpt_exams` (+ Dec 2026 official date), `countries`, `profiles.country_code`, `profiles.referral_code` (backfilled), `referrals`, new `handle_new_user` (country + referrer at sign-up), referral/admin functions, activity feed + leaderboard teacher/admin only. **Must be run before merging the countdown/referrals PR.** |
 | `0008_profile_activity.sql` | `get_profile_activity(username)`: study days, current/best streak for My Page. **Must be run before merging the My Page PR.** |
 | `0010_grammar.sql` | `grammar` category / `blank` question type, `quiz_settings.grammar_seconds` (30), `quiz_answers.seconds` (time per question, checked by `quiz_current`/`quiz_submit`), new `start_quiz`/`start_notebook_quiz`/`_public_question`/`admin_update_quiz_settings`, grammar numbers in `get_profile_extras`. Safe to run twice. **Must be run before merging the grammar PR.** |
+| `0011_more_question_formats.sql` | `writing` question type (kanji "which kanji?"); new `start_quiz`/`start_notebook_quiz` give every `blank` question (grammar **and** vocabulary sentences) the sentence time `grammar_seconds`. Safe to run twice. **Must be run before merging the kanji/vocabulary expansion PR.** |
 | `0009_profile_extras.sql` | `profiles.goal_level/goal_date/bio`, `set_my_profile_extras`, `get_profile_extras(username)` (extras + answered/correct per level and kanji/vocabulary). **Must be run before merging the badges PR.** |
 | `0006_events.sql` | Events & Announcements: `events`, `event_targets`, `event_confirmations`, functions for admin/teacher/student, RLS, Storage bucket `event-images` (admin-only upload). **Must be run before merging the Events PR.** |
 
@@ -330,6 +331,20 @@ same credits, 3-line explanation (sentence / English / note), Grammar bar on
 My Page, 8 grammar badges. 1,500 questions (300 per level, IDs
 `N5-G-001`…`N1-G-300`) in `content/questions.csv`; the same rows without a
 header in `content/questions_grammar_1500_no_header.csv`.
+
+**500 kanji + 500 vocabulary per level** (migration 0011, Nov 2026): two
+JLPT-style formats added — kanji "which kanji?" (`question_type = 'writing'`:
+hiragana prompt in 「」, kanji choices, instruction "Choose the correct
+kanji.") and vocabulary "which word fits?" (`blank`, drawn like grammar).
+Per level: 250 kanji reading, 250 writing, 250 vocabulary meaning, 250
+vocabulary sentences, 300 grammar = 1,300; 6,500 in total. New IDs:
+`N?-K-151…250`, `N?-W-001…250`, `N?-V-151…250`, `N?-C-001…250`; the 3,500 new
+rows without a header in `content/questions_kanji_vocab_3500_no_header.csv`.
+Sentence questions (grammar and vocabulary) use the level's "Sentence
+seconds" (Admin → Quiz Settings; DB column still `grammar_seconds`), so the
+Vocabulary card shows a range ("⏱ 15–30s each"). Labels: `lib/labels.ts`
+`instructionKey()`. Admin import preview now reads the bank in pages of
+1,000 (Supabase's row limit).
 
 **Quiz screens**: one progress dot per question (green/red/grey, kept after
 a reload), round countdown timer, question slides in, "+N 🪙" floats up
@@ -501,7 +516,8 @@ No known functional bugs at the time of writing.
   service key in the app.
 - Still open: backups schedule/retention; auto-switch to Japanese for
   Japanese browsers; final growth levels/achievements; legal pages;
-  leaderboard tie-breaks; Driving/Daily formats; grammar.
+  leaderboard tie-breaks; Driving/Daily formats; teacher review of the
+  AI-written questions.
 
 ---
 
@@ -523,7 +539,9 @@ No known functional bugs at the time of writing.
 9. Backups plan (Supabase Pro daily backups and/or scheduled dumps) —
    owner decision.
 10. Later phases: Driving Test and Daily-Life sections (formats TBD),
-    grammar questions, spending credits.
+    spending credits.
+11. A Japanese teacher should review the AI-written questions (grammar and
+    the 3,500 kanji/vocabulary added in Nov 2026), N2/N1 first.
 
 ---
 

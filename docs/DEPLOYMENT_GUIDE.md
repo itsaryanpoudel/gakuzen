@@ -35,8 +35,10 @@ non-programmer: follow the steps in order.
    `0008_profile_activity.sql` (study streak and calendar on My Page)
    `0009_profile_extras.sql` (JLPT goal, "about me" and the
    accuracy numbers for badges and progress rings on My Page) and
-   `0010_grammar.sql` (the Grammar test type and its own time per question).
-   After 0010, load the grammar questions with Admin → Questions →
+   `0010_grammar.sql` (the Grammar test type and its own time per question)
+   and `0011_more_question_formats.sql` (kanji "which kanji?" questions;
+   vocabulary sentence questions use the sentence time).
+   After 0010 / 0011, load the questions with Admin → Questions →
    "Update from built-in list".
 
 Run 0001 and 0002 **once** (0003 can be re-run safely). If 0001 says something "already exists", it was

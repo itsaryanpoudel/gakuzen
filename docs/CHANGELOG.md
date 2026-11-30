@@ -2,6 +2,39 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-11-30 — 500 kanji + 500 vocabulary per level, two new question formats
+
+Database (`supabase/migrations/0011_more_question_formats.sql`, new — must be
+run in Supabase; safe to run twice): questions accept the type `writing`;
+every sentence question (`blank`, grammar **or** vocabulary) gets the
+sentence time. Tests added (writing type accepted, an unknown type refused,
+vocabulary sentences 45 s / meaning 12 s, writing 12 s, grammar 45 s).
+
+- **Kanji "which kanji?"**: the hiragana is shown in 「」 and you choose the
+  right kanji ("Choose the correct kanji." / 正しい漢字を選んでください。).
+- **Vocabulary "which word fits?"**: a sentence with a gap, drawn like
+  grammar; the gap fills in green after answering, with the sentence, its
+  English meaning and a note.
+- **Time**: Admin → Quiz Settings → "Grammar seconds" is now **"Sentence
+  seconds"**: the longer time for all sentence questions (grammar and
+  vocabulary), also inside Vocabulary and Mixed quizzes. The Vocabulary card
+  shows a range, e.g. "⏱ 15–30s each". Quiz Rules page updated.
+- **Questions**: 3,500 new (per level +100 kanji reading, 250 "which kanji?",
+  +100 vocabulary meaning, 250 vocabulary sentences). Each level now has 500
+  kanji, 500 vocabulary and 300 grammar questions; `content/questions.csv`
+  has 6,500. The new rows alone (no header) are in
+  `content/questions_kanji_vocab_3500_no_header.csv` for appending to the
+  Google Sheet. Written fresh by the AI developer and checked automatically
+  (4 different choices, no repeats, readings in hiragana, one gap per
+  sentence, and no wrong kanji choice that is another valid way to write the
+  word); the site's sheet reader finds 0 errors, and a test update gives
+  "3500 new, 0 edited, 0 removed". A Japanese teacher should still review
+  them, especially N2 and N1.
+- **Admin → Questions**: the update preview now reads the whole bank (it used
+  to stop at 1,000 rows, so with 3,000+ questions the preview numbers could
+  be wrong; applying was not affected).
+- The sheet reader accepts kanji `writing` and vocabulary `blank` rows.
+
 ## 2026-11-29 — Grammar (文法): new test type with 1,500 questions
 
 Database (`supabase/migrations/0010_grammar.sql`, new — must be run in
