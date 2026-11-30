@@ -2,6 +2,31 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-11-30 — Cleaner My Page, badge explanations, orange MENU button
+
+No database change.
+
+- **Badges**: every badge — collected or still grey — can be tapped. A small
+  popup explains what it means, exactly how to get it (e.g. "Complete 50
+  quizzes. Study Notebook practice doesn't count."), and how far along you
+  are ("12 of 50 · 38 to go"). Close it with ✕, the Close button, Escape, or
+  a tap outside. English, Japanese and Nepali.
+- **Study Calendar removed** from My Page. No study history was deleted; the
+  🔥 streak, best streak and study-day numbers still work.
+- **My Page is more compact** (about a third shorter on a phone): quizzes
+  completed, questions answered, average and highest score in one slim row;
+  a tighter header card; JLPT progress straight after the numbers; smaller
+  badge tiles (5 per row on phones, 10 on computers, still with progress);
+  the charts in cards side by side on larger screens; "coming soon" sections
+  in one line.
+- **MENU button**: the three-line icon (phones and tablets) is now a bright
+  orange button saying MENU (メニュー / मेनु). It opens the same menu.
+- **Logo**: the brand name is drawn by one component used in the header and
+  footer, ready for a future logo.
+- **Report**: `docs/LEARNING_SYSTEM_PLAN.md` describes the data that exists,
+  what couldn't be checked (the live database), and a plan for weakness
+  practice, a study plan, flashcards and a workbook.
+
 ## 2026-11-30 — 500 kanji + 500 vocabulary per level, two new question formats
 
 Database (`supabase/migrations/0011_more_question_formats.sql`, new — must be

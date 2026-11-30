@@ -19,6 +19,8 @@ const config: Config = {
         sky: '#3B9EFF',
         coral: '#F76B5B',
         grape: '#7048E8',
+        // the MENU button: bright orange, still readable with white text
+        menu: { DEFAULT: '#EA580C', dark: '#C2410C' },
       },
       keyframes: {
         pop: { '0%': { transform: 'scale(1)' }, '40%': { transform: 'scale(1.06)' }, '100%': { transform: 'scale(1)' } },

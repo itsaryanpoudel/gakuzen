@@ -1,5 +1,6 @@
 import Link from 'next/link'
-import { SITE_NAME, SITE_NAME_JA } from '@/lib/constants'
+import { SITE_NAME } from '@/lib/constants'
+import { Logo } from './logo'
 import { getT } from '@/lib/i18n-server'
 
 export function SiteFooter() {
@@ -9,9 +10,7 @@ export function SiteFooter() {
       <div className="mx-auto max-w-5xl px-5 py-10 text-sm text-ink/60">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <p className="font-heading text-base text-ink">
-              {SITE_NAME} <span className="text-ink/50">{SITE_NAME_JA}</span>
-            </p>
+            <Logo size="sm" />
             <p className="mt-2 max-w-xs">{t('footer.tagline')}</p>
           </div>
 

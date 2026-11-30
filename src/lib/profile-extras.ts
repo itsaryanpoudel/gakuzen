@@ -25,3 +25,14 @@ export const LEVEL_HEX: Record<string, string> = {
 }
 
 export const pct = (c?: LevelCount) => (c && c.answered ? Math.round((100 * c.correct) / c.answered) : 0)
+
+/** Study days and streaks for My Page (get_profile_activity, migration 0008). */
+export interface Activity {
+  today: string // 'YYYY-MM-DD' (Japan)
+  /** Quizzes finished per day, last 12 weeks (no longer drawn since the calendar was removed). */
+  days: { d: string; n: number }[]
+  current_streak: number
+  best_streak: number
+  study_days: number
+  studied_today: boolean
+}

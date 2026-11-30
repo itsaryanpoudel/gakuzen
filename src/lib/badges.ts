@@ -2,6 +2,8 @@
 // every time (nothing is stored), so the list can change at any time.
 // Titles/descriptions: i18n keys `badge.<id>.title` / `.desc`
 // (level stars use `badge.star.*`, grammar stars `badge.gstar.*`, with {level}).
+// Popup texts: `badge.m.<group>` (what it means) and `badge.h.<group>` or
+// `badge.h.<id>` (how to get it; the id version is for the "first …" badges).
 import { pct, type LevelCount } from './profile-extras'
 
 export interface BadgeStats {
@@ -19,6 +21,9 @@ export interface BadgeStats {
 
 export interface Badge {
   id: string
+  /** Series the badge belongs to (quiz, q, perfect, streak, level, explorer, star, grammar, gstar):
+   *  picks the "what it means" / "how to get it" texts in the badge popup. */
+  group: string
   emoji: string
   /** Tailwind gradient for an earned badge. */
   tone: string
@@ -45,6 +50,7 @@ const T = {
 
 const count = (id: string, emoji: string, tone: string, current: number, target: number): Badge => ({
   id,
+  group: id.split('-')[0],
   emoji,
   tone,
   current: Math.min(current, target),
@@ -61,6 +67,7 @@ function levelStars(prefix: string, i18n: string, emoji: string, tone: string, l
     const enough = answered >= 50
     return {
       id: `${prefix}-${lv}`,
+      group: prefix,
       emoji,
       tone,
       level: lv,

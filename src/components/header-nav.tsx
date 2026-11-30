@@ -136,22 +136,17 @@ export function HeaderNav({
           )}
         </nav>
 
-        {/* ☰ menu button: three colourful bars that line up when touched */}
+        {/* MENU button: bright orange with white text (phones and tablets) */}
         <button
           ref={menuButtonRef}
           type="button"
           onClick={() => setOpen(true)}
-          className="group flex h-11 w-11 items-center justify-center rounded-2xl transition hover:bg-sand/40 active:scale-90 xl:hidden"
-          aria-label={labels.menu}
+          className="flex h-11 min-w-[5.5rem] items-center justify-center rounded-xl bg-menu px-4 text-sm font-bold uppercase tracking-[0.12em] text-white shadow-md shadow-menu/30 transition hover:bg-menu-dark active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-menu focus-visible:ring-offset-2 xl:hidden"
           aria-expanded={open}
           aria-haspopup="dialog"
           data-testid="menu-button"
         >
-          <span className="flex w-6 flex-col items-end gap-[5px]" aria-hidden>
-            <span className="block h-[3px] w-6 rounded-full bg-indigo transition-all duration-300 group-hover:w-6" />
-            <span className="block h-[3px] w-4 rounded-full bg-coral transition-all duration-300 group-hover:w-6 group-active:w-6" />
-            <span className="block h-[3px] w-5 rounded-full bg-sun transition-all duration-300 group-hover:w-6 group-active:w-6" />
-          </span>
+          {labels.menu}
         </button>
       </div>
 
