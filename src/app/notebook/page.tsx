@@ -1,3 +1,4 @@
+import { instructionKey } from '@/lib/labels'
 import { requireStudent } from '@/lib/auth'
 import { getLang, getT } from '@/lib/i18n-server'
 import { startNotebookQuizAction } from '@/app/quiz/actions'
@@ -75,12 +76,7 @@ export default async function NotebookPage({
                 hide: t('notebook.hide'),
                 remove: t('notebook.remove'),
                 reason: e.reason === 'missed' ? t('notebook.missed') : t('notebook.saved'),
-                instruction:
-                  e.question_type === 'reading'
-                    ? t('quiz.instruction.reading')
-                    : e.question_type === 'blank'
-                      ? t('quiz.instruction.blank')
-                      : t('quiz.instruction.meaning'),
+                instruction: t(instructionKey(e.question_type)),
               }}
             />
           ))}

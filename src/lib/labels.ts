@@ -5,6 +5,14 @@ export function scopeLabel(scope: string, t: (k: DictKey) => string): string {
   return scope === 'ALL' ? t('jlpt.allLevels') : `JLPT ${scope}`
 }
 
+/** The one-line instruction under a question, by question type. */
+export function instructionKey(questionType: string): DictKey {
+  if (questionType === 'reading') return 'quiz.instruction.reading'
+  if (questionType === 'writing') return 'quiz.instruction.writing'
+  if (questionType === 'blank') return 'quiz.instruction.blank'
+  return 'quiz.instruction.meaning'
+}
+
 export function categoryLabel(category: string, t: (k: DictKey) => string): string {
   if (category === 'kanji') return t('jlpt.kanji')
   if (category === 'vocabulary') return t('jlpt.vocabulary')

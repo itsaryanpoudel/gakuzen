@@ -39,7 +39,13 @@ export const REQUIRED_COLUMNS = [
 
 const LEVELS = ['N1', 'N2', 'N3', 'N4', 'N5']
 const CATEGORIES = ['kanji', 'vocabulary', 'grammar']
-const TYPES = ['reading', 'meaning', 'blank']
+const TYPES = ['reading', 'writing', 'meaning', 'blank']
+// Which question types each category may use.
+const TYPES_FOR: Record<string, string[]> = {
+  kanji: ['reading', 'writing'],
+  vocabulary: ['meaning', 'blank'],
+  grammar: ['blank'],
+}
 // The gap in a grammar sentence: （　） (full- or half-width brackets).
 const GAP = /（\s*）|\(\s*\)/
 
@@ -123,8 +129,9 @@ export function validateRows(rows: string[][]): { questions: SheetQuestion[]; er
     const category = get('category').toLowerCase()
     if (!CATEGORIES.includes(category)) problems.push('category must be kanji, vocabulary or grammar')
     const type = get('question_type').toLowerCase()
-    if (!TYPES.includes(type)) problems.push('question_type must be reading, meaning or blank')
-    else if ((category === 'grammar') !== (type === 'blank')) problems.push('grammar questions use question_type blank (and only grammar does)')
+    if (!TYPES.includes(type)) problems.push('question_type must be reading, writing, meaning or blank')
+    else if (TYPES_FOR[category] && !TYPES_FOR[category].includes(type))
+      problems.push(`${category} questions use question_type ${TYPES_FOR[category].join(' or ')}`)
     const prompt = get('question')
     if (!prompt) problems.push('question is empty')
     else if (type === 'blank' && prompt.split(GAP).length !== 2) problems.push('a grammar question needs exactly one gap （　）')

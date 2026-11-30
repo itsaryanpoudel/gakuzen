@@ -436,8 +436,8 @@ export const ne: Partial<Dict> = {
   'jlpt.grammar': "व्याकरण",
   'jlpt.secondsShort': "प्रत्येक {n}s",
   'quiz.instruction.blank': "खाली ठाउँका लागि सबैभन्दा उपयुक्त शब्द छान्नुहोस्।",
-  'rules.grammarSeconds': "व्याकरणको सेकेन्ड",
-  'rules.grammar': "व्याकरणका प्रश्न (खाली ठाउँ भर्ने) को आफ्नै, अलि लामो समय हुन्छ — मिश्रित क्विजमा पनि।",
+  'rules.grammarSeconds': "वाक्य प्रश्नको सेकेन्ड",
+  'rules.grammar': "पूरा वाक्य भएका प्रश्न (व्याकरण, र शब्दावलीको \"वाक्यमा मिल्ने शब्द\") को आफ्नै, अलि लामो समय हुन्छ — मिश्रित क्विजमा पनि।",
   'badge.grammar-1.title': "व्याकरण सुरुवात",
   'badge.grammar-1.desc': "पहिलो व्याकरण क्विज पूरा",
   'badge.grammar-100.title': "व्याकरण प्रेमी",
@@ -446,4 +446,6 @@ export const ne: Partial<Dict> = {
   'badge.grammar-500.desc': "५०० व्याकरण प्रश्नको उत्तर",
   'badge.gstar.title': "{level} व्याकरण तारा",
   'badge.gstar.desc': "{level} का ५०+ व्याकरण प्रश्नमा ८०% वा बढी सही",
+  'quiz.instruction.writing': "सही कान्जी छान्नुहोस्।",
+  'jlpt.secondsRange': "प्रत्येक {a}–{b}s",
 }
