@@ -46,7 +46,7 @@ const TYPES_FOR: Record<string, string[]> = {
   vocabulary: ['meaning', 'blank'],
   grammar: ['blank'],
 }
-// The gap in a grammar sentence: （　） (full- or half-width brackets).
+// The gap in a sentence question (grammar or vocabulary): （　） (full- or half-width brackets).
 const GAP = /（\s*）|\(\s*\)/
 
 /** Standard CSV parsing (quoted fields, commas and newlines inside quotes). */
@@ -134,7 +134,7 @@ export function validateRows(rows: string[][]): { questions: SheetQuestion[]; er
       problems.push(`${category} questions use question_type ${TYPES_FOR[category].join(' or ')}`)
     const prompt = get('question')
     if (!prompt) problems.push('question is empty')
-    else if (type === 'blank' && prompt.split(GAP).length !== 2) problems.push('a grammar question needs exactly one gap （　）')
+    else if (type === 'blank' && prompt.split(GAP).length !== 2) problems.push('a sentence question needs exactly one gap （　）')
     const correct = get('correct_answer')
     if (!correct) problems.push('correct_answer is empty')
     const wrong = ['wrong_answer_1', 'wrong_answer_2', 'wrong_answer_3', 'wrong_answer_4', 'wrong_answer_5']

@@ -1,0 +1,81 @@
+# N1 vocabulary in a sentence (3/3). sentence{}|answer|w1|w2|w3|English|note
+人を見た目で{}のはよくありません。|蔑む|慈しむ|携える|委ねる|It's wrong to look down on people because of their appearance|蔑む（さげすむ）— to despise, to look down on
+不公平な判定に、選手たちは{}。|憤りました|慈しみました|委ねました|携えました|The players were outraged at the unfair decision|憤る（いきどおる）— to be indignant
+友だちに{}、学校をさぼってしまいました。|唆されて|慈しまれて|委ねられて|労われて|A friend talked me into skipping school|唆す（そそのかす）— to tempt, to egg on
+祖母は、庭の花を我が子のように{}います。|慈しんで|唆して|蔑んで|憤って|My grandmother cherishes the flowers in her garden as if they were her own children|慈しむ（いつくしむ）— to cherish
+古いシャツの縫い目が{}しまいました。|綻びて|慈しんで|携えて|委ねて|The seams of my old shirt have come apart|綻びる（ほころびる）— to come apart (at the seams)
+彼は、お土産を{}友人の家を訪ねました。|携えて|綻びて|委ねて|蔑んで|He visited his friend's house bearing a gift|携える（たずさえる）— to carry (with one)
+最終的な判断は、皆さんに{}ます。|委ね|携え|綻び|蔑み|I'll leave the final decision to all of you|委ねる（ゆだねる）— to entrust, to leave to
+疲れている母を{}、肩をもんであげました。|いたわって|あざけって|もくろんで|ほのめかして|I was kind to my tired mother and gave her a shoulder massage|いたわる — to be kind to, to look after
+彼は、失敗した仲間を{}ように笑いました。|あざける|いたわる|はばかる|つかさどる|He laughed scornfully at his friend who had failed|あざける — to sneer at, to ridicule
+彼らは、会社を乗っ取ろうと{}います。|もくろんで|あざけって|はばかって|おびえて|They are scheming to take over the company|もくろむ — to plan, to scheme
+社長は、辞任を{}発言をしました。|ほのめかす|もくろむ|はばかる|おびえる|The president made remarks hinting that he would resign|ほのめかす — to hint at
+人目を{}ことなく、二人は大声で泣きました。|はばかる|ほのめかす|うろたえる|かさむ|The two of them wept out loud without caring who saw|はばかる — to be wary of, to hold back (out of concern)
+脳は、体の動きを{}大切な器官です。|つかさどる|はばかる|うろたえる|かさむ|The brain is the vital organ that controls the body's movements|つかさどる — to be in charge of, to control
+彼は、新しい仕事のために海外へ{}ことになりました。|おもむく|つかさどる|かさむ|おびえる|He is to go overseas for his new job|おもむく — to go, to proceed to
+旅行中にいろいろ買って、出費が{}しまいました。|かさんで|おもむいて|こだわって|おびえて|I bought all sorts of things on the trip and my expenses mounted up|かさむ — to pile up (costs)
+父は、コーヒー豆の種類に{}います。|こだわって|かさんで|うろたえて|おびえて|My father is very particular about the kind of coffee beans he uses|こだわる — to be particular about
+突然質問されて、彼は{}しまいました。|うろたえて|こだわって|かさんで|いたわって|He was suddenly asked a question and got flustered|うろたえる — to be flustered, to panic
+子どもは、雷の音に{}泣き出しました。|おびえて|こだわって|かさんで|いたわって|The child was frightened by the thunder and burst into tears|おびえる — to be frightened
+彼は、親切なふりをして人を{}。|欺きました|誂えました|戒めました|憂えました|He pretended to be kind and deceived people|欺く（あざむく）— to deceive
+結婚式のために、スーツを{}。|誂えました|欺きました|戒めました|覆しました|I had a suit made to measure for the wedding|誂える（あつらえる）— to order (made to measure)
+相手を{}と、試合に負けますよ。|侮る|誂える|憂える|覆す|If you underestimate your opponent, you'll lose the match|侮る（あなどる）— to underestimate, to look down on
+先生は、遅刻の多い学生を{}。|戒めました|侮りました|誂えました|覆しました|The teacher warned the students who were often late|戒める（いましめる）— to warn, to admonish
+多くの人が、国の将来を{}います。|憂えて|戒めて|誂えて|企てて|Many people are anxious about the nation's future|憂える（うれえる）— to worry about, to grieve over
+最後の一点で、試合の結果を{}。|覆しました|憂えました|誂えました|戒めました|With the last point they overturned the result of the match|覆す（くつがえす）— to overturn
+犯人は、銀行を襲うことを{}いました。|企てて|覆して|憂えて|誂えて|The culprit was plotting to rob a bank|企てる（くわだてる）— to plot, to plan
+人の作品を{}ばかりいないで、自分も作ってみたらどうですか。|貶して|企てて|培って|繕って|Instead of always running down other people's work, why not try making something yourself?|貶す（けなす）— to criticise, to run down
+長年の経験で{}きた技術を、若い人に伝えたいです。|培って|貶して|拒んで|苛んで|I want to pass on to young people the skills I've built up over many years|培う（つちかう）— to cultivate, to build up
+破れた服を、針と糸で{}。|繕いました|培いました|諭しました|苛みました|I mended the torn clothes with a needle and thread|繕う（つくろう）— to mend
+彼は、罪の意識に{}続けました。|苛まれ|繕われ|培われ|諭され|He went on being tormented by guilt|苛む（さいなむ）— to torment (苛まれる — to be tormented)
+母は、泣いている弟を優しく{}。|諭しました|苛みました|貶しました|退けました|My mother gently reasoned with my crying brother|諭す（さとす）— to admonish gently, to reason with
+この町の伝統的な祭りは、もう{}しまいました。|廃れて|諭して|慕って|捗って|This town's traditional festival has died out|廃れる（すたれる）— to go out of use, to die out
+彼は、学生たちに{}いる先生です。|慕われて|廃れて|捗って|漲って|He is a teacher his students look up to|慕う（したう）— to adore (慕われる — to be loved, to be looked up to)
+会社は、組合の要求を{}。|退けました|慕いました|捗りました|漲りました|The company rejected the union's demands|退ける（しりぞける）— to reject, to repel
+静かな図書館では、勉強が{}。|捗ります|退けます|漲ります|貪ります|Studying goes well in a quiet library|捗る（はかどる）— to make good progress
+試合の前、選手たちは気力が{}いました。|漲って|捗って|貪って|弄んで|Before the match the players were brimming with energy|漲る（みなぎる）— to be full of, to brim with
+お腹を空かせた犬は、えさを{}ように食べました。|貪る|漲る|弄ぶ|煽る|The hungry dog wolfed down its food|貪る（むさぼる）— to devour, to crave
+彼は、人の気持ちを{}ようなことをしました。|弄ぶ|貪る|漲る|捗る|He did something that toyed with people's feelings|弄ぶ（もてあそぶ）— to toy with
+その記事は、人々の不安を{}内容でした。|煽る|あがく|いじける|うなだれる|The article was written to stir up people's fears|煽る（あおる）— to fan, to stir up
+今さら{}も、結果は変わりません。|あがいて|煽って|うなだれて|そびえて|Struggling now won't change the result|あがく — to struggle
+弟は、自分だけ叱られて{}います。|いじけて|あがいて|そびえて|冴えて|My brother is sulking because he was the only one told off|いじける — to sulk
+試合に負けた選手たちは、{}会場を出ました。|うなだれて|そびえて|冴えて|和んで|The players who lost the match left the venue with their heads hanging|うなだれる — to hang one's head
+相手が強そうでも、{}ことなく立ち向かいました。|怯む|うなだれる|そびえる|冴える|However strong my opponent looked, I faced them without flinching|怯む（ひるむ）— to flinch
+反対意見が多かったが、社長は計画を{}。|押し切りました|怯みました|思い知りました|拗れました|There was a lot of opposition, but the president pushed the plan through|押し切る（おしきる）— to push through (despite opposition)
+試験に落ちて、自分の努力が足りなかったことを{}。|思い知りました|押し切りました|拗れました|冴えました|I failed the exam and learned the hard way that I hadn't worked hard enough|思い知る（おもいしる）— to realise painfully
+小さな誤解から、二人の関係が{}しまいました。|拗れて|思い知って|冴えて|そびえて|Because of a small misunderstanding, things went wrong between the two of them|拗れる（こじれる）— to get complicated, to go wrong
+コーヒーを飲んだら、頭が{}きました。|冴えて|拗れて|そびえて|うなだれて|After drinking coffee, my mind became clear|冴える（さえる）— to be clear (mind), to be sharp
+町の真ん中に、高いビルが{}います。|そびえて|冴えて|拗れて|苛立って|A tall building towers over the centre of the town|そびえる — to tower, to rise high
+彼は、失敗を笑ってその場を{}。|取り繕いました|そびえました|苛立ちました|見くびりました|He laughed off his mistake to smooth things over|取り繕う（とりつくろう）— to smooth over, to cover up
+電車がなかなか来なくて、乗客は{}いました。|苛立って|取り繕って|見くびって|見計らって|The train was taking ages, and the passengers were getting irritated|苛立つ（いらだつ）— to get irritated
+相手を{}いたら、負けてしまいました。|見くびって|苛立って|見計らって|和んで|I underestimated my opponent and lost|見くびる（みくびる）— to underestimate
+相手が落ち着いた頃を{}、話を切り出しました。|見計らって|見くびって|もがいて|和んで|I waited until they had calmed down before raising the subject|見計らう（みはからう）— to choose (the right moment)
+網にかかった魚が、逃げようと{}います。|もがいて|見計らって|和んで|労って|A fish caught in the net is struggling to get away|もがく — to struggle, to writhe
+子どもの笑顔を見て、心が{}。|和みました|もがきました|労いました|見計らいました|Seeing the child's smile warmed my heart|和む（なごむ）— to be soothed, to calm down
+社長は、社員の苦労を{}。|労いました|和みました|もがきました|見くびりました|The president thanked the staff for all their hard work|労う（ねぎらう）— to thank (someone for their hard work)
+赤いドレスを着た彼女は、パーティーで{}いました。|際立って|色褪せて|臆して|準じて|In her red dress, she stood out at the party|際立つ（きわだつ）— to stand out
+古い写真は、すっかり{}しまいました。|色褪せて|際立って|臆して|準じて|The old photos have completely faded|色褪せる（いろあせる）— to fade
+初めての舞台でしたが、彼女は少しも{}ことなく歌いました。|臆する|色褪せる|際立つ|準じる|It was her first time on stage, but she sang without the slightest nervousness|臆する（おくする）— to lose one's nerve
+パートの手当は、正社員に{}支払われます。|準じて|臆して|色褪せて|際立って|Allowances for part-time staff are paid in line with those for full-time staff|準じる（じゅんじる）— to be based on, to follow
+困っている様子を{}、手伝いを申し出ました。|見かねて|準じて|臆して|色褪せて|I couldn't bear to watch them struggle, so I offered to help|見かねる（みかねる）— to be unable to stand by and watch
+新しい仕事への{}を聞かせてください。|意気込み|憤り|内幕|面影|Please tell us how you feel about taking on your new job|意気込み（いきごみ）— enthusiasm, determination
+不公平な扱いに、強い{}を感じました。|憤り|意気込み|面影|糸口|I felt strong indignation at the unfair treatment|憤り（いきどおり）— indignation, anger
+その本には、芸能界の{}が書かれています。|内幕|憤り|面影|口実|That book reveals the inside story of the entertainment world|内幕（うちまく）— inside story
+交渉は、いよいよ{}を迎えました。|大詰め|内幕|口実|采配|The negotiations have finally reached the last stage|大詰め（おおづめ）— final stage
+この町には、昔の{}がまったく残っていません。|面影|大詰め|采配|仕業|This town has no trace left of how it used to look|面影（おもかげ）— trace, image (of the past)
+仕事と家庭の{}が難しいです。|兼ね合い|面影|仕業|素振り|Balancing work and family is difficult|兼ね合い（かねあい）— balance
+遠慮しないで、{}なく何でも言ってください。|気兼ね|兼ね合い|仕業|素振り|Don't hold back — feel free to say anything|気兼ね（きがね）— feeling constrained, hesitancy
+問題を解決する{}が、やっと見つかりました。|糸口|気兼ね|素振り|駆け引き|We've finally found a starting point for solving the problem|糸口（いとぐち）— clue, starting point
+彼は、頭痛を{}にして会議を休みました。|口実|糸口|素振り|駆け引き|He used a headache as an excuse to skip the meeting|口実（こうじつ）— excuse, pretext
+監督の見事な{}で、チームは勝ちました。|采配|口実|仕業|矢先|Thanks to the coach's brilliant leadership, the team won|采配（さいはい）— command, leadership
+窓ガラスを割ったのは、誰の{}ですか。|仕業|采配|矢先|目処|Whose doing is the broken window?|仕業（しわざ）— deed, doing (usually bad)
+彼女は、何も知らない{}をしていました。|素振り|仕業|矢先|目処|She was acting as if she knew nothing|素振り（そぶり）— air, behaviour, pretence
+商売では、相手との{}が大切です。|駆け引き|素振り|仕業|目処|In business, bargaining tactics with the other side are important|駆け引き（かけひき）— bargaining, tactics
+彼女は{}がよく、仕事が早いです。|手際|駆け引き|素振り|目処|She is very efficient and works quickly|手際（てぎわ）— skill, efficiency
+問題を解決する{}が、何もありません。|手立て|手際|素振り|有頂天|There is no way at all to solve the problem|手立て（てだて）— means, way
+新しい委員会が、来月{}します。|発足|手立て|有頂天|嫌味|A new committee will be launched next month|発足（ほっそく）— launch, inauguration
+工事が終わる{}が、まだ立っていません。|目処|発足|嫌味|偽善|There is still no telling when the construction will finish|目処（めど）— prospect, outlook
+出かけようとした{}に、電話が鳴りました。|矢先|目処|偽善|嫌味|Just as I was about to go out, the phone rang|矢先（やさき）— just as, at the very moment
+試験に合格して、彼は{}になっています。|有頂天|矢先|偽善|瀬戸際|He passed the exam and is on cloud nine|有頂天（うちょうてん）— ecstatic, on cloud nine
+彼女は、いつも人に{}を言います。|嫌味|有頂天|瀬戸際|先入観|She is always making snide remarks to people|嫌味（いやみ）— sarcasm, snide remarks
+会社は、倒産するかどうかの{}に立たされています。|瀬戸際|嫌味|先入観|心残り|The company is on the brink of going under|瀬戸際（せとぎわ）— brink, critical moment
