@@ -1,0 +1,81 @@
+# N2 vocabulary in a sentence (3/3). sentence{}|answer|w1|w2|w3|English|note
+熱が四十度もあるのは{}です。|異常|意義|価値|課題|A temperature of forty degrees is not normal|異常（いじょう）— abnormal
+この活動には、大きな{}があると思います。|意義|酸素|撮影|過剰|I think this activity has great significance|意義（いぎ）— significance, meaning
+工場の排水で、川が{}されました。|汚染|意義|活躍|観察|The river was polluted by waste water from the factory|汚染（おせん）— pollution
+この絵には、一億円の{}があるそうです。|価値|汚染|課題|過剰|They say this painting is worth a hundred million yen|価値（かち）— value
+少子化は、日本の大きな{}です。|課題|価値|活躍|汚染|The falling birth rate is a major issue for Japan|課題（かだい）— issue, task
+彼はサッカー選手として、海外で{}しています。|活躍|課題|観察|過剰|He is doing really well abroad as a footballer|活躍（かつやく）— being active, doing well
+肥料が{}だと、植物が枯れることがあります。|過剰|活躍|観察|企画|Too much fertiliser can kill plants|過剰（かじょう）— excess
+夏休みに、アサガオの成長を{}しました。|観察|過剰|企画|基準|Over the summer holidays I observed how a morning glory grew|観察（かんさつ）— observation
+新しいイベントを{}しているので、意見をください。|企画|観察|基準|犠牲|We're planning a new event, so please give us your ideas|企画（きかく）— plan, project
+合格の{}は、六十点以上です。|基準|企画|犠牲|規模|The standard for passing is sixty points or above|基準（きじゅん）— standard, criterion
+その事故で、多くの人が{}になりました。|犠牲|基準|規模|拒否|Many people lost their lives in that accident|犠牲（ぎせい）— sacrifice, victim
+この会社は、日本で一番{}の大きい会社です。|規模|犠牲|拒否|距離|This is the biggest company in Japan in terms of scale|規模（きぼ）— scale, size
+彼は、会社の要求をはっきり{}しました。|拒否|規模|距離|経営|He firmly refused the company's demands|拒否（きょひ）— refusal
+家から駅までの{}は、二キロぐらいです。|距離|拒否|規模|契約|The distance from my house to the station is about two kilometres|距離（きょり）— distance
+父は、小さなレストランを{}しています。|経営|距離|契約|欠陥|My father runs a small restaurant|経営（けいえい）— management, running (a business)
+アパートを借りるときに、二年の{}をしました。|契約|経営|欠陥|見解|When I rented the flat, I signed a two-year contract|契約（けいやく）— contract
+この車には{}が見つかったので、会社が回収しています。|欠陥|契約|見解|抗議|A defect was found in this car, so the maker is recalling it|欠陥（けっかん）— defect
+この問題について、専門家の{}を聞きました。|見解|欠陥|抗議|構造|We heard experts' views on this problem|見解（けんかい）— view, opinion
+住民たちは、工場の建設に{}しています。|抗議|見解|構造|肯定|The residents are protesting against the building of the factory|抗議（こうぎ）— protest
+この建物は、地震に強い{}になっています。|構造|抗議|肯定|雇用|This building has a structure that can withstand earthquakes|構造（こうぞう）— structure
+彼は、私の意見を{}も否定もしませんでした。|肯定|構造|雇用|在庫|He neither agreed nor disagreed with my opinion|肯定（こうてい）— agreeing, affirmation
+景気が悪くなって、{}が減っています。|雇用|肯定|撮影|酸素|As the economy worsens, jobs are disappearing|雇用（こよう）— employment
+この商品は、今{}がありません。|在庫|雇用|撮影|酸素|We don't have this item in stock at the moment|在庫（ざいこ）— stock, inventory
+美術館の中では、写真の{}は禁止です。|撮影|在庫|酸素|支持|Taking photos is not allowed inside the art museum|撮影（さつえい）— photography, filming
+女性だという理由で{}されるのはおかしいです。|差別|撮影|支持|実施|Being discriminated against for being a woman is wrong|差別（さべつ）— discrimination
+山の上は{}が薄いので、息が苦しくなります。|酸素|差別|支持|執筆|There's less oxygen at the top of the mountain, so it's hard to breathe|酸素（さんそ）— oxygen
+その政治家は、若い人たちの{}を集めています。|支持|酸素|実施|執筆|That politician is winning support from young people|支持（しじ）— support
+来月から、新しい試験制度が{}されます。|実施|支持|執筆|指摘|A new exam system will be put into practice from next month|実施（じっし）— implementation
+彼女は今、新しい小説を{}しています。|執筆|実施|指摘|収穫|She is currently writing a new novel|執筆（しっぴつ）— writing (a book or article)
+先生に、作文の間違いを{}されました。|指摘|執筆|収穫|充実|The teacher pointed out the mistakes in my essay|指摘（してき）— pointing out
+秋は、米の{}の季節です。|収穫|指摘|修正|需要|Autumn is the rice harvest season|収穫（しゅうかく）— harvest
+間違っているところを{}してから、もう一度出してください。|修正|収穫|需要|象徴|Please correct the mistakes and hand it in again|修正（しゅうせい）— correction
+毎日忙しいけど、とても{}しています。|充実|修正|需要|障害|I'm busy every day, but life feels full and rewarding|充実（じゅうじつ）— being full, fulfilling
+夏は、エアコンの{}が増えます。|需要|充実|障害|象徴|Demand for air conditioners rises in summer|需要（じゅよう）— demand
+電車が、システムの{}で止まっています。|障害|需要|象徴|省略|The trains have stopped because of a system fault|障害（しょうがい）— fault, obstacle
+鳩は、平和の{}だと言われています。|象徴|障害|省略|処理|The dove is said to be a symbol of peace|象徴（しょうちょう）— symbol
+時間がないので、説明は{}します。|省略|象徴|処理|審査|We're short of time, so I'll skip the explanation|省略（しょうりゃく）— omission
+ごみは、決められた方法で{}してください。|処理|省略|審査|請求|Please dispose of rubbish in the specified way|処理（しょり）— processing, disposal
+書類の{}には、二週間ぐらいかかります。|審査|請求|象徴|酸素|Screening of the documents takes about two weeks|審査（しんさ）— screening, examination
+大事なことなので、{}に決めてください。|慎重|推測|請求|制限|It's important, so please decide carefully|慎重（しんちょう）— careful
+証拠がないので、これは私の{}にすぎません。|推測|慎重|請求|接触|There's no evidence, so this is only my guess|推測（すいそく）— guess, speculation
+壊れた窓の修理代を、大家さんに{}されました。|請求|推測|接触|前提|The landlord billed me for repairing the broken window|請求（せいきゅう）— bill, claim
+この道には、時速四十キロの速度{}があります。|制限|請求|前提|接触|There's a speed limit of forty kilometres an hour on this road|制限（せいげん）— limit, restriction
+病気がうつらないように、ほかの人との{}を避けてください。|接触|制限|前提|訴訟|Please avoid contact with other people so you don't pass on the illness|接触（せっしょく）— contact
+この話は、全員が賛成するという{}で進めています。|前提|接触|訴訟|損失|We're going ahead on the assumption that everyone agrees|前提（ぜんてい）— premise, assumption
+事故の被害者たちは、会社を相手に{}を起こしました。|訴訟|前提|損失|対象|The accident victims took legal action against the company|訴訟（そしょう）— lawsuit
+台風で、会社は一億円の{}を出しました。|損失|訴訟|対象|妥当|The company suffered a loss of a hundred million yen because of the typhoon|損失（そんしつ）— loss
+この割引は、学生だけが{}です。|対象|損失|妥当|蓄積|Only students are eligible for this discount|対象（たいしょう）— target, eligible group
+その値段は、品質を考えると{}だと思います。|妥当|対象|蓄積|展開|Considering the quality, I think that price is reasonable|妥当（だとう）— reasonable, appropriate
+毎日の疲れが{}して、病気になりました。|蓄積|妥当|展開|特徴|Day after day the tiredness built up, and I fell ill|蓄積（ちくせき）— build-up, accumulation
+このドラマは、話の{}が早くて面白いです。|展開|蓄積|配慮|破壊|This drama's plot moves quickly and is exciting|展開（てんかい）— development (of a story)
+この町の{}は、古い建物が多いことです。|特徴|展開|配慮|破壊|What makes this town special is its many old buildings|特徴（とくちょう）— characteristic, feature
+説明を聞いて、やっと{}しました。|納得|特徴|配慮|破壊|After hearing the explanation, I was finally convinced|納得（なっとく）— understanding, being convinced
+環境問題に対する{}が高まっています。|認識|納得|破壊|発揮|Awareness of environmental problems is growing|認識（にんしき）— awareness, recognition
+お年寄りや子どもへの{}を忘れないでください。|配慮|認識|破壊|発揮|Please don't forget to show consideration for the elderly and children|配慮（はいりょ）— consideration
+森林の{}が進んで、動物が住む場所が減っています。|破壊|配慮|発揮|批判|Forests are being destroyed, and there are fewer and fewer places for animals to live|破壊（はかい）— destruction
+彼女は試合で、練習の成果を十分に{}しました。|発揮|破壊|批判|配慮|In the match she fully showed the results of her practice|発揮（はっき）— showing (one's ability)
+政府の新しい政策は、多くの人から{}されています。|批判|発揮|配慮|蓄積|The government's new policy is being criticised by many people|批判（ひはん）— criticism
+仕事の{}に、少し昼寝をしました。|合間|足元|片隅|内訳|I had a short nap in a break between jobs|合間（あいま）— interval, break
+暗いので、{}に気をつけてください。|足元|合間|内訳|大筋|It's dark, so watch your step|足元（あしもと）— one's feet, footing
+請求書の{}を見せてください。|内訳|足元|合間|縁|Please show me the breakdown of the bill|内訳（うちわけ）— breakdown, itemisation
+この会社とは昔から{}があって、よく一緒に仕事をします。|縁|内訳|足元|腰|We have long-standing ties with this company and often work together|縁（えん）— connection, ties
+計画の{}は決まりましたが、細かいことはまだです。|大筋|縁|腰|勘|The outline of the plan has been decided, but not the details|大筋（おおすじ）— outline, main points
+都会と田舎の、収入の{}が広がっています。|格差|大筋|縁|勘|The income gap between the cities and the countryside is widening|格差（かくさ）— gap, disparity
+部屋の{}に、古いピアノが置いてあります。|片隅|格差|大筋|内訳|There's an old piano in a corner of the room|片隅（かたすみ）— corner
+地図を見ないで、{}で道を探しました。|勘|片隅|格差|内訳|I found my way by instinct, without looking at a map|勘（かん）— intuition, instinct
+彼女は、周りへの{}ができる人です。|気配り|勘|格差|内訳|She is someone who is thoughtful towards the people around her|気配り（きくばり）— attentiveness, consideration
+この番号に、何か{}はありませんか。|心当たり|気配り|格差|片隅|Does this number ring any bells for you?|心当たり（こころあたり）— idea, clue (from what one knows)
+社会人としての{}を、新入社員に話しました。|心構え|心当たり|格差|片隅|I talked to the new employees about the right attitude for working life|心構え（こころがまえ）— mental attitude, readiness
+重い荷物を持って、{}を痛めてしまいました。|腰|縁|勘|片隅|I hurt my back carrying heavy luggage|腰（こし）— lower back
+経済の{}が不安で、貯金をしています。|先行き|腰|勘|縁|I'm worried about where the economy is heading, so I'm saving|先行き（さきゆき）— outlook, future
+彼女の笑い方や{}は、母親にそっくりです。|仕草|先行き|腰|格差|Her laugh and her mannerisms are just like her mother's|仕草（しぐさ）— gesture, mannerism
+作文は、まず{}をしてから清書します。|下書き|仕草|先行き|格差|For essays, I first write a rough draft and then a clean copy|下書き（したがき）— rough draft
+人気の商品なので、すぐに{}になりました。|品切れ|下書き|仕草|先行き|It's a popular item, so it sold out straight away|品切れ（しなぎれ）— out of stock, sold out
+週末、友だちと{}を見に行きました。|芝居|品切れ|下書き|先行き|At the weekend I went to see a play with a friend|芝居（しばい）— play, drama
+犯人を見つける{}は、まだ何もありません。|手がかり|芝居|品切れ|下書き|There are still no clues to help find the culprit|手がかり（てがかり）— clue
+説明書の{}どおりに組み立ててください。|手順|手がかり|芝居|品切れ|Please put it together following the steps in the instructions|手順（てじゅん）— procedure, steps
+今、{}にお金がないので、明日払います。|手元|手順|芝居|下書き|I don't have any money on me right now, so I'll pay tomorrow|手元（てもと）— at hand, on one's person
+この町には、昔の城下町の{}が残っています。|名残|手元|手順|品切れ|This town still has traces of its past as a castle town|名残（なごり）— trace, remains
+彼は苦しいときでも、決して{}を吐きません。|弱音|名残|手元|手順|Even when things are tough, he never complains|弱音（よわね）— words of weakness, complaining
