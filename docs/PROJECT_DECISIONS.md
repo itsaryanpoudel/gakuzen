@@ -28,6 +28,23 @@ that hasn't seen the earlier discussion.
 - Credit values per level (correct / wrong / skip) were set by the owner
   in Admin → Credit Settings (Nov 2026). The live values are whatever that
   page shows — they are not written in the code or docs.
+- **Grammar (文法) test type** (owner, Nov 2026):
+  - **Format:** "fill in the blank" only — one sentence with a gap （　） and four
+    choices (like the JLPT 文法形式の判断). No word-order (★) or passage questions yet.
+  - **After answering:** the full correct sentence, its English meaning and a
+    one-line note on the grammar point (English only, like kanji/vocabulary).
+  - **Time:** grammar has its own seconds per level (Admin → Quiz Settings,
+    "Grammar seconds", 30 to start). In Mixed quizzes, grammar questions get the
+    grammar time and kanji/vocabulary keep theirs (time is stored per question
+    and checked on the server).
+  - **Credits:** the same per-level rules as kanji and vocabulary.
+  - **Badges:** 8 more (30 in total): Grammar Start (first Grammar quiz), Grammar
+    Fan (100 grammar answers), Grammar Scholar (500), and a Grammar Star per level
+    (50+ grammar answers at that level with 80%+ correct).
+  - **Questions:** 300 per level (1,500), all added at once. Written fresh by the
+    AI developer (not copied from textbooks or past exams) and checked
+    automatically; a Japanese teacher should still review them, especially N2/N1.
+  - "Mixed" now means kanji + vocabulary + grammar.
 - Name and branding: **Gakuzen (学善)**. The "Manabimori" name from the
   original master prompt is dropped (confirmed by the owner, Nov 2026).
 - Stack: Next.js + TypeScript + Tailwind, Supabase (Postgres/Auth/RLS),
@@ -170,7 +187,6 @@ change; none is hard-coded beyond where noted.
   in DEPLOYMENT_GUIDE.md).
 - Driving Test and Daily-Life Quiz: detailed question formats.
 - Final About Us and Contact content.
-- Grammar category (planned, not started).
 
 ## Not yet built (by design)
 

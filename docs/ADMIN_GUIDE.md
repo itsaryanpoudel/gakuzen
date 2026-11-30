@@ -131,7 +131,8 @@ The JLPT question bank is updated from **one Google Sheet**.
 ### Built-in question list (easiest)
 
 Gakuzen comes with its own question list (`content/questions.csv` in the
-project — 1,500 questions since Nov 2026). In **Admin → Questions** press
+project — 3,000 questions since Nov 2026: 1,500 kanji/vocabulary and 1,500
+grammar). In **Admin → Questions** press
 **Update from built-in list — check for changes**, check the preview (new
 / edited / unchanged / removed) and press **Confirm and apply update**.
 When the developer adds or fixes questions, they change that file; after
@@ -162,12 +163,12 @@ First row = column names (order doesn't matter):
 | --- | --- | --- |
 | `id` | yes | Permanent ID, e.g. `N5-K-001`. Letters, numbers, `-`, `_`. **Never change or reuse an ID.** |
 | `level` | yes | `N5`, `N4`, `N3`, `N2` or `N1` |
-| `category` | yes | `kanji` or `vocabulary` |
-| `question_type` | yes | `reading` (choose the hiragana reading) or `meaning` (choose the English meaning) |
-| `question` | yes | What the student sees, e.g. `勉強` |
+| `category` | yes | `kanji`, `vocabulary` or `grammar` |
+| `question_type` | yes | `reading` (choose the hiragana reading), `meaning` (choose the English meaning), or `blank` (grammar only: fill in the gap) |
+| `question` | yes | What the student sees, e.g. `勉強`. For grammar: a sentence with exactly one gap written `（　）`, e.g. `雨が降っている（　）、試合は中止になりました。` |
 | `correct_answer` | yes | e.g. `べんきょう` |
 | `wrong_answer_1` … `wrong_answer_3` | at least one | Wrong options (optional `wrong_answer_4`, `wrong_answer_5`) |
-| `explanation_en` | no | Shown after answering |
+| `explanation_en` | no | Shown after answering. Grammar questions use three lines in one cell (Alt+Enter in Google Sheets): the full sentence, its English meaning in quotes, and a short note, e.g. `〜ので = because` |
 | `explanation_ne` | no | Nepali explanation. If empty, the English one is shown (nothing is auto-translated). |
 
 ### Updating questions
@@ -180,11 +181,12 @@ First row = column names (order doesn't matter):
    listed with their row number — fix them in the sheet and check again.
 4. Press **Confirm and apply update**.
 
-**Adding a big batch from a CSV file** (e.g. the 1,000 added in Nov 2026):
-in the Google Sheet use **File → Import → Upload**, choose the file, then
-either **Replace current sheet** (with the full `content/questions.csv`) or
-**Append to current sheet** (with a file that has no header row, e.g.
-`content/questions_new_1000_no_header.csv`). Then preview and apply as
+**Adding a big batch from a CSV file** (e.g. the 1,000 added in Nov 2026,
+or the 1,500 grammar questions): in the Google Sheet use **File → Import →
+Upload**, choose the file, then either **Replace current sheet** (with the
+full `content/questions.csv`) or **Append to current sheet** (with a file
+that has no header row, e.g. `content/questions_new_1000_no_header.csv` or
+`content/questions_grammar_1500_no_header.csv`). Then preview and apply as
 above — the preview should show only **new** questions and **0 removed**.
 
 Safety rules built in:
@@ -200,8 +202,10 @@ Safety rules built in:
 ## Quiz Settings
 
 Questions per quiz and seconds per question for N5–N1 and All Levels.
-Defaults: 10 questions, 15 seconds. Changes apply to quizzes started after
-saving; quizzes in progress keep their settings.
+Defaults: 10 questions, 15 seconds. **Grammar seconds** is a separate time
+for grammar questions (default 30): it applies to Grammar quizzes and to the
+grammar questions inside Mixed quizzes. Changes apply to quizzes started
+after saving; quizzes in progress keep their settings.
 
 ## Credit Settings
 

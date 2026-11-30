@@ -18,7 +18,7 @@ export const LEARNING_SECTIONS: LearningSection[] = [
     slug: 'jlpt',
     name: 'JLPT Preparation',
     description:
-      'Practice vocabulary and kanji across N5 to N1, or mix every level together.',
+      'Practice kanji, vocabulary and grammar across N5 to N1, or mix every level together.',
     status: 'available',
   },
   {

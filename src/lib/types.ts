@@ -3,8 +3,9 @@
 
 export type JlptLevel = 'N1' | 'N2' | 'N3' | 'N4' | 'N5'
 export type QuizScope = JlptLevel | 'ALL'
-export type QuizCategory = 'kanji' | 'vocabulary' | 'mixed'
-export type QuestionType = 'reading' | 'meaning'
+export type QuizCategory = 'kanji' | 'vocabulary' | 'grammar' | 'mixed'
+/** reading = choose the hiragana; meaning = choose the English; blank = fill in the （　） (grammar). */
+export type QuestionType = 'reading' | 'meaning' | 'blank'
 export type Outcome = 'correct' | 'wrong' | 'skipped' | 'timeout'
 
 export const JLPT_LEVELS: JlptLevel[] = ['N5', 'N4', 'N3', 'N2', 'N1']
@@ -34,10 +35,12 @@ export interface PublicQuestion {
   position: number
   question_id: string
   level: JlptLevel | null
-  category: 'kanji' | 'vocabulary'
+  category: 'kanji' | 'vocabulary' | 'grammar'
   question_type: QuestionType
   prompt: string
   options: string[]
+  /** This question's time limit (grammar has its own). Missing for quizzes started before migration 0010. */
+  seconds?: number | null
 }
 
 export interface QuizResult {

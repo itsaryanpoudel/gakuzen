@@ -134,10 +134,12 @@ export async function saveQuizSettingsAction(fd: FormData) {
     scope,
     question_count: int(fd, `${scope}_count`),
     seconds_per_question: int(fd, `${scope}_seconds`),
+    grammar_seconds: int(fd, `${scope}_grammar_seconds`),
   }))
   for (const s of settings) {
     if (!(s.question_count >= 1 && s.question_count <= 100)) back(path, { error: `${s.scope}: questions must be 1–100.` })
     if (!(s.seconds_per_question >= 3 && s.seconds_per_question <= 600)) back(path, { error: `${s.scope}: seconds must be 3–600.` })
+    if (!(s.grammar_seconds >= 3 && s.grammar_seconds <= 600)) back(path, { error: `${s.scope}: grammar seconds must be 3–600.` })
   }
   const { error } = await supabase.rpc('admin_update_quiz_settings', { p_settings: settings })
   if (error) back(path, { error: friendlyError(error) })

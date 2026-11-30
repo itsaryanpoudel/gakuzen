@@ -37,6 +37,7 @@ const EMPTY_EXTRAS: ProfileExtras = {
   bio: null,
   levels: {},
   categories: {},
+  grammar: { quizzes: 0, levels: {} },
 }
 
 export default async function ProfilePage({ params }: { params: { username: string } }) {
@@ -95,6 +96,8 @@ export default async function ProfilePage({ params }: { params: { username: stri
     growth_level: p.growth.level,
     best_streak: activity?.best_streak ?? 0,
     levels: extras.levels,
+    grammar_quizzes: extras.grammar?.quizzes ?? 0,
+    grammar_levels: extras.grammar?.levels ?? {},
   })
 
   const stat = (label: string, value: number | null, opts: { suffix?: string; decimals?: number } = {}) => (
@@ -251,6 +254,7 @@ export default async function ProfilePage({ params }: { params: { username: stri
             accuracyBy: t('profile.accuracyBy'),
             kanji: t('jlpt.kanji'),
             vocabulary: t('jlpt.vocabulary'),
+            grammar: t('jlpt.grammar'),
           }}
         />
       </div>

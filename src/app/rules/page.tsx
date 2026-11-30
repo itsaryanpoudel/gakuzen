@@ -18,7 +18,7 @@ export default async function RulesPage() {
     await Promise.all([
       supabase.from('growth_levels').select('level, name, min_lifetime_credits').order('level'),
       supabase.from('credit_rules').select('level, correct_reward, wrong_penalty, skip_penalty'),
-      supabase.from('quiz_settings').select('scope, question_count, seconds_per_question'),
+      supabase.from('quiz_settings').select('scope, question_count, seconds_per_question, grammar_seconds'),
       supabase.from('platform_settings').select('daily_login_bonus').maybeSingle(),
       supabase.rpc('my_summary'),
     ])
@@ -50,6 +50,7 @@ export default async function RulesPage() {
         <li>{t('rules.lock')}</li>
         <li>{t('rules.skip')}</li>
         <li>{t('rules.timeout')}</li>
+        <li>{t('rules.grammar')}</li>
         <li>{t('rules.shuffle')}</li>
         <li>{t('rules.notebook')}</li>
       </ul>
@@ -62,6 +63,7 @@ export default async function RulesPage() {
               <th className={th}>{t('rules.level')}</th>
               <th className={`${th} text-right`}>{t('rules.questions')}</th>
               <th className={`${th} text-right`}>{t('rules.seconds')}</th>
+              <th className={`${th} text-right`}>{t('rules.grammarSeconds')}</th>
             </tr>
           </thead>
           <tbody>
@@ -72,6 +74,7 @@ export default async function RulesPage() {
                   <td className={td}>{scope === 'ALL' ? t('jlpt.allLevels') : `JLPT ${scope}`}</td>
                   <td className={`${td} text-right`}>{s?.question_count ?? '—'}</td>
                   <td className={`${td} text-right`}>{s?.seconds_per_question ?? '—'}</td>
+                  <td className={`${td} text-right`}>{s?.grammar_seconds ?? '—'}</td>
                 </tr>
               )
             })}

@@ -10,7 +10,9 @@ export interface ProfileExtras {
   goal_date: string | null
   bio: string | null
   levels: Partial<Record<'N1' | 'N2' | 'N3' | 'N4' | 'N5', LevelCount>>
-  categories: Partial<Record<'kanji' | 'vocabulary', LevelCount>>
+  categories: Partial<Record<'kanji' | 'vocabulary' | 'grammar', LevelCount>>
+  /** Missing until migration 0010 has been run. */
+  grammar?: { quizzes: number; levels: Partial<Record<'N1' | 'N2' | 'N3' | 'N4' | 'N5', LevelCount>> }
 }
 
 /** Ring / badge colour per JLPT level (same as the level cards). */

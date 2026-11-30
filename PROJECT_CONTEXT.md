@@ -87,7 +87,7 @@ scripts/build-question-seed.mjs  CSV → supabase/migrations/0002_question_bank.
 docs/                     DECISIONS, OVERVIEW, DATABASE_STRUCTURE, ADMIN_GUIDE,
                           DEPLOYMENT_GUIDE, CHANGELOG
 supabase/
-  migrations/             0001–0009 (run in order in Supabase SQL Editor)
+  migrations/             0001–0010 (run in order in Supabase SQL Editor)
   tests/                  run_tests.sh, schema_test.sql, supabase_mock.sql
 src/
   middleware.ts           session refresh + protected-route redirect
@@ -170,6 +170,7 @@ Full plain-English description: `docs/DATABASE_STRUCTURE.md`.
 | `0005_teachers.sql` | `teacher` role, `classes` (6-char join code), `class_members`, teacher RLS + functions, admin class functions |
 | `0007_countdown_country_referrals.sql` | `jlpt_exams` (+ Dec 2026 official date), `countries`, `profiles.country_code`, `profiles.referral_code` (backfilled), `referrals`, new `handle_new_user` (country + referrer at sign-up), referral/admin functions, activity feed + leaderboard teacher/admin only. **Must be run before merging the countdown/referrals PR.** |
 | `0008_profile_activity.sql` | `get_profile_activity(username)`: study days, current/best streak for My Page. **Must be run before merging the My Page PR.** |
+| `0010_grammar.sql` | `grammar` category / `blank` question type, `quiz_settings.grammar_seconds` (30), `quiz_answers.seconds` (time per question, checked by `quiz_current`/`quiz_submit`), new `start_quiz`/`start_notebook_quiz`/`_public_question`/`admin_update_quiz_settings`, grammar numbers in `get_profile_extras`. Safe to run twice. **Must be run before merging the grammar PR.** |
 | `0009_profile_extras.sql` | `profiles.goal_level/goal_date/bio`, `set_my_profile_extras`, `get_profile_extras(username)` (extras + answered/correct per level and kanji/vocabulary). **Must be run before merging the badges PR.** |
 | `0006_events.sql` | Events & Announcements: `events`, `event_targets`, `event_confirmations`, functions for admin/teacher/student, RLS, Storage bucket `event-images` (admin-only upload). **Must be run before merging the Events PR.** |
 
@@ -320,6 +321,15 @@ collectible badges with progress bars (`lib/badges.ts`,
 `components/profile/badge-grid.tsx`); JLPT progress rings per level +
 kanji/vocabulary accuracy (`jlpt-rings.tsx`); numbers count up; smoother
 progress chart.
+
+**Grammar (文法)** (migration 0010): fourth test-type card after Kanji /
+Vocabulary (Mixed now includes grammar). Fill-in-the-blank sentences
+(`components/quiz/blank-sentence.tsx` draws the （　） gap and fills it with
+the answer), own time per level (Admin → Quiz Settings → Grammar seconds),
+same credits, 3-line explanation (sentence / English / note), Grammar bar on
+My Page, 8 grammar badges. 1,500 questions (300 per level, IDs
+`N5-G-001`…`N1-G-300`) in `content/questions.csv`; the same rows without a
+header in `content/questions_grammar_1500_no_header.csv`.
 
 **Quiz screens**: one progress dot per question (green/red/grey, kept after
 a reload), round countdown timer, question slides in, "+N 🪙" floats up

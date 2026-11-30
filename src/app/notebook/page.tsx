@@ -76,7 +76,11 @@ export default async function NotebookPage({
                 remove: t('notebook.remove'),
                 reason: e.reason === 'missed' ? t('notebook.missed') : t('notebook.saved'),
                 instruction:
-                  e.question_type === 'reading' ? t('quiz.instruction.reading') : t('quiz.instruction.meaning'),
+                  e.question_type === 'reading'
+                    ? t('quiz.instruction.reading')
+                    : e.question_type === 'blank'
+                      ? t('quiz.instruction.blank')
+                      : t('quiz.instruction.meaning'),
               }}
             />
           ))}
