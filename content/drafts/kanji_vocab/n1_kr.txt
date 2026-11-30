@@ -1,0 +1,101 @@
+# N1 kanji reading (+100). word|reading|wrong1|wrong2|wrong3|meaning
+遺憾|いかん|いかい|いうらみ|ゆいかん|regrettable
+畏怖|いふ|いぶ|おそふ|いほ|awe, dread
+韻律|いんりつ|いんりち|おんりつ|いんそつ|rhythm, metre (in poetry)
+演繹|えんえき|えんたく|えんしゃく|えんやく|deduction
+嗚咽|おえつ|おいん|おえん|うえつ|sobbing
+回顧|かいこ|かいご|かいけ|まわこ|looking back, retrospection
+覚醒|かくせい|かくしょう|かくさい|がくせい|awakening
+喝采|かっさい|かつさい|かっしゃ|かっせい|applause, cheering
+稼働|かどう|かどく|かせどう|かうごく|operation (of machines)
+貫禄|かんろく|かんりょく|かんぶく|つらろく|dignity, presence
+緩衝|かんしょう|かんそう|かんじょう|ゆるしょう|buffer, cushioning
+換気|かんき|かんけ|かえき|がんき|ventilation
+棄権|きけん|きかん|すてけん|ききけん|abstaining, withdrawing
+起伏|きふく|きぶく|おきふく|きふせ|ups and downs
+詭弁|きべん|きへん|ぎべん|きはん|sophistry
+窮屈|きゅうくつ|きゅうくっ|きゅうぐつ|きわくつ|cramped, constrained
+驚嘆|きょうたん|きょうなん|けいたん|おどろたん|admiration, amazement
+謙遜|けんそん|けんすん|けんぞん|へりそん|modesty
+嫌悪|けんお|けんあく|いやお|けんわる|hatred, disgust
+好評|こうひょう|こうへい|すきひょう|こうびょう|favourable reception
+酷似|こくじ|こくに|こくし|ひどじ|close resemblance
+誤謬|ごびゅう|ごりゅう|ごびょう|あやびゅう|fallacy, error
+根絶|こんぜつ|ねぜつ|こんせつ|こんたつ|eradication
+錯誤|さくご|さっご|しゃくご|さくあや|error, mistake
+搾取|さくしゅ|さくとり|しぼしゅ|さっしゅ|exploitation
+刷新|さっしん|さつしん|すりしん|さっあら|reform, renewal
+惨敗|ざんぱい|さんぱい|ざんはい|みじめはい|crushing defeat
+恣意的|しいてき|じいてき|しいまと|しぎてき|arbitrary
+自粛|じしゅく|じしょう|じすく|じそく|self-restraint
+疾走|しっそう|しつそう|やまいそう|しっそ|sprinting
+失墜|しっつい|しつつい|しったい|しっすい|loss (of authority, trust)
+遮断|しゃだん|しゃたん|さえだん|しょだん|cutting off, blocking
+終焉|しゅうえん|しゅうえ|おわえん|しゅうごう|demise, end
+収賄|しゅうわい|しゅうゆう|しゅうまかない|しゅうかい|taking bribes
+熟知|じゅくち|じゅくしり|じゅっち|しゅくち|thorough knowledge
+殉職|じゅんしょく|じゅんしき|しゅんしょく|じゅしょく|dying in the line of duty
+掌握|しょうあく|しょうや|てあく|しょうおく|grasp, control
+冗長|じょうちょう|じょうなが|じょちょう|じょうちょ|wordy, verbose
+叙述|じょじゅつ|じょしゅつ|じょうじゅつ|のべじゅつ|description, narration
+親睦|しんぼく|しんもく|しんぼう|おやぼく|friendship, fellowship
+甚大|じんだい|じんたい|はなはだい|しんだい|enormous (damage)
+衰退|すいたい|すいだい|おとろたい|そうたい|decline
+摂取|せっしゅ|せつしゅ|せっとり|しょうしゅ|intake
+阻止|そし|そじ|はばし|そと|prevention, blocking
+大概|たいがい|たいかい|だいがい|おおがい|mostly, generally
+嘆願|たんがん|たんげん|なげがん|だんがん|petition, plea
+抽象|ちゅうしょう|ちゅうぞう|ゆうしょう|ちゅしょう|abstraction
+弔問|ちょうもん|ちょうぶん|とむらもん|ていもん|visit of condolence
+直轄|ちょっかつ|ちょくかつ|じきかつ|ちょっがい|direct control
+陳列|ちんれつ|ちんりつ|じんれつ|ちんれい|display (of goods)
+墜落|ついらく|ついらっ|すいらく|ずいらく|crash (of a plane)
+偵察|ていさつ|ていざつ|じょうさつ|てんさつ|reconnaissance
+撤退|てったい|てつたい|てっだい|さったい|withdrawal, pulling out
+転覆|てんぷく|てんふく|ころふく|てんぽく|overturning, capsizing
+洞察|どうさつ|とうさつ|ほらさつ|どうざつ|insight
+匿名|とくめい|じゃくめい|かくめい|とくみょう|anonymity
+納屋|なや|のうや|おさや|なっや|barn, shed
+捻出|ねんしゅつ|ねじしゅつ|ねんで|ねんじゅつ|squeezing out (money, time)
+剥奪|はくだつ|はくたつ|はがだつ|はくだい|deprivation, stripping
+発祥|はっしょう|はつしょう|はっそう|はっじょう|origin, birthplace
+反芻|はんすう|はんしゅう|はんぞう|はんちゅう|chewing over, rumination
+卑屈|ひくつ|ひぐつ|いやくつ|ひくっ|servile
+批准|ひじゅん|ひしゅん|ひずい|びじゅん|ratification
+匹敵|ひってき|ひつてき|ひきてき|ひってい|being a match for
+敷設|ふせつ|しきせつ|ふぜつ|ふせち|laying (railway, cable)
+侮辱|ぶじょく|ぶしょく|あなどじょく|ふじょく|insult
+粉砕|ふんさい|ふんすい|こなさい|ぶんさい|crushing
+包括|ほうかつ|ほうがつ|ほうかく|つつかつ|comprehensive
+謀略|ぼうりゃく|ぼうらく|もうりゃく|ほうりゃく|plot, scheme
+捕獲|ほかく|ほがく|つかかく|ほえき|capture
+発作|ほっさ|はっさく|ほつさ|はっさ|fit, attack (medical)
+埋蔵|まいぞう|うめぞう|まいくら|まいそう|buried (resources)
+摩擦|まさつ|まざつ|ますり|まさっ|friction
+蔓延|まんえん|まんのび|つるえん|まんねん|spread (of disease)
+未遂|みすい|みとげ|みずい|まいすい|attempted (crime)
+無謀|むぼう|むぼ|ぶぼう|むもう|reckless
+名誉|めいよ|めいほまれ|みょうよ|めいよう|honour
+網羅|もうら|あみら|ぼうら|もうろ|covering everything
+唯一|ゆいいつ|ゆいち|ただいち|いいつ|the only one
+誘拐|ゆうかい|ゆうがい|さそかい|ゆうけい|kidnapping
+擁立|ようりつ|ようたち|おうりつ|ようりち|backing (a candidate)
+抑圧|よくあつ|よくやつ|おさあつ|よっあつ|oppression
+履行|りこう|りぎょう|はきこう|りっこう|fulfilment (of a contract)
+隆盛|りゅうせい|りゅうじょう|りゅうもり|りょうせい|prosperity
+了承|りょうしょう|りょうじょう|りょしょう|りょうそう|consent, acknowledgement
+輪郭|りんかく|りんがく|わかく|りんごう|outline, contour
+零細|れいさい|れいざい|ぜろさい|りょうさい|small-scale
+廉価|れんか|けんか|れんが|かどか|low price
+漏電|ろうでん|もれでん|ろうてん|りゅうでん|electrical leak
+枠組み|わくぐみ|わくくみ|すいぐみ|わっぐみ|framework
+歪曲|わいきょく|わいこく|ゆがきょく|ひずきょく|distortion
+旺盛|おうせい|おうもり|こうせい|おうじょう|vigorous, healthy (appetite)
+沿革|えんかく|えんがく|そいかく|えんかわ|history (of an organisation)
+横領|おうりょう|よこりょう|こうりょう|おうれい|embezzlement
+拡散|かくさん|かくざん|ひろさん|こうさん|spreading, diffusion
+緩慢|かんまん|かんばん|ゆるまん|かんもん|slow, sluggish
+機微|きび|きみ|はたび|きぴ|subtleties
+寛容|かんよう|かんいう|ひろよう|けんよう|tolerance
+屈指|くっし|くつし|くっゆび|くし|leading, one of the best
+傑作|けっさく|けつさく|けっさ|けっつく|masterpiece
