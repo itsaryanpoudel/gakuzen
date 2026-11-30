@@ -76,7 +76,8 @@ that hasn't seen the earlier discussion.
   of MENU, opening the quiz start screen (JLPT page). Developer choices:
   logged-in users only (visitors have Register / Log in); Japan-flag red so
   it stands apart from the orange MENU; on computers it replaces the "JLPT"
-  text link in the top row.
+  text link in the top row. Hidden while a quiz is running (owner); back on
+  the results page.
 - **Popup announcements** (owner, Nov 2026): admins write popups after login
   with optional title and link button (custom button text), for all users
   or chosen roles (dynamic list), shown "once until closed" or time-based
