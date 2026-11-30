@@ -1,6 +1,7 @@
 'use server'
 
 import { redirect } from 'next/navigation'
+import { furiganaForQuestion, furiganaOf } from '@/lib/furigana/server'
 import { createClient } from '@/lib/supabase/server'
 import { friendlyError } from '@/lib/errors'
 import { getT } from '@/lib/i18n-server'
@@ -43,7 +44,11 @@ export async function getCurrentQuestion(
   const supabase = createClient()
   const { data, error } = await supabase.rpc('quiz_current', { p_session: sessionId })
   if (error) return { error: friendlyError(error) }
-  return { data: data as QuizCurrent }
+  const cur = data as QuizCurrent
+  // N5 vocabulary: furigana above the kanji (question, choices, example sentence).
+  if (cur.question) cur.question.ruby = furiganaForQuestion(cur.question)
+  if (cur.result) cur.result.explanation_ruby = furiganaOf(cur.result.explanation_en?.split('\n')[0])
+  return { data: cur }
 }
 
 /** Outcomes of the questions already answered in this quiz (for the progress dots). */
@@ -82,7 +87,9 @@ export async function submitAnswer(
     p_choice: action === 'answer' ? choice : null,
   })
   if (error) return { error: friendlyError(error) }
-  return { data: data as QuizResult }
+  const res = data as QuizResult
+  res.explanation_ruby = furiganaOf(res.explanation_en?.split('\n')[0])
+  return { data: res }
 }
 
 /** Saves an answered question to the Study Notebook. */

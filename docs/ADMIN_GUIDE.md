@@ -52,6 +52,14 @@ students in the classes they teach — the database enforces this. Teachers
 see their dashboard at the top of their teacher page. Use **View As** to
 check what a role sees.
 
+## Furigana (N5 vocabulary)
+
+N5 vocabulary questions show small readings above every kanji. The readings
+are a checked list made from the built-in question list. If you change or
+add N5 vocabulary questions in the sheet, those questions show without
+readings until the list is made again (ask your developer — it is one
+command plus a check).
+
 ## Students
 
 Search by username, email or real name. Click a username to see:

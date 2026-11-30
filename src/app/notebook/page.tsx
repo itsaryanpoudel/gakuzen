@@ -1,3 +1,4 @@
+import { furiganaForQuestion } from '@/lib/furigana/server'
 import { instructionKey } from '@/lib/labels'
 import { requireStudent } from '@/lib/auth'
 import { getLang, getT } from '@/lib/i18n-server'
@@ -71,6 +72,7 @@ export default async function NotebookPage({
               key={e.id}
               entry={e}
               explanation={lang === 'ne' ? e.explanation_ne || e.explanation_en : e.explanation_en}
+              ruby={furiganaForQuestion({ ...e, options: [e.correct_answer] })}
               labels={{
                 show: t('notebook.show'),
                 hide: t('notebook.hide'),

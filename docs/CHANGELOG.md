@@ -2,6 +2,17 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-01 — Furigana for N5 vocabulary
+
+No database change. Students said N5 was hard, so every kanji in the N5
+vocabulary questions now has its reading above it (furigana): the question,
+the Japanese answer choices, the filled-in answer, "Correct answer", and the
+example sentence in the explanation — in quizzes, Study Notebook practice,
+the results page and the Study Notebook. Readings were made with a Japanese
+dictionary and checked by hand (dates like 二十日 はつか, counters like 三本
+さんぼん, 一人 ひとり …). Not added to N5 Kanji questions (they ask for the
+reading), other levels or flashcards.
+
 ## 2026-12-01 — Dashboards: Online now and People
 
 Database (`supabase/migrations/0016_dashboard_online_people.sql`, new — must
