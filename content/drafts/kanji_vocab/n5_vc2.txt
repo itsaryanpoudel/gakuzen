@@ -1,0 +1,127 @@
+# N5 vocabulary in a sentence (2/2). sentence{}|answer|w1|w2|w3|English|note
+兄は大阪のアパートに一人で{}います。|住んで|働いて|立って|座って|My older brother lives alone in an apartment in Osaka|住む（すむ）— to live
+父は二十年間、銀行で{}います。|働いて|住んで|座って|並んで|My father has worked at a bank for twenty years|働く（はたらく）— to work
+電車が込んでいて、{}ことができませんでした。|座る|住む|働く|並ぶ|The train was crowded, so I couldn't get a seat|座る（すわる）— to sit
+店の前に人がたくさん{}います。|並んで|住んで|働いて|曲がって|Lots of people are lining up in front of the shop|並ぶ（ならぶ）— to line up
+このボタンを{}と、ドアが開きます。|押す|着る|切る|脱ぐ|When you press this button, the door opens|押す（おす）— to push, to press
+先生が学生の名前を{}。|呼びました|押しました|脱ぎました|浴びました|The teacher called the students' names|呼ぶ（よぶ）— to call
+先生の質問に{}ください。|答えて|聞いて|習って|教えて|Please answer the teacher's question|答える（こたえる）— to answer
+財布を家に忘れて、{}います。|困って|座って|並んで|渡って|I've left my wallet at home and I'm in trouble|困る（こまる）— to be in trouble
+わたしは一九九八年に{}。|生まれました|死にました|始まりました|咲きました|I was born in 1998|生まれる（うまれる）— to be born
+夏休みに家族で海へ行って、たくさん{}。|遊びました|働きました|困りました|並びました|In the summer holidays I went to the beach with my family and had lots of fun|遊ぶ（あそぶ）— to play, to have fun
+カラオケで日本の歌を{}。|歌いました|弾きました|読みました|浴びました|I sang Japanese songs at karaoke|歌う（うたう）— to sing
+姉はピアノを{}のが上手です。|弾く|歌う|吹く|打つ|My older sister is good at playing the piano|弾く（ひく）— to play (piano, guitar)
+母は毎晩おいしい料理を{}くれます。|作って|使って|切って|撮って|My mother makes delicious food for us every evening|作る（つくる）— to make
+このパソコンを{}もいいですか。|使って|作って|切って|押して|May I use this computer?|使う（つかう）— to use
+料理の前に、手を{}ください。|洗って|切って|押して|脱いで|Please wash your hands before cooking|洗う（あらう）— to wash
+はさみで紙を{}。|切りました|着ました|押しました|洗いました|I cut the paper with scissors|切る（きる）— to cut
+箱の中にりんごを{}ください。|入れて|出て|入って|乗って|Please put the apples in the box|入れる（いれる）— to put in
+かばんから本を{}、読み始めました。|出して|出て|入って|乗って|I took a book out of my bag and started reading|出す（だす）— to take out
+机の上にかぎを{}ください。|置いて|座って|立って|住んで|Please put the key on the desk|置く（おく）— to put
+友だちに旅行の写真を{}。|見せました|見ました|聞きました|洗いました|I showed my friend the photos from my trip|見せる（みせる）— to show
+一日中歩いて、とても{}。|疲れました|晴れました|咲きました|鳴きました|I walked all day and got very tired|疲れる（つかれる）— to get tired
+今日は一日中{}いて、太陽が見えません。|曇って|晴れて|咲いて|鳴いて|It's been cloudy all day, and we can't see the sun|曇る（くもる）— to become cloudy
+家へ{}前に、スーパーで買い物をします。|帰る|来る|始まる|生まれる|I go shopping at the supermarket before going home|帰る（かえる）— to go home
+来週、国から両親が日本へ{}。|来ます|帰ります|生まれます|咲きます|Next week my parents are coming to Japan from my home country|来る（くる）— to come
+昼休みに公園を{}しました。|散歩|勉強|結婚|洗濯|I took a walk in the park at lunchtime|散歩（さんぽ）— a walk
+日曜日は部屋の{}と洗濯をします。|掃除|散歩|結婚|運動|On Sundays I clean my room and do the laundry|掃除（そうじ）— cleaning
+天気がいいので、{}をしてシャツを外に干しました。|洗濯|掃除|散歩|料理|The weather is nice, so I did the laundry and hung my shirts outside|洗濯（せんたく）— laundry
+姉は来月{}します。相手は会社の人です。|結婚|散歩|洗濯|掃除|My older sister is getting married next month. Her partner works at her company|結婚（けっこん）— marriage
+頭が{}ので、薬を飲みました。|痛い|若い|細い|長い|I had a headache, so I took some medicine|痛い（いたい）— painful
+この映画は{}て、途中で寝てしまいました。|つまらなく|おもしろく|楽しく|すばらしく|This movie was so boring that I fell asleep halfway through|つまらない — boring
+このマンガはとても{}ですよ。読んでみてください。|おもしろい|つまらない|痛い|汚い|This manga is really good fun. Give it a try|おもしろい — interesting, funny
+家族と旅行して、とても{}です。|楽しかった|痛かった|弱かった|細かった|I went on a trip with my family, and it was a lot of fun|楽しい（たのしい）— fun
+今週は仕事が多くて、とても{}です。|忙しい|暇|静か|やさしい|I have a lot of work this week, so I'm very busy|忙しい（いそがしい）— busy
+駅の近くは店が多くて{}です。|便利|下手|暇|嫌い|There are lots of shops near the station, so it's convenient|便利（べんり）— convenient
+富士山は日本でいちばん高い山で、とても{}です。|有名|下手|暇|嫌い|Mt. Fuji is the highest mountain in Japan and very famous|有名（ゆうめい）— famous
+祖母は九十歳ですが、まだとても{}です。|元気|有名|下手|便利|My grandmother is ninety, but she's still very healthy|元気（げんき）— healthy, well
+転びましたが、けがはありません。{}です。|大丈夫|大変|大切|大好き|I fell over, but I'm not hurt. I'm all right|大丈夫（だいじょうぶ）— all right
+部屋を掃除したので、とても{}になりました。|きれい|有名|元気|上手|I cleaned my room, so it's become really clean|きれい — clean, beautiful
+わたしは野菜が{}ですから、あまり食べません。|嫌い|好き|上手|有名|I don't like vegetables, so I don't eat them much|嫌い（きらい）— disliked
+子どもはみんなお菓子が{}です。|好き|上手|下手|有名|All children like sweets|好き（すき）— liked
+このズボンは{}ですから、もう少し短いのがほしいです。|長い|短い|細い|古い|These trousers are long, so I'd like a slightly shorter pair|長い（ながい）— long
+この靴はもう{}ですから、新しいのを買います。|古い|新しい|長い|甘い|These shoes are old now, so I'll buy some new ones|古い（ふるい）— old (things)
+新しい先生はとても{}です。まだ二十三歳です。|若い|古い|長い|重い|The new teacher is very young. She's only twenty-three|若い（わかい）— young
+今日は風が{}ですから、傘が使えません。|強い|弱い|細い|若い|The wind is strong today, so I can't use my umbrella|強い（つよい）— strong
+祖父は体が{}ので、あまり外に出ません。|弱い|強い|若い|太い|My grandfather is frail, so he doesn't go out much|弱い（よわい）— weak
+この道は{}て、車は通れません。|細く|太く|広く|長く|This road is so narrow that cars can't get through|細い（ほそい）— thin, narrow
+雪が降って、外は{}なりました。|白く|黒く|赤く|青く|It snowed, and everything outside turned white|白い（しろい）— white
+秋になると、山の木の葉が{}なります。|赤く|白く|青く|黒く|When autumn comes, the leaves on the mountain trees turn red|赤い（あかい）— red
+今日の空は雲がなくて、とても{}です。|青い|黒い|赤い|白い|Today there are no clouds and the sky is very blue|青い（あおい）— blue
+冷蔵庫に入れておいたので、ビールが{}なりました。|冷たく|暑く|温かく|熱く|I put the beer in the fridge, so it's nice and cold now|冷たい（つめたい）— cold (to the touch)
+秋になって、だんだん{}なりました。|涼しく|暑く|熱く|甘く|Autumn has come, and it has gradually got cooler|涼しい（すずしい）— cool
+四月になって、だいぶ{}なりました。|暖かく|冷たく|熱く|甘く|It's April now, and it has got much warmer|暖かい（あたたかい）— warm
+もう少し{}食べたいです。|もっと|全然|決して|あまり|I want to eat a little more|もっと — more
+去年の四月、{}日本に来ました。|初めて|いつも|ときどき|全然|Last April I came to Japan for the first time|初めて（はじめて）— for the first time
+週末、友だちと{}映画を見に行きました。|一緒に|一人で|全然|決して|At the weekend I went to see a movie together with a friend|一緒に（いっしょに）— together
+この料理は{}おいしいですね。|本当に|全然|決して|あまり|This food is really delicious, isn't it?|本当に（ほんとうに）— really
+空が暗いですね。{}雨が降るでしょう。|多分|全然|決して|あまり|The sky is dark. It will probably rain|多分（たぶん）— probably
+この道を{}行くと、駅があります。|まっすぐ|ときどき|全然|決して|If you go straight along this road, you'll come to the station|まっすぐ — straight
+今は{}忙しいので、あとで電話します。|ちょっと|全然|決して|あまり|I'm a bit busy right now, so I'll call you later|ちょっと — a little
+弟は今年十{}になります。|歳|人|回|番|My younger brother turns ten this year|〜歳（さい）— years old
+駅から学校まで歩いて十五{}です。|分|歳|番|枚|It's a fifteen-minute walk from the station to school|〜分（ふん/ぷん）— minutes
+毎日二{}ぐらい日本語を勉強します。|時間|番|枚|台|I study Japanese for about two hours every day|〜時間（じかん）— hours
+あなたの電話{}を教えてください。|番号|名前|時間|切手|Please tell me your phone number|番号（ばんごう）— number
+来週の月曜日から一{}、旅行に行きます。|週間|時|歳|枚|I'm going on a trip for a week from next Monday|〜週間（しゅうかん）— weeks
+音楽を聞いていたら、{}が痛くなりました。音が大きすぎました。|耳|足|歯|背中|My ears started hurting while I was listening to music. It was too loud|耳（みみ）— ear
+たくさん歩いたので、{}が痛いです。|足|耳|歯|目|I walked a lot, so my legs hurt|足（あし）— leg, foot
+甘いものを食べすぎて、{}が痛くなりました。|歯|耳|足|目|I ate too many sweets and got a toothache|歯（は）— tooth
+テレビを近くで見ると、{}が悪くなりますよ。|目|耳|足|歯|Watching TV up close is bad for your eyes|目（め）— eye
+帽子は{}にかぶります。|頭|足|手|目|You wear a hat on your head|頭（あたま）— head
+食べる前に、{}を洗ってください。|手|頭|足|目|Please wash your hands before eating|手（て）— hand
+毎朝、鏡で{}を見て、ひげをそります。|顔|足|背中|耳|Every morning I look at my face in the mirror and shave|顔（かお）— face
+父のお母さんは、わたしの{}です。|おばあさん|おかあさん|おねえさん|いもうと|My father's mother is my grandmother|おばあさん — grandmother
+母のお姉さんは、わたしの{}です。|おばさん|おばあさん|おねえさん|いもうと|My mother's older sister is my aunt|おばさん — aunt
+わたしは三人{}の一番上です。弟と妹がいます。|兄弟|両親|夫婦|大人|I'm the eldest of three siblings. I have a younger brother and a younger sister|兄弟（きょうだい）— brothers and sisters
+きのうは日曜日でした。今日は{}です。|月曜日|土曜日|火曜日|金曜日|Yesterday was Sunday. Today is Monday|月曜日（げつようび）— Monday
+今日は五日です。{}は六日です。|あした|きのう|おととい|けさ|Today is the 5th. Tomorrow is the 6th|あした — tomorrow
+今日は二十日です。{}は十八日でした。|おととい|あした|あさって|きのう|Today is the 20th. The day before yesterday was the 18th|おととい — the day before yesterday
+八月の次は{}です。|九月|七月|十月|六月|After August comes September|九月（くがつ）— September
+今年は二〇二六年です。{}は二〇二五年でした。|去年|来年|今年|毎年|This year is 2026. Last year was 2025|去年（きょねん）— last year
+{}は八時に起きました。いつもより遅かったです。|けさ|今晩|来週|毎晩|I got up at eight this morning. It was later than usual|けさ — this morning
+一週間は{}日です。|七|六|八|十|A week has seven days|七日（なのか）— seven days
+駅で{}を降りて、学校まで歩きます。|電車|切符|駅|道|I get off the train at the station and walk to school|電車（でんしゃ）— train
+日本からアメリカまで、{}で十二時間かかります。|飛行機|自転車|電車|地下鉄|It takes twelve hours by plane from Japan to America|飛行機（ひこうき）— aeroplane
+学校まで近いので、毎日{}で行きます。|自転車|飛行機|船|新幹線|School is close, so I go by bicycle every day|自転車（じてんしゃ）— bicycle
+東京では、{}に乗ると、どこへでも行けて便利です。|地下鉄|飛行機|船|エレベーター|In Tokyo you can get anywhere by subway — it's convenient|地下鉄（ちかてつ）— subway
+子どもたちが{}でサッカーをしています。|公園|病院|銀行|郵便局|The children are playing football in the park|公園（こうえん）— park
+次の{}で降りてください。|駅|道|橋|川|Please get off at the next station|駅（えき）— station
+川に新しい{}ができて、向こうへ行くのが便利になりました。|橋|池|庭|駅|A new bridge has been built over the river, so it's easier to get to the other side|橋（はし）— bridge
+この{}をまっすぐ行くと、駅に着きます。|道|池|空|海|If you go straight along this road, you'll reach the station|道（みち）— road
+今、何時ですか。{}が止まっています。|時計|財布|切手|帽子|What time is it now? My watch has stopped|時計（とけい）— clock, watch
+{}を落として、お金がなくなりました。|財布|時計|帽子|眼鏡|I dropped my wallet, and all my money is gone|財布（さいふ）— wallet
+ドアの{}をかけて、出かけました。|かぎ|かさ|かばん|くつ|I locked the door and went out|かぎ — key, lock
+父は毎朝、駅で{}を買って、電車の中で読みます。|新聞|切手|封筒|切符|Every morning my father buys a newspaper at the station and reads it on the train|新聞（しんぶん）— newspaper
+手紙を{}に入れて、切手をはりました。|封筒|葉書|切符|雑誌|I put the letter in an envelope and stuck a stamp on it|封筒（ふうとう）— envelope
+旅行先から友だちに{}を出しました。|葉書|切符|雑誌|新聞|I sent a postcard to a friend while I was away on holiday|葉書（はがき）— postcard
+本屋で好きな歌手の写真がのっている{}を買いました。|雑誌|辞書|切符|封筒|At the bookshop I bought a magazine with photos of my favourite singer|雑誌（ざっし）— magazine
+家族と旅行に行くので、大きい{}を持っていきます。|かばん|財布|切手|鉛筆|I'm going on a trip with my family, so I'll take a big bag|かばん — bag
+寒いので、{}をはいて寝ます。|靴下|帽子|眼鏡|上着|It's cold, so I sleep with socks on|靴下（くつした）— socks
+面接のときに着る{}を買いました。|背広|帽子|眼鏡|靴下|I bought a suit to wear for the interview|背広（せびろ）— business suit
+のどがかわいたので、冷たい{}を飲みました。|お茶|ご飯|肉|卵|I was thirsty, so I drank some cold tea|お茶（おちゃ）— tea
+朝ごはんはいつもパンと{}です。白くて、体にいいです。|牛乳|お茶|紅茶|ジュース|For breakfast I always have bread and milk. It's white and good for you|牛乳（ぎゅうにゅう）— milk
+このスープは{}が足りませんね。少し味がうすいです。|塩|水|お茶|牛乳|This soup needs more salt. It's a bit bland|塩（しお）— salt
+わたしは魚より{}が好きです。ステーキをよく食べます。|肉|野菜|果物|卵|I prefer meat to fish. I often eat steak|肉（にく）— meat
+学校で、母が作ってくれた{}を食べました。|お弁当|お茶|牛乳|切手|At school I ate the boxed lunch my mother made for me|お弁当（おべんとう）— boxed lunch
+晩ごはんの前に、{}を食べてはいけません。|お菓子|ご飯|水|牛乳|You mustn't eat sweets before dinner|お菓子（おかし）— sweets, snacks
+{}になると、雪が降ってとても寒くなります。|冬|夏|春|秋|When winter comes, it snows and gets very cold|冬（ふゆ）— winter
+日本の{}はとても暑くて、海に行く人が多いです。|夏|冬|春|秋|Japanese summers are very hot, and many people go to the beach|夏（なつ）— summer
+{}は桜がきれいな季節です。|春|夏|秋|冬|Spring is the season when the cherry blossoms are beautiful|春（はる）— spring
+{}は木の葉が赤や黄色になって、きれいです。|秋|春|夏|冬|In autumn the leaves turn red and yellow, and it's beautiful|秋（あき）— autumn
+今日は{}が強くて、帽子が飛んでいきました。|風|雨|雪|雲|The wind was so strong today that my hat blew away|風（かぜ）— wind
+北海道では、冬にたくさん{}が降ります。|雪|風|雲|空|In Hokkaido a lot of snow falls in winter|雪（ゆき）— snow
+あしたの{}はどうですか。雨が降りますか。|天気|空気|元気|電気|What's the weather like tomorrow? Will it rain?|天気（てんき）— weather
+毎週土曜日にプールで{}います。|泳いで|飛んで|登って|渡って|I swim at the pool every Saturday|泳ぐ（およぐ）— to swim
+駅まで{}行きましょう。バスは来ません。|歩いて|泳いで|飛んで|登って|Let's walk to the station. The bus isn't coming|歩く（あるく）— to walk
+遅れそうだったので、駅まで{}行きました。|走って|座って|並んで|住んで|I thought I'd be late, so I ran to the station|走る（はしる）— to run
+わからない人は、手を{}ください。|あげて|かぶって|はいて|脱いで|If you don't understand, please raise your hand|手をあげる — to raise your hand
+新しいかばんを買ったので、古いのは{}。|捨てました|拾いました|借りました|貸しました|I bought a new bag, so I threw away the old one|捨てる（すてる）— to throw away
+日本では、家に入るとき靴を{}。|脱ぎます|はきます|着ます|かぶります|In Japan you take off your shoes when you go into a house|脱ぐ（ぬぐ）— to take off
+わたしは友だちの誕生日に花を{}。|あげました|くれました|借りました|売りました|I gave my friend flowers for her birthday|あげる — to give
+兄が新しいカメラを買ったので、兄から古いカメラを{}。|もらいました|あげました|貸しました|売りました|My older brother bought a new camera, so I got his old one from him|もらう — to receive
+雨が降ったら、試合は{}になります。|中止|半分|全部|一番|If it rains, the match will be called off|中止（ちゅうし）— cancellation
+この漢字の{}を教えてください。どう読みますか。|読み方|書き方|使い方|作り方|Please tell me how to read this kanji. How is it read?|読み方（よみかた）— way of reading
+このカメラの{}がわかりません。ボタンが多すぎます。|使い方|読み方|作り方|書き方|I don't know how to use this camera. It has too many buttons|使い方（つかいかた）— how to use
+将来、{}になって、病気の人を助けたいです。|医者|学生|歌手|店員|In the future I want to become a doctor and help sick people|医者（いしゃ）— doctor
+あの{}は、いつも学生にやさしく日本語を教えてくれます。|先生|医者|学生|歌手|That teacher always teaches Japanese to the students kindly|先生（せんせい）— teacher
+国にいる{}に、毎週電話をかけます。|両親|切手|天気|時計|I call my parents back home every week|両親（りょうしん）— parents

@@ -1,0 +1,101 @@
+# N4 kanji reading (+100). word|reading|wrong1|wrong2|wrong3|meaning
+以上|いじょう|いしょう|いじょ|いうえ|more than, the above
+以下|いか|いげ|いした|いが|less than, the following
+以内|いない|いうち|いだい|いなう|within
+以外|いがい|いそと|いかい|いげ|except, other than
+田舎|いなか|でんしゃ|いなが|たいなか|the countryside
+受付|うけつけ|じゅふ|うけづけ|うけいつけ|reception (desk)
+写す|うつす|しゃす|うづす|うつうす|to copy
+移る|うつる|いる|うづる|うつろ|to move, to transfer
+運転手|うんてんしゅ|うんでんしゅ|うんてんて|うんてんしゅう|driver
+贈り物|おくりもの|ぞうりもの|おくりぶつ|おぐりもの|present, gift
+押し入れ|おしいれ|おしはいれ|おうしいれ|おしにゅう|closet (Japanese-style)
+落とす|おとす|らくす|おどす|おちす|to drop
+踊り|おどり|おとり|ようり|おどうり|dance
+思い出す|おもいだす|しいだす|おもいでる|おもいしゅつ|to remember, to recall
+会議室|かいぎしつ|かいぎしち|あいぎしつ|かいぎむろ|meeting room
+帰り|かえり|きり|かいり|かえりい|return, the way home
+家内|かない|かうち|いえない|けない|(my) wife
+彼女|かのじょ|かれじょ|ひじょ|かのおんな|she, girlfriend
+考え|かんがえ|こうえ|かんかえ|かんがい|idea, thought
+看護師|かんごし|かんごうし|みごし|かんごじ|nurse
+危険|きけん|きげん|あぶけん|きっけん|danger
+汽車|きしゃ|きくるま|ぎしゃ|きじゃ|steam train
+急行|きゅうこう|きゅこう|いそぎこう|きゅうぎょう|express (train)
+教育|きょういく|きょいく|おしえいく|きょういっく|education
+興味|きょうみ|こうみ|きょみ|きょうあじ|interest
+具合|ぐあい|ぐごう|くあい|ぐあう|condition, state
+下宿|げしゅく|かしゅく|げやど|しもしゅく|boarding house, lodgings
+暮れる|くれる|ぼれる|くらる|くれいる|to get dark (at the end of the day)
+警官|けいかん|けかん|けいがん|きょうかん|police officer
+講義|こうぎ|こうき|ごうぎ|こぎ|lecture
+工業|こうぎょう|くぎょう|こうごう|こうぎょ|industry
+国際|こくさい|くにさい|こくざい|こっさい|international
+腰|こし|こす|こしい|かし|lower back, waist
+込む|こむ|こもう|こぬ|ごむ|to be crowded
+怖い|こわい|ふい|こうい|こはい|scary
+今度|こんど|いまど|こんたび|こんと|this time, next time
+下げる|さげる|しもげる|かげる|さかげる|to lower
+再来月|さらいげつ|さいらいげつ|さらいつき|ざらいげつ|the month after next
+再来週|さらいしゅう|さいらいしゅう|さらいしゅ|ざらいしゅう|the week after next
+下着|したぎ|したき|げちゃく|かぎ|underwear
+支度|したく|しど|しだく|ささく|preparation
+失礼|しつれい|しちれい|しつらい|しつれ|rudeness, excuse me
+品物|しなもの|ひんもの|しなぶつ|しなもん|goods, article
+市民|しみん|いちみん|しみ|しびん|citizen
+事務所|じむしょ|じむじょ|ことむしょ|じむところ|office
+出席|しゅっせき|しゅつせき|でせき|しゅっせつ|attendance
+出発|しゅっぱつ|しゅつはつ|でぱつ|しゅっぱち|departure
+招待|しょうたい|しょたい|まねきたい|しょうだい|invitation
+承知|しょうち|しょうし|しょち|うけち|knowing, consent
+食料品|しょくりょうひん|しょくりょひん|たべりょうひん|しょくりょうしな|groceries
+女性|じょせい|じょしょう|おんなせい|にょせい|woman
+男性|だんせい|なんせい|おとこせい|だんしょう|man
+新聞社|しんぶんしゃ|しんぶんじゃ|しんもんしゃ|あたらしぶんしゃ|newspaper company
+水泳|すいえい|すいおよ|みずえい|すいええ|swimming
+数学|すうがく|かずがく|すがく|すうかく|mathematics
+滑る|すべる|かつる|すぺる|すばる|to slip, to slide
+済む|すむ|さいむ|ずむ|すまむ|to be finished
+席|せき|せっき|しゃく|ぜき|seat
+先輩|せんぱい|せんはい|さきぱい|せんばい|senior (at school or work)
+退院|たいいん|たいん|のくいん|だいいん|leaving hospital
+倒れる|たおれる|とうれる|だおれる|たうれる|to fall down
+確か|たしか|かくか|たっしか|だしか|certain, if I remember rightly
+尋ねる|たずねる|じんねる|たすねる|たんねる|to ask
+楽しみ|たのしみ|らくしみ|たのしい|がくしみ|something to look forward to
+漬ける|つける|せきける|づける|つけいる|to soak, to pickle
+釣る|つる|ちょうる|づる|つろ|to fish
+適当|てきとう|てきどう|てっとう|てきあたり|suitable, haphazard
+天気予報|てんきよほう|てんきよぼう|てんきよっほう|てんきよはう|weather forecast
+展覧会|てんらんかい|てんらんえ|でんらんかい|てんかんかい|exhibition
+床屋|とこや|しょうや|とこいえ|ゆかや|barber's
+直る|なおる|ちょくる|なよる|なおう|to be repaired
+泣く|なく|きゅうく|なぐ|なっく|to cry
+鳴る|なる|めいる|なう|なりる|to ring, to sound
+日記|にっき|にちき|ひき|にき|diary
+人形|にんぎょう|じんけい|にんけい|にんぎょ|doll
+塗る|ぬる|とる|ぬう|ぬろ|to paint, to spread
+乗り物|のりもの|じょうりもの|のりぶつ|のりもん|vehicle
+場合|ばあい|ばごう|じょうあい|ばわい|case, occasion
+始める|はじめる|しめる|はしめる|はじまる|to begin (something)
+花見|はなみ|かみ|はなけん|はなび|cherry-blossom viewing
+引き出し|ひきだし|いんだし|ひきでし|ひきだす|drawer
+昼間|ひるま|ちゅうかん|ひるあいだ|ひるけん|daytime
+昼休み|ひるやすみ|ちゅうやすみ|ひるきゅうみ|ひるやすむ|lunch break
+部長|ぶちょう|ぶちょ|べちょう|ぶなが|department head
+布団|ふとん|ふだん|ぬのだん|ふどん|futon
+不便|ふべん|ふびん|ぶべん|ふべい|inconvenient
+文学|ぶんがく|もんがく|ぶんかく|ふみがく|literature
+本棚|ほんだな|ほんたな|もとだな|ほんだの|bookshelf
+真ん中|まんなか|しんなか|まなか|まんちゅう|the middle
+見える|みえる|けんえる|みいえる|めえる|to be visible
+湖|みずうみ|うみ|みずいけ|すいこ|lake
+無理|むり|ぶり|むりい|なり|impossible, unreasonable
+申し上げる|もうしあげる|しんしあげる|もうしうえる|もしあげる|to say (humble)
+痩せる|やせる|そうせる|やぜる|やせいる|to lose weight
+止む|やむ|しむ|とむ|やもう|to stop (rain)
+指輪|ゆびわ|しりん|ゆびりん|ゆびは|ring (jewellery)
+寄る|よる|きる|よおる|やる|to drop in
+利用|りよう|りよ|きよう|りゅう|use
+沸かす|わかす|ふつかす|わがす|わかつ|to boil (water)
+一生懸命|いっしょうけんめい|いちしょうけんめい|いっしょうげんめい|いっしょうけんみょう|with all one's might

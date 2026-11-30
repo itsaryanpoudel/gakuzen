@@ -1,0 +1,251 @@
+# N5 kanji writing (250). reading|kanji|wrong1|wrong2|wrong3|meaning
+がっこう|学校|学効|字校|学交|school
+がくせい|学生|学正|字生|学性|student
+かいしゃ|会社|会者|回社|合社|company
+でんしゃ|電車|電者|雷車|伝車|train
+じかん|時間|時門|持間|侍間|time
+ともだち|友達|友建|反達|支達|friend
+なまえ|名前|各前|名則|多前|name
+びょういん|病院|病陰|病員|痛院|hospital
+ぎんこう|銀行|銀衡|根行|銀考|bank
+としょかん|図書館|図書官|図者館|頭書館|library
+ごぜん|午前|牛前|午全|午善|morning, a.m.
+ごご|午後|牛後|午役|午護|afternoon, p.m.
+らいねん|来年|未年|来念|来然|next year
+がいこく|外国|外谷|夕国|外告|foreign country
+しんぶん|新聞|新間|親聞|新文|newspaper
+とけい|時計|時針|持計|時軽|clock, watch
+じてんしゃ|自転車|自軽車|白転車|自転者|bicycle
+だいがく|大学|大字|太学|大楽|university
+えいが|映画|映面|英画|映絵|film, movie
+しゃしん|写真|写直|字真|写新|photograph
+にほんご|日本語|日木語|目本語|日本話|Japanese (language)
+えいご|英語|英話|映語|英五|English (language)
+でんわ|電話|電活|雷話|電和|telephone
+でんき|電気|電汽|雷気|電来|electricity, light
+しごと|仕事|士事|仕字|任事|work, job
+まいにち|毎日|海日|毎白|母日|every day
+まいあさ|毎朝|毎期|海朝|毎潮|every morning
+こんしゅう|今週|今周|令週|今遇|this week
+きょねん|去年|去念|法年|去午|last year
+はんぶん|半分|半今|羊分|半文|half
+いりぐち|入口|人口|入日|八口|entrance
+でぐち|出口|山口|出日|出目|exit
+きた|北|比|兆|化|north
+みなみ|南|面|商|再|south
+ひがし|東|車|束|西|east
+にし|西|酉|四|両|west
+くるま|車|東|軍|事|car
+みず|水|氷|永|木|water
+にく|肉|内|両|丙|meat
+おんがく|音楽|音薬|立楽|音学|music
+こども|子供|子共|字供|子伴|child
+かぞく|家族|家旅|家放|宗族|family
+ゆうびんきょく|郵便局|郵使局|郵便居|垂便局|post office
+びょうき|病気|病汽|痛気|病来|illness
+おかね|お金|お全|お会|お今|money
+やま|山|出|止|仙|mountain
+そら|空|究|突|穴|sky
+うみ|海|毎|悔|梅|sea
+いぬ|犬|太|大|天|dog
+さかな|魚|角|黒|漁|fish
+みみ|耳|目|自|身|ear
+くち|口|日|田|四|mouth
+あたま|頭|顔|題|豆|head
+かお|顔|頭|類|彦|face
+からだ|体|休|本|仏|body
+いえ|家|字|宇|安|house, home
+みせ|店|広|床|庄|shop
+くに|国|固|図|困|country
+まち|町|丁|村|畑|town
+みち|道|首|導|遠|road, way
+にわ|庭|延|廷|庄|garden
+いけ|池|地|他|也|pond
+なつ|夏|夕|頁|憂|summer
+ふゆ|冬|各|終|多|winter
+はる|春|看|泰|奏|spring
+ゆき|雪|雷|雲|電|snow
+あさ|朝|期|胡|潮|morning
+ひる|昼|昆|旦|書|noon, daytime
+よる|夜|液|衣|役|night
+ゆうがた|夕方|多方|夕万|夕力|evening
+くもり|曇り|雲り|量り|曼り|cloudy weather
+くろい|黒い|里い|墨い|黒るい|black
+あかい|赤い|亦い|赤かい|走い|red
+あおい|青い|害い|清い|晴い|blue
+しろい|白い|自い|百い|日い|white
+きいろい|黄色い|横色い|黄邑い|黄包い|yellow
+くらい|暗い|晴い|暗らい|音い|dark
+つめたい|冷たい|令たい|冷めたい|怜たい|cold (to the touch)
+ほそい|細い|組い|紬い|細そい|thin, narrow
+ふとい|太い|大い|犬い|太とい|thick, fat
+おおきい|大きい|太きい|犬きい|大おきい|big
+ちいさい|小さい|少さい|尖さい|小いさい|small
+たかい|高い|亭い|膏い|高かい|high, expensive
+やすい|安い|案い|女い|安すい|cheap
+ふるい|古い|吉い|苦い|古るい|old
+ひろい|広い|床い|応い|広ろい|wide, spacious
+せまい|狭い|挟い|峡い|狭まい|narrow, small (room)
+とおい|遠い|園い|速い|違い|far
+ちかい|近い|返い|迎い|斤い|near
+おそい|遅い|遊い|犀い|遅そい|late, slow
+つよい|強い|弱い|張い|強よい|strong
+よわい|弱い|強い|羽い|弓い|weak
+おおい|多い|夕い|名い|多おい|many, a lot
+すくない|少ない|小ない|砂ない|抄ない|few, little
+いたい|痛い|病い|通い|痛たい|painful
+わかい|若い|苦い|右い|若かい|young
+たのしい|楽しい|薬しい|楽のしい|案しい|fun, enjoyable
+きたない|汚い|汗い|江い|汚たない|dirty
+あまい|甘い|廿い|某い|甘まい|sweet
+ひくい|低い|底い|抵い|氐い|low
+いろ|色|邑|危|免|colour
+ちゃいろ|茶色|茶邑|荼色|茶危|brown
+いちがつ|一月|一日|一目|一用|January
+にがつ|二月|二日|二目|二用|February
+さんがつ|三月|三日|三目|三円|March
+ごがつ|五月|五日|五用|五目|May
+はちがつ|八月|八日|入月|八目|August
+じゅうがつ|十月|十日|千月|十用|October
+ふつか|二日|二目|二月|二旦|the 2nd (of the month), two days
+みっか|三日|三目|三旦|三白|the 3rd (of the month), three days
+よっか|四日|四目|西日|四旦|the 4th (of the month), four days
+むいか|六日|六目|大日|六旦|the 6th (of the month), six days
+なのか|七日|七目|匕日|七旦|the 7th (of the month), seven days
+ようか|八日|入日|八目|八旦|the 8th (of the month), eight days
+ここのか|九日|丸日|九目|九旦|the 9th (of the month), nine days
+とおか|十日|千日|十目|十旦|the 10th (of the month), ten days
+はつか|二十日|二千日|二十目|二十旦|the 20th (of the month), twenty days
+ひとつ|一つ|二つ|十つ|丁つ|one (thing)
+ふたつ|二つ|三つ|仁つ|工つ|two (things)
+みっつ|三つ|二つ|王つ|川つ|three (things)
+よっつ|四つ|匹つ|西つ|囚つ|four (things)
+いつつ|五つ|互つ|吾つ|丑つ|five (things)
+むっつ|六つ|穴つ|大つ|文つ|six (things)
+ななつ|七つ|匕つ|士つ|十つ|seven (things)
+やっつ|八つ|入つ|人つ|分つ|eight (things)
+ここのつ|九つ|丸つ|力つ|九のつ|nine (things)
+ひゃく|百|白|首|自|hundred
+えん|円|丹|内|冊|yen
+ほん|本|木|休|未|book
+ひと|人|入|八|大|person
+おとこ|男|田|思|界|man
+おんな|女|安|好|奴|woman
+おとこのこ|男の子|男の字|田の子|男の了|boy
+おんなのこ|女の子|女の字|安の子|女の了|girl
+はは|母|毎|舟|丹|(my) mother
+あに|兄|足|元|光|(my) older brother
+あね|姉|妹|始|柿|(my) older sister
+おとうと|弟|第|梯|悌|(my) younger brother
+いもうと|妹|姉|味|昧|(my) younger sister
+せいと|生徒|生従|生徙|性徒|pupil, student
+きょうしつ|教室|教至|孝室|教屋|classroom
+しゅくだい|宿題|宿頭|縮題|宿顔|homework
+べんきょう|勉強|免強|勉弱|勉張|study
+さんぽ|散歩|散渉|敬歩|散走|walk, stroll
+けっこん|結婚|結昏|給婚|結婦|marriage
+なつやすみ|夏休み|夏体み|夏林み|憂休み|summer vacation
+ぜんぶ|全部|金部|全倍|全郡|all, everything
+ちかく|近く|迎く|返く|斤く|nearby
+むこう|向こう|同こう|尚こう|句こう|over there, the other side
+ちかてつ|地下鉄|池下鉄|地下鈴|地上鉄|subway
+ひこうき|飛行機|飛行器|非行機|飛衡機|aeroplane
+きっぷ|切符|切府|功符|切付|ticket
+こうちゃ|紅茶|江茶|紅荼|紅菜|black tea
+ざっし|雑誌|雑志|維誌|雑紙|magazine
+ふうとう|封筒|封同|封箇|討筒|envelope
+はがき|葉書|葉昼|業書|葉者|postcard
+くつした|靴下|靴上|化下|鞄下|socks
+せびろ|背広|背床|北広|背応|business suit
+にもつ|荷物|何物|荷持|荷牛|luggage
+たべもの|食べ物|良べ物|食べ持|食べ牛|food
+のみもの|飲み物|飯み物|飲み持|欲み物|drink
+かいもの|買い物|貝い物|買い持|売い物|shopping
+ことば|言葉|言集|語葉|言薬|word, language
+ときどき|時々|持々|侍々|詩々|sometimes
+たいへん|大変|太変|大恋|大亦|very, terrible
+いちばん|一番|一審|一香|一留|number one, most
+うる|売る|買る|読る|売うる|to sell
+はしる|走る|徒る|赴る|起る|to run
+おく|置く|直く|署く|罪く|to put, to place
+かえす|返す|坂す|変す|辺す|to return (something)
+たべる|食べる|良べる|飯べる|食る|to eat
+のむ|飲む|飯む|欲む|飲のむ|to drink
+くる|来る|未る|米る|末る|to come
+まつ|待つ|持つ|侍つ|特つ|to wait
+もつ|持つ|待つ|特つ|時つ|to hold, to have
+かす|貸す|貨す|賃す|代す|to lend
+ならう|習う|羽う|翌う|習らう|to learn
+わすれる|忘れる|忙れる|亡れる|志れる|to forget
+おしえる|教える|孝える|考える|救える|to teach
+はたらく|働く|動く|勤く|僮く|to work
+あるく|歩く|走く|少く|渉く|to walk
+およぐ|泳ぐ|永ぐ|詠ぐ|氷ぐ|to swim
+あらう|洗う|先う|流う|活う|to wash
+うたう|歌う|欧う|呵う|欲う|to sing
+あそぶ|遊ぶ|旅ぶ|逃ぶ|族ぶ|to play
+つかう|使う|便う|吏う|侍う|to use
+すわる|座る|庄る|唐る|麻る|to sit
+よぶ|呼ぶ|叫ぶ|乎ぶ|吟ぶ|to call
+けす|消す|削す|硝す|肖す|to turn off, to erase
+しぬ|死ぬ|列ぬ|残ぬ|歹ぬ|to die
+まがる|曲がる|典がる|豊がる|由がる|to turn
+わたる|渡る|度る|波る|彼る|to cross
+こまる|困る|囲る|因る|固る|to be in trouble
+ならぶ|並ぶ|普ぶ|亜ぶ|兼ぶ|to line up
+みがく|磨く|摩く|麿く|魔く|to polish, to brush (teeth)
+おす|押す|抽す|拝す|甲す|to push
+ぬぐ|脱ぐ|説ぐ|悦ぐ|税ぐ|to take off (clothes)
+あびる|浴びる|谷びる|俗びる|裕びる|to take (a shower)
+でかける|出かける|山かける|出がける|士かける|to go out
+ちがう|違う|韋う|遠う|達う|to be different
+すう|吸う|吹う|汲う|級う|to breathe in, to smoke
+ほしい|欲しい|浴しい|谷しい|欲すい|to want
+ちゅうがっこう|中学校|中学効|仲学校|中字校|junior high school
+しょうがっこう|小学校|少学校|小字校|小学効|elementary school
+はいしゃ|歯医者|歯医着|歯区者|齢医者|dentist
+べんとう|弁当|弁党|弁堂|升当|boxed lunch
+いっしょ|一緒|一諸|一署|一著|together
+ほんや|本屋|本室|木屋|本居|bookshop
+やおや|八百屋|八白屋|入百屋|八百室|greengrocer
+はなや|花屋|化屋|花室|苑屋|florist
+じどうしゃ|自動車|自働車|白動車|自動者|car, automobile
+おとな|大人|太人|大入|犬人|adult
+つくえ|机|杭|札|朴|desk
+いす|椅子|椅字|奇子|寄子|chair
+まど|窓|空|究|密|window
+へや|部屋|部室|郡屋|部居|room
+だいどころ|台所|治所|台近|台斤|kitchen
+げんかん|玄関|弦関|玄開|玄閑|entrance hall
+かいだん|階段|階投|階殺|皆段|stairs
+れいぞうこ|冷蔵庫|冷臓庫|冷蔵車|令蔵庫|refrigerator
+ようふく|洋服|羊服|洋腹|洋復|clothes
+ぼうし|帽子|帽字|帳子|冒子|hat
+めがね|眼鏡|眼境|眠鏡|根鏡|glasses
+きって|切手|切毛|功手|切于|stamp
+えんぴつ|鉛筆|鉛筈|沿筆|鉛箪|pencil
+さとう|砂糖|砂唐|砂粗|妙糖|sugar
+しお|塩|監|温|堀|salt
+ぎゅうにゅう|牛乳|午乳|牛孔|生乳|milk
+こうばん|交番|校番|交審|効番|police box
+きっさてん|喫茶店|契茶店|喫菜店|喫茶居|coffee shop
+えいがかん|映画館|映画官|英画館|映面館|cinema
+りゅうがくせい|留学生|流学生|留字生|貿学生|international student
+じゅぎょう|授業|援業|授乗|採業|class, lesson
+しつもん|質問|質門|貭問|質間|question
+もんだい|問題|門題|問頭|間題|problem, question
+れんしゅう|練習|錬習|練羽|練翌|practice
+かんじ|漢字|漠字|漢子|嘆字|kanji
+さくぶん|作文|昨文|作分|作又|essay, composition
+ひだり|左|右|在|友|left
+みぎ|右|左|石|若|right
+うしろ|後ろ|役ろ|復ろ|後しろ|behind
+よこ|横|構|黄|潢|side
+ねこ|猫|苗|描|猪|cat
+たまご|卵|卯|印|即|egg
+やさい|野菜|野采|野彩|予菜|vegetables
+くだもの|果物|菓物|果牛|課物|fruit
+おちゃ|お茶|お荼|お菜|お苓|tea
+あさごはん|朝ご飯|朝ご飲|期ご飯|朝ご飫|breakfast
+ばんごはん|晩ご飯|晩ご飲|挽ご飯|晩ご飫|dinner
+ひるごはん|昼ご飯|昼ご飲|書ご飯|昼ご飫|lunch

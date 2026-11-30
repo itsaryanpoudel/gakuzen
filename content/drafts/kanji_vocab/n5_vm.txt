@@ -1,0 +1,101 @@
+# N5 vocabulary meaning (+100). word|reading|meaning|wrong1|wrong2|wrong3
+夏|なつ|summer|winter|spring|autumn
+秋|あき|autumn|summer|winter|spring
+朝|あさ|morning|evening|night|noon
+夕方|ゆうがた|evening|morning|midnight|noon
+風|かぜ|wind|rain|snow|cloud
+鳥|とり|bird|fish|insect|horse
+木|き|tree|flower|grass|stone
+池|いけ|pond|river|sea|mountain
+家|いえ|house, home|shop|station|school
+店|みせ|shop|house|park|hospital
+本屋|ほんや|bookshop|bakery|post office|bank
+八百屋|やおや|greengrocer|butcher|bookshop|florist
+飲み物|のみもの|drink|food|medicine|dessert
+食べ物|たべもの|food|drink|clothes|furniture
+買い物|かいもの|shopping|cooking|cleaning|laundry
+切符|きっぷ|ticket|stamp|envelope|receipt
+地下鉄|ちかてつ|subway|aeroplane|ship|bus
+飛行機|ひこうき|aeroplane|train|bicycle|taxi
+荷物|にもつ|luggage|souvenir|present|letter
+封筒|ふうとう|envelope|stamp|postcard|parcel
+雑誌|ざっし|magazine|dictionary|newspaper|notebook
+紙|かみ|paper|pen|ink|glue
+色|いろ|colour|shape|size|smell
+靴下|くつした|socks|gloves|shoes|trousers
+体|からだ|body|heart|head|face
+頭|あたま|head|hand|leg|stomach
+顔|かお|face|back|neck|shoulder
+目|め|eye|ear|nose|mouth
+耳|みみ|ear|eye|nose|tooth
+口|くち|mouth|nose|eye|hand
+歯|は|tooth|tongue|lip|hair
+足|あし|leg, foot|arm, hand|head|back
+声|こえ|voice|song|sound|word
+大人|おとな|adult|child|baby|student
+男|おとこ|man|woman|child|grandparent
+女|おんな|woman|man|baby|teacher
+兄弟|きょうだい|brothers and sisters|parents|grandparents|cousins
+奥さん|おくさん|(someone's) wife|(someone's) husband|(someone's) son|(someone's) daughter
+国|くに|country|town|village|island
+言葉|ことば|word, language|picture|number|letter
+教室|きょうしつ|classroom|library|cafeteria|gym
+黒板|こくばん|blackboard|desk|textbook|notebook
+生徒|せいと|pupil, student|teacher|principal|parent
+夏休み|なつやすみ|summer vacation|winter holiday|weekend|national holiday
+散歩|さんぽ|walk, stroll|run|swim|nap
+結婚|けっこん|marriage|divorce|birth|funeral
+天気|てんき|weather|season|temperature|climate
+晴れ|はれ|sunny weather|rain|snow|fog
+曇り|くもり|cloudy weather|clear weather|storm|rainbow
+今|いま|now|later|before|soon
+明日|あした|tomorrow|yesterday|today|the day after tomorrow
+今日|きょう|today|tomorrow|yesterday|every day
+全部|ぜんぶ|all, everything|half|nothing|a part
+次|つぎ|next|last|first|same
+前|まえ|front, before|back, after|inside|side
+後ろ|うしろ|behind|in front|above|below
+外|そと|outside|inside|upstairs|downstairs
+横|よこ|side|front|back|top
+近く|ちかく|nearby|far away|abroad|upstairs
+向こう|むこう|over there|right here|underneath|on top
+時々|ときどき|sometimes|always|never|soon
+ちょっと|ちょっと|a little|very much|completely|never
+大変|たいへん|very, terrible|easy|quiet|cheap
+一番|いちばん|most, number one|least|second|last
+また|また|again|already|never|still
+まっすぐ|まっすぐ|straight|left|right|backwards
+吹く|ふく|to blow|to fall|to shine|to freeze
+晴れる|はれる|to clear up|to rain|to snow|to get cloudy
+曇る|くもる|to get cloudy|to clear up|to blow|to shine
+止まる|とまる|to stop|to start|to hurry|to turn
+売る|うる|to sell|to buy|to lend|to borrow
+習う|ならう|to learn|to teach|to forget|to explain
+知る|しる|to get to know|to forget|to show|to hide
+分かる|わかる|to understand|to forget|to ask|to explain
+走る|はしる|to run|to walk|to swim|to fly
+飛ぶ|とぶ|to fly|to swim|to crawl|to sink
+入れる|いれる|to put in|to take out|to throw away|to pick up
+置く|おく|to put, to place|to pick up|to throw|to break
+切る|きる|to cut|to glue|to fold|to tie
+返す|かえす|to give back|to borrow|to steal|to lose
+死ぬ|しぬ|to die|to be born|to grow|to marry
+乗る|のる|to get on, to ride|to get off|to wait|to park
+降りる|おりる|to get off|to get on|to change trains|to sit down
+出かける|でかける|to go out|to stay home|to come back|to wake up
+被る|かぶる|to put on (a hat)|to put on (shoes)|to take off (glasses)|to wear (a skirt)
+履く|はく|to put on (shoes, trousers)|to put on (a hat)|to put on (a shirt)|to take off (a coat)
+違う|ちがう|to be different|to be the same|to be correct|to be similar
+鳴く|なく|to cry (animal), to sing (bird)|to fly|to bite|to sleep
+咲く|さく|to bloom|to wither|to fall|to grow
+登る|のぼる|to climb|to fall|to dive|to descend
+青い|あおい|blue|red|yellow|black
+黒い|くろい|black|white|blue|green
+黄色い|きいろい|yellow|purple|grey|pink
+暗い|くらい|dark|bright|clean|noisy
+軽い|かるい|light (not heavy)|heavy|hard|soft
+冷たい|つめたい|cold (to the touch)|hot|warm|lukewarm
+丸い|まるい|round|square|flat|sharp
+悪い|わるい|bad|good|kind|strong
+欲しい|ほしい|wanted, desired|unnecessary|hateful|boring
+うるさい|うるさい|noisy, annoying|quiet|beautiful|gentle
