@@ -1,0 +1,86 @@
+# N1 vocabulary in a sentence (2/3). sentence{}|answer|w1|w2|w3|English|note
+家族が無事だと聞いて、{}しました。|安堵|畏敬|萎縮|隠居|I was relieved to hear that my family was safe|安堵（あんど）— relief
+自然に対する{}の念を忘れてはいけません。|畏敬|安堵|逸話|会釈|We must not forget our reverence for nature|畏敬（いけい）— awe, reverence
+厳しく叱られて、子どもは{}してしまいました。|萎縮|畏敬|会釈|懐古|After being scolded harshly, the child shrank back in fear|萎縮（いしゅく）— shrinking back, being cowed
+その作家には、面白い{}がたくさんあります。|逸話|萎縮|迂回|汚職|There are lots of interesting anecdotes about that writer|逸話（いつわ）— anecdote
+祖父は会社を譲って、田舎で{}しています。|隠居|逸話|汚職|概略|My grandfather has handed over the company and lives in retirement in the countryside|隠居（いんきょ）— retirement
+工事中のため、車は{}してください。|迂回|隠居|概略|語彙|There is construction work, so please take a detour|迂回（うかい）— detour
+廊下ですれ違った先生に、軽く{}しました。|会釈|迂回|汚職|語彙|I gave a slight bow to a teacher I passed in the corridor|会釈（えしゃく）— nod, slight bow
+断るときは、{}な言い方をしたほうがいいです。|婉曲|濃厚|煩雑|慢性|When you turn someone down, it's better to put it indirectly|婉曲（えんきょく）— indirect, roundabout
+政治家の{}が明らかになり、大問題になりました。|汚職|婉曲|懐古|概略|A politician's corruption came to light and became a huge scandal|汚職（おしょく）— corruption
+昔の写真を見ながら、{}にふけりました。|懐古|汚職|概略|語彙|Looking at old photos, I was lost in nostalgia|懐古（かいこ）— nostalgia
+まず、計画の{}を説明します。|概略|懐古|汚職|渾身|First, I'll explain the outline of the plan|概略（がいりゃく）— outline, summary
+政府は、規制を{}することを決めました。|緩和|概略|享受|危惧|The government decided to relax the regulations|緩和（かんわ）— easing, relaxation
+専門家は、温暖化の影響を{}しています。|危惧|享受|脚光|脱帽|Experts are worried about the effects of global warming|危惧（きぐ）— fear, concern
+社会人として、{}を守って行動してください。|規範|危惧|欺瞞|脚光|As a working adult, please act according to accepted standards|規範（きはん）— norm, standard
+彼の優しさは、{}に過ぎなかった。|欺瞞|規範|脚光|糾弾|His kindness was nothing but deception|欺瞞（ぎまん）— deception
+新しい技術が、世界中から{}を浴びています。|脚光|欺瞞|糾弾|享受|The new technology is in the spotlight all over the world|脚光（きゃっこう）— the limelight; 脚光を浴びる — to be in the spotlight
+市民は、市長の不正を厳しく{}しました。|糾弾|脚光|享受|驚愕|The citizens fiercely denounced the mayor's wrongdoing|糾弾（きゅうだん）— denunciation
+私たちは、便利な生活を{}しています。|享受|糾弾|驚愕|苦渋|We enjoy a convenient way of life|享受（きょうじゅ）— enjoying (benefits)
+その知らせを聞いて、みんな{}しました。|驚愕|享受|啓発|健在|Everyone was astounded when they heard the news|驚愕（きょうがく）— astonishment
+社長は、工場を閉鎖するという{}の決断をしました。|苦渋|驚愕|健在|語彙|The president made the painful decision to close the factory|苦渋（くじゅう）— anguish, bitterness
+自転車の事故を防ぐため、市は{}活動を行っています。|啓発|苦渋|健在|巧妙|To prevent cycling accidents, the city is running awareness campaigns|啓発（けいはつ）— raising awareness
+九十歳の祖母は、今も{}です。|健在|啓発|巧妙|互換|My ninety-year-old grandmother is still alive and well|健在（けんざい）— alive and well
+本をたくさん読むと、{}が増えます。|語彙|健在|互換|酷使|Reading lots of books increases your vocabulary|語彙（ごい）— vocabulary
+犯人は{}な手口で、お金を盗みました。|巧妙|語彙|互換|酷使|The culprit used a cunning trick to steal the money|巧妙（こうみょう）— clever, cunning
+この充電器は、ほかの機種とも{}性があります。|互換|巧妙|酷使|渾身|This charger is also compatible with other models|互換（ごかん）— compatibility
+長い時間パソコンを使って、目を{}しています。|酷使|互換|渾身|殺到|I've been straining my eyes using the computer for hours|酷使（こくし）— overworking, straining
+彼は{}の力を込めて、ボールを投げました。|渾身|酷使|殺到|暫定|He threw the ball with every ounce of his strength|渾身（こんしん）— one's whole body, all one's strength
+{}の駅まで、歩いて五分です。|最寄り|渾身|殺到|暫定|It's a five-minute walk to the nearest station|最寄り（もより）— nearest
+{}なことで、けんかをしないでください。|些細|最寄り|暫定|嗜好|Please don't argue over trivial things|些細（ささい）— trivial
+新しいゲームの発売日に、店に客が{}しました。|殺到|些細|嗜好|叱咤|Customers flooded into the shop on the day the new game came out|殺到（さっとう）— rush, flood
+大雨による{}を、二度と起こしてはいけません。|惨事|殺到|嗜好|執着|We must never again allow a tragedy like the one caused by the heavy rain|惨事（さんじ）— disaster, tragedy
+これは{}的な措置で、来年見直します。|暫定|惨事|執着|羞恥|This is a provisional measure, and it will be reviewed next year|暫定（ざんてい）— provisional, tentative
+年齢によって、食べ物の{}は変わります。|嗜好|暫定|叱咤|羞恥|People's tastes in food change with age|嗜好（しこう）— taste, liking
+コーチは「もっと走れ」と、選手を{}しました。|叱咤|嗜好|羞恥|熟練|The coach urged the players on, shouting "Run harder!"|叱咤（しった）— scolding, urging on
+彼はお金に{}して、友だちを失いました。|執着|叱咤|熟練|譲歩|He became obsessed with money and lost his friends|執着（しゅうちゃく）— attachment, obsession
+みんなの前で転んで、{}で顔が赤くなりました。|羞恥|執着|熟練|奨励|I fell over in front of everyone, and my face went red with embarrassment|羞恥（しゅうち）— shame, embarrassment
+この仕事には、{}した技術が必要です。|熟練|羞恥|奨励|崇拝|This work requires expert skill|熟練（じゅくれん）— skill, expertise
+交渉で、相手が少し{}してくれました。|譲歩|熟練|崇拝|杜撰|In the negotiations, the other side made some concessions|譲歩（じょうほ）— concession
+会社は、社員が資格を取ることを{}しています。|奨励|譲歩|杜撰|繊細|The company encourages its employees to gain qualifications|奨励（しょうれい）— encouragement
+人間は、{}一人では生きられません。|所詮|奨励|崇拝|繊細|In the end, human beings cannot live alone|所詮（しょせん）— after all, in the end
+その国では、王が神として{}されていました。|崇拝|所詮|杜撰|憎悪|In that country the king was worshipped as a god|崇拝（すうはい）— worship
+会社の{}な管理のせいで、事故が起きました。|杜撰|崇拝|繊細|憎悪|The accident happened because of the company's sloppy management|杜撰（ずさん）— sloppy, careless
+彼女は{}な性格で、小さなことでも傷つきます。|繊細|杜撰|怠慢|陳腐|She has a sensitive nature and is hurt even by little things|繊細（せんさい）— delicate, sensitive
+戦争は、人々の心に深い{}を残しました。|憎悪|繊細|怠慢|妥結|The war left deep hatred in people's hearts|憎悪（ぞうお）— hatred
+事故の原因は、管理者の{}です。|怠慢|憎悪|妥結|脱帽|The cause of the accident was negligence by the person in charge|怠慢（たいまん）— negligence
+長い交渉の末、賃上げで{}しました。|妥結|怠慢|脱帽|弾劾|After long negotiations, they reached agreement on a pay rise|妥結（だけつ）— settlement, agreement
+彼の努力には、本当に{}です。|脱帽|妥結|弾劾|緻密|I really take my hat off to his efforts|脱帽（だつぼう）— taking one's hat off (in admiration)
+議会は、大統領を{}しました。|弾劾|脱帽|緻密|陳腐|Parliament impeached the president|弾劾（だんがい）— impeachment
+この計画は、とても{}に作られています。|緻密|弾劾|陳腐|追悼|This plan has been worked out in great detail|緻密（ちみつ）— precise, meticulous
+その映画の話は{}で、すぐに結末が分かりました。|陳腐|緻密|追悼|痛恨|The film's story was so clichéd that I guessed the ending straight away|陳腐（ちんぷ）— trite, clichéd
+事故の犠牲者を{}する式が行われました。|追悼|陳腐|痛恨|転嫁|A ceremony was held in memory of the accident victims|追悼（ついとう）— mourning, memorial
+決勝戦で負けたのは、{}のミスのせいでした。|痛恨|追悼|転嫁|陶酔|We lost the final because of one bitterly regrettable mistake|痛恨（つうこん）— deep regret
+彼は、自分の失敗の責任を部下に{}しました。|転嫁|痛恨|陶酔|督促|He shifted the blame for his own mistake onto his staff|転嫁（てんか）— shifting (blame)
+観客は、美しい音楽に{}しました。|陶酔|転嫁|督促|吐露|The audience was enraptured by the beautiful music|陶酔（とうすい）— rapture
+支払いが遅れて、電話で{}されました。|督促|陶酔|吐露|捏造|My payment was late, and I got a phone call demanding it|督促（とくそく）— demand (for payment)
+彼女は、ずっと悩んでいたことを友だちに{}しました。|吐露|督促|捏造|排除|She opened her heart to a friend about what had been troubling her|吐露（とろ）— expressing (one's true feelings)
+その記者は、記事のデータを{}していました。|捏造|吐露|排除|破綻|That journalist had made up the data in the article|捏造（ねつぞう）— fabrication
+このスープは、味がとても{}です。|濃厚|捏造|排除|煩雑|This soup has a very rich flavour|濃厚（のうこう）— rich, thick
+危険な物は、すべて{}してください。|排除|濃厚|破綻|煩雑|Please remove anything dangerous|排除（はいじょ）— removal, exclusion
+借金が増えすぎて、会社の経営が{}しました。|破綻|排除|煩雑|卑劣|Its debts grew too large, and the company collapsed|破綻（はたん）— collapse, bankruptcy
+役所の手続きは{}で、時間がかかります。|煩雑|破綻|卑劣|頻度|Paperwork at government offices is complicated and takes time|煩雑（はんざつ）— complicated, troublesome
+弱い人をいじめるなんて、{}な行為です。|卑劣|煩雑|頻度|紛糾|Bullying the weak is a despicable thing to do|卑劣（ひれつ）— despicable, mean
+このバスは、運行の{}が少ないです。|頻度|卑劣|紛糾|弊害|This bus doesn't run very often|頻度（ひんど）— frequency
+会議は意見がまとまらず、{}しました。|紛糾|頻度|弊害|変遷|The meeting descended into chaos, with no agreement in sight|紛糾（ふんきゅう）— confusion, complication
+スマートフォンの使いすぎによる{}が問題になっています。|弊害|紛糾|変遷|冒涜|The harmful effects of using smartphones too much have become a problem|弊害（へいがい）— harmful effect
+この本には、日本語の{}について書かれています。|変遷|弊害|冒涜|翻弄|This book describes how the Japanese language has changed over time|変遷（へんせん）— changes over time
+その発言は、亡くなった人への{}だと批判されました。|冒涜|変遷|翻弄|抹消|That remark was criticised as an insult to the dead|冒涜（ぼうとく）— desecration, insult
+小さな船は、嵐の海に{}されました。|翻弄|冒涜|抹消|模索|The small boat was tossed about on the stormy sea|翻弄（ほんろう）— being tossed about, toying with
+古い記録は、データベースから{}されました。|抹消|翻弄|模索|融通|The old records were deleted from the database|抹消（まっしょう）— deletion, erasure
+父は、{}的な腰痛に悩んでいます。|慢性|抹消|模索|擁護|My father suffers from chronic back pain|慢性（まんせい）— chronic
+別れた恋人に、まだ{}があります。|未練|慢性|擁護|抑揚|I still have lingering feelings for my ex|未練（みれん）— lingering attachment
+会社は、新しい事業の方向性を{}しています。|模索|未練|擁護|濫用|The company is feeling its way towards a direction for its new business|模索（もさく）— groping, searching
+彼はいつも規則どおりで、{}がききません。|融通|模索|濫用|累積|He always goes by the book and has no flexibility at all|融通（ゆうずう）— flexibility; 融通がきく — to be flexible
+弁護士は、被告を最後まで{}しました。|擁護|融通|累積|露骨|The lawyer defended the accused to the very end|擁護（ようご）— defence, protection
+話すときは、{}をつけると分かりやすくなります。|抑揚|擁護|累積|賄賂|Speaking with intonation makes you easier to understand|抑揚（よくよう）— intonation
+権力の{}は、許されません。|濫用|抑揚|累積|露骨|Abuse of power will not be tolerated|濫用（らんよう）— abuse, misuse
+彼女は、日本語を{}に話します。|流暢|濫用|累積|賄賂|She speaks Japanese fluently|流暢（りゅうちょう）— fluent
+毎年の赤字が{}して、大きな借金になりました。|累積|流暢|露骨|賄賂|Losses year after year built up into a huge debt|累積（るいせき）— accumulation
+彼は、嫌だという気持ちを{}に顔に出しました。|露骨|累積|賄賂|流暢|He made no attempt to hide his displeasure|露骨（ろこつ）— blatant, undisguised
+政治家が企業から{}を受け取って、逮捕されました。|賄賂|露骨|流暢|累積|A politician was arrested for taking bribes from a company|賄賂（わいろ）— bribe
+この橋は古くて、地震に対して{}です。|脆弱|流暢|露骨|濃厚|This bridge is old and vulnerable to earthquakes|脆弱（ぜいじゃく）— fragile, vulnerable
+話が本題から{}してしまいました。|逸脱|遵守|斡旋|拮抗|The conversation wandered off the main topic|逸脱（いつだつ）— deviation
+運転するときは、交通ルールを{}してください。|遵守|逸脱|斡旋|拮抗|Please obey the traffic rules when you drive|遵守（じゅんしゅ）— observance, compliance
+二つのチームの力は{}していて、どちらが勝つか分かりません。|拮抗|遵守|斡旋|憂鬱|The two teams are evenly matched, so there's no telling who will win|拮抗（きっこう）— being evenly matched
+大学の先輩に、アルバイト先を{}してもらいました。|斡旋|拮抗|憂鬱|杞憂|A senior from university found me a part-time job|斡旋（あっせん）— finding (someone a job), mediation
