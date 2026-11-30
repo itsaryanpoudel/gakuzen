@@ -1,0 +1,86 @@
+# N3 vocabulary in a sentence (2/3). sentence{}|answer|w1|w2|w3|English|note
+植物に水をやるのを忘れて、花が{}しまいました。|枯れて|溢れて|沈んで|縛って|I forgot to water the plants and the flowers withered|枯れる（かれる）— to wither
+お風呂のお湯が{}、床がびしょびしょになりました。|溢れて|枯れて|傾いて|縛って|The bath overflowed and the floor got soaking wet|溢れる（あふれる）— to overflow
+地震のあと、家が少し{}います。|傾いて|溢れて|枯れて|励まして|Since the earthquake, the house has been leaning slightly|傾く（かたむく）— to lean, to tilt
+船が嵐で海に{}しまいました。|沈んで|枯れて|溢れて|励まして|The ship sank in the storm|沈む（しずむ）— to sink
+試験に落ちた友だちを{}ために、手紙を書きました。|励ます|縛る|騙す|埋める|I wrote a letter to cheer up a friend who failed the exam|励ます（はげます）— to encourage, to cheer up
+失敗した人を{}だけでは、問題は解決しません。|責める|埋める|溢れる|傾く|Just blaming the person who made the mistake won't solve the problem|責める（せめる）— to blame
+寒くて、体の{}が止まりません。|震え|沈み|溢れ|枯れ|It's so cold I can't stop shivering|震える（ふるえる）— to shiver, to tremble
+この仕事は君に{}よ。|任せる|責める|騙す|憎む|I'll leave this job to you|任せる（まかせる）— to leave (something) to someone
+彼はオリンピックを{}、毎日練習しています。|目指して|任せて|詫びて|埋めて|He trains every day, aiming for the Olympics|目指す（めざす）— to aim for
+店員は客に{}、頭を下げました。|詫びて|励まして|任せて|目指して|The shop assistant apologised to the customer and bowed|詫びる（わびる）— to apologise
+犬は穴を掘って、骨を{}。|埋めました|任せました|詫びました|励ましました|The dog dug a hole and buried the bone|埋める（うめる）— to bury, to fill in
+子どもが母親に{}、抱っこしてもらっています。|甘えて|責めて|騙して|縛って|The child is snuggling up to its mother and getting a cuddle|甘える（あまえる）— to act like a baby, to rely on someone's kindness
+事故で、彼は右手の指を一本{}しまいました。|失って|与えて|求めて|任せて|He lost a finger on his right hand in the accident|失う（うしなう）— to lose
+植物に十分な水と光を{}ください。|与えて|失って|甘えて|詫びて|Please give the plants enough water and light|与える（あたえる）— to give
+ドアの鍵をかけていないことに{}、急いで戻りました。|気付いて|与えて|任せて|埋めて|I noticed I hadn't locked the door and hurried back|気付く（きづく）— to notice
+猫は水を{}ので、お風呂に入れると暴れます。|嫌う|与える|任せる|埋める|Cats hate water, so they struggle when you put them in the bath|嫌う（きらう）— to dislike
+先生の指示に{}、避難してください。|従って|与えて|埋めて|縛って|Please follow the teacher's instructions and evacuate|従う（したがう）— to follow, to obey
+荷物が落ちないように、ひもで{}ください。|縛って|従って|埋めて|嫌って|Please tie the luggage with string so it doesn't fall|縛る（しばる）— to tie up
+消防士が、火事の家から子どもを{}。|救いました|縛りました|嫌いました|詫びました|The firefighter rescued the child from the burning house|救う（すくう）— to rescue, to save
+台風が日本に{}います。|近づいて|救って|従って|詫びて|A typhoon is approaching Japan|近づく（ちかづく）— to approach
+父は怒ると、大きな声で{}。|怒鳴ります|近づきます|救います|詫びます|When my father gets angry, he shouts at the top of his voice|怒鳴る（どなる）— to shout (in anger)
+戦争を{}気持ちは、みんな同じです。|憎む|救う|近づく|任せる|Everyone feels the same hatred of war|憎む（にくむ）— to hate
+虫歯になったので、歯を{}もらいました。|抜いて|縛って|嫌って|救って|I had a bad tooth, so I had it pulled out|抜く（ぬく）— to pull out
+電車に遅れそうになって、{}駅まで走りました。|慌てて|諦めて|許して|騙して|I was about to miss the train, so I rushed to the station in a panic|慌てる（あわてる）— to panic, to rush
+雨で試合ができないので、今日は{}ことにしました。|諦める|慌てる|騙す|祝う|We can't play the match in the rain, so we've decided to give up for today|諦める（あきらめる）— to give up
+引っ越して一か月たって、やっと生活が{}きました。|落ち着いて|慌てて|騙して|諦めて|A month after moving, my life has finally settled down|落ち着く（おちつく）— to settle down, to calm down
+初めての町で、道に{}しまいました。|迷って|頼んで|黙って|許して|I got lost in a town I'd never been to before|迷う（まよう）— to get lost
+友だちに、引っ越しの手伝いを{}。|頼みました|迷いました|黙りました|盗みました|I asked a friend to help me move|頼む（たのむ）— to ask (a favour)
+先生に聞かれても、彼は{}何も言いませんでした。|黙って|迷って|頼んで|祝って|Even when the teacher asked, he stayed silent and said nothing|黙る（だまる）— to be silent
+将来の仕事のことで{}います。|悩んで|黙って|盗んで|祝って|I'm worrying about my future career|悩む（なやむ）— to worry
+正直に話してくれたので、今回は{}あげます。|許して|悩んで|盗んで|騙して|You told me honestly, so this time I'll forgive you|許す（ゆるす）— to forgive
+銀行の人のふりをして、お年寄りを{}事件が増えています。|騙す|許す|祝う|稼ぐ|Cases of people tricking the elderly by pretending to be from the bank are increasing|騙す（だます）— to trick, to deceive
+電車の中で、財布を{}しまいました。|盗まれて|許されて|祝われて|雇われて|My wallet was stolen on the train|盗む（ぬすむ）— to steal (盗まれる — to be stolen)
+母の誕生日を、家族みんなで{}。|祝いました|盗みました|騙しました|雇いました|The whole family celebrated my mother's birthday|祝う（いわう）— to celebrate
+その店は、学生を三人アルバイトで{}。|雇いました|祝いました|盗みました|稼ぎました|That shop hired three students as part-timers|雇う（やとう）— to employ
+夏休みにアルバイトをして、旅行のお金を{}。|稼ぎました|雇いました|祝いました|騙しました|I worked part-time over the summer and earned money for a trip|稼ぐ（かせぐ）— to earn
+弟の部屋は、いつも服や本で{}います。|散らかって|稼いで|雇って|祝って|My brother's room is always a mess of clothes and books|散らかる（ちらかる）— to be messy
+忙しくて、洗濯物が{}しまいました。|溜まって|稼いで|雇って|騙して|I've been so busy that the laundry has piled up|溜まる（たまる）— to pile up
+彼の失礼な態度には、みんな{}います。|呆れて|雇って|稼いで|溢れて|Everyone is appalled by his rude behaviour|呆れる（あきれる）— to be amazed (in a bad way), to be appalled
+時間がなくて{}と、よく間違えます。|焦る|呆れる|稼ぐ|雇う|When I'm short of time and in a rush, I often make mistakes|焦る（あせる）— to rush, to panic
+この町のことなら、彼が一番{}です。|詳しい|鋭い|柔らかい|濃い|When it comes to this town, he knows the most|詳しい（くわしい）— knowing a lot, detailed
+この包丁はとても{}ので、気をつけてください。|鋭い|詳しい|柔らかい|濃い|This knife is very sharp, so be careful|鋭い（するどい）— sharp
+このパンは{}て、おいしいです。|柔らかく|鋭く|詳しく|偉く|This bread is soft and delicious|柔らかい（やわらかい）— soft
+疲れているので、{}コーヒーが飲みたいです。|濃い|鋭い|詳しい|偉い|I'm tired, so I want a strong coffee|濃い（こい）— strong, thick (taste, colour)
+夏は、{}シャツ一枚で十分です。|薄い|濃い|鋭い|偉い|In summer, one thin shirt is enough|薄い（うすい）— thin
+社長は{}人なのに、いつも優しく話してくれます。|偉い|薄い|苦しい|眩しい|The company president is a very important person, yet always speaks to me kindly|偉い（えらい）— important, great
+風邪で胸が{}て、夜眠れません。|苦しく|偉く|薄く|鋭く|My chest feels so tight with this cold that I can't sleep at night|苦しい（くるしい）— painful, hard to bear
+私は動きが{}ので、スポーツが苦手です。|鈍い|偉い|苦しい|濃い|I'm slow-moving, so I'm not good at sports|鈍い（にぶい）— slow, dull
+娘はまだ{}ので、一人で旅行はさせられません。|幼い|偉い|鋭い|濃い|My daughter is still very young, so I can't let her travel alone|幼い（おさない）— very young
+{}、明日の会議は三時からだったと思います。|確か|面倒|迷惑|意外|If I remember rightly, tomorrow's meeting starts at three|確か（たしか）— if I remember rightly
+毎日お弁当を作るのは{}なので、学校の食堂で食べています。|面倒|確か|正直|丁寧|Making a packed lunch every day is a hassle, so I eat in the school cafeteria|面倒（めんどう）— troublesome, a hassle
+新しい仕事は前より{}で、早く帰れます。|楽|面倒|迷惑|確か|My new job is easier than my old one, so I can go home early|楽（らく）— easy, comfortable
+夜遅くに大きな音で音楽を聞くと、近所に{}です。|迷惑|楽|確か|正直|Playing loud music late at night is a nuisance to the neighbours|迷惑（めいわく）— nuisance
+約束を守るのは{}のことです。|当然|迷惑|楽|確か|Keeping your promises is only natural|当然（とうぜん）— natural, of course
+怖そうな先生ですが、話してみると{}に優しい人でした。|意外|当然|迷惑|面倒|The teacher looked scary, but when I talked to them they were surprisingly kind|意外（いがい）— unexpected, surprisingly
+{}に言うと、その料理はあまりおいしくなかったです。|正直|意外|当然|迷惑|To be honest, that dish wasn't very good|正直（しょうじき）— honest
+ホテルを{}するときに、カードの番号が必要です。|予約|両替|弁償|早退|You need your card number when you book a hotel|予約（よやく）— reservation, booking
+空港で、円をドルに{}しました。|両替|予約|弁償|節電|At the airport I changed yen into dollars|両替（りょうがえ）— changing money
+借りた本を汚してしまったので、{}しました。|弁償|両替|節電|着席|I got the book I borrowed dirty, so I paid for the damage|弁償（べんしょう）— paying for damage
+夏は電気をたくさん使うので、{}しましょう。|節電|弁償|両替|早退|We use a lot of electricity in summer, so let's save power|節電（せつでん）— saving electricity
+頭が痛かったので、学校を{}しました。|早退|節電|両替|弁償|I had a headache, so I left school early|早退（そうたい）— leaving early
+ベルが鳴ったら、すぐに{}してください。|着席|弁償|両替|節電|When the bell rings, please take your seats straight away|着席（ちゃくせき）— taking a seat
+試験の結果は、来週メールで{}します。|通知|弁償|両替|着席|We will notify you of your exam results by email next week|通知（つうち）— notification
+祖母は田舎の{}で話すので、ときどき分かりません。|方言|冗談|文化|弁償|My grandmother speaks in her local dialect, so sometimes I can't understand her|方言（ほうげん）— dialect
+彼は{}ばかり言うので、本気かどうか分かりません。|冗談|方言|通知|弁償|He is always joking, so I can't tell whether he's serious|冗談（じょうだん）— joke
+このアパートは駅から近いのに、{}が安いです。|家賃|節電|両替|方言|This flat is close to the station, yet the rent is cheap|家賃（やちん）— rent
+先生の{}が悪いので、今日は質問しないほうがいいです。|機嫌|期待|損|得|The teacher is in a bad mood, so it's better not to ask questions today|機嫌（きげん）— mood
+両親の{}に応えるために、一生懸命勉強しました。|期待|機嫌|損|得|I studied hard to live up to my parents' expectations|期待（きたい）— expectation
+安いからといってたくさん買うと、結局{}をします。|損|期待|機嫌|通知|If you buy lots just because it's cheap, you end up losing out|損（そん）— loss
+まとめて買うと、一個五十円も{}です。|得|期待|機嫌|方言|If you buy them together, you save fifty yen on each one|得（とく）— profit, advantage
+病院の{}で、名前を呼ばれるのを待ちました。|待合室|洗面所|物置|引き出し|At the hospital I waited in the waiting room for my name to be called|待合室（まちあいしつ）— waiting room
+古い自転車は、庭の{}にしまってあります。|物置|待合室|洗面所|窓口|The old bicycle is kept in the shed in the garden|物置（ものおき）— storeroom, shed
+市役所の{}で、住所を変える手続きをしました。|窓口|物置|洗面所|隅|At the city office counter, I did the paperwork for my change of address|窓口（まどぐち）— counter, service window
+部屋の{}に、小さい机を置きました。|隅|底|窓口|待合室|I put a small desk in the corner of the room|隅（すみ）— corner
+川の{}まで見えるほど、水がきれいです。|底|隅|窓口|物置|The water is so clear that you can see right to the bottom of the river|底（そこ）— bottom
+家賃は毎月、銀行の{}で払っています。|振り込み|両替|弁償|節電|I pay my rent every month by bank transfer|振り込み（ふりこみ）— bank transfer
+{}は七時に起きますが、日曜日は十時まで寝ています。|普段|当日|月末|長期|I usually get up at seven, but on Sundays I sleep until ten|普段（ふだん）— usually
+チケットは、{}会場でも買えます。|当日|普段|月末|長期|You can also buy tickets at the venue on the day|当日（とうじつ）— on the day
+給料は、毎月{}に払われます。|月末|当日|普段|長期|Salaries are paid at the end of each month|月末（げつまつ）— end of the month
+大学を卒業してから、{}を始めました。|一人暮らし|仲直り|二日酔い|白髪|After graduating from university, I started living on my own|一人暮らし（ひとりぐらし）— living alone
+昨日飲みすぎて、今朝はひどい{}です。|二日酔い|夜更かし|一人暮らし|仲直り|I drank too much yesterday and have a terrible hangover this morning|二日酔い（ふつかよい）— hangover
+けんかした友だちと、やっと{}しました。|仲直り|一人暮らし|二日酔い|夜更かし|I finally made up with the friend I'd fallen out with|仲直り（なかなおり）— making up (after a quarrel)
+試験の前の日に{}をしたら、試験中に眠くなりました。|夜更かし|仲直り|一人暮らし|白髪|I stayed up late the night before the exam and got sleepy during it|夜更かし（よふかし）— staying up late
+父は最近{}が増えて、急に年を取ったように見えます。|白髪|二日酔い|仲直り|夜更かし|My father has more grey hairs lately and suddenly looks older|白髪（しらが）— grey hair
+両親が{}なので、子どもたちは放課後、学童保育に行っています。|共働き|一人暮らし|仲直り|白髪|Both parents work, so the children go to after-school care|共働き（ともばたらき）— both partners working
