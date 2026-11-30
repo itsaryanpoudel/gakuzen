@@ -34,7 +34,8 @@ function Bubble() {
 
 const NAV: { href: string; label: string; icon?: React.ReactNode; highlight?: boolean }[] = [
   { href: '/admin/view-as', label: 'View As', icon: <Eye />, highlight: true },
-  { href: '/admin', label: 'Overview & Reports' },
+  { href: '/admin', label: 'Dashboard' },
+  { href: '/admin/dashboard-settings', label: 'Dashboard Settings' },
   { href: '/admin/students', label: 'Students' },
   { href: '/admin/classes', label: 'Classes' },
   { href: '/admin/events', label: 'Events & Announcements', icon: <Megaphone /> },
