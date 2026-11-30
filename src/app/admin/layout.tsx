@@ -13,11 +13,32 @@ function Megaphone() {
   )
 }
 
-const NAV: { href: string; label: string; icon?: React.ReactNode }[] = [
+function Eye() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  )
+}
+
+function Bubble() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="3" y="4" width="18" height="13" rx="3" />
+      <path d="M8 21l3-4" />
+      <path d="M8 9h8M8 12.5h5" />
+    </svg>
+  )
+}
+
+const NAV: { href: string; label: string; icon?: React.ReactNode; highlight?: boolean }[] = [
+  { href: '/admin/view-as', label: 'View As', icon: <Eye />, highlight: true },
   { href: '/admin', label: 'Overview & Reports' },
   { href: '/admin/students', label: 'Students' },
   { href: '/admin/classes', label: 'Classes' },
   { href: '/admin/events', label: 'Events & Announcements', icon: <Megaphone /> },
+  { href: '/admin/popups', label: 'Popup Announcements', icon: <Bubble /> },
   { href: '/admin/referrals', label: 'Referrals' },
   { href: '/admin/jlpt-exams', label: 'JLPT Exam Dates' },
   { href: '/admin/questions', label: 'Questions' },
@@ -34,7 +55,13 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <p className="text-xs uppercase tracking-wide text-vermillion">Administrator</p>
       <nav className="mt-3 flex gap-2 overflow-x-auto border-b border-sand/60 pb-3 text-sm lg:flex-wrap lg:overflow-visible">
         {NAV.map((n) => (
-          <Link key={n.href} href={n.href} className="flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-ink/70 hover:bg-sand/30 hover:text-ink">
+          <Link
+            key={n.href}
+            href={n.href}
+            className={`flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 ${
+              n.highlight ? 'bg-grape/10 font-semibold text-grape hover:bg-grape/20' : 'text-ink/70 hover:bg-sand/30 hover:text-ink'
+            }`}
+          >
             {n.icon}
             {n.label}
           </Link>

@@ -2,6 +2,31 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-11-30 — Popup announcements, daily bonus once a day, View As
+
+Database (`supabase/migrations/0012_popups_roles_bonus.sql`, new — must be
+run in Supabase; safe to run twice): a `roles` table (student, teacher, admin;
+`profiles.role` now refers to it), popup announcements with per-user records,
+and the daily-bonus "shown" date. Tests added (targeting by role, dates,
+"once" vs "every login", new logins and second devices, admin numbers, on/off,
+edit, delete, bonus once a day across devices and the next day).
+
+- **Popup Announcements** (Admin → Popup Announcements): popups after login,
+  with an optional title and link button (own button text), for all users or
+  chosen roles. "Show once until closed", or time-based (start and end;
+  once per user or on every login). Preview before publishing; Draft /
+  Scheduled / Active / Turned off / Expired; edit, turn on/off, delete;
+  "Seen by X of Y · closed by X · link pressed by X". Users see them one at a
+  time with ✕ / Close / tap outside; closed popups don't come back after
+  logging out or on another device; never during a quiz.
+- **Daily bonus pop-up**: now once per day for the account (it used to come
+  back on another browser or device, or when the browser forgot). The bonus
+  and its amount are unchanged; it was already credited only once a day.
+- **View As** (Admin → 👁 View As): preview the site as a student, a teacher
+  or any role added later — their menus, dashboard, pages and popups — with
+  a purple "Previewing as …" bar and an Exit button. Your admin role never
+  changes and nothing can be saved during a preview.
+
 ## 2026-11-30 — Cleaner My Page, badge explanations, orange MENU button
 
 No database change.

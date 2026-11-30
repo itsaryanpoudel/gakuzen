@@ -97,6 +97,28 @@ Totals count only accounts with a confirmed email; Referral Impact is the
 sum of the referred people's **current** growth levels (calculated each
 time from lifetime credits, so it follows increases and decreases).
 
+### Roles, popup announcements, daily bonus pop-up (migration 0012)
+
+- `roles` (key, name, description, sort, built_in): student, teacher, admin.
+  `profiles.role` is a foreign key to it (was a fixed check), so a new role
+  is a new row. Logged-in users can read it. Used by Popup Announcements
+  (audience) and Admin → View As (role list). Permissions for a new role
+  still need code (the app and database functions check role names).
+- `popup_announcements` (title?, message, link_url?, link_label?,
+  audience_roles text[] (null = everyone), display_type `until_closed` |
+  `scheduled`, frequency `once` | `every_login`, starts_at/ends_at,
+  status `draft` | `published` | `off`) and `popup_receipts`
+  (announcement, user, session_key = `once` or the login's session id,
+  shown_at / closed_at / clicked_at). No table access for users: only
+  functions — `my_popups(p_view_as)`, `popup_mark(id, 'shown'|'closed'|'clicked')`,
+  `admin_list_popups()` (with state and reached/closed/clicked/audience
+  numbers), `admin_save_popup(id, jsonb)`, `admin_set_popup_status`,
+  `admin_delete_popup` (logged in Admin Log). "Every login" uses the
+  `session_id` in the Supabase login token (new login = new id).
+- `daily_activity.bonus_seen_at` + `mark_daily_bonus_seen()` (true only the
+  first time per Japan day); `my_summary` adds `daily_bonus_unseen`. The bonus
+  and its amount are unchanged.
+
 ### More question formats (migration 0011)
 
 `questions.question_type` may also be `writing` (kanji "which kanji?": the

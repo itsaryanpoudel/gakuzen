@@ -1,6 +1,8 @@
 'use server'
 
+import { cookies } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
+import { VIEW_AS_COOKIE } from '@/lib/view-as'
 import { getT } from '@/lib/i18n-server'
 
 /**
@@ -48,5 +50,6 @@ export async function signInWithIdentifier(identifier: string, password: string)
     return { error: t('auth.suspended') }
   }
 
+  cookies().delete(VIEW_AS_COOKIE) // a fresh login never starts in a View As preview
   return { error: null }
 }

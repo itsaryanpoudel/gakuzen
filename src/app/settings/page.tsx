@@ -16,7 +16,7 @@ export default async function SettingsPage({
 }: {
   searchParams: { saved?: string; error?: string; classOk?: string; classError?: string; countrySaved?: string; countryError?: string; mypageSaved?: string; mypageError?: string }
 }) {
-  const { supabase, user, profile } = await requireStudent()
+  const { supabase, user, profile, viewAs } = await requireStudent()
   const t = getT()
   const [{ data: classData }, { data: me }, { data: extras }, exams] = await Promise.all([
     supabase.rpc('my_classes'),
@@ -160,7 +160,11 @@ export default async function SettingsPage({
 
       <div className="mt-6 rounded-2xl bg-white shadow-sm ring-1 ring-sand p-5">
         <h2 className="mb-4 font-heading text-lg text-ink">{t('settings.password')}</h2>
-        <PasswordForm lang={getLang()} />
+        {viewAs ? (
+          <p className="text-sm text-ink/60" data-testid="password-preview">{t('settings.passwordPreview')}</p>
+        ) : (
+          <PasswordForm lang={getLang()} />
+        )}
       </div>
     </section>
   )
