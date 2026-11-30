@@ -17,6 +17,11 @@ View As, new roles).
   levels; top students; needs attention; day-by-day charts; question bank;
   credits & badges; admin log. The role is shown next to every username.
   Updates itself every minute.
+- **Live activity → "See all"**: a full page (admins: Admin → Dashboard;
+  teachers: their dashboard) with everything from today / 7 / 30 days,
+  newest first and grouped by day, 50 at a time ("Older"), filters (quizzes,
+  badges, new students, flashcards, OKs), and a floating **← Back to
+  dashboard** button.
 - **Teacher dashboard** (top of the teacher page): the same look, counted
   only from the students in the teacher's own classes.
 - **Admin → Dashboard settings**: tick which boxes each role sees (teacher,

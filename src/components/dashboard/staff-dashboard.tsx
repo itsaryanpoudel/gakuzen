@@ -10,7 +10,7 @@ import { Flag } from '@/components/flag'
 import { AutoRefresh } from './auto-refresh'
 import { PERIODS, badgeTitle, roleLabel, type DashboardData, type LiveItem, type Stat } from '@/lib/staff-dashboard'
 
-type TT = (key: string, values?: Record<string, string | number>) => string
+export type TT = (key: string, values?: Record<string, string | number>) => string
 
 const LEVELS = ['N5', 'N4', 'N3', 'N2', 'N1'] as const
 const CATS = ['kanji', 'vocabulary', 'grammar'] as const
@@ -134,7 +134,7 @@ function ago(at: string, now: string, t: TT) {
   return t('sd.ago.d', { n: Math.floor(m / 1440) })
 }
 
-function liveText(e: LiveItem, t: TT): { emoji: string; text: string; tag?: string } {
+export function liveText(e: LiveItem, t: TT): { emoji: string; text: string; tag?: string } {
   const d = e.d ?? {}
   switch (e.kind) {
     case 'quiz': {
@@ -452,6 +452,9 @@ export async function StaffDashboard({ days, basePath, viewAs = null }: { days: 
             ) : (
               <p className="text-xs text-ink/50">{t('sd.noLive')}</p>
             )}
+          <Link href={`${basePath}/activity`} className="mt-1.5 inline-flex items-center gap-1 text-[12px] font-semibold text-indigo hover:underline" data-testid="sd-live-all">
+              {t('sd.seeAll')} →
+            </Link>
           </Box>
         )}
 

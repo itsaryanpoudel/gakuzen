@@ -1524,6 +1524,33 @@ begin
   raise notice 'OK a teacher sees the teacher boxes, counted only from their own classes, with roles next to usernames';
 end $$;
 
+-- "See all" page of Live activity (teacher: own class only)
+select pg_temp.expect_error($$select public.staff_activity(5)$$, 'invalid_request');
+select pg_temp.expect_error($$select public.staff_activity(7, 'nope')$$, 'invalid_request');
+select pg_temp.expect_error($$select public._staff_live('00000000-0000-0000-0000-0000000001a1', true, '{}', now() - interval '1 day', null, null, 10)$$, 'permission denied');
+do $$
+declare a jsonb := public.staff_activity(7);
+begin
+  assert jsonb_array_length(a -> 'items') >= 3 and not (a ->> 'has_more')::boolean and a ->> 'scope' = 'classes', a::text;
+  assert not exists (select 1 from jsonb_array_elements(a -> 'items') e where e ->> 'username' not in (
+    select username from public.profiles where id in ('00000000-0000-0000-0000-0000000001a3', '00000000-0000-0000-0000-0000000001a4'))), 'only their students';
+  assert (select string_agg(distinct e ->> 'kind', ',') from jsonb_array_elements(public.staff_activity(7, 'quiz') -> 'items') e) = 'quiz', 'one kind';
+  assert exists (select 1 from jsonb_array_elements(public.staff_activity(7, 'joined') -> 'items') e where e ->> 'kind' = 'joined_class'), 'class joins';
+  assert jsonb_array_length(public.staff_activity(7, null, (a -> 'items' -> 0 ->> 'at')::timestamptz) -> 'items') = jsonb_array_length(a -> 'items') - 1, 'older than the first one';
+  raise notice 'OK "See all" activity: newest first, kinds, older pages, only the teacher''s own students';
+end $$;
+reset role;
+insert into public.role_dashboard_widgets (role_key, widget, enabled) values ('teacher', 'live', false)
+  on conflict (role_key, widget) do update set enabled = false;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001a1');
+set role authenticated;
+select pg_temp.expect_error($$select public.staff_activity(7)$$, 'not_allowed');
+reset role;
+delete from public.role_dashboard_widgets where role_key = 'teacher';
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001a3');
+select pg_temp.expect_error($$select public.staff_activity(7)$$, 'not_allowed');
+
 -- the admin: every box, everyone
 select pg_temp.as_user('00000000-0000-0000-0000-0000000001a0');
 do $$

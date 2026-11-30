@@ -111,6 +111,10 @@ time from lifetime credits, so it follows increases and decreases).
   `classes.teacher_id` is the caller. `p_view_as` (admins only) shows that
   role's boxes, counted from the admin's own classes. Every list of people
   includes `role` and `role_name`.
+- `staff_activity(p_days 1/7/30, p_kind, p_before, p_view_as)`: the
+  "See all" page of Live activity — 50 at a time, newest first, same people
+  rule; only for roles whose dashboard has the Live box. Both use the
+  internal `_staff_live(...)` (not callable by users).
 - `admin_dashboard_settings()`, `admin_set_dashboard_widgets(jsonb)`
   (logged as `dashboard_settings`).
 - `badge_awards.silent`: badges recorded at an account's first check

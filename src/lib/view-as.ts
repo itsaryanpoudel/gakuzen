@@ -37,6 +37,7 @@ export const READ_ONLY_RPCS = new Set([
   'my_flashcards',
   'my_flashcard_summary',
   'staff_dashboard',
+  'staff_activity',
   'get_event',
   'event_counts',
   'event_confirmation_status',

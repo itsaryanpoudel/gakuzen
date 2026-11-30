@@ -18,8 +18,10 @@ between **Today / 7 days / 30 days / 90 days** at the top (Japan time).
 - **Number tiles:** students (+ new), active, quizzes, answers, accuracy,
   flashcards, badges won, students on a 3+ day streak — each with a small
   trend line and ▲▼ compared with the period before.
-- **Live activity:** the latest quizzes, badges, new students, flashcards
-  and "OK" presses, with each person's role next to their username.
+- **Live activity:** the latest 10 quizzes, badges, new students,
+  flashcards and "OK" presses (last 3 days), with each person's role next
+  to their username. **See all** opens the full list (today / 7 / 30 days,
+  filters, 50 at a time) with a floating **Back to dashboard** button.
 - **Accuracy by level:** % correct for N5–N1 × kanji / vocabulary /
   grammar; green is strong, red needs work.
 - **Questions to check:** the questions answered wrongly most often (10+

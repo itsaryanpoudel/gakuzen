@@ -396,7 +396,10 @@ next to every username) + `auto-refresh.tsx` (router.refresh every 60 s),
 types/helpers in `lib/staff-dashboard.ts` (`WIDGETS`, `badgeTitle`,
 `roleLabel`; built-in roles translated via `role.*`). Shown on `/admin`
 (replaces Overview & Reports) and at the top of `/teacher` (teachers; during
-View As with `p_view_as`). Admin → Dashboard settings
+View As with `p_view_as`). Live box "See all" → `/admin/activity` or
+`/teacher/activity` (`components/dashboard/activity-page.tsx`, RPC
+`staff_activity`, 50 per page with `?before=`, `?days=1|7|30`, `?kind=`;
+floating "Back to dashboard" button above the phone tab bar). Admin → Dashboard settings
 (`/admin/dashboard-settings`, checkbox table, `actions.ts`). Texts `sd.*`.
 `staff_dashboard` is in `READ_ONLY_RPCS`. Data scope is enforced in SQL, so a
 ticked box can never show a teacher other teachers' students.

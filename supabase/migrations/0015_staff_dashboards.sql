@@ -190,6 +190,71 @@ end;
 $$;
 
 -- ---------------------------------------------------------------------
+-- Live activity (the dashboard box and its "See all" page)
+-- ---------------------------------------------------------------------
+-- Newest first: finished quizzes, badges won, new accounts (everyone) or
+-- class joins (own classes), flashcards (one line per person and day) and
+-- OKs on events / messages. p_all: everyone; otherwise only p_ids (the
+-- caller's students) and, for OKs, only the caller's own messages.
+-- Internal: not callable by users (staff_dashboard / staff_activity decide
+-- who may see what).
+create or replace function public._staff_live(
+  p_uid uuid, p_all boolean, p_ids uuid[], p_since timestamptz, p_before timestamptz, p_kind text, p_limit int
+)
+returns jsonb
+language sql
+stable
+set search_path = ''
+as $$
+  with x as (
+    (select 'quiz' as kind, s.completed_at as at, s.user_id,
+            jsonb_build_object('scope', s.scope, 'category', s.category, 'mode', s.mode,
+                               'correct', s.correct_count, 'total', s.question_count) as d
+     from public.quiz_sessions s
+     where (p_kind is null or p_kind = 'quiz') and s.status = 'completed' and s.completed_at > p_since
+       and (p_before is null or s.completed_at < p_before) and (p_all or s.user_id = any (p_ids))
+     order by s.completed_at desc limit p_limit)
+    union all
+    (select 'badge', b.earned_at, b.user_id, jsonb_build_object('badge', b.badge_id)
+     from public.badge_awards b
+     where (p_kind is null or p_kind = 'badge') and b.earned_at > p_since and (p_before is null or b.earned_at < p_before)
+       and not b.silent and b.badge_id <> '_baseline' and (p_all or b.user_id = any (p_ids))
+     order by b.earned_at desc limit p_limit)
+    union all
+    (select 'joined', p.created_at, p.id, '{}'::jsonb
+     from public.profiles p
+     where (p_kind is null or p_kind = 'joined') and p_all and p.created_at > p_since
+       and (p_before is null or p.created_at < p_before)
+     order by p.created_at desc limit p_limit)
+    union all
+    (select 'joined_class', m.joined_at, m.student_id, jsonb_build_object('class', c.name)
+     from public.class_members m join public.classes c on c.id = m.class_id
+     where (p_kind is null or p_kind = 'joined') and not p_all and c.teacher_id = p_uid and m.joined_at > p_since
+       and (p_before is null or m.joined_at < p_before)
+     order by m.joined_at desc limit p_limit)
+    union all
+    (select 'cards', max(f.last_reviewed_at), f.user_id, jsonb_build_object('n', count(*))
+     from public.flashcard_progress f
+     where (p_kind is null or p_kind = 'cards') and f.last_reviewed_at > p_since
+       and (p_before is null or f.last_reviewed_at < p_before) and (p_all or f.user_id = any (p_ids))
+     group by f.user_id, (f.last_reviewed_at at time zone 'Asia/Tokyo')::date
+     order by 2 desc limit p_limit)
+    union all
+    (select 'ok', c.confirmed_at, c.user_id, jsonb_build_object('title', e.title)
+     from public.event_confirmations c join public.events e on e.id = c.event_id
+     where (p_kind is null or p_kind = 'ok') and c.confirmed_at > p_since and (p_before is null or c.confirmed_at < p_before)
+       and (p_all or (c.user_id = any (p_ids) and e.created_by = p_uid))
+     order by c.confirmed_at desc limit p_limit)
+  )
+  select coalesce(jsonb_agg(jsonb_build_object('kind', y.kind, 'at', y.at, 'username', y.username,
+                                               'role', y.role, 'role_name', y.role_name, 'd', y.d) order by y.at desc), '[]'::jsonb)
+  from (select x.*, p.username, p.role, r.name as role_name
+        from x join public.profiles p on p.id = x.user_id left join public.roles r on r.key = p.role
+        order by x.at desc limit p_limit) y
+$$;
+revoke all on function public._staff_live(uuid, boolean, uuid[], timestamptz, timestamptz, text, int) from public, anon, authenticated;
+
+-- ---------------------------------------------------------------------
 -- The dashboard data
 -- ---------------------------------------------------------------------
 -- p_days: 1 (today), 7, 30 or 90. p_view_as: admins only — what that role
@@ -387,49 +452,10 @@ begin
     end if;
   end if;
 
-  -- Live activity: the latest happenings (last 3 days) ----------------------
+  -- Live activity: the latest 10 happenings (last 3 days) -------------------
   if 'live' = any (v_w) then
-    with x as (
-      (select 'quiz' as kind, s.completed_at as at, s.user_id,
-              jsonb_build_object('scope', s.scope, 'category', s.category, 'mode', s.mode,
-                                 'correct', s.correct_count, 'total', s.question_count) as d
-       from public.quiz_sessions s
-       where s.status = 'completed' and s.completed_at > now() - interval '3 days' and (v_all or s.user_id = any (v_ids))
-       order by s.completed_at desc limit 12)
-      union all
-      (select 'badge', b.earned_at, b.user_id, jsonb_build_object('badge', b.badge_id)
-       from public.badge_awards b
-       where b.earned_at > now() - interval '3 days' and not b.silent and b.badge_id <> '_baseline'
-         and (v_all or b.user_id = any (v_ids))
-       order by b.earned_at desc limit 12)
-      union all
-      (select 'joined', p.created_at, p.id, '{}'::jsonb
-       from public.profiles p
-       where v_all and p.created_at > now() - interval '3 days'
-       order by p.created_at desc limit 12)
-      union all
-      (select 'joined_class', m.joined_at, m.student_id, jsonb_build_object('class', c.name)
-       from public.class_members m join public.classes c on c.id = m.class_id
-       where not v_all and c.teacher_id = v_uid and m.joined_at > now() - interval '3 days'
-       order by m.joined_at desc limit 12)
-      union all
-      (select 'cards', max(f.last_reviewed_at), f.user_id, jsonb_build_object('n', count(*))
-       from public.flashcard_progress f
-       where f.last_reviewed_at > now() - interval '3 days' and (v_all or f.user_id = any (v_ids))
-       group by f.user_id, (f.last_reviewed_at at time zone 'Asia/Tokyo')::date
-       order by 2 desc limit 12)
-      union all
-      (select 'ok', c.confirmed_at, c.user_id, jsonb_build_object('title', e.title)
-       from public.event_confirmations c join public.events e on e.id = c.event_id
-       where c.confirmed_at > now() - interval '3 days' and (v_all or (c.user_id = any (v_ids) and e.created_by = v_uid))
-       order by c.confirmed_at desc limit 12)
-    )
     select jsonb_build_object(
-      'live', coalesce((select jsonb_agg(jsonb_build_object('kind', y.kind, 'at', y.at, 'username', y.username,
-                                                            'role', y.role, 'role_name', y.role_name, 'd', y.d) order by y.at desc)
-                        from (select x.*, p.username, p.role, r.name as role_name
-                              from x join public.profiles p on p.id = x.user_id left join public.roles r on r.key = p.role
-                              order by x.at desc limit 10) y), '[]'::jsonb),
+      'live', public._staff_live(v_uid, v_all, v_ids, now() - interval '3 days', null, null, 10),
       'studying_now', (select count(distinct u) from (
           select s.user_id as u from public.quiz_answers a join public.quiz_sessions s on s.id = a.session_id
           where a.answered_at > now() - interval '15 minutes' and (v_all or s.user_id = any (v_ids))
@@ -618,6 +644,71 @@ begin
   return v_out;
 end;
 $$;
+
+-- "See all" page of Live activity: everything in the last 1 / 7 / 30 days,
+-- newest first, 50 at a time (p_before = the time of the last one shown),
+-- optionally one kind (quiz, badge, joined, cards, ok). Same people rule as
+-- the dashboard, and only for roles whose dashboard has the Live box.
+create or replace function public.staff_activity(
+  p_days int default 7, p_kind text default null, p_before timestamptz default null, p_view_as text default null
+)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_uid uuid := public.require_active_user();
+  v_real text;
+  v_role text;
+  v_all boolean;
+  v_ids uuid[] := '{}';
+  v_items jsonb;
+  v_limit int := 50;
+begin
+  if p_days is null or p_days not in (1, 7, 30) or (p_kind is not null and p_kind not in ('quiz', 'badge', 'joined', 'cards', 'ok')) then
+    raise exception 'invalid_request';
+  end if;
+  select p.role into v_real from public.profiles p where p.id = v_uid;
+  v_role := v_real;
+  if p_view_as is not null then
+    if v_real <> 'admin' then
+      raise exception 'admin_only';
+    end if;
+    if not exists (select 1 from public.roles r where r.key = p_view_as) then
+      raise exception 'invalid_role';
+    end if;
+    v_role := p_view_as;
+  end if;
+  if not ('live' = any (public._dashboard_enabled(v_role))) then
+    raise exception 'not_allowed';
+  end if;
+  v_all := v_role = 'admin' and v_real = 'admin';
+  if not v_all then
+    select coalesce(array_agg(distinct m.student_id), '{}') into v_ids
+    from public.class_members m join public.classes c on c.id = m.class_id
+    where c.teacher_id = v_uid;
+  end if;
+
+  v_items := public._staff_live(v_uid, v_all, v_ids,
+    (public.tokyo_today() - (p_days - 1))::timestamp at time zone 'Asia/Tokyo', p_before, p_kind, v_limit + 1);
+  return jsonb_build_object(
+    'role', v_role,
+    'role_name', (select r.name from public.roles r where r.key = v_role),
+    'preview', p_view_as is not null,
+    'scope', case when v_all then 'all' else 'classes' end,
+    'days', p_days,
+    'kind', p_kind,
+    'items', coalesce((select jsonb_agg(e order by n) from jsonb_array_elements(v_items) with ordinality a(e, n) where n <= v_limit), '[]'::jsonb),
+    'has_more', jsonb_array_length(v_items) > v_limit,
+    'generated_at', now()
+  );
+end;
+$$;
+
+revoke all on function public.staff_activity(int, text, timestamptz, text) from public, anon;
+grant execute on function public.staff_activity(int, text, timestamptz, text) to authenticated;
 
 revoke all on function public.staff_dashboard(int, text) from public, anon;
 revoke all on function public.admin_dashboard_settings() from public, anon;
