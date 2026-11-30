@@ -2,6 +2,11 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-11-30 — Start quiz button hidden during a quiz
+
+No database change. The red "▶ Start quiz" button no longer shows while a
+quiz is running (phones and computers); it comes back on the results page.
+
 ## 2026-11-30 — Logo, red Start quiz button
 
 No database change.

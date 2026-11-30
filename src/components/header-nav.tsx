@@ -104,8 +104,10 @@ export function HeaderNav({
 
   // Red "Start quiz" button (logged in): next to MENU on phones and tablets,
   // in the link row on computers. Opens the quiz start screen (/jlpt).
+  // Hidden while a quiz is running (/quiz/…); back on the results page.
+  const inQuiz = pathname.startsWith('/quiz/')
   const startQuiz = (size: 'lg' | 'sm') =>
-    loggedIn ? (
+    loggedIn && !inQuiz ? (
       <Link
         href="/jlpt"
         aria-current={pathname === '/jlpt' ? 'page' : undefined}

@@ -359,7 +359,8 @@ in `badge-grid.tsx`; every badge has a `group` in `lib/badges.ts`. The header
 menu button is an orange "MENU" (`bg-menu`, Tailwind colour `menu`); left
 of it (logged in) a red "▶ Start quiz" button to `/jlpt` (`bg-quiz`,
 testid `start-quiz-button`; on computers `start-quiz-desktop` in the link
-row, which has no separate "JLPT" link). The logo is the owner's design (Nov
+row, which has no separate "JLPT" link; hidden on `/quiz/*` while a quiz
+runs). The logo is the owner's design (Nov
 2026): `components/logo.tsx` draws the emblem `public/brand/logo-mark.png`
 + "Gakuzen" (header, footer; `compact` hides 学善 when logged in so the
 buttons fit), `FullLogo` = `public/brand/logo-full.png` (home page). Icons
