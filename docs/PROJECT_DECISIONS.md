@@ -242,7 +242,14 @@ change; none is hard-coded beyond where noted.
   `explanation_ne` is empty on purpose (no invented translations).
 - **Question source:** Google **Sheets** (one sheet, columns in
   ADMIN_GUIDE.md), stable IDs like `N5-K-001`. Read via the sheet's share
-  link or "Publish to web" CSV link.
+  link or "Publish to web" CSV link. **Update (owner, Dec 2026):** editing
+  the sheet was hard, so question changes are now asked from Claude: Claude
+  edits the built-in list (`content/questions.csv`) in a PR (and refreshes
+  the N5 furigana when N5 vocabulary changes); after "merge" the owner taps
+  Admin → Questions → "Update from built-in list — check for changes",
+  checks the preview and confirms. Other data fixes: a SQL file the owner
+  runs in the Supabase SQL Editor. Claude never gets database passwords or
+  secret keys.
 - **Growth levels (placeholders):** "Level 1" … "Level 29", "Master" at 30.
   Thresholds: 10·(n−1)² + 40·(n−1) lifetime credits (Level 2 = 50,
   Level 10 = 1,170, Master = 9,570).
