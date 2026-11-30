@@ -1,0 +1,82 @@
+# N4 vocabulary in a sentence (3/3). sentence{}|answer|w1|w2|w3|English|note
+来週、大阪へ{}するので、荷物を箱に入れています。|引っ越し|入学|出席|予習|I'm moving to Osaka next week, so I'm packing things into boxes|引っ越し（ひっこし）— moving house
+新しい部屋に、ベッドや机などの{}を買いました。|家具|道具|食料品|下着|I bought furniture such as a bed and a desk for my new room|家具（かぐ）— furniture
+この町は夜も明るくて、{}です。|安全|危険|不便|複雑|This town is well lit even at night, so it's safe|安全（あんぜん）— safety, safe
+会議で、みんなの{}を聞きました。|意見|規則|技術|近所|At the meeting we heard everyone's opinions|意見（いけん）— opinion
+お酒を飲んだら、車を{}してはいけません。|運転|入院|出席|予約|If you've been drinking, you mustn't drive|運転（うんてん）— driving
+この寮には、夜十時までに帰るという{}があります。|規則|意見|技術|近所|This dormitory has a rule that you must be back by ten at night|規則（きそく）— rule
+日本の{}は、世界でも有名です。特に車がそうです。|技術|規則|意見|近所|Japanese technology is famous around the world — especially its cars|技術（ぎじゅつ）— technology, skill
+{}のスーパーは夜十一時まで開いています。|近所|規則|住所|場所|The supermarket in my neighbourhood is open until eleven at night|近所（きんじょ）— neighbourhood
+窓を開けて、新しい{}を入れましょう。|空気|天気|元気|人気|Let's open the window and let in some fresh air|空気（くうき）— air
+財布を落としたので、{}に連絡しました。|警察|天気|空気|元気|I lost my wallet, so I contacted the police|警察（けいさつ）— police
+エレベーターが{}しているので、階段を使ってください。|故障|事故|怪我|入院|The lift is out of order, so please use the stairs|故障（こしょう）— breakdown
+大学を卒業して、来年から{}に出ます。|社会|自分|近所|会場|I graduate from university and start working life next year|社会に出る（しゃかいにでる）— to go out into the world
+ここに名前と{}を書いてください。|住所|場所|近所|郊外|Please write your name and address here|住所（じゅうしょ）— address
+友だちに、新しい恋人を{}してもらいました。|紹介|注射|注意|反対|A friend introduced me to her new boyfriend|紹介（しょうかい）— introduction
+週末、家族と{}に行きました。おいしいすしを食べました。|食事|運動|研究|故障|At the weekend I went out for a meal with my family. We had delicious sushi|食事（しょくじ）— meal
+東京は日本でいちばん{}が多い町です。|人口|人形|人気|人生|Tokyo is the most populous city in Japan|人口（じんこう）— population
+お正月に、家族で{}へお参りに行きました。|神社|会社|新聞社|大使館|At New Year I went to pray at a shrine with my family|神社（じんじゃ）— Shinto shrine
+祖父は若いころ、{}で大変な経験をしたそうです。|戦争|食事|注射|会場|I hear my grandfather went through terrible times in the war when he was young|戦争（せんそう）— war
+ビザのことは、国の{}で聞いてください。|大使館|美術館|図書館|旅館|Please ask at your country's embassy about visas|大使館（たいしかん）— embassy
+寒いので、{}をつけてください。|暖房|冷房|電話|故障|It's cold, so please turn on the heating|暖房（だんぼう）— heating
+暑いので、{}をつけましょう。|冷房|暖房|布団|下着|It's hot, so let's turn on the air conditioning|冷房（れいぼう）— air conditioning
+車に{}して、ゆっくり運転してください。|注意|注射|反対|紹介|Watch out for cars and drive slowly|注意（ちゅうい）— care, attention
+病院で、かぜの{}をしてもらいました。|注射|注意|故障|招待|I had an injection for my cold at the hospital|注射（ちゅうしゃ）— injection
+デパートの{}は地下にあります。車で来た方はどうぞ。|駐車場|美術館|売店|事務所|The department store car park is in the basement. Please use it if you came by car|駐車場（ちゅうしゃじょう）— car park
+この箱を開けるには、何か{}が必要です。|道具|家具|乗り物|品物|You need some kind of tool to open this box|道具（どうぐ）— tool
+急いでいるので、{}に乗って行きます。|特急|空港|交番|港|I'm in a hurry, so I'll take the limited express|特急（とっきゅう）— limited express
+祖母は足の手術のために、一週間{}しました。|入院|入学|入社|出席|My grandmother was in hospital for a week for an operation on her leg|入院（にゅういん）— being admitted to hospital
+弟は今年の四月に小学校に{}しました。|入学|入院|卒業|退院|My younger brother started elementary school this April|入学（にゅうがく）— entering school
+駅の{}で、新聞とお茶を買いました。|売店|会場|空港|港|I bought a newspaper and some tea at the station kiosk|売店（ばいてん）— kiosk, stall
+パーティーの{}は、駅前のレストランです。|場所|住所|近所|郊外|The party will be held at the restaurant in front of the station|場所（ばしょ）— place
+日本語の{}は難しくないと言われます。|発音|貿易|翻訳|放送|Japanese pronunciation is said not to be difficult|発音（はつおん）— pronunciation
+新しい空港を作ることに、多くの人が{}しています。|反対|安心|紹介|注射|Many people are against building the new airport|反対（はんたい）— opposition
+火事のときは、{}から外に出てください。|非常口|入口|窓口|人口|In the event of a fire, please leave by the emergency exit|非常口（ひじょうぐち）— emergency exit
+この本で日本語の{}を勉強しています。「〜ている」の使い方などです。|文法|発音|翻訳|放送|I'm studying Japanese grammar with this book — things like how to use "-te iru"|文法（ぶんぽう）— grammar
+日本はいろいろな国と{}をしています。|貿易|放送|法律|翻訳|Japan trades with many countries|貿易（ぼうえき）— trade
+地震のニュースがテレビで{}されています。|放送|貿易|法律|翻訳|News of the earthquake is being broadcast on TV|放送（ほうそう）— broadcast
+二十歳未満の人がお酒を飲むことは、{}で禁止されています。|法律|貿易|放送|発音|Drinking alcohol under the age of twenty is prohibited by law|法律（ほうりつ）— law
+この小説の英語の{}は、来年出るそうです。|翻訳|放送|発音|貿易|I hear the English translation of this novel is coming out next year|翻訳（ほんやく）— translation
+わからないことがあったら、{}に聞いてください。|店員|泥棒|赤ちゃん|動物|If there's anything you're not sure about, please ask a shop assistant|店員（てんいん）— shop assistant
+日本は車をたくさん外国へ{}しています。|輸出|輸入|貿易|放送|Japan exports a lot of cars|輸出（ゆしゅつ）— export
+日本は食べ物の多くを外国から{}しています。|輸入|輸出|入院|入学|Japan imports a lot of its food from abroad|輸入（ゆにゅう）— import
+コーヒーと紅茶、{}ともありますよ。|両方|両親|全部|半分|We've got both coffee and tea|両方（りょうほう）— both
+京都では、古い{}に泊まりました。|旅館|美術館|大使館|図書館|In Kyoto I stayed at an old Japanese inn|旅館（りょかん）— Japanese inn
+{}が生まれて、家族がみんな喜んでいます。|赤ちゃん|店員|警官|先輩|A baby has been born, and the whole family is delighted|赤ちゃん（あかちゃん）— baby
+あしたは六時に{}ください。早い電車に乗りますから。|起こして|起きて|倒れて|落ちて|Please wake me up at six tomorrow. I'm catching an early train|起こす（おこす）— to wake (someone) up
+この時計は古いですが、まだちゃんと{}います。|動いて|動かして|割れて|落ちて|This clock is old, but it still works properly|動く（うごく）— to move, to work
+たくさんの中から、好きなものを一つ{}ください。|選んで|運んで|包んで|払って|Please choose one you like from among these|選ぶ（えらぶ）— to choose
+木から葉が{}きました。もうすぐ冬です。|落ちて|落として|割れて|揺れて|The leaves have started falling from the trees. Winter will soon be here|落ちる（おちる）— to fall
+音楽に合わせて、みんなで{}ました。|踊り|運び|包み|払い|Everyone danced to the music|踊る（おどる）— to dance
+髪型を{}ら、友だちが驚きました。|変えた|変わった|割れた|乾いた|When I changed my hairstyle, my friends were surprised|変える（かえる）— to change (something)
+天気がいいので、洗濯物がすぐ{}。|乾きました|冷えました|割れました|揺れました|The weather was good, so the washing dried quickly|乾く（かわく）— to dry
+弟がわたしのカメラを落として、{}しまいました。|壊して|壊れて|乾いて|揺れて|My younger brother dropped my camera and broke it|壊す（こわす）— to break (something)
+なくしたかぎを、一時間も{}います。|探して|運んで|包んで|払って|I've been looking for my lost key for a whole hour|探す（さがす）— to look for
+図書館では、{}ないでください。|騒が|運ば|包ま|払わ|Please don't make a noise in the library|騒ぐ（さわぐ）— to make noise
+試験の結果は、メールで{}ます。|知らせ|騒ぎ|乾き|揺れ|We'll let you know the exam results by email|知らせる（しらせる）— to inform
+約束の時間が{}も、彼は来ませんでした。|過ぎて|進んで|足りて|通って|Even after the arranged time had passed, he didn't come|過ぎる（すぎる）— to pass
+この時計は五分{}います。|進んで|過ぎて|足りて|通って|This clock is five minutes fast|進む（すすむ）— to advance, to be fast
+母は三人の子どもを一人で{}ました。|育て|建て|包み|払い|My mother brought up three children on her own|育てる（そだてる）— to bring up
+お金が{}なくて、欲しいかばんが買えません。|足り|過ぎ|進ま|通ら|I don't have enough money, so I can't buy the bag I want|足りる（たりる）— to be enough
+父は去年、新しい家を{}ました。|建て|育て|包み|割れ|My father built a new house last year|建てる（たてる）— to build
+プレゼントをきれいな紙で{}もらいました。|包んで|運んで|選んで|払って|I had the present wrapped in pretty paper|包む（つつむ）— to wrap
+この道は車がたくさん{}ので、気をつけてください。|通る|騒ぐ|育つ|乾く|Lots of cars come along this road, so be careful|通る（とおる）— to pass along
+ボールを{}ら、窓ガラスが割れてしまいました。|投げた|逃げた|揺れた|乾いた|I threw a ball, and it broke a window|投げる（なげる）— to throw
+犬が家から{}、まだ見つかりません。|逃げて|投げて|包んで|払って|The dog ran away from home and hasn't been found yet|逃げる（にげる）— to run away
+この机を二階まで{}のを手伝ってください。|運ぶ|払う|包む|乾く|Please help me carry this desk upstairs|運ぶ（はこぶ）— to carry
+レストランで、友だちの分も{}ました。|払い|運び|包み|乾き|At the restaurant I paid for my friend too|払う（はらう）— to pay
+夜になると、ずいぶん{}きましたね。|冷えて|冷やして|光って|太って|It's got quite chilly now that it's night-time, hasn't it?|冷える（ひえる）— to get cold
+夜空に星が{}います。|光って|冷えて|太って|揺れて|The stars are shining in the night sky|光る（ひかる）— to shine
+甘いものを食べすぎて、五キロも{}しまいました。|太って|痩せて|光って|冷えて|I ate too many sweets and put on five kilos|太る（ふとる）— to put on weight
+試合に{}、選手たちは泣いていました。|負けて|焼いて|守って|回って|The players were crying after losing the match|負ける（まける）— to lose
+約束は必ず{}ください。|守って|負けて|回って|焼いて|Please be sure to keep your promises|守る（まもる）— to protect, to keep
+地球は太陽のまわりを{}います。|回って|守って|焼いて|揺れて|The earth goes round the sun|回る（まわる）— to go around
+魚を{}、晩ごはんにしました。|焼いて|回って|守って|揺れて|I grilled some fish for dinner|焼く（やく）— to grill, to bake
+この辞書は勉強にとても{}ます。|役に立ち|役に立て|間に合い|気に入れ|This dictionary is very useful for studying|役に立つ（やくにたつ）— to be useful
+地震で、家が大きく{}ました。|揺れ|割れ|笑い|焼き|The house shook badly in the earthquake|揺れる（ゆれる）— to shake
+その話を聞いて、みんな大きな声で{}ました。|笑い|揺れ|割れ|焼き|Everyone laughed out loud when they heard that story|笑う（わらう）— to laugh
+コップが落ちて、{}しまいました。|割れて|割って|笑って|揺れて|The glass fell and broke|割れる（われる）— to break, to crack
+けさ{}して、会社に遅れてしまいました。|寝坊|用意|予習|復習|I overslept this morning and was late for work|寝坊（ねぼう）— oversleeping
+晩ごはんの{}ができましたよ。どうぞ。|用意|寝坊|予習|復習|Dinner's ready. Come and eat|用意（ようい）— preparation
+あしたの授業の前に、教科書を読んで{}しておきます。|予習|復習|寝坊|用意|I'll read the textbook to prepare before tomorrow's class|予習（よしゅう）— preparing for lessons
+今日習ったことを、家でもう一度{}しましょう。|復習|予習|寝坊|用意|Let's go over what we learned today again at home|復習（ふくしゅう）— review

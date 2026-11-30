@@ -1,0 +1,85 @@
+# N4 vocabulary in a sentence (2/3). sentence{}|answer|w1|w2|w3|English|note
+桜の花が咲いて、公園は本当に{}です。|美しい|苦い|浅い|細かい|The cherry trees are in bloom, and the park is truly beautiful|美しい（うつくしい）— beautiful
+みんなで力を合わせて、{}パーティーになりました。|素晴らしい|苦い|浅い|固い|We all worked together, and it turned into a wonderful party|素晴らしい（すばらしい）— wonderful
+雨と風が強くて、{}天気でした。|ひどい|嬉しい|正しい|細かい|The rain and wind were strong — the weather was awful|酷い（ひどい）— terrible
+この町は昔から、お祭りが{}です。|盛ん|丁寧|簡単|残念|This town has always been famous for its lively festivals|盛ん（さかん）— thriving, popular
+果物の中で、{}りんごが好きです。|特に|決して|急に|やっと|Of all fruits, I especially like apples|特に（とくに）— especially
+あしたは{}八時までに来てください。|必ず|決して|ほとんど|そろそろ|Please make sure you come by eight tomorrow|必ず（かならず）— without fail
+雨が{}降り出したので、びっくりしました。|急に|必ず|特に|決して|It suddenly started to rain, and I was startled|急に（きゅうに）— suddenly
+このことは{}だれにも言わないでください。|決して|必ず|急に|やっと|Please never tell anyone about this|決して（けっして）〜ない — never
+宿題は{}終わりました。あと一問だけです。|ほとんど|決して|急に|特に|I've almost finished my homework. Just one more question|ほとんど — almost
+もう十一時ですね。{}帰りましょう。|そろそろ|やっと|決して|ほとんど|It's already eleven. Shall we head home soon?|そろそろ — soon, it's about time
+三時間待って、{}バスが来ました。|やっと|そろそろ|決して|必ず|After waiting three hours, the bus finally came|やっと — at last
+大きい声で、{}話してください。|はっきり|びっくり|やっと|がっかり|Please speak loudly and clearly|はっきり — clearly
+出かける前に、かぎを{}かけましたか。|しっかり|びっくり|そろそろ|やっと|Did you lock the door properly before going out?|しっかり — firmly, properly
+試合はわたしたちのチームが三対一で{}。|勝ちました|噛みました|通いました|触りました|Our team won the match three to one|勝つ（かつ）— to win
+ご飯はよく{}食べなさい。|噛んで|勝って|誘って|頼って|Chew your food well|噛む（かむ）— to chew, to bite
+毎日バスで学校に{}います。|通って|噛んで|触って|踏んで|I go to school by bus every day|通う（かよう）— to commute, to attend
+この部屋は少し寒く{}。|感じます|頑張ります|誘います|踏みます|This room feels a little cold|感じる（かんじる）— to feel
+試験に合格できるように、{}ください。|頑張って|噛んで|踏んで|汚して|Do your best so that you pass the exam|頑張る（がんばる）— to do one's best
+友だちを映画に{}が、忙しいと言われました。|誘いました|噛みました|踏みました|汚しました|I invited a friend to the cinema, but she said she was busy|誘う（さそう）— to invite
+美術館では、絵に{}はいけません。|触って|誘って|噛んで|勝って|You mustn't touch the paintings in the museum|触る（さわる）— to touch
+スープの味がうすいので、塩を少し{}ください。|足して|触って|踏んで|勝って|The soup is bland, so please add a little salt|足す（たす）— to add
+先週、昔の先生のお宅を{}。|訪ねました|頼りました|噛みました|汚しました|Last week I visited my old teacher's home|訪ねる（たずねる）— to visit
+困ったときは、いつも兄に{}います。|頼って|噛んで|踏んで|勝って|When I'm in trouble, I always rely on my older brother|頼る（たよる）— to rely on
+警察が泥棒を{}。|捕まえました|触りました|誘いました|足しました|The police caught the thief|捕まえる（つかまえる）— to catch
+一日中歩いて、{}しまいました。|疲れて|噛んで|勝って|触って|I walked all day and got tired out|疲れる（つかれる）— to get tired
+山田さんに、会議は三時からだと{}ください。|伝えて|噛んで|踏んで|勝って|Please tell Mr. Yamada that the meeting starts at three|伝える（つたえる）— to tell, to pass on
+京都では、駅の近くのホテルに{}。|泊まりました|噛みました|勝ちました|触りました|In Kyoto I stayed at a hotel near the station|泊まる（とまる）— to stay overnight
+このシャツは小さいので、大きいのと{}もらえますか。|取り替えて|噛んで|踏んで|勝って|This shirt is too small. Could I exchange it for a bigger one?|取り替える（とりかえる）— to exchange
+赤ちゃんがベッドでぐっすり{}います。|眠って|噛んで|勝って|誘って|The baby is sleeping soundly in bed|眠る（ねむる）— to sleep
+パーティーで料理がたくさん{}しまいました。|残って|勝って|噛んで|誘って|There was lots of food left over at the party|残る（のこる）— to be left over
+東京駅で新幹線に{}。|乗り換えました|取り替えました|噛みました|触りました|I changed to the bullet train at Tokyo Station|乗り換える（のりかえる）— to change (trains)
+暑いので、ビールを冷蔵庫で{}おきましょう。|冷やして|増やして|汚して|踏んで|It's hot, so let's chill some beer in the fridge|冷やす（ひやす）— to chill
+もっと勉強の時間を{}たいです。|増やし|冷やし|汚し|踏み|I want to spend more time studying|増やす（ふやす）— to increase (something)
+電車の中で、足を{}しまいました。すみません。|踏んで|噛んで|勝って|誘って|I stepped on someone's foot on the train. I'm sorry|踏む（ふむ）— to step on
+これから会社に{}ところです。|向かう|噛む|勝つ|触る|I'm just on my way to the office|向かう（むかう）— to head for
+読んだ本は、本棚に{}ください。|戻して|汚して|噛んで|勝って|Please put books back on the shelf after reading them|戻す（もどす）— to put back
+父は来年、会社を{}そうです。|辞める|噛む|触る|勝つ|I hear my father is leaving his company next year|辞める（やめる）— to quit (a job)
+雨の中を歩いて、新しい靴を{}しまいました。|汚して|冷やして|増やして|噛んで|I walked in the rain and got my new shoes dirty|汚す（よごす）— to make dirty
+駅で友だちと{}、一人で家に帰りました。|別れて|噛んで|勝って|触って|I said goodbye to my friend at the station and went home alone|別れる（わかれる）— to part
+毎朝、健康のために{}をしています。|運動|旅行|研究|試験|I exercise every morning for my health|運動（うんどう）— exercise
+夏休みに、家族とハワイへ{}に行きました。|旅行|運動|研究|説明|During the summer holidays I went on a trip to Hawaii with my family|旅行（りょこう）— travel
+大学院で、日本の経済について{}しています。|研究|旅行|運動|試合|At graduate school, I'm researching the Japanese economy|研究（けんきゅう）— research
+先生の{}がわかりやすくて、すぐ理解できました。|説明|旅行|運動|試合|The teacher's explanation was easy to follow, and I understood straight away|説明（せつめい）— explanation
+あしたは旅行なので、今晩{}をします。|準備|研究|試合|経験|I'm going on a trip tomorrow, so I'll get ready tonight|準備（じゅんび）— preparation
+外国で働いた{}があります。|経験|準備|試合|説明|I have experience of working abroad|経験（けいけん）— experience
+いつか{}中を旅行したいです。|世界|地図|特別|計画|Someday I want to travel all over the world|世界（せかい）— the world
+道に迷わないように、{}を持って行きましょう。|地図|世界|計画|意味|Let's take a map so that we don't get lost|地図（ちず）— map
+誕生日は{}な日ですから、レストランへ行きましょう。|特別|残念|簡単|複雑|It's your birthday — a special day — so let's go to a restaurant|特別（とくべつ）— special
+夏休みの旅行の{}を立てています。|計画|地図|世界|意味|I'm making plans for the summer holiday trip|計画（けいかく）— plan
+この言葉の{}がわかりません。辞書で調べます。|意味|計画|世界|地図|I don't know the meaning of this word. I'll look it up in the dictionary|意味（いみ）— meaning
+来週の{}のために、毎晩勉強しています。|試験|旅行|運動|食事|I'm studying every night for next week's exam|試験（しけん）— exam
+母は、わたしが一人で外国へ行くのを{}しています。|心配|運動|研究|旅行|My mother is worried about me going abroad on my own|心配（しんぱい）— worry
+動物園には、いろいろな{}がいます。|動物|植物|食物|建物|There are all kinds of animals at the zoo|動物（どうぶつ）— animal
+午後二時から、会議室で{}があります。|会議|運動|旅行|料理|There's a meeting in the meeting room from two in the afternoon|会議（かいぎ）— meeting
+この町には五百年の{}があります。|歴史|地図|世界|計画|This town has five hundred years of history|歴史（れきし）— history
+日本の{}を学ぶために、茶道を習っています。|文化|地図|事故|怪我|I'm learning the tea ceremony to study Japanese culture|文化（ぶんか）— culture
+母が作る{}の中で、カレーがいちばん好きです。|料理|運動|研究|試合|Of all the dishes my mother makes, I like curry best|料理（りょうり）— cooking, dish
+熱がなかなか下がらないので、{}に診てもらいました。|医者|社長|店員|警官|My fever wouldn't go down, so I saw a doctor|医者（いしゃ）— doctor
+この学校は服装が{}で、制服がありません。|自由|理由|残念|丁寧|This school is relaxed about clothing — there's no uniform|自由（じゆう）— free
+遅れた{}を説明してください。|理由|自由|意味|安心|Please explain why you were late|理由（りゆう）— reason
+しばらく連絡がなかった息子から電話があって、{}しました。|安心|心配|残念|反対|I got a call from my son, who hadn't been in touch for a while, and was relieved|安心（あんしん）— relief
+テストで、漢字を書き{}しまいました。|間違えて|届けて|集めて|調べて|I wrote a kanji wrong in the test|間違える（まちがえる）— to make a mistake
+この荷物を山田さんに{}ください。|届けて|間違えて|集めて|急いで|Please take this parcel to Mr. Yamada|届ける（とどける）— to deliver
+世界の切手を{}のが趣味です。|集める|届ける|急ぐ|遅れる|My hobby is collecting stamps from around the world|集める（あつめる）— to collect
+時間がないので、{}ください。|急いで|集めて|届けて|調べて|There's no time, so please hurry|急ぐ（いそぐ）— to hurry
+電車が事故で止まって、会社に{}しまいました。|遅れて|急いで|集めて|届けて|The train stopped because of an accident, and I was late for work|遅れる（おくれる）— to be late
+国の家族に荷物を{}。|送りました|遅れました|急ぎました|決まりました|I sent a parcel to my family back home|送る（おくる）— to send
+いろいろ考えて、留学することに{}。|決めました|送りました|遅れました|集めました|After thinking it over, I decided to study abroad|決める（きめる）— to decide
+将来のことをよく{}から、仕事を選びたいです。|考えて|送って|遅れて|急いで|I want to think carefully about the future before choosing a job|考える（かんがえる）— to think
+わからない言葉は、辞書で{}ください。|調べて|送って|急いで|遅れて|Please look up words you don't know in the dictionary|調べる（しらべる）— to look up
+手紙をもらったので、すぐに{}を書きました。|返事|意見|理由|約束|I got a letter, so I wrote a reply right away|返事（へんじ）— reply
+この時間は、子ども向けのテレビ{}が多いです。|番組|新聞|雑誌|手紙|At this time of day there are lots of TV programmes for children|番組（ばんぐみ）— (TV) programme
+飛行機に乗る前に、{}でお土産を買いました。|空港|港|駅|島|Before getting on the plane, I bought some souvenirs at the airport|空港（くうこう）— airport
+日本には四つの{}があります。春、夏、秋、冬です。|季節|時代|習慣|趣味|Japan has four seasons: spring, summer, autumn and winter|季節（きせつ）— season
+日本では、家に入るとき靴を脱ぐ{}があります。|習慣|季節|趣味|将来|In Japan it's the custom to take off your shoes when you go into a house|習慣（しゅうかん）— custom, habit
+わたしの{}は写真を撮ることです。|趣味|習慣|季節|将来|My hobby is taking photos|趣味（しゅみ）— hobby
+{}は、日本で働きたいと思っています。|将来|昔|去年|季節|In the future I'd like to work in Japan|将来（しょうらい）— the future
+この町は電車もバスも多くて、{}が便利です。|交通|趣味|習慣|季節|This town has lots of trains and buses, so transport is convenient|交通（こうつう）— traffic, transport
+日曜日に{}へ行って、有名な絵を見ました。|美術館|図書館|大使館|旅館|On Sunday I went to an art museum and saw some famous paintings|美術館（びじゅつかん）— art museum
+この会社の{}は、まだ三十五歳だそうです。|社長|社会|社員|会社|Apparently the president of this company is only thirty-five|社長（しゃちょう）— company president
+外国へ旅行するときは、パスポートが{}です。|必要|丁寧|熱心|残念|You need a passport to travel abroad|必要（ひつよう）— necessary
+これは母からもらった{}な時計です。|大切|必要|熱心|残念|This is a precious watch my mother gave me|大切（たいせつ）— important, precious
+リンさんは毎晩遅くまで{}に勉強しています。|熱心|残念|安全|不便|Lin studies hard until late every night|熱心（ねっしん）— keen, hard-working
+雨で試合が中止になって、とても{}です。|残念|熱心|安全|必要|The match was cancelled because of rain — it's a real shame|残念（ざんねん）— regrettable
