@@ -76,7 +76,7 @@ export function HeaderNav({
   menu: MenuItem[]
   loggedIn: boolean
   lang: Lang
-  labels: { login: string; register: string; logout: string; menu: string; menuTitle: string; back: string }
+  labels: { login: string; register: string; logout: string; menu: string; menuTitle: string; back: string; startQuiz: string }
   /** Admin → View As: the role being previewed, with the bar's texts. */
   viewAs?: { banner: string; readOnly: string; exit: string } | null
 }) {
@@ -102,8 +102,27 @@ export function HeaderNav({
     return () => ro.disconnect()
   }, [])
 
+  // Red "Start quiz" button (logged in): next to MENU on phones and tablets,
+  // in the link row on computers. Opens the quiz start screen (/jlpt).
+  const startQuiz = (size: 'lg' | 'sm') =>
+    loggedIn ? (
+      <Link
+        href="/jlpt"
+        aria-current={pathname === '/jlpt' ? 'page' : undefined}
+        className={`flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-quiz font-bold text-white shadow-md shadow-quiz/30 transition hover:bg-quiz-dark active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quiz focus-visible:ring-offset-2 ${
+          size === 'lg' ? 'h-11 px-3 text-sm sm:px-4' : 'h-9 px-3 text-[13px]'
+        }`}
+        data-testid={size === 'lg' ? 'start-quiz-button' : 'start-quiz-desktop'}
+      >
+        <svg aria-hidden viewBox="0 0 16 16" className="h-3 w-3 shrink-0">
+          <path d="M4 2.2v11.6c0 .5.6.8 1 .5l9-5.8a.6.6 0 0 0 0-1L5 1.7c-.4-.3-1 0-1 .5Z" fill="currentColor" />
+        </svg>
+        {labels.startQuiz}
+      </Link>
+    ) : null
+
   const linkClass = (href: string) =>
-    `whitespace-nowrap text-sm ${pathname === href || pathname.startsWith(href + '/') ? 'text-ink font-medium' : 'text-ink/60 hover:text-ink'}`
+    `whitespace-nowrap text-[13px] ${pathname === href || pathname.startsWith(href + '/') ? 'text-ink font-medium' : 'text-ink/60 hover:text-ink'}`
 
   return (
     <header ref={headerRef} className="sticky top-0 z-30 border-b border-sand/60 bg-white/90 backdrop-blur">
@@ -124,21 +143,22 @@ export function HeaderNav({
           </div>
         </div>
       )}
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4">
-        <Link href={loggedIn ? '/dashboard' : '/'} className="shrink-0">
-          <Logo />
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-3 sm:gap-3 sm:px-5">
+        <Link href={loggedIn ? '/dashboard' : '/'} className="shrink-0" aria-label="Gakuzen">
+          <Logo compact={loggedIn} />
         </Link>
 
-        <nav className="hidden items-center gap-4 xl:flex">
+        <nav className="hidden items-center gap-3 xl:flex">
           {links.map((l) => (
             <Link key={l.href} href={l.href} className={linkClass(l.href)}>
               {l.label}
             </Link>
           ))}
+          {startQuiz('sm')}
           <LanguageToggle lang={lang} />
           {loggedIn ? (
             <form action={signOutAction}>
-              <SubmitButton type="submit" className="whitespace-nowrap text-sm text-ink/50 hover:text-ink">
+              <SubmitButton type="submit" className="whitespace-nowrap text-[13px] text-ink/50 hover:text-ink">
                 {labels.logout}
               </SubmitButton>
             </form>
@@ -157,18 +177,21 @@ export function HeaderNav({
           )}
         </nav>
 
-        {/* MENU button: bright orange with white text (phones and tablets) */}
-        <button
-          ref={menuButtonRef}
-          type="button"
-          onClick={() => setOpen(true)}
-          className="flex h-11 min-w-[5.5rem] items-center justify-center rounded-xl bg-menu px-4 text-sm font-bold uppercase tracking-[0.12em] text-white shadow-md shadow-menu/30 transition hover:bg-menu-dark active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-menu focus-visible:ring-offset-2 xl:hidden"
-          aria-expanded={open}
-          aria-haspopup="dialog"
-          data-testid="menu-button"
-        >
-          {labels.menu}
-        </button>
+        {/* Phones and tablets: red Start quiz, then the orange MENU button */}
+        <div className="flex items-center gap-2 xl:hidden">
+          {startQuiz('lg')}
+          <button
+            ref={menuButtonRef}
+            type="button"
+            onClick={() => setOpen(true)}
+            className={`flex h-11 min-w-[4.75rem] shrink-0 items-center justify-center whitespace-nowrap rounded-xl bg-menu px-3 text-sm font-bold uppercase ${lang === 'en' ? 'tracking-[0.12em]' : ''} text-white shadow-md shadow-menu/30 transition hover:bg-menu-dark active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-menu focus-visible:ring-offset-2 sm:min-w-[5.5rem] sm:px-4`}
+            aria-expanded={open}
+            aria-haspopup="dialog"
+            data-testid="menu-button"
+          >
+            {labels.menu}
+          </button>
+        </div>
       </div>
 
       {open && (

@@ -2,6 +2,21 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-11-30 — Logo, red Start quiz button
+
+No database change.
+
+- **Logo**: the new Gakuzen logo (open book, cherry blossom, 学善). The
+  emblem and the name in the header and footer; the full logo on the home
+  page; a cherry-blossom tab icon; an icon for "Add to Home Screen" on
+  iPhone; and a picture when a Gakuzen link is shared (LINE, WhatsApp,
+  Facebook…).
+- **Start quiz button**: a red "▶ Start quiz" button next to MENU on every
+  page (logged in), opening the quiz start screen. On computers it sits in
+  the top row instead of the "JLPT" link. The header fits phones from 320 px
+  wide and computers in English, Japanese and Nepali.
+- Fixed: the "Available" label on the home page was invisible.
+
 ## 2026-11-30 — Flashcards (vocabulary and kanji)
 
 Database (`supabase/migrations/0013_flashcards.sql`, new — must be run in

@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { FullLogo } from '@/components/logo'
 import { getT } from '@/lib/i18n-server'
 import { LEARNING_SECTIONS } from '@/lib/constants'
 import type { DictKey } from '@/lib/i18n'
@@ -9,28 +10,25 @@ export default function HomePage() {
 
   return (
     <>
-      <section className="relative overflow-hidden px-5 py-20 sm:py-28">
-        <span
-          aria-hidden
-          className="pointer-events-none absolute -right-10 -top-10 select-none font-heading text-[18rem] leading-none text-ink/[0.04] sm:text-[24rem]"
-        >
-          学
-        </span>
+      <section className="px-5 py-12 sm:py-20">
+        <div className="mx-auto grid max-w-5xl items-center gap-8 md:grid-cols-[1fr_auto] md:gap-12">
+          <FullLogo className="mx-auto h-auto w-60 sm:w-72 md:order-2 md:w-80" />
 
-        <div className="relative mx-auto max-w-3xl">
-          <h1 className="font-heading text-4xl leading-tight text-ink sm:text-5xl">{t('home.title')}</h1>
-          <p className="mt-6 max-w-xl text-lg text-ink/70">{t('home.intro')}</p>
+          <div className="md:order-1">
+            <h1 className="font-heading text-4xl leading-tight text-ink sm:text-5xl">{t('home.title')}</h1>
+            <p className="mt-6 max-w-xl text-lg text-ink/70">{t('home.intro')}</p>
 
-          <div className="mt-10 flex flex-wrap items-center gap-6">
-            <Link
-              href="/register"
-              className="rounded-xl bg-indigo shadow-sm transition active:scale-[0.97] px-6 py-3 text-base font-medium text-paper hover:bg-indigo/90"
-            >
-              {t('nav.register')}
-            </Link>
-            <Link href="/login" className="text-base text-ink/70 hover:text-ink">
-              {t('nav.login')}
-            </Link>
+            <div className="mt-10 flex flex-wrap items-center gap-6">
+              <Link
+                href="/register"
+                className="rounded-xl bg-indigo shadow-sm transition active:scale-[0.97] px-6 py-3 text-base font-medium text-paper hover:bg-indigo/90"
+              >
+                {t('nav.register')}
+              </Link>
+              <Link href="/login" className="text-base text-ink/70 hover:text-ink">
+                {t('nav.login')}
+              </Link>
+            </div>
           </div>
         </div>
       </section>
@@ -50,7 +48,7 @@ export default function HomePage() {
                   <span
                     className={
                       section.status === 'available'
-                        ? 'shrink-0 rounded-xl bg-indigo shadow-sm transition active:scale-[0.97]/10 px-3 py-1 text-xs font-medium text-indigo'
+                        ? 'shrink-0 rounded-lg bg-indigo/10 px-3 py-1 text-xs font-medium text-indigo'
                         : 'shrink-0 rounded-lg bg-sand/40 px-3 py-1 text-xs font-medium text-ink/50'
                     }
                   >
