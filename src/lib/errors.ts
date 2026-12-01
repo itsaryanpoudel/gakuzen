@@ -15,6 +15,9 @@ const CODES = [
   'preview_mode', 'popup_message_required', 'popup_invalid_link', 'popup_invalid_role', 'popup_not_found',
   'user_not_found', 'cannot_add_self', 'not_accepting_requests', 'friend_request_limit', 'friend_limit',
   'request_not_found', 'friend_not_found', 'invalid_request',
+  'meeting_not_found', 'meeting_closed', 'meeting_full', 'meeting_slow_down', 'message_too_long', 'message_not_found',
+  'meeting_needs_people', 'meeting_invalid_role', 'meeting_pdf_first', 'meeting_not_closed', 'meeting_room_limit',
+  'meeting_description_too_long', 'meeting_too_many_people',
 ] as const
 
 /** Turns a database error into a plain message in the visitor's language. */

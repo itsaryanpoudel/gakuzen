@@ -2,6 +2,33 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-01 — Meeting rooms
+
+Database (`supabase/migrations/0020_meeting_rooms.sql`, new — run in the
+Supabase SQL Editor before merging; safe to run twice).
+
+- **Admin → Meeting Rooms**: only admins open, edit and close rooms. Who can
+  join: whole roles (all students / teachers / admins / roles added later —
+  "live", so people who get the role later are in too) and/or people found
+  with a search bar (username or name). Admins can open every room.
+- **MENU → Meetings** (💬 in the top bar on computers), only for people who
+  are in an open room; red number = rooms with new messages. The chat
+  updates every 3 seconds while it is on screen; text and emoji only (1,000
+  characters, 20 messages a minute, 5,000 per room). Enter sends on
+  computers (never while a Japanese / Nepali keyboard is still converting);
+  the bottom tab bar is hidden inside a chat. Admins can delete a message.
+- **Closing** (owner's choice: lock → download → erase): Close locks the room
+  (nobody can write, members no longer see it) → **Download PDF** (made on the
+  admin's device: every message with name, role, date and time in Japan
+  time; Japanese, Nepali and emoji fonts included) → only then **Erase from
+  server** deletes the room and all its messages. One line stays in the Admin
+  Log (name, dates, counts — never the messages). A closed room can be
+  reopened until it is erased.
+- View As can read a room but not send. English, Japanese and Nepali for
+  members; the admin pages are in English.
+- New package `pdfkit` (0.17.2) and free fonts in `public/fonts/pdf/` (SIL
+  Open Font License), loaded only when an admin makes a PDF.
+
 ## 2026-12-01 — Logged in? The website opens Home
 
 No database change. Someone already logged in who opens the website

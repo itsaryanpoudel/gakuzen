@@ -1990,4 +1990,199 @@ set role anon;
 select pg_temp.expect_error($$select public.my_friends()$$, 'permission denied');
 reset role;
 
+-- =====================================================================
+-- 0020: Meeting rooms — admin-only rooms, live roles + named people,
+-- messages, red dot, close → PDF → erase
+-- =====================================================================
+reset role;
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-0000000001d0', 'mr-admin@test.dev', '{"first_name":"Mira","last_name":"Admin"}'),
+  ('00000000-0000-0000-0000-0000000001d1', 'mr-teach@test.dev', '{"first_name":"Taro","last_name":"Teach"}'),
+  ('00000000-0000-0000-0000-0000000001d2', 'mr-ana@test.dev', '{"first_name":"Ana","last_name":"Meet"}'),
+  ('00000000-0000-0000-0000-0000000001d3', 'mr-bo@test.dev', '{"first_name":"Bo","last_name":"Meet"}'),
+  ('00000000-0000-0000-0000-0000000001d4', 'mr-sus@test.dev', '{"first_name":"Sue","last_name":"Meet"}');
+update public.profiles set role = 'admin' where id = '00000000-0000-0000-0000-0000000001d0';
+update public.profiles set role = 'teacher' where id = '00000000-0000-0000-0000-0000000001d1';
+update public.profiles set status = 'suspended' where id = '00000000-0000-0000-0000-0000000001d4';
+create temp table mr_u as select id, username from public.profiles where id::text like '00000000-0000-0000-0000-0000000001d%';
+create temp table mr_room (id uuid);
+grant select on mr_u to authenticated;
+grant select, insert, delete on mr_room to authenticated;
+
+-- only admins create rooms; no table access
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001d2');
+set role authenticated;
+select pg_temp.expect_error($$select public.admin_save_meeting_room(null, 'x', null, array['student'], null)$$, 'admin_only');
+select pg_temp.expect_error($$select public.admin_find_people('meet')$$, 'admin_only');
+select pg_temp.expect_error($$select * from public.meeting_messages$$, 'permission denied');
+select pg_temp.expect_error($$select * from public.meeting_rooms$$, 'permission denied');
+select pg_temp.expect_error($$select public._meeting_can_join('00000000-0000-0000-0000-000000000000', '00000000-0000-0000-0000-000000000000')$$, 'permission denied');
+do $$ begin assert public.my_meeting_rooms() = '[]'::jsonb and public.my_meeting_counts() = '{"rooms": 0, "unread": 0}'::jsonb; end $$;
+
+-- admin: checks, people search, create "teachers + Ana"
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001d0');
+select pg_temp.expect_error($$select public.admin_save_meeting_room(null, '   ', null, array['teacher'], null)$$, 'invalid_title');
+select pg_temp.expect_error($$select public.admin_save_meeting_room(null, 'Staff', null, null, null)$$, 'meeting_needs_people');
+select pg_temp.expect_error($$select public.admin_save_meeting_room(null, 'Staff', null, array['wizard'], null)$$, 'meeting_invalid_role');
+select pg_temp.expect_error($$select public.admin_save_meeting_room(null, 'Staff', null, null, array['no_such_user_x'])$$, 'user_not_found');
+do $$
+declare r jsonb := public.admin_find_people('meet'); v uuid;
+begin
+  assert (select count(*) from jsonb_array_elements(r) e where e ->> 'name' in ('Ana Meet', 'Bo Meet')) = 2, r::text;
+  assert not exists (select 1 from jsonb_array_elements(r) e where e ->> 'name' = 'Sue Meet'), 'no suspended people';
+  assert public.admin_find_people('m') = '[]'::jsonb, '2+ letters';
+  v := public.admin_save_meeting_room(null, '  Staff meeting  ', 'Plans for December', array['teacher', 'teacher'],
+                                      array[(select upper(username) from mr_u where id = '00000000-0000-0000-0000-0000000001d2')]);
+  insert into mr_room values (v);
+  r := public.admin_get_meeting_room(v);
+  assert r ->> 'title' = 'Staff meeting' and r -> 'roles' = '["teacher"]'::jsonb and r ->> 'status' = 'open', r::text;
+  assert jsonb_array_length(r -> 'named') = 1 and r -> 'named' -> 0 ->> 'name' = 'Ana Meet', r::text;
+  assert (select (e ->> 'people')::int >= 3 from jsonb_array_elements(public.admin_meeting_rooms()) e where (e ->> 'id')::uuid = v),
+    'admins + the teacher + Ana';
+  raise notice 'OK 0020: only admins create rooms; title / people / role checks; people search (2+ letters, no suspended)';
+end $$;
+
+-- who can see it: the teacher (role) and Ana (named); not Bo, not the suspended account
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001d1');
+do $$
+begin
+  assert jsonb_array_length(public.my_meeting_rooms()) = 1 and public.my_meeting_rooms() -> 0 ->> 'title' = 'Staff meeting';
+  assert (public.meeting_room((select id from mr_room)) -> 'room' ->> 'description') = 'Plans for December';
+  assert not (public.meeting_room((select id from mr_room)) ->> 'is_admin')::boolean;
+end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001d3');
+select pg_temp.expect_error($$select public.meeting_room((select id from mr_room))$$, 'meeting_not_found');
+select pg_temp.expect_error($$select public.send_meeting_message((select id from mr_room), 'hi')$$, 'meeting_not_found');
+do $$ begin assert public.my_meeting_rooms() = '[]'::jsonb; end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001d4');
+select pg_temp.expect_error($$select public.meeting_room((select id from mr_room))$$, 'account_suspended');
+
+-- roles are live: Bo becomes a teacher → he is in; back to student → out
+reset role;
+update public.profiles set role = 'teacher' where id = '00000000-0000-0000-0000-0000000001d3';
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001d3');
+set role authenticated;
+do $$ begin assert jsonb_array_length(public.my_meeting_rooms()) = 1, 'new teacher joins automatically'; end $$;
+reset role;
+update public.profiles set role = 'student' where id = '00000000-0000-0000-0000-0000000001d3';
+set role authenticated;
+do $$
+begin
+  assert public.my_meeting_rooms() = '[]'::jsonb;
+  raise notice 'OK 0020: roles are live, named people are in, others / suspended are out';
+end $$;
+
+-- messages, unread red dot, read marks, "newer than"
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001d1');
+do $$
+declare m jsonb;
+begin
+  m := public.send_meeting_message((select id from mr_room), E'  Hello 👋 こんにちは नमस्ते\r\n\n\n\nSee you  ');
+  assert m ->> 'body' = E'Hello 👋 こんにちは नमस्ते\n\nSee you', m::text;
+  assert (m ->> 'mine')::boolean and m ->> 'role' = 'teacher';
+  assert public.my_meeting_counts() = '{"rooms": 1, "unread": 0}'::jsonb, 'my own message is not unread';
+end $$;
+select pg_temp.expect_error($$select public.send_meeting_message((select id from mr_room), E' \n ')$$, 'invalid_request');
+select pg_temp.expect_error($$select public.send_meeting_message((select id from mr_room), repeat('あ', 1001))$$, 'message_too_long');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001d2');
+do $$
+declare r jsonb; first_id bigint;
+begin
+  assert public.my_meeting_counts() = '{"rooms": 1, "unread": 1}'::jsonb, 'Ana has a red dot';
+  r := public.my_meeting_rooms() -> 0;
+  assert (r ->> 'unread')::int = 1 and (r ->> 'messages')::int = 1 and r ->> 'last_body' like 'Hello%', r::text;
+  r := public.meeting_room((select id from mr_room));
+  first_id := (r -> 'messages' -> 0 ->> 'id')::bigint;
+  assert not (r -> 'messages' -> 0 ->> 'mine')::boolean;
+  perform public.mark_meeting_read((select id from mr_room), first_id + 1000);
+  assert (public.my_meeting_counts() ->> 'unread')::int = 0 and (public.my_meeting_rooms() -> 0 ->> 'unread')::int = 0;
+  perform public.send_meeting_message((select id from mr_room), 'Thank you!');
+  r := public.meeting_room((select id from mr_room), first_id);
+  assert jsonb_array_length(r -> 'messages') = 1 and r -> 'messages' -> 0 ->> 'body' = 'Thank you!', 'only newer messages';
+  raise notice 'OK 0020: send (cleaned up, 1,000 characters max), red dot, mark as read, only newer messages';
+end $$;
+-- 20 messages a minute per person
+reset role;
+insert into public.meeting_messages (room_id, user_id, username, role, body)
+select (select id from mr_room), '00000000-0000-0000-0000-0000000001d2', 'x', 'student', 'spam' from generate_series(1, 20);
+set role authenticated;
+select pg_temp.expect_error($$select public.send_meeting_message((select id from mr_room), 'one more')$$, 'meeting_slow_down');
+reset role;
+delete from public.meeting_messages where body = 'spam';
+set role authenticated;
+
+-- admin: edit people (Ana out), delete a message, close
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001d0');
+do $$
+declare v uuid := (select id from mr_room); mid bigint;
+begin
+  assert (public.meeting_room(v) ->> 'is_admin')::boolean;
+  assert public.admin_save_meeting_room(v, 'Staff meeting', null, array['teacher'], null) = v;
+  assert public.admin_get_meeting_room(v) ->> 'description' is null and jsonb_array_length(public.admin_get_meeting_room(v) -> 'named') = 0;
+  mid := (select max((e ->> 'id')::bigint) from jsonb_array_elements(public.meeting_room(v) -> 'messages') e);
+  perform public.admin_delete_meeting_message(mid);
+  assert jsonb_array_length(public.meeting_room(v) -> 'messages') = 1, 'Ana''s "Thank you!" is gone';
+end $$;
+select pg_temp.expect_error($$select public.admin_delete_meeting_message(-1)$$, 'message_not_found');
+select pg_temp.expect_error($$select public.admin_erase_meeting_room((select id from mr_room))$$, 'meeting_not_closed');
+select pg_temp.expect_error($$select public.admin_mark_meeting_exported((select id from mr_room))$$, 'meeting_not_closed');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001d2');
+select pg_temp.expect_error($$select public.meeting_room((select id from mr_room))$$, 'meeting_not_found');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001d1');
+select pg_temp.expect_error($$select public.admin_close_meeting_room((select id from mr_room))$$, 'admin_only');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001d0');
+do $$
+begin
+  perform public.admin_close_meeting_room((select id from mr_room));
+  assert public.meeting_room((select id from mr_room)) -> 'room' ->> 'status' = 'closed', 'admins can still read it';
+  raise notice 'OK 0020: admin edits people (removed person loses access at once), deletes a message, closes';
+end $$;
+select pg_temp.expect_error($$select public.admin_close_meeting_room((select id from mr_room))$$, 'meeting_closed');
+select pg_temp.expect_error($$select public.send_meeting_message((select id from mr_room), 'late')$$, 'meeting_closed');
+select pg_temp.expect_error($$select public.admin_save_meeting_room((select id from mr_room), 'X', null, array['teacher'], null)$$, 'meeting_closed');
+select pg_temp.expect_error($$select public.admin_erase_meeting_room((select id from mr_room))$$, 'meeting_pdf_first');
+
+-- closed: members can't read or write, and the room leaves their list
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001d1');
+select pg_temp.expect_error($$select public.meeting_room((select id from mr_room))$$, 'meeting_closed');
+select pg_temp.expect_error($$select public.send_meeting_message((select id from mr_room), 'late')$$, 'meeting_closed');
+do $$ begin assert public.my_meeting_rooms() = '[]'::jsonb and public.my_meeting_counts() = '{"rooms": 0, "unread": 0}'::jsonb; end $$;
+
+-- reopen → close → PDF data → mark downloaded → erase (one log line, no messages kept)
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001d0');
+do $$
+declare v uuid := (select id from mr_room); t jsonb; e jsonb;
+begin
+  perform public.admin_reopen_meeting_room(v);
+  assert public.admin_get_meeting_room(v) ->> 'status' = 'open';
+  perform public.admin_close_meeting_room(v);
+  t := public.admin_meeting_transcript(v);
+  assert t -> 'room' ->> 'title' = 'Staff meeting' and t -> 'room' ->> 'closed_by' = (select username from mr_u where id = '00000000-0000-0000-0000-0000000001d0'), t::text;
+  assert jsonb_array_length(t -> 'messages') = 1 and t -> 'messages' -> 0 ->> 'body' like 'Hello 👋%' and t -> 'messages' -> 0 ? 'at';
+  assert public.admin_mark_meeting_exported(v) is not null;
+  assert public.admin_get_meeting_room(v) ->> 'exported_at' is not null;
+  e := public.admin_erase_meeting_room(v);
+  assert e ->> 'title' = 'Staff meeting' and (e ->> 'messages')::int = 1, e::text;
+  assert not exists (select 1 from jsonb_array_elements(public.admin_meeting_rooms()) x where (x ->> 'id')::uuid = v);
+end $$;
+select pg_temp.expect_error($$select public.admin_get_meeting_room((select id from mr_room))$$, 'meeting_not_found');
+reset role;
+do $$
+declare v uuid := (select id from mr_room); l public.admin_logs;
+begin
+  assert not exists (select 1 from public.meeting_messages where room_id = v)
+     and not exists (select 1 from public.meeting_room_people where room_id = v)
+     and not exists (select 1 from public.meeting_reads where room_id = v), 'everything erased';
+  select * into l from public.admin_logs where action = 'meeting_room_erased' order by id desc limit 1;
+  assert l.details ->> 'title' = 'Staff meeting' and (l.details ->> 'messages')::int = 1 and l.details ? 'pdf_downloaded_at', l.details::text;
+  assert position('Hello' in l.details::text) = 0, 'the log never keeps message text';
+  assert (select count(*) from public.admin_logs where action like 'meeting_%' and details ->> 'title' = 'Staff meeting') >= 7,
+    'created, updated, message deleted, closed, reopened, PDF, erased';
+  raise notice 'OK 0020: reopen, PDF data, erase only after the PDF; erasing removes room, people, messages, read marks; one log line';
+end $$;
+set role anon;
+select pg_temp.expect_error($$select public.my_meeting_rooms()$$, 'permission denied');
+select pg_temp.expect_error($$select public.admin_meeting_rooms()$$, 'permission denied');
+reset role;
+
 \echo 'ALL TESTS PASSED'
