@@ -2,6 +2,25 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-01 — Levels twice as hard (nobody goes down)
+
+Database (`supabase/migrations/0017_levels_twice_as_hard.sql`, new — must
+be run in the Supabase SQL Editor before merging; safe to run twice, the
+levels are doubled only once):
+
+- Every growth level needs **double** the lifetime credits (with the
+  starting numbers: Level 2 50 → 100, Level 10 1,170 → 2,340, Master
+  9,570 → 19,140). The Rules page table and estimates follow automatically.
+- **Nobody goes down:** just before the change, each student's level is
+  saved (`growth_level_floors`); they keep it and move up again once their
+  credits reach the next level. Their progress bar starts from where they
+  are. No credits are changed.
+- The same protection now applies to every save in Admin → Growth levels,
+  and the preview counts students that way. The change is logged in
+  Admin → Log ("SQL Editor").
+- Rules page: a student who kept their level sees a short note explaining
+  it (English, Japanese, Nepali).
+
 ## 2026-12-01 — Leaderboard first
 
 No database change. The teachers' and admins' page is now "Leaderboard &

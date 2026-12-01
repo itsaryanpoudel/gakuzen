@@ -87,7 +87,7 @@ scripts/build-question-seed.mjs  CSV → supabase/migrations/0002_question_bank.
 docs/                     DECISIONS, OVERVIEW, DATABASE_STRUCTURE, ADMIN_GUIDE,
                           DEPLOYMENT_GUIDE, CHANGELOG
 supabase/
-  migrations/             0001–0016 (run in order in Supabase SQL Editor)
+  migrations/             0001–0017 (run in order in Supabase SQL Editor)
   tests/                  run_tests.sh, schema_test.sql, supabase_mock.sql
 src/
   middleware.ts           session refresh + protected-route redirect
@@ -177,6 +177,7 @@ Full plain-English description: `docs/DATABASE_STRUCTURE.md`.
 | `0014_badge_awards.sql` | `badge_awards` (user, badge id, earned_at; no table access) + `claim_badges(ids)`: returns the badges not congratulated before, once per account. Accounts that existed at install get a `_baseline` mark so their first check is silent. Safe to run twice. **Must be run before merging the badge pop-up PR.** |
 | `0015_staff_dashboards.sql` | Staff dashboards: `role_dashboard_widgets` (which boxes each role sees; defaults in `_dashboard_widgets()`: admin all, teacher 10, new roles none; `credits` + `adminlog` admin-only), `staff_dashboard(days 1/7/30/90, view_as)` (one JSON with only the allowed boxes; admin = everyone, any other role = students in classes they teach), `admin_dashboard_settings` / `admin_set_dashboard_widgets` (logged), 5 indexes, `badge_awards.silent` + new `claim_badges` (baseline badges marked silent). Safe to run twice. **Must be run before merging the dashboards PR.** |
 | `0016_dashboard_online_people.sql` | Dashboards v2: boxes Questions to check / Goal level / Day by day removed; new `online` and `people` boxes (on for admins and teachers); `user_presence` + `touch_presence()` (last time a page was open); `staff_people(tab, q, offset, view_as)` (tabs per role, search, 20 per page); `_staff_live`, `staff_dashboard` replaced — students with `show_in_community = false` are no longer listed by name in Live activity, Top students or Online now. Safe to run twice. **Must be run before merging the PR.** |
+| `0017_levels_twice_as_hard.sql` | Levels twice as hard, nobody goes down: `growth_level_floors` (each student's kept level + credits at that moment, no user access), `growth_for_user(user, credits)` (level from credits, never below the floor), `_raise_growth_floors()`; `my_summary`, `get_public_profile`, `admin_get_student`, `teacher_class_students`, `teacher_get_student`, `_current_level` use it; `admin_preview_growth_levels` / `admin_save_growth_levels` keep everyone's level; once only (`platform_settings.growth_levels_doubled_at`): save everyone's level, then double every `min_lifetime_credits`, logged in Admin → Log. No credits changed. Safe to run twice. **Must be run before merging the PR.** |
 | `0009_profile_extras.sql` | `profiles.goal_level/goal_date/bio`, `set_my_profile_extras`, `get_profile_extras(username)` (extras + answered/correct per level and kanji/vocabulary). **Must be run before merging the badges PR.** |
 | `0006_events.sql` | Events & Announcements: `events`, `event_targets`, `event_confirmations`, functions for admin/teacher/student, RLS, Storage bucket `event-images` (admin-only upload). **Must be run before merging the Events PR.** |
 
@@ -280,6 +281,9 @@ project with no automatic grants), applies every migration, and runs
   daily login bonus (+5, once per Japan day, on opening the dashboard).
 - 30 growth levels from lifetime credits (never decrease); placeholder
   names/thresholds; Rules page shows estimated correct answers per level.
+  Dec 2026 (0017): every level needs double the credits; nobody went down
+  (`growth_level_floors` keeps each student's level, also on later edits in
+  Admin → Growth levels).
 - Placeholder achievements on profiles.
 
 **Community**

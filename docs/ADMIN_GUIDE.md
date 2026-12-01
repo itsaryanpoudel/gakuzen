@@ -356,6 +356,15 @@ down when credits are spent or deducted, and changing the table never
 removes credits or history. The current names (except level 30, "Master")
 and thresholds are **placeholders** until confirmed.
 
+**Nobody goes down (Dec 2026).** Saving never lowers a student's level:
+just before the new numbers are saved, everyone's current level is kept as
+their minimum, and they move up again once their credits reach the next
+level. The preview counts students the same way. In December 2026 every
+level was made **twice as hard** (database file 0017: Level 2 = 100,
+Level 10 = 2,340, Master = 19,140 with the starting numbers); every student
+kept the level they had. If levels are removed, a kept level becomes the
+new top level.
+
 ## Admin Log
 
 Every admin action with time (Japan), admin, student, reason and details

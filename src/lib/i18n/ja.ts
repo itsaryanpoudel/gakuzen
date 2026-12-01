@@ -181,6 +181,7 @@ export const ja: Partial<Dict> = {
   'rules.estimateNote': '目安は、0から始めてそのJLPTレベルの正解だけで数えたものです。ログインボーナスがあればもっと早く届きます。不正解やスキップで成長が遅れることはありません。',
   'rules.you': '現在のレベル',
   'rules.yourCredits': 'あなたの累計成長クレジット：{n}',
+  'rules.keptLevel': '{level}に到達した後でレベルが難しくなったため、{level}はそのまま維持されます。次のレベルに必要なクレジットに届くと、また上がります。',
 
   // public pages, auth, errors, achievements
   'home.title': "日本語を学び、日本で暮らし、成長し続ける。",

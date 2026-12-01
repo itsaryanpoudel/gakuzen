@@ -179,6 +179,7 @@ export const en = {
   'rules.estimateNote': 'Estimates count correct answers only, starting from zero, all at that JLPT level. Daily login bonuses get you there sooner, and wrong answers or skips never slow your growth.',
   'rules.you': 'You are here',
   'rules.yourCredits': 'Your lifetime growth credits: {n}',
+  'rules.keptLevel': 'Levels were made harder after you reached {level}, so you keep it. You move up again when your credits reach the next level.',
   'auth.suspended': 'This account has been suspended. Please contact the administrator.',
 
   // public pages, auth, errors, achievements
