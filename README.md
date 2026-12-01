@@ -30,9 +30,9 @@ Phases 1–6 are built (see `docs/PROJECT_OVERVIEW.md`). Several values are
 - **Public profiles:** level, totals, average/highest score, score
   distribution, progress graph, achievements, per-section progress. No
   private data.
-- **Live Activity & Leaderboard:** filters (All, N1–N5, Driving,
-  Daily-Life), rankings (highest score, most quizzes, highest average),
-  opt-out in Settings.
+- **Leaderboard & Live Activity** (teachers and admins; leaderboard first):
+  filters (All, N1–N5, Driving, Daily-Life), rankings (highest score, most
+  quizzes, highest average), opt-out in Settings.
 - **English / Nepali** interface toggle.
 - **Admin panel** (`/admin`): reports, students (details, quiz history,
   suspend, delete), credits (add/deduct/correct/delete), quiz settings,

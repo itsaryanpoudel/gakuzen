@@ -6,7 +6,7 @@ export const ne: Partial<Dict> = {
   'nav.dashboard': 'ड्यासबोर्ड',
   'nav.jlpt': 'JLPT',
   'nav.notebook': 'अध्ययन नोटबुक',
-  'nav.community': 'गतिविधि र लिडरबोर्ड',
+  'nav.community': 'लिडरबोर्ड र गतिविधि',
   'nav.profile': 'मेरो प्रोफाइल',
   'nav.history': 'क्विज इतिहास',
   'nav.settings': 'सेटिङ',
@@ -93,7 +93,7 @@ export const ne: Partial<Dict> = {
   'notebook.missed': 'गलत',
   'notebook.saved': 'सेभ गरिएको',
 
-  'community.title': 'प्रत्यक्ष गतिविधि र लिडरबोर्ड',
+  'community.title': 'लिडरबोर्ड र प्रत्यक्ष गतिविधि',
   'community.activity': 'हालैका गतिविधि',
   'community.noActivity': 'अहिलेसम्म कुनै क्विज पूरा भएको छैन।',
   'community.completed': 'पूरा गर्नुभयो',

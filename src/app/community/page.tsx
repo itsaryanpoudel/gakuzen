@@ -13,7 +13,7 @@ export default async function CommunityPage({
 }: {
   searchParams: { filter?: string; rank?: string }
 }) {
-  // Live Activity & Leaderboard: teachers and admins only (the database
+  // Leaderboard & Live Activity: teachers and admins only (the database
   // functions check this again). Students get a plain 404.
   const { supabase } = await requireTeacher()
   const t = getT()
@@ -43,29 +43,6 @@ export default async function CommunityPage({
       <p className="mt-2 text-sm text-ink/50">{t('community.privacyNote')}</p>
 
       <div className="mt-8 grid gap-10 lg:grid-cols-5">
-        <div className="lg:col-span-2">
-          <h2 className="font-heading text-lg text-ink">{t('community.activity')}</h2>
-          {!feed || feed.length === 0 ? (
-            <p className="mt-3 text-sm text-ink/60">{t('community.noActivity')}</p>
-          ) : (
-            <ul className="mt-4 divide-y divide-sand/60 border-y border-sand/60">
-              {feed.map((a: { username: string; section: string; scope: string; category: string; score: number; out_of: number; completed_at: string }, i: number) => (
-                <li key={i} className="py-3 text-sm">
-                  <Link href={`/u/${a.username}`} className="font-medium text-indigo hover:underline">
-                    {a.username}
-                  </Link>{' '}
-                  <span className="text-ink/60">{t('community.completed')}</span>{' '}
-                  <span className="text-ink">
-                    {scopeLabel(a.scope, t)} · {categoryLabel(a.category, t)}
-                  </span>{' '}
-                  — <span className="font-medium text-ink">{a.score}/{a.out_of}</span>
-                  <span className="block text-xs text-ink/40">{timeAgo(a.completed_at, lang)}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-
         <div className="lg:col-span-3">
           <h2 className="font-heading text-lg text-ink">{t('community.leaderboard')}</h2>
           <nav className="mt-4 flex flex-wrap gap-2 text-sm" aria-label="Ranking">
@@ -122,6 +99,29 @@ export default async function CommunityPage({
                 </tbody>
               </table>
             </div>
+          )}
+        </div>
+
+        <div className="lg:col-span-2">
+          <h2 className="font-heading text-lg text-ink">{t('community.activity')}</h2>
+          {!feed || feed.length === 0 ? (
+            <p className="mt-3 text-sm text-ink/60">{t('community.noActivity')}</p>
+          ) : (
+            <ul className="mt-4 divide-y divide-sand/60 border-y border-sand/60">
+              {feed.map((a: { username: string; section: string; scope: string; category: string; score: number; out_of: number; completed_at: string }, i: number) => (
+                <li key={i} className="py-3 text-sm">
+                  <Link href={`/u/${a.username}`} className="font-medium text-indigo hover:underline">
+                    {a.username}
+                  </Link>{' '}
+                  <span className="text-ink/60">{t('community.completed')}</span>{' '}
+                  <span className="text-ink">
+                    {scopeLabel(a.scope, t)} · {categoryLabel(a.category, t)}
+                  </span>{' '}
+                  — <span className="font-medium text-ink">{a.score}/{a.out_of}</span>
+                  <span className="block text-xs text-ink/40">{timeAgo(a.completed_at, lang)}</span>
+                </li>
+              ))}
+            </ul>
           )}
         </div>
       </div>

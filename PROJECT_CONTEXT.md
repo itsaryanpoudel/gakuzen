@@ -314,7 +314,8 @@ project with no automatic grants), applies every migration, and runs
 - Registration: required searchable country list with flags
   (`public/flags/*.svg`, MIT "flag-icons"); flag next to the username on
   the dashboard and public profile; Settings → Country.
-- Live Activity & Leaderboard: teachers/admins only (students: Invite tab).
+- Leaderboard & Live Activity: teachers/admins only (students: Invite tab).
+  The leaderboard comes first (owner, Dec 2026).
 - Referrals page for every account; Admin → Referrals with warnings.
 
 **My Page** (`/u/<username>`, migration 0008): hero card (flag, level ring,

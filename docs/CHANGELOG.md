@@ -2,6 +2,12 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-01 — Leaderboard first
+
+No database change. The teachers' and admins' page is now "Leaderboard &
+Activity": the leaderboard comes first (on top on phones, on the left on
+computers), then the live activity.
+
 ## 2026-12-01 — Quiz: back to the question after "Next Question"
 
 No database change. On a computer, after reading the explanation further

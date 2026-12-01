@@ -38,7 +38,7 @@ export async function SiteHeader() {
         { href: '/notebook', label: dict['nav.notebook'] },
         { href: '/flashcards', label: dict['nav.flashcards'] },
       ]
-      // Live Activity & Leaderboard: teachers and admins only.
+      // Leaderboard & Live Activity: teachers and admins only.
       if (staff) links.push({ href: '/community', label: dict['nav.community'] })
       links.push({ href: '/referrals', label: dict['nav.referrals'] })
       if (profile) links.push({ href: `/u/${profile.username}`, label: dict['nav.profile'] })
