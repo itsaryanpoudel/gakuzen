@@ -2,6 +2,8 @@ import { format, getDictionary, type Lang } from '@/lib/i18n'
 import { signed } from '@/lib/labels'
 import type { QuizAnswerRow } from '@/lib/types'
 import { BlankSentence } from './blank-sentence'
+import { RubyExplanation, RubyText } from '@/components/ruby-text'
+import { furiganaForQuestion } from '@/lib/furigana/server'
 
 /** One answered question in a results / history review. */
 export function AnswerReview({ answer, lang, showCredits = true }: { answer: QuizAnswerRow; lang: Lang; showCredits?: boolean }) {
@@ -13,6 +15,8 @@ export function AnswerReview({ answer, lang, showCredits = true }: { answer: Qui
     timeout: dict['quiz.timeout'],
   }[answer.outcome ?? 'skipped']
   const explanation = lang === 'ne' ? answer.explanation_ne || answer.explanation_en : answer.explanation_en
+  // N5 vocabulary: furigana (server side — this review is only shown on server pages).
+  const ruby = furiganaForQuestion(answer)
 
   return (
     <li id={`q-${answer.position}`} className="scroll-mt-24 rounded-2xl bg-white shadow-sm ring-1 ring-sand p-4">
@@ -20,9 +24,14 @@ export function AnswerReview({ answer, lang, showCredits = true }: { answer: Qui
         <p lang="ja" className={`font-heading text-ink ${answer.question_type === 'blank' ? 'text-lg leading-relaxed' : 'text-2xl'}`}>
           <span className="mr-2 align-middle text-xs text-ink/40">{answer.position}.</span>
           {answer.question_type === 'blank' ? (
-            <BlankSentence text={answer.prompt} fill={answer.options[answer.correct_index]} />
+            <BlankSentence
+              text={answer.prompt}
+              fill={answer.options[answer.correct_index]}
+              segs={ruby?.prompt}
+              fillSegs={ruby?.options[answer.correct_index]}
+            />
           ) : (
-            answer.prompt
+            <RubyText text={answer.prompt} segs={ruby?.prompt} />
           )}
         </p>
         <span
@@ -49,13 +58,17 @@ export function AnswerReview({ answer, lang, showCredits = true }: { answer: Qui
                     : 'border-sand/60 text-ink/50'
               }`}
             >
-              {option}
+              <RubyText text={option} segs={ruby?.options[i]} />
               {isWrongPick && <span className="sr-only"> ({format(dict['history.yourAnswer'])})</span>}
             </li>
           )
         })}
       </ul>
-      {explanation && <p className="mt-3 whitespace-pre-line text-sm text-ink/60">{explanation}</p>}
+      {explanation && (
+        <p className="mt-3 whitespace-pre-line text-sm text-ink/60">
+          {ruby ? <RubyExplanation text={explanation} first={ruby.explanation} /> : explanation}
+        </p>
+      )}
     </li>
   )
 }

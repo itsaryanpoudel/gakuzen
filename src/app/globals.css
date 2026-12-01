@@ -16,3 +16,21 @@
     @apply w-full rounded-lg border border-sand bg-white px-3 py-2 text-ink placeholder:text-ink/30 focus:border-indigo focus:outline-none focus:ring-1 focus:ring-indigo;
   }
 }
+
+/* Furigana (readings above kanji, N5 vocabulary): bright blue and easy to see;
+   on coloured answers (green / red / white text) they take that colour. */
+ruby {
+  ruby-position: over;
+}
+ruby rt {
+  font-size: 0.55em;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: #2f5bd3; /* indigo */
+  font-family: var(--font-body), sans-serif;
+}
+.text-white ruby rt,
+.text-correct ruby rt,
+.text-incorrect ruby rt {
+  color: inherit;
+}

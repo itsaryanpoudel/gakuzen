@@ -9,6 +9,7 @@ import { format, getDictionary, type DictKey, type Lang } from '@/lib/i18n'
 import { categoryLabel, instructionKey, scopeLabel, signed } from '@/lib/labels'
 import type { PublicQuestion, QuizResult, QuizSessionInfo } from '@/lib/types'
 import { BlankSentence } from './blank-sentence'
+import { RubyExplanation, RubyText } from '@/components/ruby-text'
 
 type Phase = 'loading' | 'question' | 'submitting' | 'result' | 'error'
 
@@ -263,11 +264,17 @@ export function QuizRunner({ sessionId, lang }: { sessionId: string; lang: Lang 
             <BlankSentence
               text={question.prompt}
               fill={phase === 'result' && result ? question.options[result.correct_index] : null}
+              segs={question.ruby?.prompt}
+              fillSegs={phase === 'result' && result ? question.ruby?.options[result.correct_index] : null}
             />
           </p>
         ) : (
           <p lang="ja" className="font-heading text-4xl text-ink sm:text-5xl">
-            {question.question_type === 'reading' || question.question_type === 'writing' ? `「${question.prompt}」` : question.prompt}
+            {question.question_type === 'reading' || question.question_type === 'writing' ? (
+              `「${question.prompt}」`
+            ) : (
+              <RubyText text={question.prompt} segs={question.ruby?.prompt} />
+            )}
           </p>
         )}
         <p className="mt-1 text-xs text-ink/60 sm:mt-3 sm:text-sm">
@@ -316,7 +323,7 @@ export function QuizRunner({ sessionId, lang }: { sessionId: string; lang: Lang 
                         : 'text-sm leading-snug sm:text-base'
                   }
                 >
-                  {option}
+                  <RubyText text={option} segs={question.ruby?.options[index]} />
                 </span>
                 {isPending && <Spinner className="ml-auto h-4 w-4 text-indigo" />}
               </button>
@@ -348,10 +355,24 @@ export function QuizRunner({ sessionId, lang }: { sessionId: string; lang: Lang 
           </div>
           {result.outcome !== 'correct' && (
             <p className="mt-1 text-sm text-ink/80">
-              {t('quiz.correctAnswerIs', { answer: question.options[result.correct_index] })}
+              {(() => {
+                // "Correct answer: {answer}" with the answer's furigana (N5 vocabulary)
+                const [before, after = ''] = t('quiz.correctAnswerIs', { answer: '\u0000' }).split('\u0000')
+                return (
+                  <>
+                    {before}
+                    <RubyText text={question.options[result.correct_index]} segs={question.ruby?.options[result.correct_index]} />
+                    {after}
+                  </>
+                )
+              })()}
             </p>
           )}
-          {explanation && <p className="mt-1 whitespace-pre-line text-sm text-ink/70" data-testid="explanation">{explanation}</p>}
+          {explanation && (
+            <p className="mt-1 whitespace-pre-line text-sm text-ink/70" data-testid="explanation">
+              {question.ruby ? <RubyExplanation text={explanation} first={result.explanation_ruby} /> : explanation}
+            </p>
+          )}
 
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
             {session.mode === 'standard' ? (

@@ -411,6 +411,19 @@ more) → `app/actions/people.ts` → `staff_people`. `RoleChip` lives in
 `staff_dashboard` is in `READ_ONLY_RPCS`. Data scope is enforced in SQL, so a
 ticked box can never show a teacher other teachers' students.
 
+**Furigana for N5 vocabulary** (no migration): readings above kanji for
+N5 vocabulary questions only. Data: `src/lib/furigana/n5-vocabulary.json`
+(text → segments `[kanji, reading] | [kana]`, ~110 KB, server only via
+`lib/furigana/server.ts` → `furiganaForQuestion` / `furiganaOf`), made by
+`scripts/build-furigana.mjs` (kuromoji, not a dependency: `npm i --no-save
+kuromoji@0.1.2 && node scripts/build-furigana.mjs`) + hand fixes in
+`scripts/furigana-fixes.txt`. Attached in `app/quiz/actions.ts`
+(`question.ruby`, `result.explanation_ruby`), `answer-review.tsx`,
+`notebook/page.tsx`; drawn by `components/ruby-text.tsx` and
+`BlankSentence` (`segs` / `fillSegs`); style `ruby rt` in globals.css. A text
+not in the list (edited in the sheet since) shows without readings — re-run
+the script after changing N5 vocabulary.
+
 **"You won a badge!" pop-up** (migration 0014): `Celebrations` with
 `checkBadges` (dashboard, quiz results after finishing, flashcards overview)
 calls `app/actions/badges.ts` → `checkNewBadgesAction` (computes badges like

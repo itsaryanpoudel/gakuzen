@@ -43,6 +43,8 @@ export interface PublicQuestion {
   options: string[]
   /** This question's time limit (grammar has its own). Missing for quizzes started before migration 0010. */
   seconds?: number | null
+  /** Furigana (N5 vocabulary), added by the server action. */
+  ruby?: import('./furigana').QuestionRuby
 }
 
 export interface QuizResult {
@@ -55,6 +57,8 @@ export interface QuizResult {
   credit_change: number
   finished: boolean
   duplicate?: boolean
+  /** Furigana for the explanation's example sentence (N5 vocabulary), added by the server action. */
+  explanation_ruby?: import('./furigana').RubySegs | null
 }
 
 export interface QuizSessionInfo {

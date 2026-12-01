@@ -52,6 +52,21 @@ students in the classes they teach — the database enforces this. Teachers
 see their dashboard at the top of their teacher page. Use **View As** to
 check what a role sees.
 
+## Furigana (N5 vocabulary)
+
+N5 vocabulary questions show small readings above every kanji. The readings
+are a checked list made from the built-in question list. When Claude changes
+or adds N5 vocabulary questions, it makes the readings again in the same
+update. (Questions changed only in a Google Sheet show without readings.)
+
+## Changing questions without the Google Sheet
+
+Ask Claude for the change (fix a wrong answer, add or remove questions …).
+Claude edits Gakuzen's built-in question list and opens a pull request.
+After you say "merge" and the site has updated, go to **Admin → Questions →
+Update from built-in list — check for changes**, look at the preview (new /
+edited / removed) and confirm.
+
 ## Students
 
 Search by username, email or real name. Click a username to see:
