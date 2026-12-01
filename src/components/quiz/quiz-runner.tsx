@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { getCurrentQuestion, getQuizOutcomes, saveToNotebook, submitAnswer } from '@/app/quiz/actions'
+import { RUSH_FAST_MS, RUSH_IN_A_ROW, isRushing, type RecentAnswer } from '@/lib/quiz-rush'
+import { RushWarning } from './rush-warning'
 import { Spinner } from '@/components/ui/spinner'
 import { format, getDictionary, type DictKey, type Lang } from '@/lib/i18n'
 import { categoryLabel, instructionKey, scopeLabel, signed } from '@/lib/labels'
@@ -48,6 +50,10 @@ export function QuizRunner({ sessionId, lang }: { sessionId: string; lang: Lang 
   const [cheer, setCheer] = useState(0)
   const [now, setNow] = useState(() => Date.now())
   const deadline = useRef<number>(0)
+  // "Please read carefully": the last few answers (fast? wrong?) — see lib/quiz-rush.ts
+  const recentAnswers = useRef<RecentAnswer[]>([])
+  const [rushWarning, setRushWarning] = useState(false)
+  const nextButton = useRef<HTMLButtonElement>(null)
   const frozenRemaining = useRef<number | null>(null)
   const busy = useRef(false)
 
@@ -114,9 +120,24 @@ export function QuizRunner({ sessionId, lang }: { sessionId: string; lang: Lang 
       setOutcomes((o) => ({ ...o, [res.data!.position]: res.data!.outcome }))
       if (!res.data.duplicate) setStreak((n) => (res.data!.outcome === 'correct' ? n + 1 : 0))
       if (res.data.outcome === 'correct') setCheer((c) => c + 1)
+      if (!res.data.duplicate) {
+        if (action === 'answer') {
+          // Time taken = the question's time minus what was left when the answer was tapped.
+          const usedMs = (question.seconds ?? session?.seconds_per_question ?? 0) * 1000 - (frozenRemaining.current ?? 0)
+          recentAnswers.current = [...recentAnswers.current, { fast: usedMs < RUSH_FAST_MS, wrong: res.data.outcome === 'wrong' }].slice(
+            -RUSH_IN_A_ROW
+          )
+          if (isRushing(recentAnswers.current)) {
+            recentAnswers.current = [] // it can come again after another few rushed answers
+            setRushWarning(true)
+          }
+        } else {
+          recentAnswers.current = [] // a skip or time-out breaks the run
+        }
+      }
       setPhase('result')
     },
-    [question, sessionId, t]
+    [question, session, sessionId, t]
   )
 
   // A new question (after "Next Question"): scroll back up so it is in view —
@@ -130,6 +151,11 @@ export function QuizRunner({ sessionId, lang }: { sessionId: string; lang: Lang 
     }
     shownPosition.current = pos
   }, [question?.position])
+
+  const closeRushWarning = useCallback(() => {
+    setRushWarning(false)
+    nextButton.current?.focus()
+  }, [])
 
   // Countdown. When it reaches zero the question is submitted as a time-out.
   useEffect(() => {
@@ -421,6 +447,7 @@ export function QuizRunner({ sessionId, lang }: { sessionId: string; lang: Lang 
               }}
               className="inline-flex items-center gap-2 rounded-xl bg-indigo px-6 py-3 text-base font-semibold text-white shadow-md transition hover:bg-indigo/90 active:scale-[0.96] disabled:cursor-wait disabled:opacity-80"
               autoFocus
+              ref={nextButton}
             >
               {advancing && <Spinner className="h-3.5 w-3.5" />}
               {result.finished ? t('quiz.finish') : t('quiz.next')}
@@ -445,6 +472,13 @@ export function QuizRunner({ sessionId, lang }: { sessionId: string; lang: Lang 
             {t('quiz.skip')}
           </button>
         </div>
+      )}
+
+      {rushWarning && phase === 'result' && (
+        <RushWarning
+          labels={{ title: t('quiz.rush.title'), body: t('quiz.rush.body'), ok: t('quiz.rush.ok') }}
+          onClose={closeRushWarning}
+        />
       )}
     </section>
   )

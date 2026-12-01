@@ -449,6 +449,15 @@ after the daily bonus / level-up pop-ups, before announcements; confetti;
 "See all my badges" → `/u/<username>#badges` (`id="badges"` on the badge
 board, `scroll-mt` below the sticky header). Nothing during View As.
 
+**"Please read carefully before answering"** (owner, Dec 2026; app only, no
+database): `components/quiz/quiz-runner.tsx` remembers the last 3 answers
+(time taken = the question's time minus what was left; skips and time-outs
+break the run). `lib/quiz-rush.ts` → `isRushing`: all 3 under 3 seconds and
+at least 2 wrong → `components/quiz/rush-warning.tsx` pop-up, shown on the
+answer screen before "Next Question" (so it never uses quiz time), then the
+count starts again. Only a warning: credits are unchanged. Not shown to
+quick students who get most answers right.
+
 **Flashcards** (migration 0013): `/flashcards` (overview: level chips,
 vocabulary and kanji decks with learned/due/new/missed counts, "Study",
 "Difficult words") and `/flashcards/study?level=&deck=&mode=` (server page

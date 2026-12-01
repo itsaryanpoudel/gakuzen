@@ -235,6 +235,11 @@ that hasn't seen the earlier discussion.
 - Defaults chosen for referrals (not specified): only accounts with a
   confirmed email count; a referrer can only be set at registration (not
   added later); an unknown code blocks registration with a message.
+- "Please read carefully before answering" (owner, Dec 2026): pop-up when
+  a student answers 3 questions in a row, each in under 3 seconds, with at
+  least 2 of them wrong (owner chose this over "fast only" and "one very
+  fast answer"). Shown after the answer, before the next question; only a
+  warning (no credit change); can show again after 3 more rushed answers.
 - JLPT countdown: dates and Japan start times are edited in Admin; one
   countdown, which uses the chosen level's start time; estimated dates
   (first Sunday of July/December) only when no future date is saved.

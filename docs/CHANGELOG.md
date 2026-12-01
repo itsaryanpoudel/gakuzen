@@ -2,6 +2,16 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-01 — "Please read carefully before answering"
+
+No database change. During a quiz, if a student answers 3 questions in a
+row, each in under 3 seconds, and at least 2 of them are wrong (random
+tapping), a pop-up says "Please read carefully before answering" (English,
+Japanese, Nepali). It appears on the answer screen before "Next Question",
+so it never uses quiz time; OK or Escape closes it. Quick students who get
+the answers right never see it. A skip, a time-out or one slower answer
+starts the count again. Only a warning: credits work as usual.
+
 ## 2026-12-01 — Levels twice as hard (nobody goes down)
 
 Database (`supabase/migrations/0017_levels_twice_as_hard.sql`, new — must
