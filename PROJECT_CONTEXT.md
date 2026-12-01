@@ -461,7 +461,8 @@ MENU tile and desktop link + a red dot on the MENU button (`badge` on
 `NavLink`). Settings → "Allow friend requests" (`set_allow_friend_requests`).
 Read-only RPCs are in `READ_ONLY_RPCS`. Texts `friends.*`, `err.*`.
 
-**Home card** (Dec 2026): role chip (`RoleChip`, dark) next to the username;
+**Home card** (Dec 2026; navy design in `components/home-hero.tsx`, level ring
+on the right, "WELCOME BACK" in small capitals): role chip (`RoleChip`, dark) next to the username;
 the "🎁 +5" daily-bonus chip was replaced by the badges the student has won
 as small round icons (`components/home-badges.tsx`, up to 6 + "+N", newest
 first via `my_badges()` from 0018, badges not recorded yet first; tap → My
