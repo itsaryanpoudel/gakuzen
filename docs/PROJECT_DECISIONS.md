@@ -227,6 +227,13 @@ that hasn't seen the earlier discussion.
 - Country (owner, Nov 2026): required at registration, searchable list
   with flags and full names; only the user's own flag next to the username
   on the dashboard (never an automatic Japan flag).
+- Friends (owner, Dec 2026): MENU → Friends with tabs Friends / Requests /
+  Add friend; username search; "Add friend" on My Page; the list shows flag,
+  username, level, 🔥 streak, "studied today" and last active (owner chose
+  this over adding a friends ranking, or showing only the level). Defaults
+  chosen: search needs 3+ letters and shows username / flag / level only;
+  declining is silent; 20 requests a day, 300 friends; Settings → "Allow
+  friend requests" (on by default); red number on MENU for new requests.
 - Referrals (owner, Nov 2026): for every account; code + link; Total
   Referrals and Referral Impact (sum of current levels); list shows only
   Full Name, Username, Join Date, Current Level (the referrer **does** see

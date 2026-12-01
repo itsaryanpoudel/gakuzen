@@ -87,7 +87,7 @@ scripts/build-question-seed.mjs  CSV → supabase/migrations/0002_question_bank.
 docs/                     DECISIONS, OVERVIEW, DATABASE_STRUCTURE, ADMIN_GUIDE,
                           DEPLOYMENT_GUIDE, CHANGELOG
 supabase/
-  migrations/             0001–0018 (run in order in Supabase SQL Editor)
+  migrations/             0001–0019 (run in order in Supabase SQL Editor)
   tests/                  run_tests.sh, schema_test.sql, supabase_mock.sql
 src/
   middleware.ts           session refresh + protected-route redirect
@@ -179,6 +179,7 @@ Full plain-English description: `docs/DATABASE_STRUCTURE.md`.
 | `0016_dashboard_online_people.sql` | Dashboards v2: boxes Questions to check / Goal level / Day by day removed; new `online` and `people` boxes (on for admins and teachers); `user_presence` + `touch_presence()` (last time a page was open); `staff_people(tab, q, offset, view_as)` (tabs per role, search, 20 per page); `_staff_live`, `staff_dashboard` replaced — students with `show_in_community = false` are no longer listed by name in Live activity, Top students or Online now. Safe to run twice. **Must be run before merging the PR.** |
 | `0017_levels_twice_as_hard.sql` | Levels twice as hard, nobody goes down: `growth_level_floors` (each student's kept level + credits at that moment, no user access), `growth_for_user(user, credits)` (level from credits, never below the floor), `_raise_growth_floors()`; `my_summary`, `get_public_profile`, `admin_get_student`, `teacher_class_students`, `teacher_get_student`, `_current_level` use it; `admin_preview_growth_levels` / `admin_save_growth_levels` keep everyone's level; once only (`platform_settings.growth_levels_doubled_at`): save everyone's level, then double every `min_lifetime_credits`, logged in Admin → Log. No credits changed. Safe to run twice. **Must be run before merging the PR.** |
 | `0018_my_badges.sql` | `my_badges()`: the signed-in student's own won badges (`badge_id`, `earned_at`, newest first, without the `_baseline` marker) for the badge icons on the Home card. Read-only, in `READ_ONLY_RPCS`. The Home page works without it (badges in their usual order). Safe to run twice. **Run before merging the PR.** |
+| `0019_friends.sql` | Friends: `friendships` (pending / accepted / declined, one row per pair, no user access), `profiles.allow_friend_requests`; `search_people`, `friend_status`, `send_friend_request` (20/day, 300 friends), `respond_friend_request`, `cancel_friend_request`, `remove_friend`, `my_friends`, `friend_request_count`, `set_allow_friend_requests`. Declining is silent. Safe to run twice. **Run before merging the PR.** |
 | `0009_profile_extras.sql` | `profiles.goal_level/goal_date/bio`, `set_my_profile_extras`, `get_profile_extras(username)` (extras + answered/correct per level and kanji/vocabulary). **Must be run before merging the badges PR.** |
 | `0006_events.sql` | Events & Announcements: `events`, `event_targets`, `event_confirmations`, functions for admin/teacher/student, RLS, Storage bucket `event-images` (admin-only upload). **Must be run before merging the Events PR.** |
 
@@ -449,6 +450,16 @@ My Page via `badgeStatsFrom` + `computeBadges`, then `claim_badges`). Shown
 after the daily bonus / level-up pop-ups, before announcements; confetti;
 "See all my badges" → `/u/<username>#badges` (`id="badges"` on the badge
 board, `scroll-mt` below the sticky header). Nothing during View As.
+
+**Friends** (migration 0019): `/friends` (`app/friends/page.tsx`, tabs
+`?tab=friends|requests|add`, search `?q=`), actions in
+`app/actions/friends.ts` (redirect back with `?ok=<code>&name=` or `?error=`),
+`components/friends/friend-button.tsx` (Add friend / Request sent + Cancel /
+Accept · Decline / Friends ✓ / not accepting) used in search results and on
+My Page (`friend_status`). Header: `friend_request_count` → red number on the
+MENU tile and desktop link + a red dot on the MENU button (`badge` on
+`NavLink`). Settings → "Allow friend requests" (`set_allow_friend_requests`).
+Read-only RPCs are in `READ_ONLY_RPCS`. Texts `friends.*`, `err.*`.
 
 **Home card** (Dec 2026): role chip (`RoleChip`, dark) next to the username;
 the "🎁 +5" daily-bonus chip was replaced by the badges the student has won

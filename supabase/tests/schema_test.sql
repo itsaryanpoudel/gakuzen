@@ -1839,4 +1839,155 @@ select pg_temp.expect_error($$select * from public.my_badges()$$, 'suspend');
 reset role;
 update public.profiles set status = 'active' where id = '00000000-0000-0000-0000-0000000001b3';
 
+-- =====================================================================
+-- 0019: Friends — search, requests, accept / decline (silent), list
+-- =====================================================================
+reset role;
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-0000000001c0', 'fr-ana@test.dev', '{"first_name":"Ana","last_name":"Friend"}'),
+  ('00000000-0000-0000-0000-0000000001c1', 'fr-bo@test.dev', '{"first_name":"Bo","last_name":"Friend"}'),
+  ('00000000-0000-0000-0000-0000000001c2', 'fr-chi@test.dev', '{"first_name":"Chi","last_name":"Friend"}'),
+  ('00000000-0000-0000-0000-0000000001c3', 'fr-dee@test.dev', '{"first_name":"Dee","last_name":"Friend"}'),
+  ('00000000-0000-0000-0000-0000000001c4', 'fr-eve@test.dev', '{"first_name":"Eve","last_name":"Friend"}');
+update public.profiles set allow_friend_requests = false where id = '00000000-0000-0000-0000-0000000001c3';
+update public.profiles set status = 'suspended' where id = '00000000-0000-0000-0000-0000000001c4';
+update public.profiles set country_code = 'NP' where id = '00000000-0000-0000-0000-0000000001c1';
+create temp table fr_u as select id, username from public.profiles where id::text like '00000000-0000-0000-0000-0000000001c%';
+grant select on fr_u to authenticated;
+
+-- search
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001c0');
+set role authenticated;
+select pg_temp.expect_error($$select public.search_people('bo')$$, 'invalid_request');
+select pg_temp.expect_error($$select public.search_people('b%o')$$, 'invalid_request');
+select pg_temp.expect_error($$select * from public.friendships$$, 'permission denied');
+select pg_temp.expect_error($$select public._friend_card('00000000-0000-0000-0000-0000000001c1')$$, 'permission denied');
+do $$
+declare r jsonb := public.search_people('friend');
+begin
+  assert (select string_agg(e ->> 'username', ',' order by e ->> 'username') from jsonb_array_elements(r) e)
+       = (select string_agg(username, ',' order by username) from fr_u where id::text in ('00000000-0000-0000-0000-0000000001c1', '00000000-0000-0000-0000-0000000001c2')),
+    'finds Bo and Chi; not me, not Dee (no requests), not Eve (suspended): ' || r::text;
+  assert (select bool_and(e ? 'level' and e ? 'country_code' and e ->> 'relation' = 'none' and not (e ? 'email') and not (e ? 'first_name'))
+          from jsonb_array_elements(r) e), 'only username, flag, level, relation';
+  assert (public.search_people((select username from fr_u where id = '00000000-0000-0000-0000-0000000001c1')) -> 0 ->> 'username')
+       = (select username from fr_u where id = '00000000-0000-0000-0000-0000000001c1'), 'exact username first';
+  raise notice 'OK 0019: search needs 3+ letters, shows only username / flag / level, hides me, suspended and "no requests" people';
+end $$;
+
+-- send, limits, wrong targets
+do $$
+declare bo text := (select username from fr_u where id = '00000000-0000-0000-0000-0000000001c1');
+begin
+  assert public.send_friend_request(bo) = 'sent';
+  assert public.send_friend_request(upper(bo)) = 'already_sent';
+  assert public.friend_status(bo) = '{"relation":"sent","allow":true}'::jsonb, public.friend_status(bo)::text;
+  assert (public.my_friends() -> 'sent' -> 0 ->> 'username') = bo;
+end $$;
+select pg_temp.expect_error($$select public.send_friend_request((select username from fr_u where id = '00000000-0000-0000-0000-0000000001c0'))$$, 'cannot_add_self');
+select pg_temp.expect_error($$select public.send_friend_request((select username from fr_u where id = '00000000-0000-0000-0000-0000000001c3'))$$, 'not_accepting_requests');
+select pg_temp.expect_error($$select public.send_friend_request((select username from fr_u where id = '00000000-0000-0000-0000-0000000001c4'))$$, 'user_not_found');
+select pg_temp.expect_error($$select public.send_friend_request('no_such_user_x')$$, 'user_not_found');
+do $$
+begin
+  assert (public.friend_status((select username from fr_u where id = '00000000-0000-0000-0000-0000000001c3')) ->> 'allow')::boolean = false;
+  assert public.friend_status((select username from fr_u where id = '00000000-0000-0000-0000-0000000001c0')) ->> 'relation' = 'self';
+  assert public.friend_status((select username from fr_u where id = '00000000-0000-0000-0000-0000000001c4')) is null, 'suspended: nothing';
+end $$;
+
+-- Bo sees the request, declines it silently, then adds Ana himself → friends
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001c1');
+do $$
+declare ana text := (select username from fr_u where id = '00000000-0000-0000-0000-0000000001c0'); m jsonb;
+begin
+  assert public.friend_request_count() = 1;
+  m := public.my_friends();
+  assert m -> 'received' -> 0 ->> 'username' = ana and m -> 'received' -> 0 ? 'level', m::text;
+  assert public.friend_status(ana) ->> 'relation' = 'received';
+  assert public.respond_friend_request(ana, false) = 'declined';
+  assert public.friend_request_count() = 0 and jsonb_array_length(public.my_friends() -> 'received') = 0;
+  assert public.friend_status(ana) ->> 'relation' = 'none', 'after declining: Add friend again';
+end $$;
+select pg_temp.expect_error($$select public.respond_friend_request((select username from fr_u where id = '00000000-0000-0000-0000-0000000001c0'), true)$$, 'request_not_found');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001c0');
+do $$
+declare bo text := (select username from fr_u where id = '00000000-0000-0000-0000-0000000001c1');
+begin
+  assert public.friend_status(bo) ->> 'relation' = 'sent', 'declining is silent: Ana still sees "Request sent"';
+  assert (public.my_friends() -> 'sent' -> 0 ->> 'username') = bo;
+end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001c1');
+do $$
+begin
+  assert public.send_friend_request((select username from fr_u where id = '00000000-0000-0000-0000-0000000001c0')) = 'accepted',
+    'Bo changed his mind: adding Ana accepts her old request';
+  raise notice 'OK 0019: requests, silent decline, adding someone who asked you before makes you friends';
+end $$;
+
+-- friends list with progress; Chi asks Ana, Ana accepts; Chi studied today
+reset role;
+insert into public.quiz_sessions (user_id, scope, category, question_count, seconds_per_question, status, correct_count, wrong_count, completed_at) values
+  ('00000000-0000-0000-0000-0000000001c2', 'N5', 'kanji', 3, 15, 'completed', 3, 0, now()),
+  ('00000000-0000-0000-0000-0000000001c2', 'N5', 'kanji', 3, 15, 'completed', 2, 1, now() - interval '1 day');
+insert into public.user_presence (user_id, last_seen_at) values ('00000000-0000-0000-0000-0000000001c2', now())
+on conflict (user_id) do update set last_seen_at = excluded.last_seen_at;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001c2');
+set role authenticated;
+do $$ begin assert public.send_friend_request((select username from fr_u where id = '00000000-0000-0000-0000-0000000001c0')) = 'sent'; end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001c0');
+do $$
+declare chi text := (select username from fr_u where id = '00000000-0000-0000-0000-0000000001c2'); m jsonb; c jsonb;
+begin
+  assert public.respond_friend_request(chi, true) = 'accepted';
+  m := public.my_friends();
+  assert jsonb_array_length(m -> 'friends') = 2, m::text;
+  c := m -> 'friends' -> 0;
+  assert c ->> 'username' = chi, 'most recently active first';
+  assert (c ->> 'streak')::int = 2 and (c ->> 'studied_today')::boolean and c ->> 'last_active' is not null and c ? 'level', c::text;
+  assert not (c ? 'email') and not (c ? 'first_name'), 'no private data';
+  assert (m ->> 'allow_requests')::boolean;
+  raise notice 'OK 0019: friends list shows flag, level, streak, studied today, last active (most recent first)';
+end $$;
+
+-- remove, cancel, daily limit, setting
+do $$
+declare bo text := (select username from fr_u where id = '00000000-0000-0000-0000-0000000001c1');
+begin
+  perform public.remove_friend(bo);
+  assert public.friend_status(bo) ->> 'relation' = 'none' and jsonb_array_length(public.my_friends() -> 'friends') = 1;
+  assert public.send_friend_request(bo) = 'sent';
+  perform public.cancel_friend_request(bo);
+  assert public.friend_status(bo) ->> 'relation' = 'none';
+end $$;
+select pg_temp.expect_error($$select public.remove_friend((select username from fr_u where id = '00000000-0000-0000-0000-0000000001c1'))$$, 'friend_not_found');
+select pg_temp.expect_error($$select public.cancel_friend_request((select username from fr_u where id = '00000000-0000-0000-0000-0000000001c1'))$$, 'request_not_found');
+reset role;
+insert into public.friendships (requester, addressee)
+select '00000000-0000-0000-0000-0000000001c0', p.id from public.profiles p
+where p.id::text not like '00000000-0000-0000-0000-0000000001c%' limit 20;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001c0');
+set role authenticated;
+select pg_temp.expect_error($$select public.send_friend_request((select username from fr_u where id = '00000000-0000-0000-0000-0000000001c1'))$$, 'friend_request_limit');
+reset role;
+delete from public.friendships where requester = '00000000-0000-0000-0000-0000000001c0' and addressee::text not like '00000000-0000-0000-0000-0000000001c%';
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001c1');
+set role authenticated;
+do $$
+begin
+  perform public.set_allow_friend_requests(false);
+end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001c0');
+do $$
+begin
+  assert not exists (select 1 from jsonb_array_elements(public.search_people('friend')) e
+                     where e ->> 'username' = (select username from fr_u where id = '00000000-0000-0000-0000-0000000001c1')),
+    'turned off: not in search';
+  raise notice 'OK 0019: remove friend, cancel request, 20 requests a day, "Allow friend requests" off hides you from search';
+end $$;
+select pg_temp.expect_error($$select public.send_friend_request((select username from fr_u where id = '00000000-0000-0000-0000-0000000001c1'))$$, 'not_accepting_requests');
+reset role;
+set role anon;
+select pg_temp.expect_error($$select public.my_friends()$$, 'permission denied');
+reset role;
+
 \echo 'ALL TESTS PASSED'

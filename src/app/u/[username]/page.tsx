@@ -12,6 +12,7 @@ import { CountUp } from '@/components/profile/count-up'
 import { badgeStatsFrom, computeBadges } from '@/lib/badges'
 import { countryName, isCountryCode } from '@/lib/countries'
 import { EMPTY_EXTRAS, type Activity, type ProfileExtras } from '@/lib/profile-extras'
+import { FriendButton, type Relation } from '@/components/friends/friend-button'
 
 export const dynamic = 'force-dynamic'
 
@@ -35,12 +36,14 @@ export default async function ProfilePage({ params }: { params: { username: stri
   const t = getT()
   const lang = getLang()
   const username = decodeURIComponent(params.username)
-  const [{ data }, { data: country }, { data: activityData }, { data: extrasData }] = await Promise.all([
+  const [{ data }, { data: country }, { data: activityData }, { data: extrasData }, { data: friendData }] = await Promise.all([
     supabase.rpc('get_public_profile', { p_username: username }),
     supabase.rpc('get_user_country', { p_username: username }),
     supabase.rpc('get_profile_activity', { p_username: username }),
     supabase.rpc('get_profile_extras', { p_username: username }),
+    supabase.rpc('friend_status', { p_username: username }), // migration 0019; no button without it
   ])
+  const friend = (friendData ?? null) as { relation: Relation; allow: boolean } | null
   const activity = (activityData ?? null) as Activity | null
   const extras = (extrasData ?? EMPTY_EXTRAS) as ProfileExtras
 
@@ -132,7 +135,7 @@ export default async function ProfilePage({ params }: { params: { username: stri
             </p>
           </div>
         </div>
-        {(goalText || extras.bio || isMe) && (
+        {(goalText || extras.bio || isMe || friend) && (
           <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
             {goalText && (
               <p className="inline-flex rounded-full bg-white/20 px-3 py-1 text-xs font-semibold sm:text-sm" data-testid="profile-goal">
@@ -147,6 +150,25 @@ export default async function ProfilePage({ params }: { params: { username: stri
               >
                 ✏️ {t('profile.edit')}
               </Link>
+            )}
+            {isMe && friend && (
+              <Link
+                href="/friends"
+                className="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white ring-1 ring-white/30 transition hover:bg-white/25 active:scale-95"
+                data-testid="my-friends-link"
+              >
+                👥 {t('friends.myFriends')}
+              </Link>
+            )}
+            {!isMe && friend && (
+              <FriendButton
+                username={p.username}
+                relation={friend.relation}
+                allow={friend.allow}
+                back={`/u/${encodeURIComponent(p.username)}`}
+                t={t as unknown as (key: string, values?: Record<string, string | number>) => string}
+                dark
+              />
             )}
             {extras.bio && (
               <p className="w-full break-words text-sm italic text-white/95" data-testid="profile-bio">

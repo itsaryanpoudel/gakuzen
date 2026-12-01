@@ -46,7 +46,8 @@ non-programmer: follow the steps in order.
    Dashboard settings) and `0016_dashboard_online_people.sql` (Online now
    and the People list) and `0017_levels_twice_as_hard.sql` (every level
    needs double the credits; nobody's level goes down) and
-   `0018_my_badges.sql` (newest badges first on the Home card).
+   `0018_my_badges.sql` (newest badges first on the Home card) and
+   `0019_friends.sql` (friends: search, requests, friends list).
    After 0010 / 0011, load the questions with Admin → Questions →
    "Update from built-in list".
 
