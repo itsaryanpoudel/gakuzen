@@ -16,6 +16,7 @@ import type { Growth } from '@/lib/types'
 import type { DictKey } from '@/lib/i18n'
 import { RoleChip } from '@/components/dashboard/role-chip'
 import { HomeBadges } from '@/components/home-badges'
+import { HomeHero } from '@/components/home-hero'
 import { badgeStatsFrom, badgeTextKeys, computeBadges } from '@/lib/badges'
 import { EMPTY_EXTRAS, type Activity, type ProfileExtras } from '@/lib/profile-extras'
 
@@ -122,46 +123,32 @@ export default async function DashboardPage() {
       <JlptCountdown exams={exams} lang={lang} href="/jlpt" sticky className="-mt-2 mb-1 sm:-mt-4" />
 
       {/* Welcome card */}
-      <div className="motion-safe:animate-rise rounded-3xl bg-gradient-to-br from-grape via-[#9B5CFF] to-coral p-5 text-white shadow-lg sm:p-7">
-        <p className="text-sm text-white/85">👋 {t('dash.hello')}</p>
-        <div className="mt-1 flex items-center gap-3">
-          {country && isCountryCode(country) ? (
+      <HomeHero
+        hello={t('dash.hello')}
+        username={s.username}
+        flag={
+          country && isCountryCode(country) ? (
             <Flag
               code={country}
               title={countryName(country, lang)}
-              className="h-7 w-[2.375rem] shrink-0 rounded-md ring-2 ring-white/70 sm:h-8 sm:w-[2.75rem]"
+              className="h-5 w-7 shrink-0 rounded ring-1 ring-white/60"
             />
-          ) : null}
-          <h1 className="min-w-0 break-all font-heading text-3xl sm:text-4xl" data-testid="dash-username">
-            {s.username}
-          </h1>
-          <RoleChip role={profile.role} name={roleRes.data?.name ?? null} t={t as unknown as (key: string) => string} dark />
-        </div>
-        {!country && !countryRes.error && (
-          <Link href="/settings#country" className="mt-1 inline-block text-xs text-white/90 underline underline-offset-2">
-            + {t('dash.addCountry')}
-          </Link>
-        )}
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-          <span className="rounded-full bg-white/20 px-3 py-1 text-sm font-semibold">⭐ {levelText}</span>
-          <HomeBadges badges={won} titles={wonTitles} href={`/u/${encodeURIComponent(s.username)}#badges`} label={t('dash.myBadges')} />
-        </div>
-        <div
-          className="mt-4 h-3 w-full rounded-full bg-white/25"
-          role="progressbar"
-          aria-valuenow={Math.round(percent)}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-label={t('dash.growthLevel')}
-        >
-          <div className="h-3 rounded-full bg-sun transition-all" style={{ width: `${percent}%` }} />
-        </div>
-        <p className="mt-2 text-xs text-white/90">
-          {s.growth.next_min != null
+          ) : null
+        }
+        role={<RoleChip role={profile.role} name={roleRes.data?.name ?? null} t={t as unknown as (key: string) => string} dark />}
+        addCountry={!country && !countryRes.error ? { href: '/settings#country', label: t('dash.addCountry') } : null}
+        level={s.growth.level}
+        levelText={levelText}
+        levelWord={t('rules.level')}
+        percent={percent}
+        progressLabel={t('dash.growthLevel')}
+        progressText={
+          s.growth.next_min != null
             ? t('dash.toNext', { n: s.growth.next_min - lifetime, level: s.growth.next_level ? growthLabel(s.growth.next_level, s.growth.next_name ?? '', t('rules.level')) : '' })
-            : t('dash.maxLevel')}
-        </p>
-      </div>
+            : t('dash.maxLevel')
+        }
+        badges={<HomeBadges badges={won} titles={wonTitles} href={`/u/${encodeURIComponent(s.username)}#badges`} label={t('dash.myBadges')} />}
+      />
 
       {/* Stat tiles */}
       <div className="mt-4 grid grid-cols-3 gap-3 text-center">

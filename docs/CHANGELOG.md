@@ -2,6 +2,14 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-01 — A more professional welcome card
+
+No database change. The Home welcome card is now navy (owner's choice of
+three designs): "WELCOME BACK" in small capitals (no 👋), flag + username +
+role, the won-badge icons under the name, a level ring on the right (like My
+Page) and a thin progress bar with the level name and the credits to the
+next level. Component: `components/home-hero.tsx`.
+
 ## 2026-12-01 — Friends
 
 Database (`supabase/migrations/0019_friends.sql`, new — run in the Supabase
