@@ -23,6 +23,7 @@ export const en = {
   'dash.dailyBonus': 'Today’s login bonus: +{n} credits',
   'dash.growthLevel': 'Growth level',
   'dash.toNext': '{n} more lifetime credits to {level}',
+  'dash.myBadges': 'My badges',
   'dash.maxLevel': 'You have reached the highest level.',
   'dash.lifetime': 'Lifetime growth credits',
   'dash.balance': 'Credit balance (private)',

@@ -77,6 +77,12 @@ Recalculated every time, so changing the table never loses data.
 - `platform_settings.growth_levels_doubled_at`: when 0017 doubled the
   levels (so running the file again does not double them again).
 
+### Badges on the Home card (migration 0018)
+
+`my_badges()` returns the signed-in student's own rows of `badge_awards`
+(badge and date won, newest first, never the `_baseline` marker). Students
+still cannot read `badge_awards` itself.
+
 ### Teachers
 
 `profiles.role` can be `student`, `teacher` or `admin`. The helper

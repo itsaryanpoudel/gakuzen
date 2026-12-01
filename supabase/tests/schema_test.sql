@@ -1808,4 +1808,35 @@ begin
 end $$;
 reset role;
 
+-- =====================================================================
+-- 0018: my_badges — my own won badges, newest first
+-- =====================================================================
+reset role;
+insert into public.badge_awards (user_id, badge_id, earned_at) values
+  ('00000000-0000-0000-0000-0000000001b3', '_baseline', now() - interval '3 days'),
+  ('00000000-0000-0000-0000-0000000001b3', 'quiz-1', now() - interval '2 days'),
+  ('00000000-0000-0000-0000-0000000001b3', 'perfect-1', now() - interval '1 hour'),
+  ('00000000-0000-0000-0000-0000000001b3', 'streak-3', now() - interval '1 day'),
+  ('00000000-0000-0000-0000-0000000001b4', 'quiz-10', now())
+on conflict do nothing;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001b3');
+set role authenticated;
+do $$
+begin
+  assert (select string_agg(badge_id, ',') from public.my_badges()) = 'perfect-1,streak-3,quiz-1',
+    (select string_agg(badge_id, ',') from public.my_badges());
+  raise notice 'OK 0018: my_badges = only my own badges, newest first, without the _baseline marker';
+end $$;
+select pg_temp.expect_error($$select * from public.badge_awards$$, 'permission denied');
+reset role;
+set role anon;
+select pg_temp.expect_error($$select * from public.my_badges()$$, 'permission denied');
+reset role;
+update public.profiles set status = 'suspended' where id = '00000000-0000-0000-0000-0000000001b3';
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001b3');
+set role authenticated;
+select pg_temp.expect_error($$select * from public.my_badges()$$, 'suspend');
+reset role;
+update public.profiles set status = 'active' where id = '00000000-0000-0000-0000-0000000001b3';
+
 \echo 'ALL TESTS PASSED'

@@ -13,6 +13,11 @@ import { JlptCountdown } from '@/components/quiz/jlpt-countdown'
 import { loadExamDates } from '@/lib/jlpt-exams-server'
 import { countryName, isCountryCode } from '@/lib/countries'
 import type { Growth } from '@/lib/types'
+import type { DictKey } from '@/lib/i18n'
+import { RoleChip } from '@/components/dashboard/role-chip'
+import { HomeBadges } from '@/components/home-badges'
+import { badgeStatsFrom, badgeTextKeys, computeBadges } from '@/lib/badges'
+import { EMPTY_EXTRAS, type Activity, type ProfileExtras } from '@/lib/profile-extras'
 
 export const dynamic = 'force-dynamic'
 
@@ -44,12 +49,21 @@ export default async function DashboardPage() {
 
   // Daily login bonus: awarded at most once per Tokyo calendar day.
   await supabase.rpc('claim_daily_bonus')
-  const [{ data, error }, eventsRes, pendingRes, countryRes, exams] = await Promise.all([
+  const builtInRole = ['student', 'teacher', 'admin'].includes(profile.role)
+  const [{ data, error }, eventsRes, pendingRes, countryRes, exams, pubRes, activityRes, extrasRes, wonRes, roleRes] = await Promise.all([
     supabase.rpc('my_summary'),
     supabase.rpc('my_events', { p_view: 'current', p_limit: 3 }),
     supabase.rpc('my_pending_confirmations'),
     supabase.from('profiles').select('country_code').eq('id', user.id).maybeSingle<{ country_code: string | null }>(),
     loadExamDates(supabase),
+    // Won badges as small icons on the card (worked out like My Page)
+    supabase.rpc('get_public_profile', { p_username: profile.username }),
+    supabase.rpc('get_profile_activity', { p_username: profile.username }),
+    supabase.rpc('get_profile_extras', { p_username: profile.username }),
+    supabase.rpc('my_badges'), // dates won (migration 0018); without it the badges keep their usual order
+    builtInRole
+      ? Promise.resolve({ data: null })
+      : supabase.from('roles').select('name').eq('key', profile.role).maybeSingle<{ name: string }>(),
   ])
   const country = countryRes.data?.country_code ?? null
   // Hidden (instead of an error) if the events migration hasn't been run yet.
@@ -64,6 +78,24 @@ export default async function DashboardPage() {
     )
   }
   const s = data as Summary
+
+  // Badges won, newest first (badges not dated yet are brand new, so they come first).
+  const wonAt = new Map(
+    ((wonRes.data ?? []) as { badge_id: string; earned_at: string }[]).map((r) => [r.badge_id, Date.parse(r.earned_at)])
+  )
+  const won = pubRes.data
+    ? computeBadges(
+        badgeStatsFrom(pubRes.data, (activityRes.data as Activity | null)?.best_streak ?? 0, (extrasRes.data ?? EMPTY_EXTRAS) as ProfileExtras)
+      )
+        .map((b, i) => ({ b, i, at: wonAt.get(b.id) ?? Infinity }))
+        .filter((x) => x.b.earned)
+        .sort((x, y) => y.at - x.at || x.i - y.i)
+        .map((x) => x.b)
+    : []
+  const wonTitles = won.map((b) => {
+    const k = badgeTextKeys(b)
+    return t(k.title as DictKey, k.values)
+  })
   const lifetime = s.growth.lifetime_credits ?? 0
 
   const levelText = growthLabel(s.growth.level, s.growth.name, t('rules.level'))
@@ -103,6 +135,7 @@ export default async function DashboardPage() {
           <h1 className="min-w-0 break-all font-heading text-3xl sm:text-4xl" data-testid="dash-username">
             {s.username}
           </h1>
+          <RoleChip role={profile.role} name={roleRes.data?.name ?? null} t={t as unknown as (key: string) => string} dark />
         </div>
         {!country && !countryRes.error && (
           <Link href="/settings#country" className="mt-1 inline-block text-xs text-white/90 underline underline-offset-2">
@@ -111,11 +144,7 @@ export default async function DashboardPage() {
         )}
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
           <span className="rounded-full bg-white/20 px-3 py-1 text-sm font-semibold">⭐ {levelText}</span>
-          {s.daily_bonus_today > 0 && (
-            <span className="motion-safe:animate-pop rounded-full bg-sun px-3 py-1 text-sm font-bold text-ink">
-              🎁 +{s.daily_bonus_today}
-            </span>
-          )}
+          <HomeBadges badges={won} titles={wonTitles} href={`/u/${encodeURIComponent(s.username)}#badges`} label={t('dash.myBadges')} />
         </div>
         <div
           className="mt-4 h-3 w-full rounded-full bg-white/25"

@@ -22,6 +22,7 @@ export const ne: Partial<Dict> = {
   'dash.dailyBonus': 'आजको लगइन बोनस: +{n} क्रेडिट',
   'dash.growthLevel': 'वृद्धि स्तर',
   'dash.toNext': '{level} सम्म पुग्न अझै {n} आजीवन क्रेडिट',
+  'dash.myBadges': 'मेरा ब्याजहरू',
   'dash.maxLevel': 'तपाईं सबैभन्दा उच्च स्तरमा पुग्नुभयो।',
   'dash.lifetime': 'आजीवन वृद्धि क्रेडिट',
   'dash.balance': 'क्रेडिट ब्यालेन्स (निजी)',

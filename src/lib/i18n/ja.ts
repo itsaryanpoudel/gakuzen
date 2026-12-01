@@ -25,6 +25,7 @@ export const ja: Partial<Dict> = {
   'dash.dailyBonus': '本日のログインボーナス：+{n}クレジット',
   'dash.growthLevel': '成長レベル',
   'dash.toNext': '{level}まであと{n}累計クレジット',
+  'dash.myBadges': '獲得したバッジ',
   'dash.maxLevel': '最高レベルに到達しました。',
   'dash.lifetime': '累計成長クレジット',
   'dash.balance': 'クレジット残高（非公開）',

@@ -2,6 +2,19 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-01 — Home card: role and badge icons
+
+Database (`supabase/migrations/0018_my_badges.sql`, new — run in the Supabase
+SQL Editor; safe to run twice): `my_badges()` lists the student's own won
+badges with the date, newest first.
+
+- The purple card on Home shows the role (Student / Teacher / Admin …) next
+  to the username.
+- The "🎁 +5" daily-bonus chip is gone (the daily bonus pop-up stays). In its
+  place: the badges the student has won as small round icons — newest first,
+  up to 6, then "+N". Tapping them opens the badges on My Page.
+- Without 0018 the badges still show, in their usual order.
+
 ## 2026-12-01 — "Please read carefully before answering"
 
 No database change. During a quiz, if a student answers 3 questions in a
