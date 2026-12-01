@@ -15,6 +15,10 @@ export default async function GrowthLevelsPage() {
         A student’s level is worked out from their lifetime growth credits, so it never goes down when credits are spent
         or deducted. Level 1 always starts at 0. Add or remove levels to change the maximum level.
       </p>
+      <p className="mt-2 text-sm text-ink/60">
+        Saving never lowers anyone’s level: every student keeps at least the level they have when you save, and moves
+        up again once their credits reach the next level. The preview counts students this way.
+      </p>
       <div className="mt-6">
         {!platform?.growth_levels_confirmed && (
           <Warning>

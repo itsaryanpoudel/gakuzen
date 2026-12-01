@@ -61,7 +61,21 @@ English.
 ### Growth level
 
 The highest level whose `min_lifetime_credits` is ≤ the student's lifetime
-credits. Recalculated every time, so changing the table never loses data.
+credits — but never below the student's **level floor** (migration 0017).
+Recalculated every time, so changing the table never loses data.
+
+- `growth_level_floors` (user_id, level, credits, set_at): the level a
+  student had when the level table was made harder, and their lifetime
+  credits at that moment (the progress bar to the next level starts there).
+  Only ever raised. Saved for everyone by `_raise_growth_floors()` just
+  before Admin → Growth levels saves new numbers, and once by 0017 before it
+  doubled every level. No table access for users.
+- `growth_for_user(user, credits)` = `growth_for_credits(credits)` with the
+  floor applied (capped at the top level if levels were removed). Used by
+  My Page, the public profile, admin and teacher student pages, the
+  teacher's class list and referrals.
+- `platform_settings.growth_levels_doubled_at`: when 0017 doubled the
+  levels (so running the file again does not double them again).
 
 ### Teachers
 
@@ -95,7 +109,7 @@ At sign-up, `handle_new_user` also reads `referral_code` / `referral_via`
 and inserts the `referrals` row if the code belongs to someone else.
 Totals count only accounts with a confirmed email; Referral Impact is the
 sum of the referred people's **current** growth levels (calculated each
-time from lifetime credits, so it follows increases and decreases).
+time from lifetime credits and the level floor, so it follows increases).
 
 ### Dashboards: Online now and People (migration 0016)
 

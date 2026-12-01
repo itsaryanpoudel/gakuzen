@@ -60,6 +60,9 @@ export const en = {
   'quiz.instruction.meaning': 'Choose the correct meaning.',
   'quiz.skip': 'Skip',
   'quiz.next': 'Next Question',
+  'quiz.rush.title': 'Please read carefully before answering',
+  'quiz.rush.body': 'You answered the last few questions very quickly, and some were wrong. Take a moment to read each question and all the choices before you answer.',
+  'quiz.rush.ok': 'OK, I’ll read carefully',
   'quiz.finish': 'See Results',
   'quiz.correct': 'Correct!',
   'quiz.wrong': 'Not quite.',
@@ -179,6 +182,7 @@ export const en = {
   'rules.estimateNote': 'Estimates count correct answers only, starting from zero, all at that JLPT level. Daily login bonuses get you there sooner, and wrong answers or skips never slow your growth.',
   'rules.you': 'You are here',
   'rules.yourCredits': 'Your lifetime growth credits: {n}',
+  'rules.keptLevel': 'Levels were made harder after you reached {level}, so you keep it. You move up again when your credits reach the next level.',
   'auth.suspended': 'This account has been suspended. Please contact the administrator.',
 
   // public pages, auth, errors, achievements

@@ -62,6 +62,9 @@ export const ja: Partial<Dict> = {
   'quiz.instruction.meaning': '正しい意味を選んでください。',
   'quiz.skip': 'スキップ',
   'quiz.next': '次の問題へ',
+  'quiz.rush.title': 'よく読んでから答えましょう',
+  'quiz.rush.body': '直前の問題をとても速く答えて、いくつか間違えています。問題と選択肢をすべてよく読んでから答えてください。',
+  'quiz.rush.ok': 'わかりました',
   'quiz.finish': '結果を見る',
   'quiz.correct': '正解！',
   'quiz.wrong': '不正解',
@@ -181,6 +184,7 @@ export const ja: Partial<Dict> = {
   'rules.estimateNote': '目安は、0から始めてそのJLPTレベルの正解だけで数えたものです。ログインボーナスがあればもっと早く届きます。不正解やスキップで成長が遅れることはありません。',
   'rules.you': '現在のレベル',
   'rules.yourCredits': 'あなたの累計成長クレジット：{n}',
+  'rules.keptLevel': '{level}に到達した後でレベルが難しくなったため、{level}はそのまま維持されます。次のレベルに必要なクレジットに届くと、また上がります。',
 
   // public pages, auth, errors, achievements
   'home.title': "日本語を学び、日本で暮らし、成長し続ける。",

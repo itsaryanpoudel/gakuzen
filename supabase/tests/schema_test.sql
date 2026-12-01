@@ -307,7 +307,7 @@ begin
   assert (public.admin_get_student(a) ->> 'spendable_credits')::int = 91;
   perform public.admin_delete_credit_transaction(t, 'Mistake');
   assert (public.admin_get_student(a) ->> 'spendable_credits')::int = 101;
-  assert (select count(*) from public.admin_logs) = 4;
+  assert (select count(*) from public.admin_logs where admin_username is distinct from 'SQL Editor') = 4;  -- 0017 adds one log row when installed
   raise notice 'OK admin credits + log';
 
   -- settings
@@ -1679,5 +1679,133 @@ begin
 end $$;
 reset role;
 update public.profiles set show_in_community = true where id = '00000000-0000-0000-0000-0000000001a3';
+
+-- =====================================================================
+-- 0017: levels twice as hard — nobody goes down
+-- =====================================================================
+reset role;
+-- the one-time doubling ran when the file was installed, and was logged
+do $$
+declare l jsonb := (select details from public.admin_logs where admin_username = 'SQL Editor' and action = 'update_growth_levels');
+begin
+  assert (select growth_levels_doubled_at from public.platform_settings) is not null, 'marked as done';
+  assert (select x ->> 'min_lifetime_credits' from jsonb_array_elements(l -> 'old') x where x ->> 'level' = '2') = '50', l::text;
+  assert (select x ->> 'min_lifetime_credits' from jsonb_array_elements(l -> 'new') x where x ->> 'level' = '2') = '100', l::text;
+  assert (select x ->> 'min_lifetime_credits' from jsonb_array_elements(l -> 'new') x where x ->> 'level' = '10') = '2340', l::text;
+  assert (select x ->> 'min_lifetime_credits' from jsonb_array_elements(l -> 'new') x where x ->> 'level' = '30') = '19140', l::text;
+  raise notice 'OK 0017: every level needs double the credits (Level 2: 100, Level 10: 2,340, Master: 19,140), logged once';
+end $$;
+
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-0000000001b0', 'lv-admin@test.dev', '{"first_name":"Level","last_name":"Admin"}'),
+  ('00000000-0000-0000-0000-0000000001b1', 'lv-teacher@test.dev', '{"first_name":"Level","last_name":"Teacher"}'),
+  ('00000000-0000-0000-0000-0000000001b2', 'lv-s1@test.dev', '{"first_name":"Level","last_name":"Ten"}'),
+  ('00000000-0000-0000-0000-0000000001b3', 'lv-s2@test.dev', '{"first_name":"Level","last_name":"New"}'),
+  ('00000000-0000-0000-0000-0000000001b4', 'lv-s3@test.dev', '{"first_name":"Level","last_name":"Thirteen"}');
+update public.profiles set role = 'admin' where id = '00000000-0000-0000-0000-0000000001b0';
+update public.profiles set role = 'teacher' where id = '00000000-0000-0000-0000-0000000001b1';
+insert into public.classes (id, teacher_id, name, code) values
+  ('00000000-0000-0000-0000-00000000c0b1', '00000000-0000-0000-0000-0000000001b1', 'Level Class', 'LEVELA');
+insert into public.class_members (class_id, student_id) values
+  ('00000000-0000-0000-0000-00000000c0b1', '00000000-0000-0000-0000-0000000001b2');
+insert into public.credit_transactions (user_id, spendable_delta, lifetime_delta, kind, reason) values
+  ('00000000-0000-0000-0000-0000000001b2', 1170, 1170, 'quiz_correct', 'test'),
+  ('00000000-0000-0000-0000-0000000001b4', 2000, 2000, 'quiz_correct', 'test');
+
+-- the admin puts back the starting numbers: 1b2 is Level 10 (1,170), 1b4 Level 13 (2,000)
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001b0');
+set role authenticated;
+create temp table lv_easy as
+  select jsonb_agg(jsonb_build_object('level', n, 'name', case when n = 30 then 'Master' else 'Level ' || n end,
+                   'min_lifetime_credits', case when n = 1 then 0 else 10 * (n - 1) * (n - 1) + 40 * (n - 1) end) order by n) as j
+  from generate_series(1, 30) n;
+create temp table lv_hard as
+  select jsonb_agg(e || jsonb_build_object('min_lifetime_credits', (e ->> 'min_lifetime_credits')::int * 2) order by (e ->> 'level')::int) as j
+  from lv_easy, jsonb_array_elements(lv_easy.j) e;
+do $$
+declare easy jsonb := (select j from lv_easy); hard jsonb := (select j from lv_hard);
+begin
+  perform public.admin_save_growth_levels(easy);
+  assert (public.admin_get_student('00000000-0000-0000-0000-0000000001b2') #>> '{growth,level}')::int = 10, 'level 10 with the starting numbers';
+  assert (public.admin_get_student('00000000-0000-0000-0000-0000000001b4') #>> '{growth,level}')::int = 13, 'level 13 with the starting numbers';
+  -- preview of the doubled numbers: nobody goes down (1b2 would be 6, 1b4 would be 9)
+  assert (select students from public.admin_preview_growth_levels(hard) where level = 10) >= 1, 'preview keeps level 10';
+  assert (select students from public.admin_preview_growth_levels(hard) where level = 13) >= 1, 'preview keeps level 13';
+  assert (select sum(students) from public.admin_preview_growth_levels(hard) where level in (6, 9)) = 0, 'preview: nobody drops to 6 or 9';
+  perform public.admin_save_growth_levels(hard);
+  raise notice 'OK 0017: Admin → Growth levels preview and save keep everyone''s level';
+end $$;
+
+-- everywhere the level is shown, 1b2 is still Level 10 (1,170 of the 2,800 needed for Level 11)
+do $$
+declare g jsonb := public.admin_get_student('00000000-0000-0000-0000-0000000001b2') -> 'growth';
+begin
+  assert (g ->> 'level')::int = 10 and g ->> 'name' = 'Level 10', g::text;
+  assert (g ->> 'lifetime_credits')::int = 1170, 'credits unchanged';
+  assert (g ->> 'current_min')::int = 1170 and (g ->> 'next_level')::int = 11 and (g ->> 'next_min')::int = 2800, g::text;
+  assert (public.admin_get_student('00000000-0000-0000-0000-0000000001b4') #>> '{growth,level}')::int = 13, '1b4 keeps level 13';
+  assert (public.admin_get_student('00000000-0000-0000-0000-0000000001b3') #>> '{growth,level}')::int = 1, 'new student: level 1';
+end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001b2');
+do $$
+declare s jsonb := public.my_summary(); p jsonb := public.get_public_profile((select username from public.profiles where id = '00000000-0000-0000-0000-0000000001b2'));
+begin
+  assert (s #>> '{growth,level}')::int = 10 and (s #>> '{growth,current_min}')::int = 1170 and (s #>> '{growth,next_min}')::int = 2800, s -> 'growth';
+  assert (p #>> '{growth,level}')::int = 10 and (p ->> 'growth_percent')::int = 0 and not (p -> 'growth' ? 'current_min'), p::text;
+end $$;
+-- students cannot read or change floors
+select pg_temp.expect_error($$select * from public.growth_level_floors$$, 'permission denied');
+select pg_temp.expect_error($$select public.growth_for_user('00000000-0000-0000-0000-0000000001b2', 99999)$$, 'permission denied');
+select pg_temp.expect_error($$select public._raise_growth_floors()$$, 'permission denied');
+select pg_temp.expect_error($$insert into public.growth_level_floors (user_id, level) values ('00000000-0000-0000-0000-0000000001b3', 30)$$, 'permission denied');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001b1');
+do $$
+begin
+  assert (public.teacher_get_student('00000000-0000-0000-0000-0000000001b2') #>> '{growth,level}')::int = 10, 'teacher: student page';
+  assert (select level from public.teacher_class_students('00000000-0000-0000-0000-00000000c0b1')
+          where student_id = '00000000-0000-0000-0000-0000000001b2') = 10, 'teacher: class list';
+end $$;
+reset role;
+do $$
+begin
+  assert public._current_level('00000000-0000-0000-0000-0000000001b2') = 10, 'referrals use the kept level';
+  assert not exists (select 1 from public.growth_level_floors where user_id = '00000000-0000-0000-0000-0000000001b3'), 'no floor for level 1';
+  raise notice 'OK 0017: the kept level shows everywhere (My Page, public profile, admin, teacher, referrals); students cannot touch it';
+end $$;
+
+-- climbing again: at 2,340 still Level 10 (bar 72%), at 2,800 Level 11
+insert into public.credit_transactions (user_id, spendable_delta, lifetime_delta, kind, reason) values
+  ('00000000-0000-0000-0000-0000000001b2', 1170, 1170, 'quiz_correct', 'test');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001b2');
+set role authenticated;
+do $$
+declare s jsonb := public.my_summary(); p jsonb := public.get_public_profile((select username from public.profiles where id = '00000000-0000-0000-0000-0000000001b2'));
+begin
+  assert (s #>> '{growth,level}')::int = 10 and (s #>> '{growth,current_min}')::int = 1170, 'progress bar does not jump back: ' || (s -> 'growth')::text;
+  assert (p ->> 'growth_percent')::int = 72, p::text;
+end $$;
+reset role;
+insert into public.credit_transactions (user_id, spendable_delta, lifetime_delta, kind, reason) values
+  ('00000000-0000-0000-0000-0000000001b2', 460, 460, 'quiz_correct', 'test');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001b2');
+set role authenticated;
+do $$
+declare s jsonb := public.my_summary();
+begin
+  assert (s #>> '{growth,level}')::int = 11 and (s #>> '{growth,current_min}')::int = 2800 and (s #>> '{growth,next_min}')::int = 3300, s -> 'growth';
+  raise notice 'OK 0017: students climb again with the doubled numbers; the progress bar never jumps back';
+end $$;
+
+-- fewer levels: a kept level is capped at the new top level; back to the test levels
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001b0');
+do $$
+begin
+  perform public.admin_save_growth_levels('[{"level":1,"name":"A","min_lifetime_credits":0},{"level":2,"name":"B","min_lifetime_credits":10000},{"level":3,"name":"C","min_lifetime_credits":20000}]');
+  assert (public.admin_get_student('00000000-0000-0000-0000-0000000001b2') -> 'growth') @> '{"level":3,"name":"C","next_level":null}', (public.admin_get_student('00000000-0000-0000-0000-0000000001b2') -> 'growth')::text;
+  perform public.admin_save_growth_levels(
+    '[{"level":1,"name":"New","min_lifetime_credits":0},{"level":2,"name":"Master","min_lifetime_credits":100}]');
+  raise notice 'OK 0017: with fewer levels a kept level becomes the top level';
+end $$;
+reset role;
 
 \echo 'ALL TESTS PASSED'

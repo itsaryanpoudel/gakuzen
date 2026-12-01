@@ -193,6 +193,11 @@ that hasn't seen the earlier discussion.
 - Growth levels: 30 levels, top level named "Master", calculated from
   lifetime credits only (never decreases). Admin can edit the max level,
   names, and thresholds, with a preview before saving.
+- **Levels twice as hard (owner, Dec 2026):** every level needs double the
+  lifetime credits (migration 0017). **Nobody goes down** (owner's choice
+  over recalculating everyone): each student keeps the level they had and
+  climbs again with the doubled numbers. The same protection applies to
+  every later change in Admin → Growth levels.
 - Admin Question Management only needs to support bulk-updating from one
   external source (format TBD — see Open Decisions), with a diff/preview/
   confirm workflow using stable question IDs. No individual question
@@ -230,6 +235,11 @@ that hasn't seen the earlier discussion.
 - Defaults chosen for referrals (not specified): only accounts with a
   confirmed email count; a referrer can only be set at registration (not
   added later); an unknown code blocks registration with a message.
+- "Please read carefully before answering" (owner, Dec 2026): pop-up when
+  a student answers 3 questions in a row, each in under 3 seconds, with at
+  least 2 of them wrong (owner chose this over "fast only" and "one very
+  fast answer"). Shown after the answer, before the next question; only a
+  warning (no credit change); can show again after 3 more rushed answers.
 - JLPT countdown: dates and Japan start times are edited in Admin; one
   countdown, which uses the chosen level's start time; estimated dates
   (first Sunday of July/December) only when no future date is saved.
@@ -259,7 +269,8 @@ change; none is hard-coded beyond where noted.
   secret keys.
 - **Growth levels (placeholders):** "Level 1" … "Level 29", "Master" at 30.
   Thresholds: 10·(n−1)² + 40·(n−1) lifetime credits (Level 2 = 50,
-  Level 10 = 1,170, Master = 9,570).
+  Level 10 = 1,170, Master = 9,570), doubled in Dec 2026 by 0017
+  (Level 2 = 100, Level 10 = 2,340, Master = 19,140).
 - **Daily login bonus** is given when the student opens the dashboard on a
   new Japan calendar day (this also counts them as "active" that day).
 - **Activity feed / leaderboard privacy:** students are **shown by default**

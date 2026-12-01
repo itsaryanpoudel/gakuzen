@@ -14,6 +14,11 @@ for f in migrations/*.sql; do
   psql -q -v ON_ERROR_STOP=1 -d "${DB}_all" -f "$f"
 done
 echo "All migrations load: $(psql -Atd "${DB}_all" -c 'select count(*) from public.questions') questions"
+# 0017 doubles the growth levels only once, even when the file is run again.
+PGOPTIONS='--client-min-messages=warning' psql -q -v ON_ERROR_STOP=1 -d "${DB}_all" -f migrations/0017_levels_twice_as_hard.sql
+[ "$(psql -Atd "${DB}_all" -c 'select min_lifetime_credits from public.growth_levels where level = 2')" = 100 ] \
+  || { echo "FAILED: running 0017 again doubled the levels again"; exit 1; }
+echo "0017 run twice: levels doubled once"
 
 # 2) Behaviour tests on the schema alone (with small test questions).
 createdb "$DB"

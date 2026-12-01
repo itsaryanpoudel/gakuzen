@@ -28,6 +28,9 @@ export default async function RulesPage() {
   const growth = (summary as { growth?: Growth } | null)?.growth
   const myLevel = growth?.level ?? 1
   const myCredits = growth?.lifetime_credits ?? 0
+  // Levels were made harder after this student reached their level: they keep it (0017).
+  const myLevelMin = (levels ?? []).find((l) => l.level === myLevel)?.min_lifetime_credits ?? 0
+  const keptLevel = myCredits < myLevelMin
 
   /** Correct answers needed to reach `credits` from zero at one JLPT level. */
   const estimate = (credits: number, level: string) => {
@@ -119,6 +122,11 @@ export default async function RulesPage() {
       <h2 className="mt-12 font-heading text-xl text-ink">{t('rules.growthTitle')}</h2>
       <p className="mt-3 text-ink/80">{t('rules.growthIntro')}</p>
       <p className="mt-2 text-sm text-ink/60">{t('rules.yourCredits', { n: myCredits.toLocaleString('en-US') })}</p>
+      {keptLevel && (
+        <p className="mt-2 rounded-xl bg-indigo/10 px-3 py-2 text-sm text-ink/80" data-testid="kept-level">
+          {t('rules.keptLevel', { level: growthLabel(myLevel, growth?.name ?? '', t('rules.level')) })}
+        </p>
+      )}
 
       <div className="mt-4 overflow-x-auto">
         <table className="w-full min-w-[640px] text-sm">

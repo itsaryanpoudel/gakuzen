@@ -44,7 +44,8 @@ non-programmer: follow the steps in order.
    questions), `0014_badge_awards.sql` (the "You won a badge!" pop-up) and
    `0015_staff_dashboards.sql` (dashboards for admins and teachers, with
    Dashboard settings) and `0016_dashboard_online_people.sql` (Online now
-   and the People list).
+   and the People list) and `0017_levels_twice_as_hard.sql` (every level
+   needs double the credits; nobody's level goes down).
    After 0010 / 0011, load the questions with Admin → Questions →
    "Update from built-in list".
 
