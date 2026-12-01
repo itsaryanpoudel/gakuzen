@@ -154,7 +154,7 @@ export function HeaderNav({
           <Logo compact={loggedIn} />
         </Link>
 
-        <nav className="hidden items-center gap-3 xl:flex">
+        <nav className="hidden items-center gap-2.5 xl:flex">
           {links.map((l) => (
             <Link key={l.href} href={l.href} className={linkClass(l.href)}>
               {l.label}
