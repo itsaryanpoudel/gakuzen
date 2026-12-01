@@ -7,7 +7,11 @@ const VIEW_AS_COOKIE = 'gz_view_as'
 // Pages that need a logged-in user. Pages also check this themselves (and
 // the database checks every request with Row Level Security) — this is a
 // first line of defense that also keeps the login session fresh.
-const PROTECTED = ['/dashboard', '/jlpt', '/quiz', '/history', '/notebook', '/u', '/community', '/settings', '/rules', '/events', '/referrals', '/teacher', '/admin', '/flashcards']
+const PROTECTED = ['/dashboard', '/jlpt', '/quiz', '/history', '/notebook', '/u', '/community', '/settings', '/rules', '/events', '/referrals', '/teacher', '/admin', '/flashcards', '/friends']
+
+// Pages for visitors only: someone already logged in who opens the website,
+// Login or Sign up goes straight to Home (owner, Dec 2026).
+const GUEST_ONLY = ['/', '/login', '/register']
 
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request })
@@ -64,6 +68,15 @@ export async function middleware(request: NextRequest) {
     if (request.cookies.has(VIEW_AS_COOKIE)) out.cookies.delete(VIEW_AS_COOKIE)
     return out
   }
+  if (user && GUEST_ONLY.includes(path) && (request.method === 'GET' || request.method === 'HEAD')) {
+    const home = request.nextUrl.clone()
+    home.pathname = '/dashboard'
+    home.search = ''
+    const out = NextResponse.redirect(home)
+    response.cookies.getAll().forEach((c) => out.cookies.set(c)) // keep a refreshed login session
+    return out
+  }
+
   // View As preview cookie: only real admins keep it (anyone else — logged
   // out, or not an admin — loses it, so it can't make their connection read-only).
   if (request.cookies.has(VIEW_AS_COOKIE)) {

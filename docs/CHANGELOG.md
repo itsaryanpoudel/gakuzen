@@ -2,6 +2,15 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-01 — Logged in? The website opens Home
+
+No database change. Someone already logged in who opens the website
+(gakuzen.com), Login or Sign up now goes straight to Home (`/dashboard`)
+instead of the front page or the login / sign-up forms. Done in
+`src/middleware.ts` (`GUEST_ONLY`, page opens only, so the forms themselves
+keep working). About, Privacy, Terms, Contact and the App page still open
+normally. `/friends` was added to the pages that need a login.
+
 ## 2026-12-01 — A more professional welcome card
 
 No database change. The Home welcome card is now navy (owner's choice of
