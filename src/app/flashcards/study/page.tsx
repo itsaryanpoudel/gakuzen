@@ -48,6 +48,7 @@ export default async function FlashcardStudyPage({ searchParams }: { searchParam
             doneBody: t('fc.doneBody'),
             more: t('fc.more'),
             back: t('fc.back'),
+            backShort: t('nav.back'),
             state: {
               new: t('fc.state.new'),
               review: t('fc.state.review'),

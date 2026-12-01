@@ -16,6 +16,8 @@ interface Labels {
   doneBody: string
   more: string
   back: string
+  /** Short label for the orange Back button at the top. */
+  backShort: string
   state: Record<Flashcard['state'], string>
 }
 
@@ -107,8 +109,15 @@ export function FlashcardSession({ cards, level, deck, labels }: { cards: Flashc
   return (
     <div>
       <div className="flex items-center justify-between gap-2 text-sm">
-        <Link href={`/flashcards?level=${level}`} className="text-ink/60 hover:text-ink" aria-label={labels.back}>
-          ←
+        {/* Bright orange Back button (same orange as MENU) */}
+        <Link
+          href={`/flashcards?level=${level}`}
+          className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-menu px-3 py-1.5 text-sm font-bold text-white shadow-md shadow-menu/30 transition hover:bg-menu-dark active:scale-95"
+          aria-label={labels.back}
+          data-testid="fc-back-button"
+        >
+          <span aria-hidden>←</span>
+          {labels.backShort}
         </Link>
         <span className="font-semibold text-ink">
           {level} · <span className={look.text}>{labels.deck}</span>

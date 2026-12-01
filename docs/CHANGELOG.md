@@ -2,6 +2,19 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-01 — Quiz: back to the question after "Next Question"
+
+No database change. On a computer, after reading the explanation further
+down, "Next Question" now scrolls the page back up to the new question
+(smoothly; instantly when "reduce motion" is on).
+
+## 2026-12-01 — Bright orange Back button on flashcards
+
+No database change. The small grey "←" at the top of a flashcard session is
+now a bright orange "← Back" button (same orange as MENU). The "Get the app"
+steps say "Open Gakuzen" (no web address, now that the site also has
+gakuzen.com).
+
 ## 2026-12-01 — Install Gakuzen as an app (Android, also iPhone)
 
 No database change. Gakuzen can now be installed on a phone like an app:
