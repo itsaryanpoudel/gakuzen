@@ -227,6 +227,8 @@ that hasn't seen the earlier discussion.
 - Country (owner, Nov 2026): required at registration, searchable list
   with flags and full names; only the user's own flag next to the username
   on the dashboard (never an automatic Japan flag).
+- Logged-in visitors (owner, Dec 2026): opening the website, Login or Sign
+  up while logged in goes straight to Home (`/dashboard`).
 - Friends (owner, Dec 2026): MENU → Friends with tabs Friends / Requests /
   Add friend; username search; "Add friend" on My Page; the list shows flag,
   username, level, 🔥 streak, "studied today" and last active (owner chose

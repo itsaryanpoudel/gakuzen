@@ -451,6 +451,10 @@ after the daily bonus / level-up pop-ups, before announcements; confetti;
 "See all my badges" → `/u/<username>#badges` (`id="badges"` on the badge
 board, `scroll-mt` below the sticky header). Nothing during View As.
 
+**Logged in → Home** (Dec 2026, no migration): `src/middleware.ts` sends a
+logged-in GET/HEAD of `/`, `/login` or `/register` (`GUEST_ONLY`) to
+`/dashboard`, keeping refreshed session cookies.
+
 **Friends** (migration 0019): `/friends` (`app/friends/page.tsx`, tabs
 `?tab=friends|requests|add`, search `?q=`), actions in
 `app/actions/friends.ts` (redirect back with `?ok=<code>&name=` or `?error=`),
