@@ -8,6 +8,7 @@ a picture on a white background):
   src/app/favicon.ico          cherry blossom — browser tab
   src/app/apple-icon.png       emblem + 学善 on white — iPhone home screen
   src/app/opengraph-image.png  whole logo on white, 1200×630 — link previews
+  public/icons/*.png           installed-app icons (192, 512, maskable 512)
 
 Run from the repository root: python3 scripts/brand-assets.py
 Needs: pip install pillow numpy. The parts of the logo are found by position
@@ -91,4 +92,13 @@ f = full.copy()
 f.thumbnail((900, 540), Image.LANCZOS)
 og.alpha_composite(f, ((1200 - f.size[0]) // 2, (630 - f.size[1]) // 2))
 og.convert('RGB').save('src/app/opengraph-image.png', optimize=True)
+# App icons (installed app on Android / home screen): "any" = logo on white
+# with a small margin; "maskable" = the logo inside the middle 60% so phone
+# launchers can cut it into a circle or rounded square.
+import os
+os.makedirs('public/icons', exist_ok=True)
+stack = cut(emblem + kanji, 8)
+for size in (192, 512):
+    square(stack, size, 0.8, (255, 255, 255, 255)).convert('RGB').save(f'public/icons/icon-{size}.png', optimize=True)
+square(stack, 512, 0.6, (255, 255, 255, 255)).convert('RGB').save('public/icons/maskable-512.png', optimize=True)
 print('emblem parts', len(emblem), '· blossom parts', len(blossom), '· done')

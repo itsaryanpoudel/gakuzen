@@ -1,7 +1,8 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { Noto_Sans, Zen_Old_Mincho } from 'next/font/google'
 import './globals.css'
 import { PresenceTracker } from '@/components/presence-tracker'
+import { PwaSetup } from '@/components/pwa-setup'
 import { SiteHeader } from '@/components/site-header'
 import { SiteFooter } from '@/components/site-footer'
 import { SupabaseStatusBanner } from '@/components/supabase-status-banner'
@@ -39,9 +40,12 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   openGraph: { title: TITLE, description: DESCRIPTION, siteName: SITE_NAME, type: 'website' },
-  // Name under the icon when added to an iPhone home screen
-  appleWebApp: { title: SITE_NAME },
+  // iPhone "Add to Home Screen": opens full-screen, named Gakuzen
+  appleWebApp: { capable: true, title: SITE_NAME, statusBarStyle: 'default' },
 }
+
+// Colour of the phone's status bar / app switcher (the header is white)
+export const viewport: Viewport = { themeColor: '#ffffff' }
 
 export default function RootLayout({
   children,
@@ -65,6 +69,7 @@ export default function RootLayout({
         <Suspense fallback={null}>
           <PresenceTracker />
         </Suspense>
+        <PwaSetup />
       </body>
     </html>
   )

@@ -19,6 +19,7 @@ export function SiteFooter() {
             <Link href="/contact" className="hover:text-ink">{t('footer.contact')}</Link>
             <Link href="/privacy" className="hover:text-ink">{t('footer.privacy')}</Link>
             <Link href="/terms" className="hover:text-ink">{t('footer.terms')}</Link>
+            <Link href="/app" className="font-semibold text-indigo hover:text-ink" data-testid="footer-app">📲 {t('footer.app')}</Link>
           </nav>
         </div>
 
