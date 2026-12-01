@@ -14,11 +14,13 @@ import { InstallMenuLink } from '@/components/install-app'
 export interface NavLink {
   href: string
   label: string
+  /** A red number (e.g. friend requests waiting). */
+  badge?: number
 }
 
 export type MenuIcon =
   | 'home' | 'quiz' | 'notebook' | 'history' | 'events' | 'referrals' | 'profile' | 'settings' | 'rules'
-  | 'ranking' | 'teacher' | 'admin' | 'about' | 'contact' | 'privacy' | 'terms' | 'login' | 'register'
+  | 'ranking' | 'teacher' | 'admin' | 'about' | 'contact' | 'privacy' | 'terms' | 'login' | 'register' | 'friends'
 
 export interface MenuItem extends NavLink {
   icon: MenuIcon
@@ -33,6 +35,7 @@ const MENU_STYLE: Record<MenuIcon, { emoji: string; tile: string }> = {
   events: { emoji: '📣', tile: 'from-[#FF8787] to-[#E03131]' },
   referrals: { emoji: '🤝', tile: 'from-[#B197FC] to-[#7048E8]' },
   profile: { emoji: '👤', tile: 'from-[#F783AC] to-[#D6336C]' },
+  friends: { emoji: '👥', tile: 'from-[#66D9E8] to-[#1098AD]' },
   settings: { emoji: '⚙️', tile: 'from-[#ADB5BD] to-[#495057]' },
   rules: { emoji: '📏', tile: 'from-[#FFD43B] to-[#F59F00]' },
   ranking: { emoji: '🏆', tile: 'from-[#9775FA] to-[#5F3DC4]' },
@@ -151,10 +154,15 @@ export function HeaderNav({
           <Logo compact={loggedIn} />
         </Link>
 
-        <nav className="hidden items-center gap-3 xl:flex">
+        <nav className="hidden items-center gap-2.5 xl:flex">
           {links.map((l) => (
             <Link key={l.href} href={l.href} className={linkClass(l.href)}>
               {l.label}
+              {!!l.badge && (
+                <span className="ml-1 inline-flex min-w-[1.1rem] justify-center rounded-full bg-incorrect px-1 text-[10px] font-bold leading-4 text-white">
+                  {l.badge}
+                </span>
+              )}
             </Link>
           ))}
           {startQuiz('sm')}
@@ -187,12 +195,19 @@ export function HeaderNav({
             ref={menuButtonRef}
             type="button"
             onClick={() => setOpen(true)}
-            className={`flex h-11 min-w-[4.75rem] shrink-0 items-center justify-center whitespace-nowrap rounded-xl bg-menu px-3 text-sm font-bold uppercase ${lang === 'en' ? 'tracking-[0.12em]' : ''} text-white shadow-md shadow-menu/30 transition hover:bg-menu-dark active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-menu focus-visible:ring-offset-2 sm:min-w-[5.5rem] sm:px-4`}
+            className={`relative flex h-11 min-w-[4.75rem] shrink-0 items-center justify-center whitespace-nowrap rounded-xl bg-menu px-3 text-sm font-bold uppercase ${lang === 'en' ? 'tracking-[0.12em]' : ''} text-white shadow-md shadow-menu/30 transition hover:bg-menu-dark active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-menu focus-visible:ring-offset-2 sm:min-w-[5.5rem] sm:px-4`}
             aria-expanded={open}
             aria-haspopup="dialog"
             data-testid="menu-button"
           >
             {labels.menu}
+            {menu.some((m) => m.badge) && (
+              <span
+                className="absolute -right-1 -top-1 h-3.5 w-3.5 rounded-full bg-incorrect ring-2 ring-white"
+                aria-hidden
+                data-testid="menu-badge-dot"
+              />
+            )}
           </button>
         </div>
       </div>
@@ -284,10 +299,15 @@ function MenuPopup({
                   }`}
                 >
                   <span
-                    className={`flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br ${st.tile} text-2xl shadow-md`}
+                    className={`relative flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br ${st.tile} text-2xl shadow-md`}
                     aria-hidden
                   >
                     {st.emoji}
+                    {!!m.badge && (
+                      <span className="absolute -right-1.5 -top-1.5 inline-flex min-w-[1.25rem] justify-center rounded-full bg-incorrect px-1 text-xs font-bold leading-5 text-white ring-2 ring-white">
+                        {m.badge}
+                      </span>
+                    )}
                   </span>
                   <span className="line-clamp-2 text-xs font-semibold leading-tight text-ink">{m.label}</span>
                 </Link>

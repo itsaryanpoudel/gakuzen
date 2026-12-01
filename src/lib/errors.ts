@@ -13,6 +13,8 @@ const CODES = [
   'teacher_audience', 'choose_audience', 'invalid_title', 'invalid_dates', 'event_not_found',
   'confirmation_not_needed', 'no_reward', 'invalid_country', 'exam_date_exists', 'invalid_exam', 'invalid_goal', 'bio_too_long',
   'preview_mode', 'popup_message_required', 'popup_invalid_link', 'popup_invalid_role', 'popup_not_found',
+  'user_not_found', 'cannot_add_self', 'not_accepting_requests', 'friend_request_limit', 'friend_limit',
+  'request_not_found', 'friend_not_found', 'invalid_request',
 ] as const
 
 /** Turns a database error into a plain message in the visitor's language. */

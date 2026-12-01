@@ -77,6 +77,30 @@ Recalculated every time, so changing the table never loses data.
 - `platform_settings.growth_levels_doubled_at`: when 0017 doubled the
   levels (so running the file again does not double them again).
 
+### Friends (migration 0019)
+
+- `friendships` (requester, addressee, status `pending` / `accepted` /
+  `declined`, created_at, responded_at): one row per pair (unique on the
+  pair, either direction). Declined rows stay so the sender keeps seeing
+  "Request sent" (silent) and can't send again; if the other person later
+  adds them, it becomes `accepted`. No table access for users.
+- `profiles.allow_friend_requests` (default true).
+- Functions: `search_people(q)` (3–30 letters, max 20, only username /
+  country / level / relation; hides suspended people and those who turned
+  requests off), `friend_status(username)`, `send_friend_request(username)`
+  (20 a Japan day, 300 friends), `respond_friend_request(username, accept)`,
+  `cancel_friend_request`, `remove_friend`, `my_friends()` (friends with
+  level, streak, studied_today, last_active; received; sent),
+  `friend_request_count()`, `set_allow_friend_requests(bool)`. Helpers
+  `_friend_relation`, `_study_streak`, `_friend_card`, `_active_user_id`
+  are internal.
+
+### Badges on the Home card (migration 0018)
+
+`my_badges()` returns the signed-in student's own rows of `badge_awards`
+(badge and date won, newest first, never the `_baseline` marker). Students
+still cannot read `badge_awards` itself.
+
 ### Teachers
 
 `profiles.role` can be `student`, `teacher` or `admin`. The helper

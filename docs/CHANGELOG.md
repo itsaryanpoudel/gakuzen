@@ -2,6 +2,36 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-01 — Friends
+
+Database (`supabase/migrations/0019_friends.sql`, new — run in the Supabase
+SQL Editor before merging; safe to run twice).
+
+- **MENU → Friends** (and "Friends" in the top bar on computers) with three
+  tabs: **Friends** (flag, username, level, 🔥 streak, "Studied today ✓",
+  last active; Remove), **Requests** (Accept / Decline requests to you;
+  Cancel the ones you sent) and **Add friend** (search 3+ letters of a
+  username).
+- **"Add friend"** on everyone's My Page (Request sent / Accept / Friends ✓);
+  "My friends" on your own.
+- Red number on the Friends tile (and a red dot on MENU) for new requests.
+- Privacy: search shows only username, flag and level; declining is silent;
+  Settings → "Allow friend requests"; 20 requests a day, 300 friends.
+- English, Japanese and Nepali.
+
+## 2026-12-01 — Home card: role and badge icons
+
+Database (`supabase/migrations/0018_my_badges.sql`, new — run in the Supabase
+SQL Editor; safe to run twice): `my_badges()` lists the student's own won
+badges with the date, newest first.
+
+- The purple card on Home shows the role (Student / Teacher / Admin …) next
+  to the username.
+- The "🎁 +5" daily-bonus chip is gone (the daily bonus pop-up stays). In its
+  place: the badges the student has won as small round icons — newest first,
+  up to 6, then "+N". Tapping them opens the badges on My Page.
+- Without 0018 the badges still show, in their usual order.
+
 ## 2026-12-01 — "Please read carefully before answering"
 
 No database change. During a quiz, if a student answers 3 questions in a

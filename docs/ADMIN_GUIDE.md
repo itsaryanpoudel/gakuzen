@@ -243,6 +243,25 @@ Admin → **Referrals**:
 - A referrer is set only when the account is created and can't be changed.
   Teachers can't see this page.
 
+## Friends (students)
+
+Every account has **MENU → Friends** (and "Friends" in the top bar on
+computers). Three tabs:
+
+- **Friends**: each friend's flag, username, level, 🔥 streak, "Studied
+  today ✓" and when they were last active; tap → their My Page; **Remove**.
+- **Requests**: requests to you (**Accept** / **Decline**) and the ones you
+  sent (**Cancel**). A red number on MENU → Friends shows new requests.
+- **Add friend**: search at least 3 letters of a username, then **Add
+  friend**. "Add friend" is also on everyone's My Page.
+
+Privacy: search shows only username, flag and level (never real names or
+emails). Declining is silent — the sender keeps seeing "Request sent".
+Settings → "Allow friend requests" (on by default) hides you from search and
+stops new requests. Limits: 20 new requests a day, 300 friends. Friendships
+are private to the two people; there is no admin screen for them (database
+file 0019).
+
 ## Questions
 
 The JLPT question bank is updated from **one Google Sheet**.

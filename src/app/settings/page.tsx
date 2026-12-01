@@ -18,7 +18,7 @@ export default async function SettingsPage({
 }) {
   const { supabase, user, profile, viewAs } = await requireStudent()
   const t = getT()
-  const [{ data: classData }, { data: me }, { data: extras }, exams] = await Promise.all([
+  const [{ data: classData }, { data: me }, { data: extras }, exams, { data: friendPref }] = await Promise.all([
     supabase.rpc('my_classes'),
     supabase.from('profiles').select('country_code').eq('id', user.id).maybeSingle<{ country_code: string | null }>(),
     supabase
@@ -27,6 +27,8 @@ export default async function SettingsPage({
       .eq('id', user.id)
       .maybeSingle<{ goal_level: string | null; goal_date: string | null; bio: string | null }>(),
     loadExamDates(supabase),
+    // "Allow friend requests" (migration 0019; the switch is hidden without it)
+    supabase.from('profiles').select('allow_friend_requests').eq('id', user.id).maybeSingle<{ allow_friend_requests: boolean }>(),
   ])
   // The next four JLPT exams (saved dates first, estimated ones marked).
   const lang = getLang()
@@ -115,6 +117,22 @@ export default async function SettingsPage({
             <span className="block text-xs text-ink/50">{t('settings.communityHelp')}</span>
           </span>
         </label>
+        {friendPref && (
+          <label className="flex items-start gap-3">
+            <input type="hidden" name="friend_setting" value="1" />
+            <input
+              type="checkbox"
+              name="allow_friend_requests"
+              defaultChecked={friendPref.allow_friend_requests}
+              className="mt-1 h-4 w-4 accent-indigo"
+              data-testid="allow-friend-requests"
+            />
+            <span>
+              <span className="block text-sm text-ink">{t('settings.friendRequests')}</span>
+              <span className="block text-xs text-ink/50">{t('settings.friendRequestsHelp')}</span>
+            </span>
+          </label>
+        )}
         {searchParams.saved && <p className="text-sm text-correct">{t('settings.saved')}</p>}
         {searchParams.error && <p className="text-sm text-incorrect">{searchParams.error}</p>}
         <SubmitButton type="submit" className="rounded-xl bg-indigo shadow-sm transition active:scale-[0.97] px-5 py-2.5 text-sm font-medium text-paper hover:bg-indigo/90">

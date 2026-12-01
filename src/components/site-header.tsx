@@ -21,7 +21,7 @@ export async function SiteHeader() {
   ]
 
   try {
-    const { user, profile, viewAs: preview } = await getSessionUser()
+    const { supabase, user, profile, viewAs: preview } = await getSessionUser()
     if (preview) {
       viewAs = {
         banner: dict['viewAs.banner'].replace('{role}', preview.name),
@@ -32,6 +32,14 @@ export async function SiteHeader() {
     if (user) {
       loggedIn = true
       const staff = profile?.role === 'teacher' || profile?.role === 'admin'
+      // Friend requests waiting for me (migration 0019): red number on Friends
+      let requests = 0
+      try {
+        const { data } = await supabase.rpc('friend_request_count')
+        requests = typeof data === 'number' ? data : 0
+      } catch {
+        // not set up yet
+      }
       links = [
         { href: '/dashboard', label: dict['nav.dashboard'] },
         // (no "JLPT" link here: the red Start quiz button opens /jlpt)
@@ -41,12 +49,13 @@ export async function SiteHeader() {
       // Leaderboard & Live Activity: teachers and admins only.
       if (staff) links.push({ href: '/community', label: dict['nav.community'] })
       links.push({ href: '/referrals', label: dict['nav.referrals'] })
+      links.push({ href: '/friends', label: dict['nav.friends'], badge: requests })
       if (profile) links.push({ href: `/u/${profile.username}`, label: dict['nav.profile'] })
       links.push({ href: '/settings', label: dict['nav.settings'] })
       if (profile?.role === 'teacher' || profile?.role === 'admin') links.push({ href: '/teacher', label: dict['nav.teacher'] })
       if (profile?.role === 'admin') links.push({ href: '/admin', label: dict['nav.admin'] })
 
-      // Students: 9 tiles (3 × 3); teachers 11 and admins 12 (3 × 4).
+      // Students: 10 tiles; teachers 12 and admins 13 (3 per row).
       menu = [
         { href: '/dashboard', label: dict['nav.dashboard'], icon: 'home' },
         { href: '/jlpt', label: dict['nav.jlpt'], icon: 'quiz' },
@@ -55,6 +64,7 @@ export async function SiteHeader() {
         { href: '/events', label: dict['nav.events'], icon: 'events' },
         { href: '/referrals', label: dict['nav.referrals'], icon: 'referrals' },
         ...(profile ? [{ href: `/u/${profile.username}`, label: dict['nav.profile'], icon: 'profile' as const }] : []),
+        { href: '/friends', label: dict['nav.friends'], icon: 'friends', badge: requests },
         { href: '/settings', label: dict['nav.settings'], icon: 'settings' },
         { href: '/rules', label: dict['nav.rules'], icon: 'rules' },
         ...(staff

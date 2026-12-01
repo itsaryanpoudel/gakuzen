@@ -36,6 +36,12 @@ export async function saveSettingsAction(formData: FormData) {
   const { supabase } = await getSessionUser()
   const { error } = await supabase.rpc('update_my_settings', { p_show_in_community: show, p_language: lang })
   if (error) redirect('/settings?error=' + encodeURIComponent(friendlyError(error)))
+  if (formData.get('friend_setting') === '1') {
+    const { error: friendError } = await supabase.rpc('set_allow_friend_requests', {
+      p_allow: formData.get('allow_friend_requests') === 'on',
+    })
+    if (friendError) redirect('/settings?error=' + encodeURIComponent(friendlyError(friendError)))
+  }
   cookies().set(LANG_COOKIE, lang as string, { path: '/', maxAge: 60 * 60 * 24 * 365, sameSite: 'lax' })
   revalidatePath('/', 'layout')
   redirect('/settings?saved=1')
