@@ -2,6 +2,12 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-01 — Quiz: back to the question after "Next Question"
+
+No database change. On a computer, after reading the explanation further
+down, "Next Question" now scrolls the page back up to the new question
+(smoothly; instantly when "reduce motion" is on).
+
 ## 2026-12-01 — Bright orange Back button on flashcards
 
 No database change. The small grey "←" at the top of a flashcard session is

@@ -119,6 +119,18 @@ export function QuizRunner({ sessionId, lang }: { sessionId: string; lang: Lang 
     [question, sessionId, t]
   )
 
+  // A new question (after "Next Question"): scroll back up so it is in view —
+  // on a computer the page often stays down at the explanation.
+  const shownPosition = useRef<number | null>(null)
+  useEffect(() => {
+    const pos = question?.position ?? null
+    if (pos !== null && shownPosition.current !== null && pos !== shownPosition.current && window.scrollY > 0) {
+      const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' })
+    }
+    shownPosition.current = pos
+  }, [question?.position])
+
   // Countdown. When it reaches zero the question is submitted as a time-out.
   useEffect(() => {
     if (phase !== 'question') return
