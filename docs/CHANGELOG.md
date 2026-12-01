@@ -2,6 +2,23 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-01 — Install Gakuzen as an app (Android, also iPhone)
+
+No database change. Gakuzen can now be installed on a phone like an app:
+its own icon (the logo), opens full-screen without the browser bar, long-
+press shortcuts (Start quiz, Flashcards, Study Notebook) on Android, and a
+friendly "You're offline" page without internet.
+
+- **Android**: an "Install Gakuzen on your phone" card on Home (Install or
+  "Not now"), "📲 Install the app" in the MENU, and a new page **/app**
+  ("Get the app", also linked in the footer) with a big Install button and
+  Chrome steps.
+- **iPhone / iPad**: the same page explains Safari → Share → Add to Home
+  Screen; the Home card shows "How?".
+- Inside the installed app the install prompts don't show.
+- Pages and data are never stored on the phone (always fresh); only the
+  offline page and logo are kept.
+
 ## 2026-12-01 — Furigana for N5 vocabulary
 
 No database change. Students said N5 was hard, so every kanji in the N5

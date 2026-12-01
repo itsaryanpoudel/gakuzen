@@ -136,6 +136,13 @@ that hasn't seen the earlier discussion.
   (they test the reading), other levels or flashcards (the reading is the
   answer on the back); readings checked by hand, a number next to the gap
   whose reading depends on the answer is left without one.
+- **Phone app** (owner, Dec 2026): "make an install app for Android" →
+  installable web app (PWA), no app store: install button on Android,
+  Safari steps on iPhone, logo icon, full-screen, offline page. Developer
+  choices: install card on Home (Not now = 30 days), MENU link, /app page,
+  footer link; nothing stored offline except the offline page (no stale
+  data). Google Play listing can come later on top of this (Trusted Web
+  Activity; $25 developer account).
 - **Cash prizes**: discussion started (Dec 2026) — options: contest prizes
   (recommended), effort prize draw, both; converting credits to money not
   recommended. Waiting for the owner's choice; nothing built.

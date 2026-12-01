@@ -411,6 +411,18 @@ more) → `app/actions/people.ts` → `staff_people`. `RoleChip` lives in
 `staff_dashboard` is in `READ_ONLY_RPCS`. Data scope is enforced in SQL, so a
 ticked box can never show a teacher other teachers' students.
 
+**Installable app (PWA)** (no migration): `app/manifest.ts`
+(/manifest.webmanifest: standalone, start `/dashboard`, icons in
+`public/icons` from `scripts/brand-assets.py`, maskable icon, shortcuts),
+`public/sw.js` (only: navigation → network, offline → cached `/offline`;
+`/offline` = `app/offline/route.ts`, HTML in EN/JA/NE from i18n; logo kept
+for offline), registered by `components/pwa-setup.tsx` (production only).
+Install UI in `components/install-app.tsx` (`InstallButton` on `/app`,
+`InstallBanner` on Home, `InstallMenuLink` in the MENU) using `lib/pwa.ts`
+(keeps Android's `beforeinstallprompt`; iOS → Safari steps; hidden in
+standalone). Middleware skips `sw.js` and the manifest. Play Store later:
+wrap this PWA as a Trusted Web Activity (e.g. PWABuilder) + assetlinks.json.
+
 **Furigana for N5 vocabulary** (no migration): readings above kanji for
 N5 vocabulary questions only. Data: `src/lib/furigana/n5-vocabulary.json`
 (text → segments `[kanji, reading] | [kana]`, ~110 KB, server only via

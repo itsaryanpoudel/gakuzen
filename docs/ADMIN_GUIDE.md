@@ -52,6 +52,14 @@ students in the classes they teach — the database enforces this. Teachers
 see their dashboard at the top of their teacher page. Use **View As** to
 check what a role sees.
 
+## The phone app
+
+Students can install Gakuzen like an app: on Android with the "Install"
+card on Home, "📲 Install the app" in the MENU, or the page
+**gakuzen.vercel.app/app** (share this link); on iPhone that page explains
+Safari → Share → Add to Home Screen. It is the same website, so updates
+reach the app straight away and accounts are the same.
+
 ## Furigana (N5 vocabulary)
 
 N5 vocabulary questions show small readings above every kanji. The readings

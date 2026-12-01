@@ -85,6 +85,7 @@ export async function SiteHeader() {
         menuTitle: dict['nav.menuTitle'],
         back: dict['nav.back'],
         startQuiz: dict['nav.startQuiz'],
+        installApp: dict['app.menu'],
       }}
     />
   )

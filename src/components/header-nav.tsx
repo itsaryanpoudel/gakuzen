@@ -9,6 +9,7 @@ import { setLanguageAction, signOutAction } from '@/app/actions/account'
 import { exitViewAsAction } from '@/app/actions/view-as'
 import { LANGS, LANG_LABELS, type Lang } from '@/lib/i18n'
 import { SubmitButton } from '@/components/ui/submit-button'
+import { InstallMenuLink } from '@/components/install-app'
 
 export interface NavLink {
   href: string
@@ -76,7 +77,7 @@ export function HeaderNav({
   menu: MenuItem[]
   loggedIn: boolean
   lang: Lang
-  labels: { login: string; register: string; logout: string; menu: string; menuTitle: string; back: string; startQuiz: string }
+  labels: { login: string; register: string; logout: string; menu: string; menuTitle: string; back: string; startQuiz: string; installApp: string }
   /** Admin → View As: the role being previewed, with the bar's texts. */
   viewAs?: { banner: string; readOnly: string; exit: string } | null
 }) {
@@ -227,7 +228,7 @@ function MenuPopup({
   pathname: string
   lang: Lang
   loggedIn: boolean
-  labels: { logout: string; menuTitle: string; back: string }
+  labels: { logout: string; menuTitle: string; back: string; installApp: string }
   onClose: () => void
 }) {
   const backRef = useRef<HTMLButtonElement>(null)
@@ -294,6 +295,8 @@ function MenuPopup({
             )
           })}
         </ul>
+
+        <InstallMenuLink label={labels.installApp} />
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-sand/60 pt-3">
           <LanguageToggle lang={lang} />

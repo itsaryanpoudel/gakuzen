@@ -75,6 +75,28 @@ can only be given this way (from the SQL Editor), never from the website.
 This makes sign-up confirmation and password-reset emails link back to the
 site. Both go through `/auth/callback`.
 
+### 3b. Sending emails (own sender + 100 per hour)
+
+Supabase's built-in sender allows only **2 emails per hour** and only
+delivers to members of your Supabase team, so students may not get their
+confirmation / password-reset emails. Connect your own sender (owner's
+plan, Dec 2026: a Gmail account made for Gakuzen):
+
+1. Gmail account for Gakuzen → myaccount.google.com → Security → turn on
+   **2-Step Verification** → myaccount.google.com/apppasswords → name
+   "Supabase" → Create → copy the 16-letter app password (never share it).
+2. Supabase → **Authentication → Emails → SMTP Settings** → Enable custom
+   SMTP: sender email and username = the Gmail address, sender name
+   `Gakuzen`, host `smtp.gmail.com`, port `465`, password = the app password
+   → Save.
+3. **Authentication → Rate Limits** → emails per hour → **100** → Save (it
+   starts at 30 once custom SMTP is on).
+4. Test with "Forgot password" for an address outside your Supabase team.
+
+Gmail allows about 500 emails a day. With your own domain later, a mail
+service such as Resend or Brevo (sender `no-reply@your-domain`) lands in
+spam less often.
+
 ### 4. Vercel environment variables (Project → Settings → Environment Variables)
 
 | Name | Value | Where to find it |
