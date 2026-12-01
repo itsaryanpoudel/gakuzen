@@ -77,6 +77,32 @@ Recalculated every time, so changing the table never loses data.
 - `platform_settings.growth_levels_doubled_at`: when 0017 doubled the
   levels (so running the file again does not double them again).
 
+### Meeting rooms (migration 0020)
+
+- `meeting_rooms` (title ≤80, description ≤500, `audience_roles` = role keys,
+  live; status `open` / `closed`; created_by/at, closed_by/at, `exported_at`
+  = when the PDF of the closed room was downloaded).
+- `meeting_room_people` (room, user): people added by name.
+- `meeting_messages` (room, user, username + role kept for the PDF, body
+  1–1,000 characters, created_at).
+- `meeting_reads` (room, user, last_read_id): for the red number.
+- No table access for users. Who is in a room (`_meeting_can_join`): active
+  admins, people with one of its roles, people added by name. Members see a
+  room only while it is open; admins always.
+- Member functions: `my_meeting_rooms()`, `meeting_room(room, after)` (latest
+  300 or only newer than `after`), `send_meeting_message(room, body)` (20 a
+  minute, 5,000 per room), `mark_meeting_read(room, last)`,
+  `my_meeting_counts()` ({rooms, unread} for the header).
+- Admin functions: `admin_find_people(q)`, `admin_meeting_rooms()`,
+  `admin_get_meeting_room(room)`, `admin_save_meeting_room(id, title,
+  description, roles, usernames)` (30 open rooms, 500 named people),
+  `admin_close_meeting_room`, `admin_reopen_meeting_room`,
+  `admin_meeting_transcript` (everything for the PDF),
+  `admin_mark_meeting_exported` (closed rooms), `admin_erase_meeting_room`
+  (closed + PDF downloaded; deletes room, people, messages, read marks; logs
+  `meeting_room_erased` with counts only), `admin_delete_meeting_message`.
+  Every admin action is in the Admin Log (`meeting_room_*`).
+
 ### Friends (migration 0019)
 
 - `friendships` (requester, addressee, status `pending` / `accepted` /

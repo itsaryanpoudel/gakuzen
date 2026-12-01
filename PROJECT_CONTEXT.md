@@ -87,7 +87,7 @@ scripts/build-question-seed.mjs  CSV → supabase/migrations/0002_question_bank.
 docs/                     DECISIONS, OVERVIEW, DATABASE_STRUCTURE, ADMIN_GUIDE,
                           DEPLOYMENT_GUIDE, CHANGELOG
 supabase/
-  migrations/             0001–0019 (run in order in Supabase SQL Editor)
+  migrations/             0001–0020 (run in order in Supabase SQL Editor)
   tests/                  run_tests.sh, schema_test.sql, supabase_mock.sql
 src/
   middleware.ts           session refresh + protected-route redirect
@@ -180,6 +180,7 @@ Full plain-English description: `docs/DATABASE_STRUCTURE.md`.
 | `0017_levels_twice_as_hard.sql` | Levels twice as hard, nobody goes down: `growth_level_floors` (each student's kept level + credits at that moment, no user access), `growth_for_user(user, credits)` (level from credits, never below the floor), `_raise_growth_floors()`; `my_summary`, `get_public_profile`, `admin_get_student`, `teacher_class_students`, `teacher_get_student`, `_current_level` use it; `admin_preview_growth_levels` / `admin_save_growth_levels` keep everyone's level; once only (`platform_settings.growth_levels_doubled_at`): save everyone's level, then double every `min_lifetime_credits`, logged in Admin → Log. No credits changed. Safe to run twice. **Must be run before merging the PR.** |
 | `0018_my_badges.sql` | `my_badges()`: the signed-in student's own won badges (`badge_id`, `earned_at`, newest first, without the `_baseline` marker) for the badge icons on the Home card. Read-only, in `READ_ONLY_RPCS`. The Home page works without it (badges in their usual order). Safe to run twice. **Run before merging the PR.** |
 | `0019_friends.sql` | Friends: `friendships` (pending / accepted / declined, one row per pair, no user access), `profiles.allow_friend_requests`; `search_people`, `friend_status`, `send_friend_request` (20/day, 300 friends), `respond_friend_request`, `cancel_friend_request`, `remove_friend`, `my_friends`, `friend_request_count`, `set_allow_friend_requests`. Declining is silent. Safe to run twice. **Run before merging the PR.** |
+| `0020_meeting_rooms.sql` | Meeting rooms: `meeting_rooms` (live `audience_roles`, open/closed, `exported_at`), `meeting_room_people`, `meeting_messages` (username + role kept), `meeting_reads`; member functions `my_meeting_rooms`, `meeting_room`, `send_meeting_message`, `mark_meeting_read`, `my_meeting_counts`; admin `admin_find_people`, `admin_meeting_rooms`, `admin_get_meeting_room`, `admin_save_meeting_room`, `admin_close/reopen_meeting_room`, `admin_meeting_transcript`, `admin_mark_meeting_exported`, `admin_erase_meeting_room` (only closed + PDF downloaded), `admin_delete_meeting_message`. No table access for users. Safe to run twice. **Run before merging the PR.** |
 | `0009_profile_extras.sql` | `profiles.goal_level/goal_date/bio`, `set_my_profile_extras`, `get_profile_extras(username)` (extras + answered/correct per level and kanji/vocabulary). **Must be run before merging the badges PR.** |
 | `0006_events.sql` | Events & Announcements: `events`, `event_targets`, `event_confirmations`, functions for admin/teacher/student, RLS, Storage bucket `event-images` (admin-only upload). **Must be run before merging the Events PR.** |
 
@@ -464,6 +465,27 @@ My Page (`friend_status`). Header: `friend_request_count` → red number on the
 MENU tile and desktop link + a red dot on the MENU button (`badge` on
 `NavLink`). Settings → "Allow friend requests" (`set_allow_friend_requests`).
 Read-only RPCs are in `READ_ONLY_RPCS`. Texts `friends.*`, `err.*`.
+
+**Meeting rooms** (migration 0020): members `/meetings` (list, `AutoRefresh`
+20 s) and `/meetings/[id]` (`components/meetings/meeting-chat.tsx`: asks
+`pollMeetingAction` every 3 s while visible, only newer messages, a full
+reload every 10th time so deleted ones disappear; `sendMeetingMessageAction`;
+`markMeetingReadAction` then one `router.refresh()` for the header; Enter
+sends on non-touch screens, never while `isComposing`; the mobile tab bar is
+hidden on `/meetings/<id>`). Actions in `app/actions/meetings.ts` (server
+actions, so View As stays read-only; `READ_ONLY_RPCS` has `my_meeting_rooms`,
+`meeting_room`, `my_meeting_counts`). Header: `my_meeting_counts` → MENU tile
+"Meetings" (icon `meetings`) and a 💬 icon-only desktop link (`iconOnly` on
+`NavLink`, nav gap 8 px then) only when `rooms > 0`. Admin:
+`app/admin/meetings/` (list, `new`, `[id]` with edit + close, or Step 1 PDF →
+Step 2 erase + reopen), `components/admin/meeting-room-form.tsx` (role
+checkboxes + people search via `findPeopleAction`),
+`components/admin/meeting-pdf-button.tsx` → `lib/meeting-pdf.ts` (PDFKit
+browser build `pdfkit/js/pdfkit.standalone.js`, loaded on demand; fonts in
+`public/fonts/pdf/`: Mukta for Latin + Devanagari, Noto Sans JP, Noto Emoji;
+text split into runs per font; Japan time; page numbers). PDFKit is used
+because pdf-lib does not place Nepali vowel signs correctly. Texts
+`meetings.*`, `nav.meetings`, `err.meeting_*`.
 
 **Home card** (Dec 2026; navy design in `components/home-hero.tsx`, level ring
 on the right, "WELCOME BACK" in small capitals): role chip (`RoleChip`, dark) next to the username;

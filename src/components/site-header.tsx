@@ -40,6 +40,15 @@ export async function SiteHeader() {
       } catch {
         // not set up yet
       }
+      // Meeting rooms I am in (migration 0020): the tile and link only show
+      // when there is at least one open room; red number = rooms with new messages
+      let meetings = { rooms: 0, unread: 0 }
+      try {
+        const { data } = await supabase.rpc('my_meeting_counts')
+        if (data && typeof data === 'object') meetings = { rooms: Number(data.rooms) || 0, unread: Number(data.unread) || 0 }
+      } catch {
+        // not set up yet
+      }
       links = [
         { href: '/dashboard', label: dict['nav.dashboard'] },
         // (no "JLPT" link here: the red Start quiz button opens /jlpt)
@@ -50,12 +59,13 @@ export async function SiteHeader() {
       if (staff) links.push({ href: '/community', label: dict['nav.community'] })
       links.push({ href: '/referrals', label: dict['nav.referrals'] })
       links.push({ href: '/friends', label: dict['nav.friends'], badge: requests })
+      if (meetings.rooms > 0) links.push({ href: '/meetings', label: dict['nav.meetings'], badge: meetings.unread, iconOnly: '💬' })
       if (profile) links.push({ href: `/u/${profile.username}`, label: dict['nav.profile'] })
       links.push({ href: '/settings', label: dict['nav.settings'] })
       if (profile?.role === 'teacher' || profile?.role === 'admin') links.push({ href: '/teacher', label: dict['nav.teacher'] })
       if (profile?.role === 'admin') links.push({ href: '/admin', label: dict['nav.admin'] })
 
-      // Students: 10 tiles; teachers 12 and admins 13 (3 per row).
+      // Students: 10 tiles; teachers 12 and admins 13 (3 per row); +1 "Meetings" while in a meeting room.
       menu = [
         { href: '/dashboard', label: dict['nav.dashboard'], icon: 'home' },
         { href: '/jlpt', label: dict['nav.jlpt'], icon: 'quiz' },
@@ -65,6 +75,9 @@ export async function SiteHeader() {
         { href: '/referrals', label: dict['nav.referrals'], icon: 'referrals' },
         ...(profile ? [{ href: `/u/${profile.username}`, label: dict['nav.profile'], icon: 'profile' as const }] : []),
         { href: '/friends', label: dict['nav.friends'], icon: 'friends', badge: requests },
+        ...(meetings.rooms > 0
+          ? [{ href: '/meetings', label: dict['nav.meetings'], icon: 'meetings' as const, badge: meetings.unread }]
+          : []),
         { href: '/settings', label: dict['nav.settings'], icon: 'settings' },
         { href: '/rules', label: dict['nav.rules'], icon: 'rules' },
         ...(staff

@@ -47,7 +47,8 @@ non-programmer: follow the steps in order.
    and the People list) and `0017_levels_twice_as_hard.sql` (every level
    needs double the credits; nobody's level goes down) and
    `0018_my_badges.sql` (newest badges first on the Home card) and
-   `0019_friends.sql` (friends: search, requests, friends list).
+   `0019_friends.sql` (friends: search, requests, friends list) and
+   `0020_meeting_rooms.sql` (admin-only meeting room chats).
    After 0010 / 0011, load the questions with Admin → Questions →
    "Update from built-in list".
 

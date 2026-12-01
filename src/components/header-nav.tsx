@@ -16,11 +16,14 @@ export interface NavLink {
   label: string
   /** A red number (e.g. friend requests waiting). */
   badge?: number
+  /** Computers: show only this emoji (the label becomes the tooltip), to save space. */
+  iconOnly?: string
 }
 
 export type MenuIcon =
   | 'home' | 'quiz' | 'notebook' | 'history' | 'events' | 'referrals' | 'profile' | 'settings' | 'rules'
   | 'ranking' | 'teacher' | 'admin' | 'about' | 'contact' | 'privacy' | 'terms' | 'login' | 'register' | 'friends'
+  | 'meetings'
 
 export interface MenuItem extends NavLink {
   icon: MenuIcon
@@ -36,6 +39,7 @@ const MENU_STYLE: Record<MenuIcon, { emoji: string; tile: string }> = {
   referrals: { emoji: '🤝', tile: 'from-[#B197FC] to-[#7048E8]' },
   profile: { emoji: '👤', tile: 'from-[#F783AC] to-[#D6336C]' },
   friends: { emoji: '👥', tile: 'from-[#66D9E8] to-[#1098AD]' },
+  meetings: { emoji: '💬', tile: 'from-[#5C7CFA] to-[#364FC7]' },
   settings: { emoji: '⚙️', tile: 'from-[#ADB5BD] to-[#495057]' },
   rules: { emoji: '📏', tile: 'from-[#FFD43B] to-[#F59F00]' },
   ranking: { emoji: '🏆', tile: 'from-[#9775FA] to-[#5F3DC4]' },
@@ -154,10 +158,17 @@ export function HeaderNav({
           <Logo compact={loggedIn} />
         </Link>
 
-        <nav className="hidden items-center gap-2.5 xl:flex">
+        <nav className={`hidden items-center ${links.some((l) => l.iconOnly) ? 'gap-2' : 'gap-2.5'} xl:flex`}>
           {links.map((l) => (
-            <Link key={l.href} href={l.href} className={linkClass(l.href)}>
-              {l.label}
+            <Link key={l.href} href={l.href} className={linkClass(l.href)} title={l.iconOnly ? l.label : undefined}>
+              {l.iconOnly ? (
+                <>
+                  <span aria-hidden>{l.iconOnly}</span>
+                  <span className="sr-only">{l.label}</span>
+                </>
+              ) : (
+                l.label
+              )}
               {!!l.badge && (
                 <span className="ml-1 inline-flex min-w-[1.1rem] justify-center rounded-full bg-incorrect px-1 text-[10px] font-bold leading-4 text-white">
                   {l.badge}

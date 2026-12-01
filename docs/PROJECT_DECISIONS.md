@@ -236,6 +236,18 @@ that hasn't seen the earlier discussion.
   chosen: search needs 3+ letters and shows username / flag / level only;
   declining is silent; 20 requests a day, 300 friends; Settings → "Allow
   friend requests" (on by default); red number on MENU for new requests.
+- Meeting rooms (owner, Dec 2026): admin-only group chats. Only admins create
+  and close; members chosen by role and/or people search; chat kept until the
+  admin closes it, then a downloadable PDF and the messages are erased from
+  the server. Owner's choices: **lock → download PDF → erase** (Erase only
+  after the PDF; reopen possible until erased), roles are **live**, **text +
+  emoji only**. Defaults chosen: the PDF is made on the admin's device (Japan
+  time) and is admin-only; members no longer see a closed room; admins can
+  delete single messages and edit people while open; 1,000 characters per
+  message, 20 a minute, 5,000 per room, 30 open rooms; one Admin Log line
+  stays after erasing (no message text); updates every 3 seconds (no live
+  connection service needed); "Meetings" appears in MENU only for people in
+  an open room.
 - Referrals (owner, Nov 2026): for every account; code + link; Total
   Referrals and Referral Impact (sum of current levels); list shows only
   Full Name, Username, Join Date, Current Level (the referrer **does** see

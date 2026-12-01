@@ -262,6 +262,35 @@ stops new requests. Limits: 20 new requests a day, 300 friends. Friendships
 are private to the two people; there is no admin screen for them (database
 file 0019).
 
+## Meeting rooms
+
+Group chats that **only admins** can open and close: **Admin → Meeting
+Rooms**.
+
+1. **＋ New meeting room** → a name, an optional description, then **who can
+   join**: tick whole roles (**All students / All teachers / All admins**, and
+   any role added later) and/or type 2+ letters of a username or name in
+   **Add people by name** and press **+ Add**. A role is "live": someone who
+   gets that role later is in the room too. Admins can always open every
+   room. Press **Open meeting room**.
+2. The people in it see **MENU → Meetings** (💬 in the top bar on computers)
+   with a red number when there are new messages. Text and emoji only.
+   **Open chat** takes you in; under each message you can **Delete** it for
+   everyone. **Edit / close** lets you change the name or the people (people
+   you remove lose access at once).
+3. When the meeting is over: **🔒 Close room**. Nobody can write and members
+   no longer see it.
+4. **📄 Download PDF** (Step 1): the whole chat — names, roles, dates and
+   times (Japan time). On iPhone or iPad choose "Download", then open it from
+   the Files app to check it.
+5. **🗑 Erase from server** (Step 2, only after the PDF): deletes the room and
+   all its messages for good, to save space. The Admin Log keeps one line
+   (name, dates, number of messages — never the messages).
+
+Closed by mistake? **↩ Reopen room** works until the room is erased. Limits:
+30 open rooms, 1,000 characters per message, 20 messages a minute per
+person, 5,000 messages per room (database file 0020).
+
 ## Questions
 
 The JLPT question bank is updated from **one Google Sheet**.

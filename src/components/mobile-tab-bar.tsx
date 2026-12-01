@@ -42,8 +42,9 @@ export function MobileTabBar({ tabs }: { tabs: Tab[] }) {
   const [tapped, setTapped] = useState<string | null>(null)
   useEffect(() => setTapped(null), [path])
 
-  // Hidden during a quiz: more room for the question, no accidental taps.
-  if (path.startsWith('/quiz/')) return null
+  // Hidden during a quiz (more room for the question, no accidental taps) and
+  // inside a meeting room chat (the message box sits at the bottom instead).
+  if (path.startsWith('/quiz/') || /^\/meetings\/[^/]+/.test(path)) return null
   return (
     <>
       {/* Spacer so the page's last content isn't hidden behind the bar. */}

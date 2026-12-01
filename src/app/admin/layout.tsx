@@ -32,6 +32,15 @@ function Bubble() {
   )
 }
 
+function Chats() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 5h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z" />
+      <path d="M17 9h3a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-1v3l-4-3h-3" />
+    </svg>
+  )
+}
+
 const NAV: { href: string; label: string; icon?: React.ReactNode; highlight?: boolean }[] = [
   { href: '/admin/view-as', label: 'View As', icon: <Eye />, highlight: true },
   { href: '/admin', label: 'Dashboard' },
@@ -40,6 +49,7 @@ const NAV: { href: string; label: string; icon?: React.ReactNode; highlight?: bo
   { href: '/admin/classes', label: 'Classes' },
   { href: '/admin/events', label: 'Events & Announcements', icon: <Megaphone /> },
   { href: '/admin/popups', label: 'Popup Announcements', icon: <Bubble /> },
+  { href: '/admin/meetings', label: 'Meeting Rooms', icon: <Chats /> },
   { href: '/admin/referrals', label: 'Referrals' },
   { href: '/admin/jlpt-exams', label: 'JLPT Exam Dates' },
   { href: '/admin/questions', label: 'Questions' },
