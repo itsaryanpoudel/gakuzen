@@ -104,7 +104,7 @@ export const ja: Partial<Dict> = {
   'notebook.saved': '保存した問題',
 
   // community
-  'community.title': 'アクティビティ・ランキング',
+  'community.title': 'ランキング・アクティビティ',
   'community.activity': '最近のアクティビティ',
   'community.noActivity': 'まだ完了したクイズはありません。',
   'community.completed': 'が完了：',

@@ -6,7 +6,7 @@ export const en = {
   'nav.dashboard': 'Dashboard',
   'nav.jlpt': 'JLPT',
   'nav.notebook': 'Study Notebook',
-  'nav.community': 'Activity & Leaderboard',
+  'nav.community': 'Leaderboard & Activity',
   'nav.profile': 'My Profile',
   'nav.history': 'Quiz History',
   'nav.settings': 'Settings',
@@ -102,7 +102,7 @@ export const en = {
   'notebook.saved': 'Saved',
 
   // community
-  'community.title': 'Live Activity & Leaderboard',
+  'community.title': 'Leaderboard & Live Activity',
   'community.activity': 'Recent activity',
   'community.noActivity': 'No completed quizzes yet.',
   'community.completed': 'completed',
