@@ -18,8 +18,8 @@ const PETALS = [
 /**
  * Shown while a page is loading: the logo gently bouncing, sakura petals
  * drifting down, "Loading…" and an easy Japanese word to learn while
- * waiting. Used when the site is opened (app/loading.tsx; fades in after a
- * moment so quick pages don't flash it) and when a link is slow
+ * waiting. Used when an everyday page is opened (loading.tsx → route-loading.tsx;
+ * fades in after a moment so quick pages don't flash it) and when a link is slow
  * (navigation-progress.tsx; `instant`, it already waited half a second).
  */
 export function LoadingScreen({ lang, title, learn, instant = false }: { lang: Lang; title: string; learn: string; instant?: boolean }) {
