@@ -2436,6 +2436,11 @@ begin
       'kg by level (golden ×2): ' || w::text;
   end loop;
   assert (select count(distinct value ->> 'level') from jsonb_array_elements(r -> 'words')) >= 3, 'mixed levels';
+  -- about 1 in 8 golden (once nearly all were: the shuffle's random() was reused)
+  assert (select count(*) from jsonb_array_elements(r -> 'words') x where (x.value ->> 'golden')::boolean) <= 16, 'not all golden: ' || r::text;
+  assert not exists (select 1 from jsonb_array_elements(r -> 'words') x
+                     where not (x.value ->> 'golden')::boolean and (x.value ->> 'kg')::numeric >
+                       case x.value ->> 'level' when 'N5' then 2 when 'N4' then 4 when 'N3' then 7 when 'N2' then 12 else 25 end), 'kg matches golden';
   raise notice 'OK 0023: a round costs 10 spendable credits (level unchanged); kanji from all levels; kg by level, golden ×2';
 end $$;
 select pg_temp.expect_error($$select public.finish_fishing_round((select id from f2_g where who = 'pro1'), '[]')$$, 'fishing_too_early');

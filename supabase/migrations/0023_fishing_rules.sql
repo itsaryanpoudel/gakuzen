@@ -221,17 +221,25 @@ begin
   if (select spendable from public.credit_totals(v_me)) < v_cost then
     raise exception 'fishing_not_enough_credits';
   end if;
-  select coalesce(jsonb_agg(jsonb_build_object(
-           'id', q.id, 'word', q.prompt, 'answer', q.correct_answer, 'near', to_jsonb(q.wrong_answers),
-           'level', q.level, 'golden', q.golden, 'kg', public._fishing_kg(q.level, q.golden))), '[]'::jsonb)
-    into v_words
-  from (
-    select id, prompt, correct_answer, wrong_answers, level, random() < 0.12 as golden
+  -- 40 random words; then, separately, about 1 in 8 golden. (Written in steps on purpose: in one
+  -- query Postgres reuses the shuffle's random() for "random() < 0.12", and nearly every fish
+  -- came out golden.)
+  with picked as materialized (
+    select id, prompt, correct_answer, wrong_answers, level
     from public.questions
     where category = 'kanji' and question_type = 'reading' and is_active and level in ('N5', 'N4', 'N3', 'N2', 'N1')
     order by random()
     limit 40
-  ) q;
+  ), gold as materialized (
+    select p.*, (random() * 100 < 12) as golden from picked p
+  ), q as materialized (
+    select g.*, public._fishing_kg(g.level, g.golden) as kg from gold g
+  )
+  select coalesce(jsonb_agg(jsonb_build_object(
+           'id', q.id, 'word', q.prompt, 'answer', q.correct_answer, 'near', to_jsonb(q.wrong_answers),
+           'level', q.level, 'golden', q.golden, 'kg', q.kg)), '[]'::jsonb)
+    into v_words
+  from q;
   if jsonb_array_length(v_words) < 5 then
     raise exception 'no_questions_available';
   end if;

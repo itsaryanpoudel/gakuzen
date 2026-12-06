@@ -50,6 +50,7 @@ const NAV: { href: string; label: string; icon?: React.ReactNode; highlight?: bo
   { href: '/admin/events', label: 'Events & Announcements', icon: <Megaphone /> },
   { href: '/admin/popups', label: 'Popup Announcements', icon: <Bubble /> },
   { href: '/admin/meetings', label: 'Meeting Rooms', icon: <Chats /> },
+  { href: '/admin/fishing', label: 'Kanji Fishing' },
   { href: '/admin/referrals', label: 'Referrals' },
   { href: '/admin/jlpt-exams', label: 'JLPT Exam Dates' },
   { href: '/admin/questions', label: 'Questions' },

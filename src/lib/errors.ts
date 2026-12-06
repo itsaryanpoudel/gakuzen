@@ -18,7 +18,7 @@ const CODES = [
   'meeting_not_found', 'meeting_closed', 'meeting_full', 'meeting_slow_down', 'message_too_long', 'message_not_found',
   'meeting_needs_people', 'meeting_invalid_role', 'meeting_pdf_first', 'meeting_not_closed', 'meeting_room_limit',
   'meeting_description_too_long', 'meeting_too_many_people',
-  'fishing_not_found', 'fishing_finished', 'fishing_too_early',
+  'fishing_not_found', 'fishing_finished', 'fishing_too_early', 'fishing_locked', 'fishing_no_access', 'fishing_not_enough_credits',
 ] as const
 
 /** Turns a database error into a plain message in the visitor's language. */
