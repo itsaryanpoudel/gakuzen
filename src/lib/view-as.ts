@@ -44,6 +44,7 @@ export const READ_ONLY_RPCS = new Set([
   'my_meeting_rooms',
   'meeting_room',
   'my_meeting_counts',
+  'meeting_room_members',
   'staff_dashboard',
   'staff_activity',
   'staff_people',

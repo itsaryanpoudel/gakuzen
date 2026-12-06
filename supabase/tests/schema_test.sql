@@ -2185,4 +2185,60 @@ select pg_temp.expect_error($$select public.my_meeting_rooms()$$, 'permission de
 select pg_temp.expect_error($$select public.admin_meeting_rooms()$$, 'permission denied');
 reset role;
 
+-- =====================================================================
+-- 0021: Meeting room members list (everyone in the room; online dot)
+-- =====================================================================
+reset role;
+insert into public.user_presence (user_id, last_seen_at) values
+  ('00000000-0000-0000-0000-0000000001d1', now()),
+  ('00000000-0000-0000-0000-0000000001d2', now())
+on conflict (user_id) do update set last_seen_at = excluded.last_seen_at;
+update public.profiles set show_in_community = false where id = '00000000-0000-0000-0000-0000000001d2';
+create temp table mm_expect as
+  select count(*)::int as n from public.profiles
+  where status = 'active' and (role in ('admin', 'teacher') or id = '00000000-0000-0000-0000-0000000001d2');
+grant select on mm_expect to authenticated;
+delete from mr_room;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001d0');
+set role authenticated;
+do $$
+begin
+  insert into mr_room values (public.admin_save_meeting_room(null, 'Members test', null, array['teacher'],
+    array[(select username from mr_u where id = '00000000-0000-0000-0000-0000000001d2')]));
+end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001d2');
+do $$
+declare r jsonb := public.meeting_room_members((select id from mr_room)); first jsonb; ana jsonb;
+begin
+  assert (r ->> 'total')::int = (select n from mm_expect), r::text;
+  first := r -> 'members' -> 0;
+  assert first ->> 'username' = (select username from mr_u where id = '00000000-0000-0000-0000-0000000001d1')
+     and (first ->> 'online')::boolean and first ->> 'role' = 'teacher', 'online teacher first: ' || first::text;
+  select e into ana from jsonb_array_elements(r -> 'members') e where (e ->> 'me')::boolean;
+  assert ana ->> 'username' = (select username from mr_u where id = '00000000-0000-0000-0000-0000000001d2')
+     and not (ana ->> 'online')::boolean, '"show me" off: no green dot even when online: ' || ana::text;
+  assert (r ->> 'online')::int = 1;
+  assert not exists (select 1 from jsonb_array_elements(r -> 'members') e where e ? 'name' or e ? 'email' or e ? 'first_name'),
+    'usernames only';
+  assert (select bool_and(e ->> 'role' in ('admin', 'teacher')) from jsonb_array_elements(r -> 'members') e
+          where not (e ->> 'me')::boolean), 'only the room''s people';
+  raise notice 'OK 0021: members list = everyone in the room, usernames + role, online first, "show me" off = no dot';
+end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001d3');
+select pg_temp.expect_error($$select public.meeting_room_members((select id from mr_room))$$, 'meeting_not_found');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001d0');
+do $$ begin perform public.admin_close_meeting_room((select id from mr_room)); end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001d1');
+select pg_temp.expect_error($$select public.meeting_room_members((select id from mr_room))$$, 'meeting_closed');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001d0');
+do $$
+begin
+  assert (public.meeting_room_members((select id from mr_room)) ->> 'total')::int > 0, 'admins can still see a closed room';
+  raise notice 'OK 0021: outsiders get nothing; closed room: members locked out, admins still see it';
+end $$;
+reset role;
+set role anon;
+select pg_temp.expect_error($$select public.meeting_room_members('00000000-0000-0000-0000-000000000000')$$, 'permission denied');
+reset role;
+
 \echo 'ALL TESTS PASSED'

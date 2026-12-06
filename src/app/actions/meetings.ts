@@ -2,7 +2,7 @@
 
 import { getSessionUser } from '@/lib/auth'
 import { friendlyError } from '@/lib/errors'
-import { isMeetingId, MEETING_MAX_LENGTH, type MeetingMessage, type MeetingRoomData } from '@/lib/meetings'
+import { isMeetingId, MEETING_MAX_LENGTH, type MeetingMembers, type MeetingMessage, type MeetingRoomData } from '@/lib/meetings'
 
 /**
  * Meeting room chat (migration 0020). Called from the chat page in the
@@ -29,6 +29,16 @@ export async function pollMeetingAction(roomId: string, after: number): Promise<
   })
   if (error) return fail(error)
   return { ok: true, data: data as MeetingRoomData }
+}
+
+/** Who is in the room (usernames, role, online now) — shown next to the chat. */
+export async function meetingMembersAction(roomId: string): Promise<MeetingResult<MeetingMembers>> {
+  if (!isMeetingId(roomId)) return fail({ message: 'meeting_not_found' })
+  const { supabase, user } = await getSessionUser()
+  if (!user) return fail({ message: 'not_authenticated' })
+  const { data, error } = await supabase.rpc('meeting_room_members', { p_room: roomId })
+  if (error) return fail(error)
+  return { ok: true, data: data as MeetingMembers }
 }
 
 /** Send a message (text and emoji, up to 1,000 characters). */

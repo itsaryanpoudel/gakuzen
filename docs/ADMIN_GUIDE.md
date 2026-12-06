@@ -287,6 +287,11 @@ Rooms**.
    all its messages for good, to save space. The Admin Log keeps one line
    (name, dates, number of messages — never the messages).
 
+Inside a room everyone sees **who is in it**: usernames, Admin / Teacher
+labels and a green dot for people online now (people who turned off "show
+me" in Settings never get the dot). On an iPad in landscape or a computer the
+list is on the right; on a phone tap **👥 N people** under the room name.
+
 Closed by mistake? **↩ Reopen room** works until the room is erased. Limits:
 30 open rooms, 1,000 characters per message, 20 messages a minute per
 person, 5,000 messages per room (database file 0020).

@@ -248,6 +248,10 @@ that hasn't seen the earlier discussion.
   stays after erasing (no message text); updates every 3 seconds (no live
   connection service needed); "Meetings" appears in MENU only for people in
   an open room.
+- Meeting room members list (owner, Dec 2026): shown to everyone in the
+  room, with username, role and an online dot (owner's choices); usernames
+  only, never real names; the "show me" opt-out hides the dot. Right-hand
+  column on wide screens, "👥 N people" button on phones (default chosen).
 - Referrals (owner, Nov 2026): for every account; code + link; Total
   Referrals and Referral Impact (sum of current levels); list shows only
   Full Name, Username, Join Date, Current Level (the referrer **does** see

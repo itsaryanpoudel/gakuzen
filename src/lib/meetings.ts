@@ -29,6 +29,21 @@ export interface MeetingRoomData {
   messages: MeetingMessage[]
 }
 
+/** Who is in a room (migration 0021): usernames, role, online now. */
+export interface MeetingMember {
+  username: string
+  role: string
+  online: boolean
+  me: boolean
+}
+export interface MeetingMembers {
+  total: number
+  online: number
+  members: MeetingMember[]
+}
+/** How often the members list (online dots) is refreshed while the chat is open. */
+export const MEETING_MEMBERS_MS = 30_000
+
 /** A row on the member list (/meetings). */
 export interface MyMeetingRoom {
   id: string
