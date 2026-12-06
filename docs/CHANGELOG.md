@@ -11,10 +11,13 @@ N5 word (reading, word, meaning — in Nepali on Nepali screens).
 
 - Link to link: after half a second the screen covers the page area under
   the header and tab bar (`components/navigation-progress.tsx`).
-- Opening the site / a reload: shown straight away while the page loads
-  (`app/loading.tsx`); the header and tab bar now load on their own (a plain
-  header with the logo shows for that moment), so the screen can appear
-  before the person's details are ready.
+- Opening the site / a reload of an everyday page (Home, JLPT, Notebook,
+  Flashcards, Friends, Meetings, Invite, Rules, Settings): shown straight away
+  while the page loads (`loading.tsx` in those folders); the header and tab
+  bar now load on their own (a plain header with the logo shows for that
+  moment). Admin, teacher and detail pages don't get it there: it would make
+  their "not found" answers (e.g. the admin area for non-admins) come back as
+  "200 OK" instead of "404".
 - Quick pages don't flash it; still pictures for "reduce motion".
 
 ## 2026-12-06 — Pull down to reload
