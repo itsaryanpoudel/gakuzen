@@ -1,6 +1,5 @@
 'use client'
 
-import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 
 /** Finger travel (px) needed before letting go reloads the page: a deliberate, "hard" pull. */
@@ -8,13 +7,7 @@ const PULL_NEEDED = 160
 /** How far the arrow follows the finger (it moves at half the finger's speed). */
 const MAX_SHOW = 110
 
-/** Running as the installed app (Home Screen / "Install app"), where the browser's own pull-to-refresh is missing. */
-function isInstalledApp(): boolean {
-  if (typeof window === 'undefined') return false
-  return window.matchMedia?.('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true
-}
-
-/** True if the finger started inside something that is itself scrolled down (a list in a box, …). */
+/** True if the finger started inside a box that is itself scrolled down (then the box scrolls, not the page). */
 function insideScrolledBox(el: EventTarget | null): boolean {
   for (let n = el instanceof Element ? el : null; n && n !== document.body; n = n.parentElement) {
     if (n.scrollTop > 0) return true
@@ -22,40 +15,33 @@ function insideScrolledBox(el: EventTarget | null): boolean {
   return false
 }
 
-function typing(): boolean {
-  const a = document.activeElement
-  return !!a && (a instanceof HTMLInputElement || a instanceof HTMLTextAreaElement || a instanceof HTMLSelectElement || (a as HTMLElement).isContentEditable)
-}
-
 /**
- * Pull down hard at the top of a page → the page reloads (owner, Dec 2026).
- * Only in the installed app: in Safari / Chrome tabs the browser already does
- * this itself. Not during a quiz (no accidental reloads mid-question), not
- * while typing, and not while a pop-up or the MENU is open.
+ * Pull down hard at the top of any page → the page reloads (owner, Dec 2026:
+ * simple, everywhere). A round arrow follows the finger and turns blue when
+ * the pull is far enough. If the page is a little way down, the same swipe
+ * first scrolls it to the top. Phones and tablets (touch) only.
  */
 export function PullToRefresh() {
-  const path = usePathname()
   const [pull, setPull] = useState(0) // finger travel, px
   const [reloading, setReloading] = useState(false)
   const start = useRef<{ y: number; x: number; armed: boolean } | null>(null)
   const pullRef = useRef(0)
 
   useEffect(() => {
-    if (!isInstalledApp() || path.startsWith('/quiz/')) return
     const reset = () => {
       start.current = null
       pullRef.current = 0
       setPull(0)
     }
     const onStart = (e: TouchEvent) => {
-      if (e.touches.length !== 1 || typing() || insideScrolledBox(e.target)) return
-      if (document.querySelector('[role=dialog][aria-modal=true], [data-testid=menu-popup]')) return
+      if (e.touches.length !== 1 || insideScrolledBox(e.target)) return
       // the pull starts once the page is at the very top (if it isn't yet, the finger scrolls it there first)
       start.current = { y: e.touches[0].clientY, x: e.touches[0].clientX, armed: window.scrollY <= 0 }
     }
     const onMove = (e: TouchEvent) => {
       const s = start.current
       if (!s) return
+      if (e.touches.length !== 1) return reset() // two fingers: zooming, not pulling
       const y = e.touches[0].clientY
       if (!s.armed) {
         if (window.scrollY <= 0 && y > s.y) {
@@ -72,7 +58,7 @@ export function PullToRefresh() {
         reset()
         return
       }
-      e.preventDefault() // the page itself doesn't bounce while pulling
+      e.preventDefault() // the page doesn't bounce while pulling (and the browser's own pull doesn't run twice)
       pullRef.current = dy
       setPull(dy)
     }
@@ -95,7 +81,7 @@ export function PullToRefresh() {
       document.removeEventListener('touchend', onEnd)
       document.removeEventListener('touchcancel', reset)
     }
-  }, [path])
+  }, [])
 
   if (!pull && !reloading) return null
   const ready = reloading || pull >= PULL_NEEDED
