@@ -296,6 +296,16 @@ Closed by mistake? **↩ Reopen room** works until the room is erased. Limits:
 30 open rooms, 1,000 characters per message, 20 messages a minute per
 person, 5,000 messages per room (database file 0020).
 
+## Kanji Fishing (game)
+
+**MENU → Kanji Fishing** (and the card on Home) for every account. A 60-second
+3D game for N5 and N4: tap the fish carrying the reading of the word at the
+top. It uses the kanji **reading** questions of those levels (switch a
+question off in Admin → Questions and it stops appearing). 1 credit per fish,
+at most 10 credits a day from fishing; a weekly top 10 per level that starts
+again every Monday (Japan time). Fishing credits show as "Games" on the
+dashboards. There are no admin settings for it (database file 0022).
+
 ## Questions
 
 The JLPT question bank is updated from **one Google Sheet**.

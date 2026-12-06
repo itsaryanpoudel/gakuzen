@@ -260,6 +260,13 @@ that hasn't seen the earlier discussion.
   to learn while waiting (owner chose this over a kanji-drawing or a plain
   spinner). Defaults chosen: 30 easy N5 words; after 0.5 s on link changes,
   0.25 s fade-in on first load.
+- Kanji Fishing (owner, Dec 2026): a simple game that brings students back.
+  Owner's choices: many fish with different readings; a fish that swims away
+  = the word is lost; levels N5 and N4 only; 3D, attractive, with sound;
+  1 credit per fish up to 10 a day; weekly top 10; fish carry readings.
+  Defaults chosen: 60-second rounds, golden fish ×3 (~1 in 7 words), combo
+  +2 per fish (up to +10), the round's own Stop button doesn't save; scores
+  worked out in the database.
 - Referrals (owner, Nov 2026): for every account; code + link; Total
   Referrals and Referral Impact (sum of current levels); list shows only
   Full Name, Username, Join Date, Current Level (the referrer **does** see

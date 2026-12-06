@@ -196,6 +196,19 @@ export default async function DashboardPage() {
         </span>
       </Link>
 
+      {/* Kanji Fishing (migration 0022) */}
+      <Link
+        href="/fishing"
+        className="mt-3 flex items-center justify-between overflow-hidden rounded-2xl bg-gradient-to-r from-[#0b3d66] via-[#11699c] to-[#19a0c9] px-5 py-3 text-white shadow-sm transition active:scale-[0.97] hover:brightness-110"
+        data-testid="dash-fishing"
+      >
+        <span>
+          <span className="block font-semibold">🎣 {t('home.fishTitle')}</span>
+          <span className="block text-xs text-white/80">{t('home.fishSub')}</span>
+        </span>
+        <span className="rounded-full bg-[#ffb02e] px-3 py-1 text-sm font-black text-[#3d2600]">{t('home.fishPlay')}</span>
+      </Link>
+
       {/* Events & announcements: up to 3, the ones waiting for "OK" first */}
       {events && (
         <div className="mt-6" data-testid="dash-events">

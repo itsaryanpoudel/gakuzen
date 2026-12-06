@@ -87,7 +87,7 @@ scripts/build-question-seed.mjs  CSV → supabase/migrations/0002_question_bank.
 docs/                     DECISIONS, OVERVIEW, DATABASE_STRUCTURE, ADMIN_GUIDE,
                           DEPLOYMENT_GUIDE, CHANGELOG
 supabase/
-  migrations/             0001–0021 (run in order in Supabase SQL Editor)
+  migrations/             0001–0022 (run in order in Supabase SQL Editor)
   tests/                  run_tests.sh, schema_test.sql, supabase_mock.sql
 src/
   middleware.ts           session refresh + protected-route redirect
@@ -182,6 +182,7 @@ Full plain-English description: `docs/DATABASE_STRUCTURE.md`.
 | `0019_friends.sql` | Friends: `friendships` (pending / accepted / declined, one row per pair, no user access), `profiles.allow_friend_requests`; `search_people`, `friend_status`, `send_friend_request` (20/day, 300 friends), `respond_friend_request`, `cancel_friend_request`, `remove_friend`, `my_friends`, `friend_request_count`, `set_allow_friend_requests`. Declining is silent. Safe to run twice. **Run before merging the PR.** |
 | `0020_meeting_rooms.sql` | Meeting rooms: `meeting_rooms` (live `audience_roles`, open/closed, `exported_at`), `meeting_room_people`, `meeting_messages` (username + role kept), `meeting_reads`; member functions `my_meeting_rooms`, `meeting_room`, `send_meeting_message`, `mark_meeting_read`, `my_meeting_counts`; admin `admin_find_people`, `admin_meeting_rooms`, `admin_get_meeting_room`, `admin_save_meeting_room`, `admin_close/reopen_meeting_room`, `admin_meeting_transcript`, `admin_mark_meeting_exported`, `admin_erase_meeting_room` (only closed + PDF downloaded), `admin_delete_meeting_message`. No table access for users. Safe to run twice. **Run before merging the PR.** |
 | `0021_meeting_members.sql` | Meeting room members list: `meeting_room_members(room)` (usernames, role, online dot respecting `show_in_community`, me; online first; max 300 + total). Needs 0020. Safe to run twice. **Run before merging the PR.** |
+| `0022_kanji_fishing.sql` | Kanji Fishing: `fishing_games`; credit kind `game`; `start_fishing(level)`, `finish_fishing(game, events)` (scored here, 50 s+, 1 credit per fish up to 10 a Japan day), `fishing_overview(level)` (best, week rank, credits today, top 10; "show me" off hidden from others). Safe to run twice. **Run before merging the PR.** |
 | `0009_profile_extras.sql` | `profiles.goal_level/goal_date/bio`, `set_my_profile_extras`, `get_profile_extras(username)` (extras + answered/correct per level and kanji/vocabulary). **Must be run before merging the badges PR.** |
 | `0006_events.sql` | Events & Announcements: `events`, `event_targets`, `event_confirmations`, functions for admin/teacher/student, RLS, Storage bucket `event-images` (admin-only upload). **Must be run before merging the Events PR.** |
 
@@ -514,6 +515,8 @@ become 200. Also used by
 `SiteHeader` (fallback: a plain header with the logo, same height) and
 `SiteTabBar` in `Suspense`, so the first bytes and the loading screen are not
 held up by the header's Supabase calls. Texts `loading.*`.
+
+**Kanji Fishing** (migration 0022): `/fishing` (`app/fishing/page.tsx` → `components/fishing/fishing-game.tsx`: start screen, 60-s round full screen `z-50` with `data-no-pull` so pull-to-refresh ignores it, results). The 3D pond is `components/fishing/pond-3d.ts` (three.js 0.170, imported on demand; fish = low-poly meshes, readings = `CSS2DObject` HTML labels with `data-testid="fish"` / `data-reading`; taps = the touched label or the nearest fish within 64 px; lanes far → near; caught fish leap with a splash ring and drops; wrong fish dart away). Sounds: `lib/fishing-sound.ts` (Web Audio, unlocked by the Start tap; mute in `localStorage` `gz-fishing-muted`). Words/answers come from `start_fishing`; the client sends events `{q, r}` to `finish_fishing`, which scores. Rules shown in the browser: `lib/fishing.ts` (`fishPoints`). No `router.refresh` after a round (it could swap the screen to the loading state). MENU tile `fishing` 🎣 for everyone (students 11 tiles, teachers 13, admins 14) and `dash-fishing` card on Home. Texts `fish.*`, `home.fish*`, `nav.fishing`, `sd.kind.game`, `err.fishing_*`.
 
 **Home card** (Dec 2026; navy design in `components/home-hero.tsx`, level ring
 on the right, "WELCOME BACK" in small capitals): role chip (`RoleChip`, dark) next to the username;

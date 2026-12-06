@@ -2241,4 +2241,118 @@ set role anon;
 select pg_temp.expect_error($$select public.meeting_room_members('00000000-0000-0000-0000-000000000000')$$, 'permission denied');
 reset role;
 
+-- =====================================================================
+-- 0022: Kanji Fishing — start, server scoring, credits (10 a day), weekly top 10
+-- =====================================================================
+reset role;
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-0000000001e0', 'fi-ana@test.dev', '{"first_name":"Ana","last_name":"Fish"}'),
+  ('00000000-0000-0000-0000-0000000001e1', 'fi-bo@test.dev', '{"first_name":"Bo","last_name":"Fish"}'),
+  ('00000000-0000-0000-0000-0000000001e2', 'fi-cy@test.dev', '{"first_name":"Cy","last_name":"Fish"}');
+update public.profiles set show_in_community = false where id = '00000000-0000-0000-0000-0000000001e2';
+insert into public.questions (id, level, category, question_type, prompt, correct_answer, wrong_answers) values
+  ('T-FISH-N4-1', 'N4', 'kanji', 'reading', '運動', 'うんどう', '{うんとう,うんど,ゆんどう}'),
+  ('T-FISH-N4-2', 'N4', 'kanji', 'reading', '旅行', 'りょこう', '{りょうこう,りょぎょう,たびこう}'),
+  ('T-FISH-N4-3', 'N4', 'kanji', 'reading', '研究', 'けんきゅう', '{けんく,げんきゅう,けんきゅ}'),
+  ('T-FISH-N4-4', 'N4', 'kanji', 'reading', '世界', 'せかい', '{せいかい,よかい,せがい}'),
+  ('T-FISH-N4-5', 'N4', 'kanji', 'reading', '会議', 'かいぎ', '{かいき,あいぎ,かいぎい}'),
+  ('T-FISH-N4-6', 'N4', 'kanji', 'reading', '意見', 'いけん', '{いげん,いみ,いけい}')
+on conflict (id) do nothing;
+create temp table fi_g (who text, id uuid);
+grant select, insert, delete on fi_g to authenticated;
+
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001e0');
+set role authenticated;
+select pg_temp.expect_error($$select public.start_fishing('N3')$$, 'invalid_request');
+select pg_temp.expect_error($$select * from public.fishing_games$$, 'permission denied');
+do $$
+declare r jsonb := public.start_fishing('N4'); w jsonb;
+begin
+  insert into fi_g values ('ana1', (r ->> 'game')::uuid);
+  assert jsonb_array_length(r -> 'words') between 6 and 40, r::text;
+  w := r -> 'words' -> 0;
+  assert w ? 'id' and w ? 'word' and w ? 'answer' and jsonb_array_length(w -> 'near') = 3 and w ? 'golden', w::text;
+  assert jsonb_array_length(r -> 'pool') >= 6 and r ->> 'level' = 'N4';
+  assert (select bool_and(x ->> 'answer' is not null) from jsonb_array_elements(r -> 'words') x);
+  raise notice 'OK 0022: start: N5/N4 only; 40 words max with reading, near-miss readings, golden flag; pool of readings';
+end $$;
+select pg_temp.expect_error($$select public.finish_fishing((select id from fi_g where who = 'ana1'), '[]')$$, 'fishing_too_early');
+
+-- 60 seconds later: score is worked out here (combo, golden ×3); repeats and unknown words ignored
+reset role;
+update public.fishing_games g set started_at = now() - interval '65 seconds',
+  words = (select jsonb_agg(jsonb_build_object('id', x ->> 'id', 'golden', (x ->> 'id') = 'T-FISH-N4-3')) from jsonb_array_elements(g.words) x)
+where id = (select id from fi_g where who = 'ana1');
+set role authenticated;
+do $$
+declare r jsonb;
+begin
+  r := public.finish_fishing((select id from fi_g where who = 'ana1'), '[
+    {"q":"T-FISH-N4-1","r":"c"}, {"q":"T-FISH-N4-2","r":"c"}, {"q":"x","r":"w"},
+    {"q":"T-FISH-N4-3","r":"c"}, {"q":"T-FISH-N4-4","r":"m"}, {"q":"T-FISH-N4-1","r":"c"}, {"q":"NOT-A-WORD","r":"c"}]');
+  assert (r ->> 'caught')::int = 3 and (r ->> 'missed')::int = 1 and (r ->> 'wrong')::int = 1, r::text;
+  assert (r ->> 'score')::int = 10 + 12 + 30 and (r ->> 'best_combo')::int = 2, 'combo + golden: ' || r::text;
+  assert (r ->> 'credits')::int = 3 and (r ->> 'credits_today')::int = 3 and (r ->> 'new_best')::boolean and (r ->> 'rank')::int = 1, r::text;
+  raise notice 'OK 0022: finish only after 50 s; points 10 + combo, golden ×3; repeats / unknown words ignored; 1 credit per fish';
+end $$;
+select pg_temp.expect_error($$select public.finish_fishing((select id from fi_g where who = 'ana1'), '[]')$$, 'fishing_finished');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001e1');
+select pg_temp.expect_error($$select public.finish_fishing((select id from fi_g where who = 'ana1'), '[]')$$, 'fishing_not_found');
+
+-- 10 credits a Japan day at most
+reset role;
+insert into public.credit_transactions (user_id, spendable_delta, lifetime_delta, kind, reason, source)
+values ('00000000-0000-0000-0000-0000000001e0', 6, 6, 'game', 'Kanji Fishing', 'fishing:earlier');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001e0');
+set role authenticated;
+do $$ begin insert into fi_g values ('ana2', (public.start_fishing('N4') ->> 'game')::uuid); end $$;
+reset role;
+update public.fishing_games set started_at = now() - interval '61 seconds' where id = (select id from fi_g where who = 'ana2');
+set role authenticated;
+do $$
+declare r jsonb;
+begin
+  r := public.finish_fishing((select id from fi_g where who = 'ana2'),
+    '[{"q":"T-FISH-N4-1","r":"c"},{"q":"T-FISH-N4-2","r":"c"},{"q":"T-FISH-N4-3","r":"c"},{"q":"T-FISH-N4-5","r":"c"}]');
+  assert (r ->> 'caught')::int = 4 and (r ->> 'credits')::int = 1 and (r ->> 'credits_today')::int = 10, 'only 1 left today: ' || r::text;
+  assert not (r ->> 'new_best')::boolean or (r ->> 'score')::int > 52;
+  assert (public.fishing_overview('N4') ->> 'credits_today')::int = 10;
+  raise notice 'OK 0022: at most 10 fishing credits a Japan day; the score still counts';
+end $$;
+
+-- weekly top 10: Bo higher than Ana; Cy (show me off) highest but hidden from others; last week does not count
+reset role;
+insert into public.fishing_games (user_id, level, words, started_at, finished_at, score, caught, missed, wrong, best_combo, credits) values
+  ('00000000-0000-0000-0000-0000000001e1', 'N4', '[]', now() - interval '5 minutes', now() - interval '4 minutes', 200, 9, 0, 0, 9, 0),
+  ('00000000-0000-0000-0000-0000000001e2', 'N4', '[]', now() - interval '5 minutes', now() - interval '4 minutes', 300, 12, 0, 0, 12, 0),
+  ('00000000-0000-0000-0000-0000000001e1', 'N4', '[]', now() - interval '9 days', now() - interval '9 days', 999, 30, 0, 0, 30, 0),
+  ('00000000-0000-0000-0000-0000000001e1', 'N5', '[]', now() - interval '5 minutes', now() - interval '4 minutes', 50, 3, 0, 0, 3, 0);
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001e0');
+set role authenticated;
+do $$
+declare o jsonb := public.fishing_overview('N4');
+begin
+  assert jsonb_array_length(o -> 'top') = 2, 'Cy hidden: ' || o::text;
+  assert (o -> 'top' -> 0 ->> 'score')::int = 200 and (o -> 'top' -> 0 ->> 'rank')::int = 1, 'Bo first (last week''s 999 not counted)';
+  assert (o -> 'top' -> 1 ->> 'me')::boolean and (o ->> 'rank')::int = 2 and (o ->> 'best')::int >= 52, o::text;
+  assert not (o -> 'top' -> 0 ? 'first_name') and not (o -> 'top' -> 0 ? 'email'), 'usernames only';
+  assert jsonb_array_length(public.fishing_overview('N5') -> 'top') = 1, 'levels apart';
+end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001e2');
+do $$
+declare o jsonb := public.fishing_overview('N4');
+begin
+  assert (o ->> 'rank')::int = 1 and (o -> 'top' -> 0 ->> 'me')::boolean and jsonb_array_length(o -> 'top') = 3, 'Cy sees herself first: ' || o::text;
+  raise notice 'OK 0022: weekly top 10 per level (this Japan week only); "show me" off = not shown to others, sees own rank';
+end $$;
+reset role;
+do $$
+begin
+  assert (select lifetime from public.credit_totals('00000000-0000-0000-0000-0000000001e0')) >= 10, 'fishing credits count toward levels';
+end $$;
+set role anon;
+select pg_temp.expect_error($$select public.fishing_overview('N5')$$, 'permission denied');
+select pg_temp.expect_error($$select public.start_fishing('N5')$$, 'permission denied');
+reset role;
+
 \echo 'ALL TESTS PASSED'

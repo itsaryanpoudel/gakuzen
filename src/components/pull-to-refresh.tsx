@@ -35,6 +35,8 @@ export function PullToRefresh() {
     }
     const onStart = (e: TouchEvent) => {
       if (e.touches.length !== 1 || insideScrolledBox(e.target)) return
+      // not inside a game where swiping is part of playing (Kanji Fishing)
+      if (e.target instanceof Element && e.target.closest('[data-no-pull]')) return
       // the pull starts once the page is at the very top (if it isn't yet, the finger scrolls it there first)
       start.current = { y: e.touches[0].clientY, x: e.touches[0].clientX, armed: window.scrollY <= 0 }
     }
