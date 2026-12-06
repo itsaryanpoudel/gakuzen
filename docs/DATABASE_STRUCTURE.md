@@ -118,6 +118,32 @@ Recalculated every time, so changing the table never loses data.
   (best, this week's best and rank, credits today, top 10). Internal:
   `_fishing_week_start`, `_fishing_credits_today`, `_fishing_week_board`.
 
+### Kanji Fishing new rules (migration 0023)
+
+- `platform_settings`: `fishing_auto_approve` (default off), `fishing_min_level`
+  (default 5), `fishing_cost` (default 10).
+- `fishing_games`: level may now be `ALL` (new rounds); new `total_kg`, `cost`.
+  `words` served `[{id, golden, kg, level}]`.
+- `fishing_access` (user, status pending / approved / declined, requested_at,
+  decided_at, decided_by) and `fishing_catches` (the storage: user, game,
+  question, word, reading, level N5–N1, kg, golden, caught_at). No table
+  access for users.
+- Functions: `fishing_status()` (access: admin / open / approved / pending /
+  declined / none / locked; level, min_level, cost, balance, storage, this
+  week's kg and rank, top 10), `request_fishing_access()`,
+  `start_fishing_round()` (checks access + credits; 40 random kanji `reading`
+  questions N5–N1, ~1 in 8 golden, kg by level; charges `-cost` spendable as
+  kind `game`, key `fishing-cost:<game>`), `finish_fishing_round(game, events)`
+  (events `{q, r: c|m|w}`; not before 60 − 3 × wrong − 10 seconds; each word
+  once; at most one fish a second; saves catches; returns kg, heaviest,
+  record, week kg, rank, balance), `my_fish_storage(limit, offset)`.
+  Admin: `admin_fishing_overview()`, `admin_set_fishing_auto_approve(on)`,
+  `admin_decide_fishing(username, approve)` (logged `fishing_auto_approve`,
+  `fishing_approved`, `fishing_declined`). Internal: `_fishing_access`,
+  `_fishing_kg`, `_fishing_kg_board`.
+- The 0022 functions `start_fishing`, `finish_fishing`, `fishing_overview` are
+  no longer callable by users (kept for history).
+
 ### Meeting room members (migration 0021)
 
 `meeting_room_members(room)` → {total, online, members: [{username, role,

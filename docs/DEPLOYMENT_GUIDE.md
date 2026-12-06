@@ -50,7 +50,8 @@ non-programmer: follow the steps in order.
    `0019_friends.sql` (friends: search, requests, friends list) and
    `0020_meeting_rooms.sql` (admin-only meeting room chats) and
    `0021_meeting_members.sql` (the members list inside a room) and
-   `0022_kanji_fishing.sql` (the Kanji Fishing game).
+   `0022_kanji_fishing.sql` (the Kanji Fishing game) and
+   `0023_fishing_rules.sql` (Kanji Fishing: credits, weight, storage, access).
    After 0010 / 0011, load the questions with Admin → Questions →
    "Update from built-in list".
 

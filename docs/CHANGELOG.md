@@ -2,6 +2,38 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-06 — Kanji Fishing: new rules (credits, weight, storage, Top Fisherman, access)
+
+Database (`supabase/migrations/0023_fishing_rules.sql`, new — run in the
+Supabase SQL Editor before merging; safe to run twice; deletes no data: old
+rounds and the credits they gave stay).
+
+- **A round costs 10 credits** (spendable credits only — the level never goes
+  down), taken when you press Start. Stop = no refund. Start is off with less
+  than 10 credits. Fishing gives no credits back.
+- **Kanji from all levels, N5–N1**, mixed. Each fish has a **weight** by level:
+  N5 0.5–2 kg, N4 1–4, N3 2–7, N2 4–12, N1 8–25 kg; golden fish weigh twice as
+  much (about 1 in 8). Heavier fish are drawn bigger (other fish come in all
+  sizes, so the size never gives the answer away). "+12.4 kg" on each catch.
+- **A wrong fish takes 3 seconds off the clock** ("−3 s", the clock flashes)
+  and resets the combo. A fish that swims away = the word is lost.
+- **Fish storage** (`/fishing/storage`): every fish caught, with kanji,
+  reading, level and weight; totals, by level, the heaviest fish.
+- **Top Fisherman**: most kg this week (Japan week from Monday), top 10 plus
+  your own rank; "show me" off = not shown to others.
+- **Who can play**: level 5 and up, after an admin says yes — or everyone at
+  level 5+ when **Admin → Kanji Fishing → Auto-approve** is on. Admins can
+  always play. Below level 5 the page says which level opens it; at level 5+
+  there is an **Ask to play** button (then "waiting"; if declined, ask again).
+- **Admin → Kanji Fishing** (new): Auto-approve switch, requests with
+  Approve / Decline, everyone decided (with level, fish and kg; take access
+  away or give it back), this week's rounds and kg. Every change is in the
+  Admin Log.
+- Fixed: nearly every fish was golden (the database reused the shuffle's
+  random number). Now about 1 in 8.
+- The first version's functions are switched off (`start_fishing`,
+  `finish_fishing`, `fishing_overview`); their tables and credits are kept.
+
 ## 2026-12-06 — Kanji Fishing: pond no longer goes blank after a wrong fish
 
 No database change. Tapping a wrong fish shook the pond by rebuilding that
