@@ -309,17 +309,28 @@ Questions and it stops appearing).
   Fisherman** list is the most kg this week (starts again every Monday, Japan
   time). The 10 credits show as "Games" on the dashboards.
 - **Who can play:** level 5 and up, and only after you say yes. Admins can
-  always play.
+  always play. With a **pass** (below) someone can play for a while even
+  below level 5.
 
 **Admin → Kanji Fishing**
 
 - **Auto-approve** — press *Turn Auto-approve on* and everyone at level 5+ can
   play without asking. Press *Turn Auto-approve off* to go back to asking.
+- **Give a pass** — lets one person play for a while even below level 5,
+  without asking. Type part of their username or name, tap the person, choose
+  **1 day**, **7 days**, **30 days** or **Pick a date** (the pass lasts until
+  the end of that day, Japan time), press **Give pass**. Their Kanji Fishing
+  page shows "🎟️ Special pass until …". A round still costs them 10 credits.
+  Giving a new pass to someone who has one replaces the end date.
+- **Passes** — the passes still running, with the end date (Japan time) and
+  who gave it. **+7 days** adds a week to it; **End now** ends it at once.
+  When a pass ends the normal rule is back; their fish and ranking stay. At
+  most one year ahead.
 - **Waiting for a yes** — people who pressed *Ask to play*: press **Approve**
   or **Decline**. A declined person can ask again.
 - **Decided** — everyone you already answered, with their level, fish and kg.
   *Decline* takes access away again; *Approve* gives it back.
-- Every change is written to the Admin Log (database files 0022 + 0023).
+- Every change is written to the Admin Log (database files 0022–0025).
 
 ## Questions
 

@@ -1,5 +1,6 @@
 import { requireStudent } from '@/lib/auth'
-import { getT } from '@/lib/i18n-server'
+import { getLang, getT } from '@/lib/i18n-server'
+import { LOCALES } from '@/lib/i18n'
 import { FISHING_LABEL_KEYS, type FishingLabels, type FishingStatus } from '@/lib/fishing'
 import { FishingGame } from '@/components/fishing/fishing-game'
 
@@ -13,7 +14,7 @@ export default async function FishingPage() {
   const { data } = await supabase.rpc('fishing_status')
   // placeholders like {n} stay in the text; the game fills them in
   const labels = Object.fromEntries(
-    FISHING_LABEL_KEYS.map((k) => [k, tt(`fish.${k}`, { n: '{n}', kg: '{kg}', word: '{word}', reading: '{reading}' })]),
+    FISHING_LABEL_KEYS.map((k) => [k, tt(`fish.${k}`, { n: '{n}', kg: '{kg}', word: '{word}', reading: '{reading}', date: '{date}' })]),
   ) as FishingLabels
-  return <FishingGame initialStatus={(data as FishingStatus | null) ?? null} labels={labels} />
+  return <FishingGame initialStatus={(data as FishingStatus | null) ?? null} labels={labels} locale={LOCALES[getLang()]} />
 }

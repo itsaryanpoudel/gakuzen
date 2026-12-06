@@ -12,6 +12,7 @@ import {
   canFish,
   fishSize,
   kg,
+  passEnd,
   type FishingEvent,
   type FishingResult,
   type FishingStart,
@@ -39,7 +40,16 @@ interface Pop {
  * credits, my storage, this week's Top Fisherman), the 60-second 3D round
  * (kanji from N5–N1, weight by level, a wrong fish = −3 s), and the results.
  */
-export function FishingGame({ initialStatus, labels: L }: { initialStatus: FishingStatus | null; labels: FishingLabels }) {
+export function FishingGame({
+  initialStatus,
+  labels: L,
+  locale,
+}: {
+  initialStatus: FishingStatus | null
+  labels: FishingLabels
+  /** for dates, e.g. 'ja-JP' */
+  locale: string
+}) {
   const [phase, setPhase] = useState<Phase>('lobby')
   const [status, setStatus] = useState<FishingStatus | null>(initialStatus)
   const [error, setError] = useState<string | null>(null)
@@ -557,6 +567,11 @@ export function FishingGame({ initialStatus, labels: L }: { initialStatus: Fishi
   else if (s && canFish(s.access))
     access = (
       <>
+        {s.pass_until && s.access !== 'admin' && (
+          <p className="mb-2 rounded-xl bg-[#ffd34d]/20 px-3 py-1.5 text-sm font-bold text-[#ffe9a3]" data-testid="fish-pass">
+            {fill(L.passUntil, { date: passEnd(s.pass_until, locale) })}
+          </p>
+        )}
         <p className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm" data-testid="fish-cost">
           <span className="font-bold">🎟️ {fill(L.cost, { n: cost })}</span>
           <span className="text-white/85" data-testid="fish-balance">

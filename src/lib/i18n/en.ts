@@ -1007,6 +1007,7 @@ export const en = {
   'fish.declined': "Not yet — an admin said no for now. You can ask again.",
   'fish.askAgain': "Ask again",
   'fish.storageLink': "My fish storage",
+  'fish.passUntil': "🎟️ Special pass until {date}",
   'fish.stTitle': "My fish storage",
   'fish.stIntro': "Every fish you catch is kept here, with its kanji, reading and weight.",
   'fish.stEmpty': "No fish yet. Go fishing!",

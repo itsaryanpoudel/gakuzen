@@ -2494,11 +2494,12 @@ begin
 end $$;
 
 -- weekly Top Fisherman by kg; "show me" off hidden from others; last week not counted
+-- (weights chosen so Pro's random catch — 2 fish, 1–100 kg — can't change the order)
 reset role;
 update public.profiles set show_in_community = false where id = '00000000-0000-0000-0000-0000000001f2';
 insert into public.fishing_catches (user_id, word, reading, level, kg, caught_at) values
-  ('00000000-0000-0000-0000-0000000001f2', '貢献', 'こうけん', 'N1', 24.0, now() - interval '1 minute'),
-  ('00000000-0000-0000-0000-0000000001f0', '山', 'やま', 'N5', 1.5, now() - interval '1 minute'),
+  ('00000000-0000-0000-0000-0000000001f2', '貢献', 'こうけん', 'N1', 500.0, now() - interval '1 minute'),
+  ('00000000-0000-0000-0000-0000000001f0', '山', 'やま', 'N5', 0.5, now() - interval '1 minute'),
   ('00000000-0000-0000-0000-0000000001f0', '川', 'かわ', 'N5', 99.0, now() - interval '9 days');
 select pg_temp.as_user('00000000-0000-0000-0000-0000000001f1');
 set role authenticated;
@@ -2511,7 +2512,7 @@ end $$;
 select pg_temp.as_user('00000000-0000-0000-0000-0000000001f2');
 do $$
 begin
-  assert (public.fishing_status() ->> 'rank')::int = 1 and (public.fishing_status() ->> 'week_kg')::numeric = 24.0, 'Two sees herself first';
+  assert (public.fishing_status() ->> 'rank')::int = 1 and (public.fishing_status() ->> 'week_kg')::numeric = 500.0, 'Two sees herself first: ' || public.fishing_status()::text;
   raise notice 'OK 0023: Top Fisherman = this week''s total kg; "show me" off hidden from others; last week not counted';
 end $$;
 reset role;
@@ -2562,5 +2563,67 @@ begin
 end $$;
 reset role;
 do $$ begin assert (select count(*) from public.platform_settings) = 1, 'still one settings row'; end $$;
+
+-- =====================================================================
+-- 0025: Kanji Fishing passes — an admin lets someone below level 5 play
+-- for a while; when the pass ends the normal rule is back
+-- =====================================================================
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f0');
+set role authenticated;
+do $$ begin assert public.fishing_status() ->> 'access' = 'locked' and public.fishing_status() -> 'pass_until' = 'null'::jsonb, public.fishing_status()::text; end $$;
+select pg_temp.expect_error($q$select public.admin_give_fishing_pass('x', now() + interval '1 day')$q$, 'admin_only');
+select pg_temp.expect_error($q$select public.admin_end_fishing_pass('x')$q$, 'admin_only');
+select pg_temp.expect_error($q$select * from public.fishing_passes$q$, 'permission denied');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f3');
+select pg_temp.expect_error($q$select public.admin_give_fishing_pass('nobody_here', now() + interval '1 day')$q$, 'user_not_found');
+select pg_temp.expect_error($q$select public.admin_give_fishing_pass((select username from public.profiles where id = '00000000-0000-0000-0000-0000000001f0'), now() - interval '1 minute')$q$, 'invalid_request');
+select pg_temp.expect_error($q$select public.admin_give_fishing_pass((select username from public.profiles where id = '00000000-0000-0000-0000-0000000001f0'), now() + interval '400 days')$q$, 'invalid_request');
+do $$
+declare u text := (select username from public.profiles where id = '00000000-0000-0000-0000-0000000001f0'); o jsonb;
+begin
+  perform public.admin_give_fishing_pass(u, now() + interval '7 days');
+  o := public.admin_fishing_overview();
+  assert jsonb_array_length(o -> 'passes') = 1 and o -> 'passes' -> 0 ->> 'username' = u
+         and (o -> 'passes' -> 0 ->> 'level')::int < 5 and o -> 'passes' -> 0 ? 'given_by', o::text;
+end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f0');
+do $$
+declare r jsonb;
+begin
+  assert public.fishing_status() ->> 'access' = 'approved'
+         and (public.fishing_status() ->> 'pass_until')::timestamptz > now() + interval '6 days', public.fishing_status()::text;
+  assert (public.fishing_status() ->> 'level')::int < 5, 'still below level 5';
+  r := public.start_fishing_round();
+  assert (r ->> 'cost')::int = 10 and jsonb_array_length(r -> 'words') > 0, r::text;
+  raise notice 'OK 0025: an admin gives a 7-day pass; below level 5 the person can play (pays 10 credits as usual)';
+end $$;
+-- the pass runs out → locked again
+reset role;
+update public.fishing_passes set until = now() - interval '1 minute' where user_id = '00000000-0000-0000-0000-0000000001f0';
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f0');
+do $$ begin assert public.fishing_status() ->> 'access' = 'locked' and public.fishing_status() -> 'pass_until' = 'null'::jsonb, public.fishing_status()::text; end $$;
+select pg_temp.expect_error($q$select public.start_fishing_round()$q$, 'fishing_locked');
+-- a new pass, then ended early; both logged
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f3');
+do $$
+declare u text := (select username from public.profiles where id = '00000000-0000-0000-0000-0000000001f0');
+begin
+  assert jsonb_array_length(public.admin_fishing_overview() -> 'passes') = 0, 'an ended pass is not listed';
+  perform public.admin_give_fishing_pass(u, now() + interval '1 day');
+  assert jsonb_array_length(public.admin_fishing_overview() -> 'passes') = 1;
+  perform public.admin_end_fishing_pass(u);
+  assert jsonb_array_length(public.admin_fishing_overview() -> 'passes') = 0;
+end $$;
+reset role;
+do $$
+begin
+  assert (select count(*) from public.admin_logs where action = 'fishing_pass_given') = 2
+         and (select count(*) from public.admin_logs where action = 'fishing_pass_ended') = 1, 'passes logged';
+  assert not exists (select 1 from public.fishing_passes), 'ended pass removed';
+  raise notice 'OK 0025: when the pass ends the normal rule is back (locked); end a pass early; every pass logged; admin only';
+end $$;
+set role anon;
+select pg_temp.expect_error($q$select public.admin_give_fishing_pass('x', now() + interval '1 day')$q$, 'permission denied');
+reset role;
 
 \echo 'ALL TESTS PASSED'

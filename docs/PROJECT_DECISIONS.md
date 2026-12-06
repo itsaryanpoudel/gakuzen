@@ -278,6 +278,13 @@ that hasn't seen the earlier discussion.
   escapes = word lost; old rounds and credits kept. Defaults chosen: admins
   always play; golden ~1 in 8; heavier fish drawn bigger; a declined person
   can ask again; min level and cost are settings (no screen yet).
+- Kanji Fishing passes (owner, Dec 2026): an admin can let someone play below
+  level 5 for a while; the owner chose quick buttons (1 / 7 / 30 days) plus a
+  calendar date. Defaults chosen: a pass works like an approval (no asking,
+  still 10 credits a round); admin-only; anyone can get one (any role or
+  level); a date = until the end of that day, Japan time; at most a year;
+  +7 days / End now in the Passes list; a new pass replaces the old end;
+  when it ends the normal rule is back and fish/ranking stay; logged.
 - Referrals (owner, Nov 2026): for every account; code + link; Total
   Referrals and Referral Impact (sum of current levels); list shows only
   Full Name, Username, Join Date, Current Level (the referrer **does** see

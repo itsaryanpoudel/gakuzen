@@ -2,11 +2,14 @@ import { requireAdmin } from '@/lib/auth'
 import { Notice } from '@/components/admin/notice'
 import { formatDate, timeAgo } from '@/lib/labels'
 import { kg, type AdminFishingOverview, type AdminFishingPerson } from '@/lib/fishing'
-import { decideFishingAction, setFishingAutoApproveAction } from './actions'
+import { FishingPassForm } from '@/components/admin/fishing-pass-form'
+import { decideFishingAction, endFishingPassAction, giveFishingPassAction, setFishingAutoApproveAction } from './actions'
 
 export const dynamic = 'force-dynamic'
 
 const btn = 'rounded-lg px-3 py-1.5 text-sm font-semibold'
+const jst = (iso: string) =>
+  new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Tokyo' })
 
 function DecideButton({ who, approve }: { who: string; approve: boolean }) {
   return (
@@ -55,7 +58,7 @@ export default async function AdminFishingPage({ searchParams }: { searchParams:
       <p className="mt-1 max-w-2xl text-sm text-ink/60">
         A round costs {o?.cost ?? 10} credits (fishing gives no credits back — fish go to the player&apos;s storage and the weekly
         Top Fisherman ranking). Students and teachers from level {o?.min_level ?? 5} can ask to play; you say yes here, or turn on
-        Auto-approve. Admins can always play.
+        Auto-approve. Admins can always play. With a pass, someone can play for a while even below level {o?.min_level ?? 5}.
       </p>
 
       <div className="mt-5">
@@ -94,6 +97,47 @@ export default async function AdminFishingPage({ searchParams }: { searchParams:
                 {o.week.rounds} rounds played · {kg(o.week.kg)} kg of fish caught
               </p>
             </div>
+          </div>
+
+          <h2 className="mt-6 font-heading text-lg text-ink">Passes ({o.passes.length} running)</h2>
+          <div className="mt-2 grid gap-3 lg:grid-cols-2">
+            {/* a new form after each change (the person and length start empty again) */}
+            <FishingPassForm key={searchParams.ok ?? searchParams.error ?? ''} minLevel={o.min_level} />
+            {o.passes.length === 0 ? (
+              <p className="rounded-2xl bg-white px-4 py-4 text-sm text-ink/60 ring-1 ring-sand">No passes running.</p>
+            ) : (
+              <ul className="space-y-2" data-testid="fish-admin-passes">
+                {o.passes.map((p) => (
+                  <li key={p.username} className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-sand" data-testid="fish-admin-pass" data-username={p.username}>
+                    <p className="font-semibold text-ink">
+                      {p.name || p.username} <span className="font-normal text-ink/50">@{p.username}</span>
+                    </p>
+                    <p className="mt-0.5 text-xs text-ink/60">
+                      {p.role} · level {p.level} · 🐟 {p.fish} fish · {kg(p.kg)} kg
+                    </p>
+                    <p className="mt-1 text-sm text-ink" data-testid="fish-admin-pass-until">
+                      🎟️ Until <b>{jst(p.until)}</b> (Japan time){p.given_by ? ` · given by @${p.given_by}` : ''}
+                    </p>
+                    <div className="mt-2 flex gap-2">
+                      <form action={giveFishingPassAction}>
+                        <input type="hidden" name="username" value={p.username} />
+                        <input type="hidden" name="length" value="7" />
+                        <input type="hidden" name="extend_from" value={p.until} />
+                        <button type="submit" className={`${btn} text-indigo ring-1 ring-indigo/40 hover:bg-indigo/5`} data-testid="fish-pass-extend">
+                          +7 days
+                        </button>
+                      </form>
+                      <form action={endFishingPassAction}>
+                        <input type="hidden" name="username" value={p.username} />
+                        <button type="submit" className={`${btn} text-incorrect ring-1 ring-incorrect/40 hover:bg-incorrect/5`} data-testid="fish-pass-end">
+                          End now
+                        </button>
+                      </form>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
 
           <h2 className="mt-6 font-heading text-lg text-ink">Waiting for a yes ({pending.length})</h2>

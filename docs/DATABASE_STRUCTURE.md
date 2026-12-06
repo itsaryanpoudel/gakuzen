@@ -149,6 +149,20 @@ function for this.)
 - The 0022 functions `start_fishing`, `finish_fishing`, `fishing_overview` are
   no longer callable by users (kept for history).
 
+### Kanji Fishing passes (migration 0025)
+
+- `fishing_passes` (user primary key, `until`, given_by, given_at): an admin's
+  pass lets someone play until `until`, even below the level. One row per
+  person (a new pass replaces the old end). No table access for users.
+- `_fishing_access` returns `approved` while a pass is running (after the admin
+  check), so the round functions need no change. `fishing_status()` adds
+  `pass_until` (null = no running pass). `admin_fishing_overview()` adds
+  `passes` (running passes: username, name, role, level, until, given_at,
+  given_by username, fish, kg; soonest end first).
+- Admin: `admin_give_fishing_pass(username, until)` (until in the future, at
+  most 366 days ahead; logged `fishing_pass_given` with until),
+  `admin_end_fishing_pass(username)` (logged `fishing_pass_ended`).
+
 ### Meeting room members (migration 0021)
 
 `meeting_room_members(room)` → {total, online, members: [{username, role,

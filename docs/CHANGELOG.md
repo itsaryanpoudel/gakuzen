@@ -2,6 +2,25 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-06 — Kanji Fishing passes (play below level 5 for a while)
+
+Database (`supabase/migrations/0025_fishing_passes.sql`, new — run in the
+Supabase SQL Editor after 0024 and before merging; safe to run twice; changes
+no existing data).
+
+- **Admin → Kanji Fishing → Give a pass**: search a person by username or
+  name, choose **1 day**, **7 days**, **30 days** or **Pick a date** (the pass
+  then lasts until the end of that day, Japan time), press **Give pass**.
+- During the pass they can play **without asking**, even below level 5 (a
+  round still costs 10 credits). Their Kanji Fishing page shows
+  "🎟️ Special pass until 13 Dec, 23:59 GMT+9".
+- When the pass ends, the normal rule is back (below level 5 = locked; at
+  level 5+ they ask, unless Auto-approve is on). Fish, storage and ranking
+  stay.
+- The **Passes** list shows every running pass with its end date and who gave
+  it: **+7 days** extends it, **End now** ends it. A pass lasts at most a
+  year. Every pass given or ended is written to the Admin Log.
+
 ## 2026-12-06 — Fix: Admin → Kanji Fishing → Auto-approve button
 
 Database (`supabase/migrations/0024_fishing_auto_approve_fix.sql`, new — run

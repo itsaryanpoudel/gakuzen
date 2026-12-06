@@ -979,6 +979,7 @@ export const ja: Partial<Dict> = {
   'fish.declined': "今回は見送りになりました。もう一度申請できます。",
   'fish.askAgain': "もう一度申請する",
   'fish.storageLink': "わたしのいけす",
+  'fish.passUntil': "🎟️ 特別パス：{date}まで",
   'fish.stTitle': "わたしのいけす",
   'fish.stIntro': "釣った魚はすべてここに入ります。漢字・読み方・重さつき。",
   'fish.stEmpty': "まだ魚がいません。釣りに行こう！",
