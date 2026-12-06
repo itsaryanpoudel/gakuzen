@@ -256,6 +256,10 @@ that hasn't seen the earlier discussion.
   reloads it — simple, everywhere (owner chose this over app-only with
   exceptions, and over a ↻ button): installed app and browser tabs, also
   during a quiz and while typing. About 160 px of finger travel.
+- Loading screen (owner, Dec 2026): logo + sakura petals + "Loading" + a word
+  to learn while waiting (owner chose this over a kanji-drawing or a plain
+  spinner). Defaults chosen: 30 easy N5 words; after 0.5 s on link changes,
+  0.25 s fade-in on first load.
 - Referrals (owner, Nov 2026): for every account; code + link; Total
   Referrals and Referral Impact (sum of current levels); list shows only
   Full Name, Username, Join Date, Current Level (the referrer **does** see

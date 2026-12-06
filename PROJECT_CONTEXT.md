@@ -500,6 +500,21 @@ arms when the page reaches the top; `PULL_NEEDED` = 160 px of finger travel →
 `window.location.reload()`; ignored inside a box that is itself scrolled and
 for two-finger gestures.
 
+**Loading screen** (Dec 2026, no migration): `components/loading-screen.tsx`
+(logo bob, petals, dots, random word from `lib/loading-words.ts`, picked in
+the browser; CSS `gz-*` keyframes in `globals.css`, off for reduced motion).
+Used by `loading.tsx` in dashboard, jlpt, notebook, flashcards, friends,
+meetings, referrals, rules and settings (re-exporting
+`components/route-loading.tsx`; first load / reload; fades in after 0.25 s).
+Never put a `loading.tsx` above pages that call `notFound()` (admin, teacher,
+detail pages): streaming starts before the page decides, so their 404 would
+become 200. Also used by
+`components/navigation-progress.tsx` (link changes slower than 0.5 s: overlay
+`z-20` under the header `z-30` and tab bar `z-40`). The root layout wraps
+`SiteHeader` (fallback: a plain header with the logo, same height) and
+`SiteTabBar` in `Suspense`, so the first bytes and the loading screen are not
+held up by the header's Supabase calls. Texts `loading.*`.
+
 **Home card** (Dec 2026; navy design in `components/home-hero.tsx`, level ring
 on the right, "WELCOME BACK" in small capitals): role chip (`RoleChip`, dark) next to the username;
 the "🎁 +5" daily-bonus chip was replaced by the badges the student has won

@@ -34,3 +34,32 @@ ruby rt {
 .text-incorrect ruby rt {
   color: inherit;
 }
+
+/* Loading screen (app/loading.tsx): appears after a short moment, the logo
+   bobs, sakura petals fall, the dots pulse. Still for "reduce motion". */
+@keyframes gz-fade-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes gz-bob {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(-10px) rotate(-2deg); }
+}
+@keyframes gz-petal {
+  0% { transform: translate(0, -10px) rotate(0); opacity: 0; }
+  15% { opacity: 0.9; }
+  100% { transform: translate(-24px, 150px) rotate(320deg); opacity: 0; }
+}
+@keyframes gz-dot {
+  0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+  40% { transform: scale(1); opacity: 1; }
+}
+.gz-fade-in { animation: gz-fade-in 0.35s ease-out 0.25s both; }
+.gz-fade-in-now { animation: gz-fade-in 0.25s ease-out both; }
+.gz-bob { animation: gz-bob 1.6s ease-in-out infinite; }
+.gz-petal { animation: gz-petal 3.6s linear infinite both; }
+.gz-dot { animation: gz-dot 1.1s ease-in-out infinite both; }
+@media (prefers-reduced-motion: reduce) {
+  .gz-bob, .gz-petal, .gz-dot { animation: none; }
+  .gz-petal { display: none; }
+}

@@ -927,4 +927,7 @@ export const ja: Partial<Dict> = {
   'err.meeting_room_limit': "同時に開けるミーティングルームは30までです。",
   'err.meeting_description_too_long': "説明は500文字までです。",
   'err.meeting_too_many_people': "名前で追加できるのは500人までです。",
+  // Loading screen (app/loading.tsx)
+  'loading.title': "読み込み中",
+  'loading.learn': "待っている間にひとこと",
 }

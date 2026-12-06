@@ -2,15 +2,17 @@
 
 import { usePathname, useSearchParams } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
-import { Spinner } from './ui/spinner'
+import { LoadingScreen } from './loading-screen'
+import type { Lang } from '@/lib/i18n'
 
 /**
  * Instant feedback for every link click: a thin bar at the top of the page
  * starts moving immediately, and if the page takes longer than half a
- * second a small "Loading…" message appears. Both disappear as soon as the
- * new page is shown.
+ * second the loading screen appears (bouncing logo, sakura petals,
+ * "Loading", a word to learn — components/loading-screen.tsx) over the page,
+ * under the header and tab bar. Both disappear as soon as the new page is shown.
  */
-export function NavigationProgress({ label }: { label: string }) {
+export function NavigationProgress({ lang, title, learn }: { lang: Lang; title: string; learn: string }) {
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const [state, setState] = useState<'idle' | 'loading' | 'slow' | 'done'>('idle')
@@ -58,11 +60,8 @@ export function NavigationProgress({ label }: { label: string }) {
         />
       </div>
       {state === 'slow' && (
-        <div className="pointer-events-none fixed left-1/2 top-20 z-50 -translate-x-1/2" role="status" aria-live="polite">
-          <div className="flex items-center gap-2 rounded-full border border-sand bg-paper px-4 py-2 text-sm text-ink/70 shadow-sm">
-            <Spinner className="h-4 w-4 text-indigo" />
-            {label}
-          </div>
+        <div className="pointer-events-none fixed inset-0 z-20 flex items-center justify-center bg-paper/95 backdrop-blur-sm" data-testid="loading-overlay">
+          <LoadingScreen lang={lang} title={title} learn={learn} instant />
         </div>
       )}
     </>

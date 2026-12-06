@@ -48,6 +48,18 @@ export const metadata: Metadata = {
 // Colour of the phone's status bar / app switcher (the header is white)
 export const viewport: Viewport = { themeColor: '#ffffff' }
 
+/** Same height as the real header, shown for a moment while it loads. */
+function HeaderPlaceholder() {
+  return (
+    <header className="sticky top-0 z-30 border-b border-sand/60 bg-white/90 backdrop-blur" aria-hidden>
+      <div className="mx-auto flex h-[4.25rem] max-w-7xl items-center px-4 sm:px-5">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/brand/logo-mark.png" alt="" className="h-10 w-10 object-contain" />
+      </div>
+    </header>
+  )
+}
+
 export default function RootLayout({
   children,
 }: {
@@ -57,13 +69,19 @@ export default function RootLayout({
     <html lang={getLang()} className={`${notoSans.variable} ${zenOldMincho.variable}`}>
       <body className="flex min-h-screen flex-col font-body">
         <Suspense fallback={null}>
-          <NavigationProgress label={getT()('quiz.loading')} />
+          <NavigationProgress lang={getLang()} title={getT()('loading.title')} learn={getT()('loading.learn')} />
         </Suspense>
         <SupabaseStatusBanner />
-        <SiteHeader />
+        {/* The header and tab bar load the person's details; meanwhile a plain header shows and the
+            page area shows the loading screen (app/loading.tsx) straight away. */}
+        <Suspense fallback={<HeaderPlaceholder />}>
+          <SiteHeader />
+        </Suspense>
         <main className="flex-1">{children}</main>
         <SiteFooter />
-        <SiteTabBar />
+        <Suspense fallback={null}>
+          <SiteTabBar />
+        </Suspense>
         <Suspense fallback={null}>
           <LoginPopups />
         </Suspense>
