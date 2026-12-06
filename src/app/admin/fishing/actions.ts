@@ -56,3 +56,11 @@ export async function endFishingPassAction(formData: FormData) {
   const { error } = await supabase.rpc('admin_end_fishing_pass', { p_username: username })
   done(`@${username}'s pass has ended (the normal rule is back).`, error)
 }
+
+/** Say no to someone's "Ask for a pass" (they can ask again after a day). */
+export async function declineFishingPassAction(formData: FormData) {
+  const { supabase } = await requireAdmin()
+  const username = String(formData.get('username') ?? '').slice(0, 60)
+  const { error } = await supabase.rpc('admin_decline_fishing_pass', { p_username: username })
+  done(`No pass for @${username} this time (they can ask again after a day).`, error)
+}

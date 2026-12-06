@@ -19,7 +19,7 @@ import {
   type FishingStatus,
   type FishingWord,
 } from '@/lib/fishing'
-import { finishFishingAction, fishingStatusAction, requestFishingAccessAction, startFishingAction } from '@/app/actions/fishing'
+import { finishFishingAction, fishingStatusAction, requestFishingAccessAction, requestFishingPassAction, startFishingAction } from '@/app/actions/fishing'
 import type { Pond3D } from './pond-3d'
 
 export type { FishingLabels }
@@ -330,6 +330,16 @@ export function FishingGame({
     loadStatus()
   }
 
+  // Below the level: ask an admin for a pass (0025)
+  const askPass = async () => {
+    setError(null)
+    setAsking(true)
+    const res = await requestFishingPassAction()
+    setAsking(false)
+    if (!res.ok) setError(res.error)
+    loadStatus()
+  }
+
   const quit = () => {
     if (!window.confirm(fill(L.quitConfirm, { n: status?.cost ?? 10 }))) return
     running.current = false
@@ -541,6 +551,28 @@ export function FishingGame({
       <div className={box} data-testid="fish-locked">
         <p className="text-base font-black">🔒 {fill(L.locked, { n: s.min_level })}</p>
         <p className="mt-0.5 text-white/80">{fill(L.lockedYou, { n: s.level })}</p>
+        {s.pass_request?.status === 'pending' ? (
+          <p className="mt-3 rounded-xl bg-white/15 px-3 py-2 font-semibold" data-testid="fish-pass-asked">
+            ⏳ {L.passAsked}
+          </p>
+        ) : s.pass_request?.status === 'declined' ? (
+          <p className="mt-3 rounded-xl bg-white/15 px-3 py-2 font-semibold" data-testid="fish-pass-declined">
+            {fill(L.passDeclined, { date: passEnd(s.pass_request.ask_after ?? new Date().toISOString(), locale) })}
+          </p>
+        ) : s.pass_request === undefined ? null : (
+          <div className="mt-3 border-t border-white/15 pt-3">
+            <p className="text-white/85">{fill(L.askPassNote, { n: s.min_level })}</p>
+            <button
+              type="button"
+              onClick={askPass}
+              disabled={asking}
+              className="mt-2 w-full rounded-2xl bg-gradient-to-r from-[#ffd34d] to-[#ffb02e] py-3 text-base font-black text-[#5c3b00] shadow-lg transition hover:brightness-105 active:scale-[0.98] disabled:opacity-70"
+              data-testid="fish-ask-pass"
+            >
+              {asking ? L.asking : `🎟️ ${L.askPass}`}
+            </button>
+          </div>
+        )}
       </div>
     )
   else if (s?.access === 'none' || s?.access === 'declined')

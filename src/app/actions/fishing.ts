@@ -24,6 +24,15 @@ export async function requestFishingAccessAction(): Promise<R<string>> {
   return { ok: true, data: String(data) }
 }
 
+/** Below the level: ask an admin for a pass (0025). */
+export async function requestFishingPassAction(): Promise<R<string>> {
+  const { supabase, user } = await getSessionUser()
+  if (!user) return { ok: false, error: friendlyError({ message: 'not_authenticated' }) }
+  const { data, error } = await supabase.rpc('request_fishing_pass')
+  if (error) return { ok: false, error: friendlyError(error) }
+  return { ok: true, data: String(data) }
+}
+
 /** Pays the round (10 credits) and gets the words. */
 export async function startFishingAction(): Promise<R<FishingStart>> {
   const { supabase, user } = await getSessionUser()

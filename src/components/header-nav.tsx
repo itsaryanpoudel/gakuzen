@@ -10,6 +10,8 @@ import { exitViewAsAction } from '@/app/actions/view-as'
 import { LANGS, LANG_LABELS, type Lang } from '@/lib/i18n'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { InstallMenuLink } from '@/components/install-app'
+import { NOTIFICATIONS_SEEN_EVENT, bellCount } from '@/lib/notifications'
+import { notificationCountAction } from '@/app/actions/notifications'
 
 export interface NavLink {
   href: string
@@ -23,7 +25,7 @@ export interface NavLink {
 export type MenuIcon =
   | 'home' | 'quiz' | 'notebook' | 'history' | 'events' | 'referrals' | 'profile' | 'settings' | 'rules'
   | 'ranking' | 'teacher' | 'admin' | 'about' | 'contact' | 'privacy' | 'terms' | 'login' | 'register' | 'friends'
-  | 'meetings' | 'fishing'
+  | 'meetings' | 'fishing' | 'notifications'
 
 export interface MenuItem extends NavLink {
   icon: MenuIcon
@@ -41,6 +43,7 @@ const MENU_STYLE: Record<MenuIcon, { emoji: string; tile: string }> = {
   friends: { emoji: '👥', tile: 'from-[#66D9E8] to-[#1098AD]' },
   meetings: { emoji: '💬', tile: 'from-[#5C7CFA] to-[#364FC7]' },
   fishing: { emoji: '🎣', tile: 'from-[#22B8CF] to-[#0B7285]' },
+  notifications: { emoji: '🔔', tile: 'from-[#FFD43B] to-[#F08C00]' },
   settings: { emoji: '⚙️', tile: 'from-[#ADB5BD] to-[#495057]' },
   rules: { emoji: '📏', tile: 'from-[#FFD43B] to-[#F59F00]' },
   ranking: { emoji: '🏆', tile: 'from-[#9775FA] to-[#5F3DC4]' },
@@ -80,6 +83,7 @@ export function HeaderNav({
   lang,
   labels,
   viewAs = null,
+  bell = null,
 }: {
   links: NavLink[]
   menu: MenuItem[]
@@ -88,10 +92,72 @@ export function HeaderNav({
   labels: { login: string; register: string; logout: string; menu: string; menuTitle: string; back: string; startQuiz: string; installApp: string }
   /** Admin → View As: the role being previewed, with the bar's texts. */
   viewAs?: { banner: string; readOnly: string; exit: string } | null
+  /** 🔔 Notifications (logged in): new ones since the page was last opened, and the texts. */
+  bell?: { count: number; label: string; newLabel: string } | null
 }) {
   const [open, setOpen] = useState(false)
   const pathname = usePathname()
   useEffect(() => setOpen(false), [pathname])
+
+  // The bell's red number: from the server on every page, cleared at once
+  // when the Notifications page has marked everything as seen.
+  // The header isn't reloaded when moving between pages, so the number is
+  // asked for again on a new page or when the app comes back to the screen
+  // (at most every 15 seconds).
+  const hasBell = !!bell
+  const [unread, setUnread] = useState(bell?.count ?? 0)
+  const lastCheck = useRef(Date.now())
+  useEffect(() => setUnread(bell?.count ?? 0), [bell?.count])
+  useEffect(() => {
+    const clear = () => {
+      lastCheck.current = Date.now()
+      setUnread(0)
+    }
+    window.addEventListener(NOTIFICATIONS_SEEN_EVENT, clear)
+    return () => window.removeEventListener(NOTIFICATIONS_SEEN_EVENT, clear)
+  }, [])
+  useEffect(() => {
+    if (!hasBell || pathname === '/notifications') return
+    const check = () => {
+      if (document.visibilityState !== 'visible' || Date.now() - lastCheck.current < 15_000) return
+      lastCheck.current = Date.now()
+      notificationCountAction()
+        .then((n) => {
+          if (typeof n === 'number') setUnread(n)
+        })
+        .catch(() => {})
+    }
+    check()
+    document.addEventListener('visibilitychange', check)
+    return () => document.removeEventListener('visibilitychange', check)
+  }, [hasBell, pathname])
+  const menuItems = menu.map((m) => (m.icon === 'notifications' ? { ...m, badge: unread } : m))
+  const bellLink = (size: 'lg' | 'sm') =>
+    bell ? (
+      <Link
+        href="/notifications"
+        aria-label={unread ? `${bell.label} (${bell.newLabel.replace('{n}', String(unread))})` : bell.label}
+        title={bell.label}
+        aria-current={pathname === '/notifications' ? 'page' : undefined}
+        className={`relative flex shrink-0 items-center justify-center rounded-xl transition active:scale-95 ${
+          size === 'lg'
+            ? // very small phones (under 360 px): no room — the MENU dot and tile show it instead
+              'h-11 w-11 bg-white text-xl shadow-sm ring-1 ring-sand hover:bg-sand/30 max-[359px]:hidden'
+            : `h-9 w-9 text-lg hover:bg-sand/40 ${pathname === '/notifications' ? 'bg-sand/50' : ''}`
+        }`}
+        data-testid={size === 'lg' ? 'bell' : 'bell-desktop'}
+      >
+        <span aria-hidden>🔔</span>
+        {unread > 0 && (
+          <span
+            className="absolute -right-1.5 -top-1.5 inline-flex min-w-[1.25rem] justify-center rounded-full bg-incorrect px-1 text-[11px] font-bold leading-5 text-white ring-2 ring-white"
+            data-testid={size === 'lg' ? 'bell-count' : 'bell-count-desktop'}
+          >
+            {bellCount(unread)}
+          </span>
+        )}
+      </Link>
+    ) : null
 
   // Publish the header's height (--header-h) so bars like the JLPT
   // countdown can stick right below it while the page scrolls.
@@ -177,6 +243,7 @@ export function HeaderNav({
               )}
             </Link>
           ))}
+          {bellLink('sm')}
           {startQuiz('sm')}
           <LanguageToggle lang={lang} />
           {loggedIn ? (
@@ -203,6 +270,7 @@ export function HeaderNav({
         {/* Phones and tablets: red Start quiz, then the orange MENU button */}
         <div className="flex items-center gap-2 xl:hidden">
           {startQuiz('lg')}
+          {bellLink('lg')}
           <button
             ref={menuButtonRef}
             type="button"
@@ -213,7 +281,7 @@ export function HeaderNav({
             data-testid="menu-button"
           >
             {labels.menu}
-            {menu.some((m) => m.badge) && (
+            {menuItems.some((m) => m.badge) && (
               <span
                 className="absolute -right-1 -top-1 h-3.5 w-3.5 rounded-full bg-incorrect ring-2 ring-white"
                 aria-hidden
@@ -226,7 +294,7 @@ export function HeaderNav({
 
       {open && (
         <MenuPopup
-          menu={menu}
+          menu={menuItems}
           pathname={pathname}
           lang={lang}
           loggedIn={loggedIn}

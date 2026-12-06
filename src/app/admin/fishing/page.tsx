@@ -3,7 +3,7 @@ import { Notice } from '@/components/admin/notice'
 import { formatDate, timeAgo } from '@/lib/labels'
 import { kg, type AdminFishingOverview, type AdminFishingPerson } from '@/lib/fishing'
 import { FishingPassForm } from '@/components/admin/fishing-pass-form'
-import { decideFishingAction, endFishingPassAction, giveFishingPassAction, setFishingAutoApproveAction } from './actions'
+import { declineFishingPassAction, decideFishingAction, endFishingPassAction, giveFishingPassAction, setFishingAutoApproveAction } from './actions'
 
 export const dynamic = 'force-dynamic'
 
@@ -52,6 +52,7 @@ export default async function AdminFishingPage({ searchParams }: { searchParams:
   const pending = o?.people.filter((p) => p.status === 'pending') ?? []
   const decided = o?.people.filter((p) => p.status !== 'pending') ?? []
   const passes = o?.passes ?? [] // missing until migration 0025 is run
+  const passRequests = o?.pass_requests ?? []
 
   return (
     <div>
@@ -59,7 +60,8 @@ export default async function AdminFishingPage({ searchParams }: { searchParams:
       <p className="mt-1 max-w-2xl text-sm text-ink/60">
         A round costs {o?.cost ?? 10} credits (fishing gives no credits back — fish go to the player&apos;s storage and the weekly
         Top Fisherman ranking). Students and teachers from level {o?.min_level ?? 5} can ask to play; you say yes here, or turn on
-        Auto-approve. Admins can always play. With a pass, someone can play for a while even below level {o?.min_level ?? 5}.
+        Auto-approve. Admins can always play. With a pass, someone can play for a while even below level {o?.min_level ?? 5} —
+        they can ask for one, and you get a 🔔 notification.
       </p>
 
       <div className="mt-5">
@@ -99,6 +101,51 @@ export default async function AdminFishingPage({ searchParams }: { searchParams:
               </p>
             </div>
           </div>
+
+          <h2 className="mt-6 font-heading text-lg text-ink">Asking for a pass ({passRequests.length})</h2>
+          {passRequests.length === 0 ? (
+            <p className="mt-2 rounded-2xl bg-white px-4 py-4 text-sm text-ink/60 ring-1 ring-sand">
+              Nobody is asking. (Below level {o.min_level}, people can press &ldquo;Ask for a pass&rdquo; in Kanji Fishing.)
+            </p>
+          ) : (
+            <ul className="mt-2 space-y-2" data-testid="fish-admin-pass-requests">
+              {passRequests.map((r) => (
+                <li
+                  key={r.username}
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-sand"
+                  data-testid="fish-admin-pass-request"
+                  data-username={r.username}
+                >
+                  <div className="min-w-0">
+                    <p className="font-semibold text-ink">
+                      {r.name || r.username} <span className="font-normal text-ink/50">@{r.username}</span>
+                    </p>
+                    <p className="mt-0.5 text-xs text-ink/60">
+                      {r.role} · level {r.level} · 🐟 {r.fish} fish · asked {timeAgo(r.requested_at)}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-semibold text-ink/60">Give a pass:</span>
+                    {(['1', '7', '30'] as const).map((len) => (
+                      <form key={len} action={giveFishingPassAction}>
+                        <input type="hidden" name="username" value={r.username} />
+                        <input type="hidden" name="length" value={len} />
+                        <button type="submit" className={`${btn} bg-indigo text-white hover:bg-indigo/90`} data-testid={`fish-pass-req-give-${len}`}>
+                          {len === '1' ? '1 day' : `${len} days`}
+                        </button>
+                      </form>
+                    ))}
+                    <form action={declineFishingPassAction}>
+                      <input type="hidden" name="username" value={r.username} />
+                      <button type="submit" className={`${btn} text-incorrect ring-1 ring-incorrect/40 hover:bg-incorrect/5`} data-testid="fish-pass-req-decline">
+                        Decline
+                      </button>
+                    </form>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
 
           <h2 className="mt-6 font-heading text-lg text-ink">Passes ({passes.length} running)</h2>
           <div className="mt-2 grid gap-3 lg:grid-cols-2">

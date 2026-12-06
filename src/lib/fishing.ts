@@ -86,6 +86,8 @@ export interface FishingStatus {
   access: FishingAccess
   /** an admin's pass (0025): may play until then, even below the level */
   pass_until: string | null
+  /** "Ask for a pass" (0025): waiting, or declined (ask again after ask_after); null otherwise */
+  pass_request: { status: 'pending' | 'declined'; ask_after: string | null } | null
   level: number
   min_level: number
   cost: number
@@ -129,12 +131,24 @@ export interface AdminFishingPass {
   kg: number
 }
 
+/** Someone below the level who pressed "Ask for a pass" (0025). */
+export interface AdminFishingPassRequest {
+  username: string
+  name: string
+  role: string
+  level: number
+  requested_at: string
+  fish: number
+  kg: number
+}
+
 export interface AdminFishingOverview {
   auto_approve: boolean
   min_level: number
   cost: number
   people: AdminFishingPerson[]
   passes: AdminFishingPass[]
+  pass_requests: AdminFishingPassRequest[]
   week: { rounds: number; kg: number }
 }
 
@@ -144,7 +158,7 @@ export const FISHING_LABEL_KEYS = [
   'storageLine', 'thisWeek', 'rankShort', 'top', 'topEmpty', 'you', 'tapReading', 'combo', 'gotAway', 'go', 'timeUp',
   'caught', 'missed', 'wrong', 'bestCombo', 'penalty', 'totalKg', 'heaviest', 'record', 'weekLine', 'again', 'back',
   'saving', 'quit', 'quitConfirm', 'sound', 'noWebgl', 'locked', 'lockedYou', 'askTitle', 'ask', 'asking', 'pending',
-  'declined', 'askAgain', 'storageLink', 'passUntil',
+  'declined', 'askAgain', 'storageLink', 'passUntil', 'askPass', 'askPassNote', 'passAsked', 'passDeclined',
 ] as const
 export type FishingLabels = Record<(typeof FISHING_LABEL_KEYS)[number], string>
 
