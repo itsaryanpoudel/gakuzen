@@ -120,6 +120,11 @@ Recalculated every time, so changing the table never loses data.
 
 ### Kanji Fishing new rules (migration 0023)
 
+(0024 fixes `admin_set_fishing_auto_approve`: on Supabase every UPDATE /
+DELETE called from the website needs a WHERE — single-row tables use
+`where id`, "all rows" uses `where true`. The database tests check every
+function for this.)
+
 - `platform_settings`: `fishing_auto_approve` (default off), `fishing_min_level`
   (default 5), `fishing_cost` (default 10).
 - `fishing_games`: level may now be `ALL` (new rounds); new `total_kg`, `cost`.
