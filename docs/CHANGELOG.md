@@ -2,6 +2,21 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-06 — Members list in meeting rooms
+
+Database (`supabase/migrations/0021_meeting_members.sql`, new — needs 0020;
+run in the Supabase SQL Editor before merging; safe to run twice; changes no
+data): `meeting_room_members(room)`.
+
+- Inside a meeting room, everyone in the room sees who else is in it
+  (owner's choices): username, an Admin / Teacher label, "(You)", and a green
+  dot for people online now (last 5 minutes, like the dashboards; people who
+  turned off "show me" in Settings never get the dot). Online first, then
+  admins, teachers, students; up to 300 names and "+N more".
+- iPad landscape and computers: a "Members" column to the right of the chat.
+  Phones and narrow screens: tap "👥 N people" in the room header to open it.
+  Refreshed every 30 seconds.
+
 ## 2026-12-01 — Meeting rooms
 
 Database (`supabase/migrations/0020_meeting_rooms.sql`, new — run in the

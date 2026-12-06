@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { requireStudent } from '@/lib/auth'
 import { getLang, getT } from '@/lib/i18n-server'
 import { friendlyError } from '@/lib/errors'
-import { isMeetingId, MEETING_MAX_LENGTH, type MeetingRoomData } from '@/lib/meetings'
+import { isMeetingId, MEETING_MAX_LENGTH, type MeetingMembers, type MeetingRoomData } from '@/lib/meetings'
 import { MeetingChat } from '@/components/meetings/meeting-chat'
 
 export const dynamic = 'force-dynamic'
@@ -12,9 +12,12 @@ export default async function MeetingRoomPage({ params }: { params: { id: string
   const { supabase } = await requireStudent()
   const t = getT()
   const lang = getLang()
-  const res = isMeetingId(params.id)
-    ? await supabase.rpc('meeting_room', { p_room: params.id, p_after: 0 })
-    : { data: null, error: { message: 'meeting_not_found' } }
+  const [res, membersRes] = isMeetingId(params.id)
+    ? await Promise.all([
+        supabase.rpc('meeting_room', { p_room: params.id, p_after: 0 }),
+        supabase.rpc('meeting_room_members', { p_room: params.id }),
+      ])
+    : [{ data: null, error: { message: 'meeting_not_found' } }, { data: null, error: null }]
   const data = res.data as MeetingRoomData | null
   const raw = res.error?.message ?? ''
 
@@ -38,6 +41,7 @@ export default async function MeetingRoomPage({ params }: { params: { id: string
   return (
     <MeetingChat
       initial={data}
+      initialMembers={(membersRes.data as MeetingMembers | null) ?? null}
       lang={lang}
       maxLength={MEETING_MAX_LENGTH}
       labels={{
@@ -56,6 +60,11 @@ export default async function MeetingRoomPage({ params }: { params: { id: string
         newMessages: t('meetings.newMessages'),
         privacy: t('meetings.privacy'),
         roles: { student: t('role.student'), teacher: t('role.teacher'), admin: t('role.admin') },
+        peopleN: t('meetings.people', { n: '{n}' }),
+        members: t('meetings.members'),
+        onlineCount: t('meetings.onlineCount', { n: '{n}' }),
+        more: t('meetings.more', { n: '{n}' }),
+        onlineNow: t('meetings.onlineNow'),
       }}
     />
   )

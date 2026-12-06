@@ -103,6 +103,14 @@ Recalculated every time, so changing the table never loses data.
   `meeting_room_erased` with counts only), `admin_delete_meeting_message`.
   Every admin action is in the Admin Log (`meeting_room_*`).
 
+### Meeting room members (migration 0021)
+
+`meeting_room_members(room)` → {total, online, members: [{username, role,
+online, me}]} for anyone who may read the room (members while open, admins
+always). Online = `user_presence.last_seen_at` in the last 5 minutes and
+`show_in_community`. Online first, then admin / teacher / other / student, by
+username; at most 300 names. No real names or emails.
+
 ### Friends (migration 0019)
 
 - `friendships` (requester, addressee, status `pending` / `accepted` /

@@ -4,10 +4,11 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { LOCALES, type Lang } from '@/lib/i18n'
-import { MEETING_POLL_MS, type MeetingMessage, type MeetingRoomData } from '@/lib/meetings'
+import { MEETING_MEMBERS_MS, MEETING_POLL_MS, type MeetingMembers, type MeetingMessage, type MeetingRoomData } from '@/lib/meetings'
 import {
   deleteMeetingMessageAction,
   markMeetingReadAction,
+  meetingMembersAction,
   pollMeetingAction,
   sendMeetingMessageAction,
 } from '@/app/actions/meetings'
@@ -28,6 +29,11 @@ export interface MeetingChatLabels {
   newMessages: string
   privacy: string
   roles: Record<string, string>
+  peopleN: string // contains {n}
+  members: string
+  onlineCount: string // contains {n}
+  more: string // contains {n}
+  onlineNow: string
 }
 
 // A colour per person, so it is easy to see who is talking.
@@ -53,11 +59,14 @@ function merge(list: MeetingMessage[], more: MeetingMessage[]): MeetingMessage[]
  */
 export function MeetingChat({
   initial,
+  initialMembers,
   lang,
   maxLength,
   labels,
 }: {
   initial: MeetingRoomData
+  /** Who is in the room (null if migration 0021 has not been run yet). */
+  initialMembers: MeetingMembers | null
   lang: Lang
   maxLength: number
   labels: MeetingChatLabels
@@ -71,6 +80,8 @@ export function MeetingChat({
   const [error, setError] = useState<string | null>(null)
   const [offline, setOffline] = useState(false)
   const [showNew, setShowNew] = useState(false)
+  const [members, setMembers] = useState<MeetingMembers | null>(initialMembers)
+  const [showMembers, setShowMembers] = useState(false)
   const lastId = messages.length ? messages[messages.length - 1].id : 0
   const lastIdRef = useRef(lastId)
   lastIdRef.current = lastId
@@ -160,6 +171,27 @@ export function MeetingChat({
     }
   }, [ended, roomId, labels.closed])
 
+  // the members list (online dots) is refreshed every 30 seconds while on screen
+  useEffect(() => {
+    if (ended || !initialMembers) return
+    let stop = false
+    const load = () => {
+      if (document.visibilityState !== 'visible') return
+      meetingMembersAction(roomId)
+        .then((res) => {
+          if (!stop && res.ok) setMembers(res.data)
+        })
+        .catch(() => {})
+    }
+    const id = setInterval(load, MEETING_MEMBERS_MS)
+    document.addEventListener('visibilitychange', load)
+    return () => {
+      stop = true
+      clearInterval(id)
+      document.removeEventListener('visibilitychange', load)
+    }
+  }, [ended, roomId, initialMembers])
+
   useEffect(() => {
     const onScroll = () => {
       if (nearBottom()) setShowNew(false)
@@ -220,9 +252,67 @@ export function MeetingChat({
   )
   const roleLabel = (r: string) => labels.roles[r] ?? r.charAt(0).toUpperCase() + r.slice(1)
 
+  const peopleText = members ? labels.peopleN.replace('{n}', String(members.total)) : labels.people
+
+  // Who is in the room: online first (green dot), then admins, teachers, students.
+  const membersList = members && (
+    <div data-testid="meeting-members">
+      <p className="flex items-baseline justify-between gap-2 px-2 text-xs font-bold uppercase tracking-wide text-ink/50">
+        <span>
+          {labels.members} ({members.total})
+        </span>
+        {members.online > 0 && (
+          <span className="font-semibold normal-case tracking-normal text-correct">● {labels.onlineCount.replace('{n}', String(members.online))}</span>
+        )}
+      </p>
+      <ul className="mt-2 space-y-0.5">
+        {members.members.map((p) => (
+          <li
+            key={p.username}
+            className="flex items-center gap-2.5 rounded-xl px-2 py-1.5"
+            data-testid="meeting-member"
+            data-username={p.username}
+            data-online={p.online ? '1' : '0'}
+          >
+            <span
+              className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold uppercase text-white"
+              style={{ background: colourFor(p.username) }}
+              aria-hidden
+            >
+              {Array.from(p.username)[0]}
+              {p.online && <span className="absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-white bg-correct" />}
+            </span>
+            <span className="min-w-0 flex-1 truncate text-sm text-ink" title={p.online ? labels.onlineNow : undefined}>
+              {p.username}
+              {p.me && <span className="text-ink/40"> ({labels.you})</span>}
+              {p.online && <span className="sr-only"> · {labels.onlineNow}</span>}
+            </span>
+            {p.role !== 'student' && (
+              <span
+                className={`shrink-0 rounded-full px-1.5 py-px text-[10px] font-bold ${
+                  p.role === 'admin' ? 'bg-[#D9480F]/10 text-[#D9480F]' : 'bg-correct/10 text-correct'
+                }`}
+              >
+                {roleLabel(p.role)}
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+      {members.total > members.members.length && (
+        <p className="mt-2 px-2 text-xs text-ink/50">{labels.more.replace('{n}', String(members.total - members.members.length))}</p>
+      )}
+    </div>
+  )
+
   let lastDay = ''
   return (
-    <section className="mx-auto flex min-h-[calc(100dvh-4rem)] max-w-2xl flex-col px-4 pt-4 sm:px-5 sm:pt-8">
+    <section
+      className={`mx-auto max-w-2xl px-4 pt-4 sm:px-5 sm:pt-8 ${
+        members ? 'lg:grid lg:max-w-5xl lg:grid-cols-[minmax(0,1fr)_16rem] lg:items-start lg:gap-6' : ''
+      }`}
+    >
+     <div className="flex min-h-[calc(100dvh-4rem)] min-w-0 flex-col">
       <div className="rounded-2xl bg-gradient-to-br from-[#00224D] to-[#163E8F] p-4 text-white shadow-sm sm:p-5">
         <div className="flex items-center justify-between gap-2 text-xs">
           <Link href="/meetings" className="font-semibold text-white/80 hover:text-white">
@@ -238,8 +328,26 @@ export function MeetingChat({
           💬 {initial.room.title}
         </h1>
         {initial.room.description && <p className="mt-1 whitespace-pre-line text-sm text-white/75">{initial.room.description}</p>}
-        <p className="mt-2 text-xs text-white/60">👥 {labels.people}</p>
+        {members ? (
+          <>
+            <button
+              type="button"
+              onClick={() => setShowMembers((v) => !v)}
+              aria-expanded={showMembers}
+              className="mt-2 rounded-lg text-xs text-white/70 hover:text-white lg:hidden"
+              data-testid="meeting-members-toggle"
+            >
+              👥 {peopleText} {showMembers ? '▴' : '▾'}
+            </button>
+            <p className="mt-2 hidden text-xs text-white/60 lg:block">👥 {peopleText}</p>
+          </>
+        ) : (
+          <p className="mt-2 text-xs text-white/60">👥 {peopleText}</p>
+        )}
       </div>
+      {members && showMembers && (
+        <div className="mt-3 max-h-72 overflow-y-auto rounded-2xl bg-white p-2 shadow-sm ring-1 ring-sand lg:hidden">{membersList}</div>
+      )}
 
       <div className="flex-1 py-4" data-testid="meeting-messages">
         {messages.length === 0 && <p className="py-10 text-center text-sm text-ink/50">{labels.noMessages}</p>}
@@ -370,6 +478,13 @@ export function MeetingChat({
         )}
         {offline && !ended && <p className="mt-1.5 text-xs text-ink/50">{labels.retrying}</p>}
       </div>
+     </div>
+
+      {members && (
+        <aside className="sticky top-24 mt-0 hidden max-h-[calc(100dvh-7rem)] overflow-y-auto rounded-2xl bg-white p-2 shadow-sm ring-1 ring-sand lg:block">
+          {membersList}
+        </aside>
+      )}
     </section>
   )
 }
