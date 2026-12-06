@@ -281,12 +281,22 @@ export function HeaderNav({
             data-testid="menu-button"
           >
             {labels.menu}
-            {menuItems.some((m) => m.badge) && (
+            {/* red dot: something waiting inside MENU. New notifications only count on very small
+                phones, where the bell itself isn't shown (it has its own number otherwise). */}
+            {menu.some((m) => m.badge && m.icon !== 'notifications') ? (
               <span
                 className="absolute -right-1 -top-1 h-3.5 w-3.5 rounded-full bg-incorrect ring-2 ring-white"
                 aria-hidden
                 data-testid="menu-badge-dot"
               />
+            ) : (
+              unread > 0 && (
+                <span
+                  className="absolute -right-1 -top-1 h-3.5 w-3.5 rounded-full bg-incorrect ring-2 ring-white min-[360px]:hidden"
+                  aria-hidden
+                  data-testid="menu-badge-dot-small"
+                />
+              )
             )}
           </button>
         </div>
