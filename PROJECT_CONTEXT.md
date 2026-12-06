@@ -492,6 +492,14 @@ an `<aside>` column on `lg` screens and behind the "👥 N people" button
 (`meeting-members-toggle`) below that; `READ_ONLY_RPCS` has
 `meeting_room_members`.
 
+**Pull to reload** (Dec 2026, no migration): `components/pull-to-refresh.tsx`
+in the root layout, on every page (owner: simple, everywhere); touch
+listeners on `document` (touchmove non-passive, `preventDefault` only while
+pulling, which also stops the browser's own pull so it never reloads twice);
+arms when the page reaches the top; `PULL_NEEDED` = 160 px of finger travel →
+`window.location.reload()`; ignored inside a box that is itself scrolled and
+for two-finger gestures.
+
 **Home card** (Dec 2026; navy design in `components/home-hero.tsx`, level ring
 on the right, "WELCOME BACK" in small capitals): role chip (`RoleChip`, dark) next to the username;
 the "🎁 +5" daily-bonus chip was replaced by the badges the student has won

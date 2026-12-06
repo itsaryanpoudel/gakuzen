@@ -3,6 +3,7 @@ import { Noto_Sans, Zen_Old_Mincho } from 'next/font/google'
 import './globals.css'
 import { PresenceTracker } from '@/components/presence-tracker'
 import { PwaSetup } from '@/components/pwa-setup'
+import { PullToRefresh } from '@/components/pull-to-refresh'
 import { SiteHeader } from '@/components/site-header'
 import { SiteFooter } from '@/components/site-footer'
 import { SupabaseStatusBanner } from '@/components/supabase-status-banner'
@@ -70,6 +71,7 @@ export default function RootLayout({
           <PresenceTracker />
         </Suspense>
         <PwaSetup />
+        <PullToRefresh />
       </body>
     </html>
   )
