@@ -41,12 +41,12 @@ interface Drop {
 
 // Depth lanes: far (top of the screen) → near (bottom). Near fish look bigger.
 const LANES = [
-  { z: -4.4, y: 0.1 },
-  { z: -2.9, y: 0.0 },
-  { z: -1.4, y: -0.05 },
-  { z: 0.1, y: -0.1 },
-  { z: 1.6, y: -0.15 },
-  { z: 3.0, y: -0.2 },
+  { z: -7.4, y: 0.2 },
+  { z: -5.2, y: 0.1 },
+  { z: -3.2, y: 0.0 },
+  { z: -1.3, y: -0.05 },
+  { z: 0.5, y: -0.1 },
+  { z: 2.3, y: -0.15 },
 ]
 const COLOURS = [0xff7a45, 0xff4f8b, 0x3ccf7a, 0x3f8cff, 0xa463ff, 0xffb02e, 0x19c2b8, 0xff6b6b]
 const WATER_Y = 1.6
@@ -91,7 +91,7 @@ export class Pond3D {
     this.camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 60)
     this.placeCamera(w, h)
 
-    this.scene.fog = new THREE.Fog(0x0e4f78, 9, 24)
+    this.scene.fog = new THREE.Fog(0x0e4f78, 11, 30)
     this.scene.add(new THREE.HemisphereLight(0xdff6ff, 0x24527a, 1.6))
     const sun = new THREE.DirectionalLight(0xfff4d6, 1.6)
     sun.position.set(4, 10, 6)
@@ -120,8 +120,8 @@ export class Pond3D {
     const tall = h / w > 1.1
     this.camera.aspect = w / h
     this.camera.fov = tall ? 52 : 42
-    this.camera.position.set(0, tall ? 9.5 : 7.5, tall ? 9.5 : 10)
-    this.camera.lookAt(0, -0.6, -0.4)
+    this.camera.position.set(0, tall ? 10.5 : 8, tall ? 9 : 10)
+    this.camera.lookAt(0, -0.6, tall ? -2.6 : -2.2)
     this.camera.updateProjectionMatrix()
   }
 

@@ -1,7 +1,6 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useRouter } from 'next/navigation'
 import { Flag } from '@/components/flag'
 import { isCountryCode } from '@/lib/countries'
 import { FishingSound } from '@/lib/fishing-sound'
@@ -50,7 +49,6 @@ export function FishingGame({
   initialOverview: FishingOverview | null
   labels: FishingLabels
 }) {
-  const router = useRouter()
   const [phase, setPhase] = useState<Phase>('lobby')
   const [level, setLevel] = useState<FishingLevel>(initialLevel)
   const [overview, setOverview] = useState<FishingOverview | null>(initialOverview)
@@ -110,7 +108,7 @@ export function FishingGame({
     const g = game.current, p = pond.current
     if (!g || !p || !running.current || p.count >= 9) return
     const w = g.words[idx.current]
-    let r = reading
+    let r = reading && !p.hasReading(reading) ? reading : undefined
     for (let i = 0; !r && i < 6; i++) {
       const pick = Math.random() < 0.55 && w ? w.near[Math.floor(Math.random() * w.near.length)] : g.pool[Math.floor(Math.random() * g.pool.length)]
       if (pick && pick !== w?.answer && !p.hasReading(pick)) r = pick
@@ -134,13 +132,12 @@ export function FishingGame({
     if (res.ok) {
       setResult(res.data)
       setPhase('results')
-      router.refresh() // credits / level in the header and on Home
     } else {
       setError(res.error)
       setPhase('lobby')
     }
     loadOverview(g.level)
-  }, [loadOverview, router])
+  }, [loadOverview])
 
   const nextWord = useCallback(() => {
     const g = game.current, p = pond.current

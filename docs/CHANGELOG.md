@@ -2,6 +2,27 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-06 — Kanji Fishing (3D game with sound)
+
+Database (`supabase/migrations/0022_kanji_fishing.sql`, new — run in the
+Supabase SQL Editor before merging; safe to run twice; changes no existing
+data, adds the credit kind `game`).
+
+- **MENU → Kanji Fishing** (🎣) and a card on Home. Levels N5 and N4.
+- A 60-second round in a 3D pond (three.js): a kanji word at the top, many
+  fish swimming at different depths with readings (the word's near-miss
+  readings too). Tap the right one → it leaps out with a splash. A wrong fish
+  darts away and the combo resets. If the right fish swims away, the word is
+  lost ("Got away! 空 = そら"). ✨ Golden fish ×3. Combo bonus.
+- Sounds made in the browser (catch, splash, wrong, got away, ticking in the
+  last 5 s, fanfare, soft water) with a 🔊 / 🔇 button that is remembered.
+- The database works out the score from what happened to each word, and only
+  50+ seconds after the start. 1 credit per fish, at most 10 a Japan day
+  (they count toward levels). Weekly top 10 per level (Japan week from
+  Monday); "show me" off = not shown to others. Usernames only.
+- Pull-to-refresh is off inside the round (swiping is part of the game).
+  English, Japanese and Nepali.
+
 ## 2026-12-06 — Loading screen
 
 No database change. When a page is slow, a loading screen shows (owner's

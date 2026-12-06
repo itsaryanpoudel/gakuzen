@@ -103,6 +103,21 @@ Recalculated every time, so changing the table never loses data.
   `meeting_room_erased` with counts only), `admin_delete_meeting_message`.
   Every admin action is in the Admin Log (`meeting_room_*`).
 
+### Kanji Fishing (migration 0022)
+
+- `fishing_games` (user, level N5 / N4, `words` served `[{id, golden}]`,
+  started_at, finished_at, score, caught, missed, wrong, best_combo, credits).
+  No table access for users.
+- `credit_transactions.kind` may now also be `game` (source `fishing:<game>`,
+  one per game).
+- Functions: `start_fishing(level)` (40 random active kanji `reading`
+  questions with near-miss readings, ~1 in 7 golden, plus a pool of readings),
+  `finish_fishing(game, events)` (events in order `{q, r: c|m|w}`; 50 s after
+  the start at the earliest; 10 + 2 × combo (max +10) per fish, golden ×3, each
+  word once; 1 credit per fish up to 10 a Japan day), `fishing_overview(level)`
+  (best, this week's best and rank, credits today, top 10). Internal:
+  `_fishing_week_start`, `_fishing_credits_today`, `_fishing_week_board`.
+
 ### Meeting room members (migration 0021)
 
 `meeting_room_members(room)` → {total, online, members: [{username, role,

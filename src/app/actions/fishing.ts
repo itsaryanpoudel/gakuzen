@@ -1,6 +1,5 @@
 'use server'
 
-import { revalidatePath } from 'next/cache'
 import { getSessionUser } from '@/lib/auth'
 import { friendlyError } from '@/lib/errors'
 import { isFishingLevel, type FishingEvent, type FishingOverview, type FishingResult, type FishingStart } from '@/lib/fishing'
@@ -25,7 +24,6 @@ export async function finishFishingAction(game: string, events: FishingEvent[]):
     .map((e) => ({ q: String(e?.q ?? '').slice(0, 40), r: e?.r === 'c' || e?.r === 'm' || e?.r === 'w' ? e.r : 'w' }))
   const { data, error } = await supabase.rpc('finish_fishing', { p_game: String(game), p_events: clean })
   if (error) return { ok: false, error: friendlyError(error) }
-  revalidatePath('/', 'layout') // credits and level on Home
   return { ok: true, data: data as FishingResult }
 }
 
