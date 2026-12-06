@@ -2,6 +2,13 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-06 — Kanji Fishing: pond no longer goes blank after a wrong fish
+
+No database change. Tapping a wrong fish shook the pond by rebuilding that
+part of the screen, which threw away the 3D pond (it went blank while the
+word and timer went on). The shake is now an animation on the same pond.
+The browser test checks the pond is still drawn, with fish, after a wrong tap.
+
 ## 2026-12-06 — Kanji Fishing (3D game with sound)
 
 Database (`supabase/migrations/0022_kanji_fishing.sql`, new — run in the

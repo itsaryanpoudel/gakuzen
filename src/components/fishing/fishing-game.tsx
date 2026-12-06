@@ -61,11 +61,11 @@ export function FishingGame({
   const [word, setWord] = useState<{ word: string; answer: string } | null>(null)
   const [banner, setBanner] = useState<string | null>(null)
   const [pops, setPops] = useState<Pop[]>([])
-  const [shake, setShake] = useState(0)
   const [result, setResult] = useState<FishingResult | null>(null)
 
   const sound = useRef<FishingSound | null>(null)
   const pondHost = useRef<HTMLDivElement>(null)
+  const pondBox = useRef<HTMLDivElement>(null)
   const pond = useRef<Pond3D | null>(null)
   const game = useRef<FishingStart | null>(null)
   const idx = useRef(-1)
@@ -178,7 +178,13 @@ export function FishingGame({
         p.scareFish(key)
         sound.current?.wrong()
         pop(x, y - 20, '✗', 'bad')
-        setShake((n) => n + 1)
+        // a little shake of the pond (without rebuilding it: that would lose the 3D pond)
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          pondBox.current?.animate(
+            [{ transform: 'translateX(0)' }, { transform: 'translateX(-8px)' }, { transform: 'translateX(7px)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(0)' }],
+            { duration: 320, easing: 'ease-in-out' },
+          )
+        }
       }
     },
     [nextWord],
@@ -375,7 +381,7 @@ export function FishingGame({
           </div>
         </div>
 
-        <div key={shake} className={`relative mt-2 flex-1 ${shake ? 'motion-safe:animate-shake' : ''}`}>
+        <div ref={pondBox} className="relative mt-2 flex-1">
           <div ref={pondHost} className="absolute inset-0 overflow-hidden" data-testid="fish-pond" />
           {pops.map((p) => (
             <span
