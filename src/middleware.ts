@@ -7,7 +7,7 @@ const VIEW_AS_COOKIE = 'gz_view_as'
 // Pages that need a logged-in user. Pages also check this themselves (and
 // the database checks every request with Row Level Security) — this is a
 // first line of defense that also keeps the login session fresh.
-const PROTECTED = ['/dashboard', '/jlpt', '/quiz', '/history', '/notebook', '/u', '/community', '/settings', '/rules', '/events', '/referrals', '/teacher', '/admin', '/flashcards', '/friends', '/meetings']
+const PROTECTED = ['/dashboard', '/jlpt', '/quiz', '/history', '/notebook', '/u', '/community', '/settings', '/rules', '/events', '/referrals', '/teacher', '/admin', '/flashcards', '/friends', '/meetings', '/fishing']
 
 // Pages for visitors only: someone already logged in who opens the website,
 // Login or Sign up goes straight to Home (owner, Dec 2026).

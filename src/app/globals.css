@@ -63,3 +63,11 @@ ruby rt {
   .gz-bob, .gz-petal, .gz-dot { animation: none; }
   .gz-petal { display: none; }
 }
+
+/* Kanji Fishing: "+12" / "✗" floating up from a tapped fish */
+@keyframes gz-pop-up {
+  0% { opacity: 0; transform: translate(-50%, 6px) scale(0.6); }
+  20% { opacity: 1; transform: translate(-50%, -6px) scale(1.15); }
+  100% { opacity: 0; transform: translate(-50%, -56px) scale(1); }
+}
+.gz-pop { animation: gz-pop-up 0.9s ease-out both; }

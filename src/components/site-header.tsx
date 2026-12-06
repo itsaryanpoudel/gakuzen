@@ -65,10 +65,11 @@ export async function SiteHeader() {
       if (profile?.role === 'teacher' || profile?.role === 'admin') links.push({ href: '/teacher', label: dict['nav.teacher'] })
       if (profile?.role === 'admin') links.push({ href: '/admin', label: dict['nav.admin'] })
 
-      // Students: 10 tiles; teachers 12 and admins 13 (3 per row); +1 "Meetings" while in a meeting room.
+      // Students: 11 tiles; teachers 13 and admins 14 (3 per row); +1 "Meetings" while in a meeting room.
       menu = [
         { href: '/dashboard', label: dict['nav.dashboard'], icon: 'home' },
         { href: '/jlpt', label: dict['nav.jlpt'], icon: 'quiz' },
+        { href: '/fishing', label: dict['nav.fishing'], icon: 'fishing' },
         { href: '/notebook', label: dict['nav.notebook'], icon: 'notebook' },
         { href: '/history', label: dict['nav.history'], icon: 'history' },
         { href: '/events', label: dict['nav.events'], icon: 'events' },
