@@ -2,6 +2,28 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-06 — Notifications (🔔 bell) for everyone
+
+Database (`supabase/migrations/0026_notifications.sql`, new — run in the
+Supabase SQL Editor after 0025 and before merging; safe to run twice; changes
+no existing data).
+
+- **🔔 bell** at the top of every page (phones: between Start quiz and MENU;
+  computers: in the link row), with a red number for new notifications. Also a
+  **Notifications** tile in MENU. Phones narrower than 420 px now show the
+  logo picture without the word "Gakuzen" so everything fits; under 360 px the
+  bell is only in MENU (red dot on MENU).
+- **Notifications page** (`/notifications`): newest first, the last 60 days;
+  new ones are marked "New"; opening the page clears the red number. Tap one to
+  open the page it is about. English, 日本語, नेपाली.
+- What sends one: Kanji Fishing (someone asks to play or asks for a pass → every
+  admin; the answer → the person; a reminder one day before a pass ends);
+  friend request / request accepted; a new level (at level 5 with a Kanji
+  Fishing hint); a new badge; a new event or announcement for you; being in a
+  new meeting room.
+- A notification can never stop the real action: if saving one fails, the
+  quiz answer, badge, friend request… still works.
+
 ## 2026-12-06 — Kanji Fishing passes (play below level 5 for a while)
 
 Database (`supabase/migrations/0025_fishing_passes.sql`, new — run in the
@@ -20,6 +42,10 @@ no existing data).
 - The **Passes** list shows every running pass with its end date and who gave
   it: **+7 days** extends it, **End now** ends it. A pass lasts at most a
   year. Every pass given or ended is written to the Admin Log.
+- **Ask for a pass**: below level 5 the Kanji Fishing page has an **Ask for a
+  pass** button (one tap). Admins get a 🔔 notification and see the request in
+  **Admin → Kanji Fishing → Asking for a pass** with **1 day / 7 days / 30
+  days** and **Decline**. After a decline the person can ask again after a day.
 
 ## 2026-12-06 — Fix: Admin → Kanji Fishing → Auto-approve button
 

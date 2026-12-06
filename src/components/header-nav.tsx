@@ -57,7 +57,7 @@ const MENU_STYLE: Record<MenuIcon, { emoji: string; tile: string }> = {
   register: { emoji: '✨', tile: 'from-[#B197FC] to-[#7048E8]' },
 }
 
-function LanguageToggle({ lang }: { lang: Lang }) {
+function LanguageToggle({ lang, tight = false }: { lang: Lang; tight?: boolean }) {
   return (
     <form action={setLanguageAction} className="flex shrink-0 items-center gap-1 whitespace-nowrap text-xs">
       {LANGS.map((l) => (
@@ -67,7 +67,7 @@ function LanguageToggle({ lang }: { lang: Lang }) {
           name="lang"
           value={l}
           aria-pressed={lang === l}
-          className={`rounded-lg px-2 py-1 ${lang === l ? 'bg-ink/10 font-medium text-ink' : 'text-ink/50 hover:text-ink'}`}
+          className={`rounded-lg ${tight ? 'px-1.5' : 'px-2'} py-1 ${lang === l ? 'bg-ink/10 font-medium text-ink' : 'text-ink/50 hover:text-ink'}`}
         >
           <span lang={l}>{LANG_LABELS[l]}</span>
         </SubmitButton>
@@ -143,7 +143,7 @@ export function HeaderNav({
           size === 'lg'
             ? // very small phones (under 360 px): no room — the MENU dot and tile show it instead
               'h-11 w-11 bg-white text-xl shadow-sm ring-1 ring-sand hover:bg-sand/30 max-[359px]:hidden'
-            : `h-9 w-9 text-lg hover:bg-sand/40 ${pathname === '/notifications' ? 'bg-sand/50' : ''}`
+            : `h-9 w-8 text-lg hover:bg-sand/40 ${pathname === '/notifications' ? 'bg-sand/50' : ''}`
         }`}
         data-testid={size === 'lg' ? 'bell' : 'bell-desktop'}
       >
@@ -225,7 +225,7 @@ export function HeaderNav({
           <Logo compact={loggedIn} />
         </Link>
 
-        <nav className={`hidden items-center ${links.some((l) => l.iconOnly) ? 'gap-2' : 'gap-2.5'} xl:flex`}>
+        <nav className={`hidden items-center ${links.some((l) => l.iconOnly) || bell ? 'gap-2' : 'gap-2.5'} xl:flex`}>
           {links.map((l) => (
             <Link key={l.href} href={l.href} className={linkClass(l.href)} title={l.iconOnly ? l.label : undefined}>
               {l.iconOnly ? (
@@ -245,7 +245,7 @@ export function HeaderNav({
           ))}
           {bellLink('sm')}
           {startQuiz('sm')}
-          <LanguageToggle lang={lang} />
+          <LanguageToggle lang={lang} tight={!!bell} />
           {loggedIn ? (
             <form action={signOutAction}>
               <SubmitButton type="submit" className="whitespace-nowrap text-[13px] text-ink/50 hover:text-ink">

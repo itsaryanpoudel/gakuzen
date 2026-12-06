@@ -285,6 +285,18 @@ that hasn't seen the earlier discussion.
   level); a date = until the end of that day, Japan time; at most a year;
   +7 days / End now in the Passes list; a new pass replaces the old end;
   when it ends the normal rule is back and fish/ranking stay; logged.
+- Pass requests + notifications (owner, Dec 2026): people below level 5 can
+  ask for a pass and the admin gets notified; a notifications tab for
+  everyone. Owner's choices: a bell inside the site (no phone lock-screen
+  alerts for now); notifications for Kanji Fishing, Friends, Events &
+  announcements, Level up & badges, Meeting rooms (added to a room, not every
+  message); "Ask for a pass" is just a button (the admin picks the length).
+  Defaults chosen: every active admin is notified; ask again a day after a
+  decline; 1 / 7 / 30 days buttons on each request (a date via Give a pass);
+  opening the page marks all as seen; 60 days shown; reminder one day before a
+  pass ends; friend declines stay silent; the bell number is checked again
+  when moving between pages (at most every 15 s); phones under 420 px show the
+  logo without the word "Gakuzen", under 360 px the bell is only in MENU.
 - Referrals (owner, Nov 2026): for every account; code + link; Total
   Referrals and Referral Impact (sum of current levels); list shows only
   Full Name, Username, Join Date, Current Level (the referrer **does** see
