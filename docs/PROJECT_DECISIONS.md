@@ -267,6 +267,17 @@ that hasn't seen the earlier discussion.
   Defaults chosen: 60-second rounds, golden fish ×3 (~1 in 7 words), combo
   +2 per fish (up to +10), the round's own Stop button doesn't save; scores
   worked out in the database.
+- Kanji Fishing new rules (owner, Dec 2026, replace the first version's
+  credits and levels): a round costs 10 spendable credits, taken at Start (no
+  refund on Stop; Start off under 10); no credits back — fish go to a fish
+  storage and the ranking only; random kanji from all levels N5–N1; weight by
+  level (N5 0.5–2 kg, N4 1–4, N3 2–7, N2 4–12, N1 8–25; golden ×2); Top
+  Fisherman = most kg this week (Japan week, top 10 + own rank, "show me" off
+  hidden); access from level 5 with an admin's approval, or Auto-approve in
+  Admin → Kanji Fishing; a wrong fish = −3 seconds + combo reset; a fish that
+  escapes = word lost; old rounds and credits kept. Defaults chosen: admins
+  always play; golden ~1 in 8; heavier fish drawn bigger; a declined person
+  can ask again; min level and cost are settings (no screen yet).
 - Referrals (owner, Nov 2026): for every account; code + link; Total
   Referrals and Referral Impact (sum of current levels); list shows only
   Full Name, Username, Join Date, Current Level (the referrer **does** see

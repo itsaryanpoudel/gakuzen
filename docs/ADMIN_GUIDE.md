@@ -298,13 +298,28 @@ person, 5,000 messages per room (database file 0020).
 
 ## Kanji Fishing (game)
 
-**MENU → Kanji Fishing** (and the card on Home) for every account. A 60-second
-3D game for N5 and N4: tap the fish carrying the reading of the word at the
-top. It uses the kanji **reading** questions of those levels (switch a
-question off in Admin → Questions and it stops appearing). 1 credit per fish,
-at most 10 credits a day from fishing; a weekly top 10 per level that starts
-again every Monday (Japan time). Fishing credits show as "Games" on the
-dashboards. There are no admin settings for it (database file 0022).
+**MENU → Kanji Fishing** (and the card on Home). A 60-second 3D game: tap the
+fish carrying the reading of the kanji word at the top. It uses the kanji
+**reading** questions of all levels N5–N1 (switch a question off in Admin →
+Questions and it stops appearing).
+
+- **A round costs 10 credits** (spendable credits; the level never goes down).
+  Fishing gives no credits back — the fish go to the player's **fish storage**
+  with a weight (N5 0.5–2 kg … N1 8–25 kg, golden ×2). The weekly **Top
+  Fisherman** list is the most kg this week (starts again every Monday, Japan
+  time). The 10 credits show as "Games" on the dashboards.
+- **Who can play:** level 5 and up, and only after you say yes. Admins can
+  always play.
+
+**Admin → Kanji Fishing**
+
+- **Auto-approve** — press *Turn Auto-approve on* and everyone at level 5+ can
+  play without asking. Press *Turn Auto-approve off* to go back to asking.
+- **Waiting for a yes** — people who pressed *Ask to play*: press **Approve**
+  or **Decline**. A declined person can ask again.
+- **Decided** — everyone you already answered, with their level, fish and kg.
+  *Decline* takes access away again; *Approve* gives it back.
+- Every change is written to the Admin Log (database files 0022 + 0023).
 
 ## Questions
 

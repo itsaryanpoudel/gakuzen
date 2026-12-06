@@ -1,0 +1,134 @@
+import { requireAdmin } from '@/lib/auth'
+import { Notice } from '@/components/admin/notice'
+import { formatDate, timeAgo } from '@/lib/labels'
+import { kg, type AdminFishingOverview, type AdminFishingPerson } from '@/lib/fishing'
+import { decideFishingAction, setFishingAutoApproveAction } from './actions'
+
+export const dynamic = 'force-dynamic'
+
+const btn = 'rounded-lg px-3 py-1.5 text-sm font-semibold'
+
+function DecideButton({ who, approve }: { who: string; approve: boolean }) {
+  return (
+    <form action={decideFishingAction}>
+      <input type="hidden" name="username" value={who} />
+      <input type="hidden" name="approve" value={approve ? '1' : '0'} />
+      <button
+        type="submit"
+        className={approve ? `${btn} bg-indigo text-white hover:bg-indigo/90` : `${btn} text-incorrect ring-1 ring-incorrect/40 hover:bg-incorrect/5`}
+        data-testid={approve ? 'fish-admin-approve' : 'fish-admin-decline'}
+      >
+        {approve ? 'Approve' : 'Decline'}
+      </button>
+    </form>
+  )
+}
+
+function Person({ p, children }: { p: AdminFishingPerson; children: React.ReactNode }) {
+  return (
+    <li className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-sand" data-testid="fish-admin-person" data-username={p.username}>
+      <div className="min-w-0">
+        <p className="font-semibold text-ink">
+          {p.name || p.username} <span className="font-normal text-ink/50">@{p.username}</span>
+        </p>
+        <p className="mt-0.5 text-xs text-ink/60">
+          {p.role} · level {p.level} · 🐟 {p.fish} fish · {kg(p.kg)} kg
+          {p.status === 'pending' ? ` · asked ${timeAgo(p.requested_at)}` : p.decided_at ? ` · ${p.status} ${formatDate(p.decided_at)}` : ''}
+        </p>
+      </div>
+      <div className="flex shrink-0 gap-2">{children}</div>
+    </li>
+  )
+}
+
+/** Admin → Kanji Fishing (migration 0023): Auto-approve, requests to play, who may play. */
+export default async function AdminFishingPage({ searchParams }: { searchParams: { ok?: string; error?: string } }) {
+  const { supabase } = await requireAdmin()
+  const { data, error } = await supabase.rpc('admin_fishing_overview')
+  const o = data as AdminFishingOverview | null
+  const pending = o?.people.filter((p) => p.status === 'pending') ?? []
+  const decided = o?.people.filter((p) => p.status !== 'pending') ?? []
+
+  return (
+    <div>
+      <h1 className="font-heading text-2xl text-ink">Kanji Fishing</h1>
+      <p className="mt-1 max-w-2xl text-sm text-ink/60">
+        A round costs {o?.cost ?? 10} credits (fishing gives no credits back — fish go to the player&apos;s storage and the weekly
+        Top Fisherman ranking). Students and teachers from level {o?.min_level ?? 5} can ask to play; you say yes here, or turn on
+        Auto-approve. Admins can always play.
+      </p>
+
+      <div className="mt-5">
+        <Notice ok={searchParams.ok} error={searchParams.error ?? (error ? 'Kanji Fishing could not be loaded. Has migration 0023 been run in Supabase?' : undefined)} />
+      </div>
+
+      {o && (
+        <>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-sand" data-testid="fish-admin-auto-box">
+              <p className="font-semibold text-ink">
+                Auto-approve:{' '}
+                <span className={o.auto_approve ? 'text-correct' : 'text-ink/60'} data-testid="fish-admin-auto-state">
+                  {o.auto_approve ? 'On' : 'Off'}
+                </span>
+              </p>
+              <p className="mt-1 text-sm text-ink/60">
+                {o.auto_approve
+                  ? `Everyone at level ${o.min_level}+ can play without asking.`
+                  : `Off: each person at level ${o.min_level}+ asks first, and you approve them below.`}
+              </p>
+              <form action={setFishingAutoApproveAction} className="mt-3">
+                <input type="hidden" name="on" value={o.auto_approve ? '0' : '1'} />
+                <button
+                  type="submit"
+                  className={o.auto_approve ? `${btn} text-ink ring-1 ring-sand hover:bg-sand/40` : `${btn} bg-indigo text-white hover:bg-indigo/90`}
+                  data-testid="fish-admin-auto"
+                >
+                  {o.auto_approve ? 'Turn Auto-approve off' : 'Turn Auto-approve on'}
+                </button>
+              </form>
+            </div>
+            <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-sand" data-testid="fish-admin-week">
+              <p className="font-semibold text-ink">This week (Japan time, from Monday)</p>
+              <p className="mt-1 text-sm text-ink/60">
+                {o.week.rounds} rounds played · {kg(o.week.kg)} kg of fish caught
+              </p>
+            </div>
+          </div>
+
+          <h2 className="mt-6 font-heading text-lg text-ink">Waiting for a yes ({pending.length})</h2>
+          {pending.length === 0 ? (
+            <p className="mt-2 rounded-2xl bg-white px-4 py-4 text-sm text-ink/60 ring-1 ring-sand">Nobody is waiting.</p>
+          ) : (
+            <ul className="mt-2 space-y-2" data-testid="fish-admin-pending">
+              {pending.map((p) => (
+                <Person key={p.username} p={p}>
+                  <DecideButton who={p.username} approve />
+                  <DecideButton who={p.username} approve={false} />
+                </Person>
+              ))}
+            </ul>
+          )}
+
+          <h2 className="mt-6 font-heading text-lg text-ink">Decided ({decided.length})</h2>
+          {decided.length === 0 ? (
+            <p className="mt-2 rounded-2xl bg-white px-4 py-4 text-sm text-ink/60 ring-1 ring-sand">Nobody yet.</p>
+          ) : (
+            <ul className="mt-2 space-y-2" data-testid="fish-admin-decided">
+              {decided.map((p) => (
+                <Person key={p.username} p={p}>
+                  <span
+                    className={`self-center rounded-full px-2 py-0.5 text-xs font-semibold ${p.status === 'approved' ? 'bg-correct/10 text-correct' : 'bg-incorrect/10 text-incorrect'}`}
+                  >
+                    {p.status === 'approved' ? 'Can play' : 'Declined'}
+                  </span>
+                  <DecideButton who={p.username} approve={p.status !== 'approved'} />
+                </Person>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
+    </div>
+  )
+}

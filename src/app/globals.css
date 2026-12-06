@@ -71,3 +71,10 @@ ruby rt {
   100% { opacity: 0; transform: translate(-50%, -56px) scale(1); }
 }
 .gz-pop { animation: gz-pop-up 0.9s ease-out both; }
+/* Kanji Fishing: the clock flashes red when a wrong fish takes 3 seconds off */
+@keyframes gz-time-hit {
+  0%, 60% { color: #ff6b6b; transform: scale(1.35); }
+  100% { transform: scale(1); }
+}
+.gz-time-hit { animation: gz-time-hit 0.6s ease-out; }
+@media (prefers-reduced-motion: reduce) { .gz-time-hit { animation: none; } }

@@ -15,6 +15,8 @@ export interface FishSpec {
   correct: boolean
   /** seconds to cross the pond */
   seconds: number
+  /** body size, 1 = normal (heavier fish are bigger) */
+  size?: number
 }
 
 interface Fish {
@@ -262,31 +264,36 @@ export class Pond3D {
     const belly = new THREE.MeshStandardMaterial({ color: new THREE.Color(colour).lerp(new THREE.Color(0xffffff), 0.55), roughness: 0.6 })
     const finMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(colour).multiplyScalar(0.8), roughness: 0.5 })
     const g = new THREE.Group()
+    // the fish's body in its own group, sized by weight (g itself shrinks when caught / scared)
+    const size = Math.min(Math.max(spec.size ?? 1, 0.6), 1.6)
+    const fishBody = new THREE.Group()
+    fishBody.scale.setScalar(size)
+    g.add(fishBody)
     const body = new THREE.Mesh(this.geo.body, mat)
     body.scale.set(1.55, 0.78, 0.55)
-    g.add(body)
+    fishBody.add(body)
     const under = new THREE.Mesh(this.geo.body, belly)
     under.scale.set(1.3, 0.5, 0.5)
     under.position.y = -0.1
-    g.add(under)
+    fishBody.add(under)
     const tail = new THREE.Group()
     const tailMesh = new THREE.Mesh(this.geo.tail, finMat)
     tailMesh.rotation.z = Math.PI / 2
     tailMesh.position.x = -0.25
     tail.add(tailMesh)
     tail.position.x = -0.7
-    g.add(tail)
+    fishBody.add(tail)
     const fin = new THREE.Mesh(this.geo.fin, finMat)
     fin.position.set(0, 0.38, 0)
     fin.rotation.z = -0.5
-    g.add(fin)
+    fishBody.add(fin)
     for (const side of [1, -1]) {
       const eye = new THREE.Mesh(this.geo.eye, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 }))
       eye.position.set(0.5, 0.1, 0.2 * side)
-      g.add(eye)
+      fishBody.add(eye)
       const pupil = new THREE.Mesh(this.geo.pupil, new THREE.MeshStandardMaterial({ color: 0x111111 }))
       pupil.position.set(0.56, 0.1, 0.24 * side)
-      g.add(pupil)
+      fishBody.add(pupil)
     }
     if (dir === -1) g.rotation.y = Math.PI
 
@@ -319,7 +326,7 @@ export class Pond3D {
       touchAction: 'manipulation',
     })
     const label = new CSS2DObject(el)
-    label.position.set(0, 0.78, 0)
+    label.position.set(0, 0.78 * size, 0)
     g.add(label)
 
     this.fish.set(spec.key, {

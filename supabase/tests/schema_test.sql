@@ -2245,6 +2245,8 @@ reset role;
 -- 0022: Kanji Fishing — start, server scoring, credits (10 a day), weekly top 10
 -- =====================================================================
 reset role;
+-- 0023 switches the first version off; turned on again here only to test it
+grant execute on function public.start_fishing(text), public.finish_fishing(uuid, jsonb), public.fishing_overview(text) to authenticated;
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-0000000001e0', 'fi-ana@test.dev', '{"first_name":"Ana","last_name":"Fish"}'),
   ('00000000-0000-0000-0000-0000000001e1', 'fi-bo@test.dev', '{"first_name":"Bo","last_name":"Fish"}'),
@@ -2353,6 +2355,168 @@ end $$;
 set role anon;
 select pg_temp.expect_error($$select public.fishing_overview('N5')$$, 'permission denied');
 select pg_temp.expect_error($$select public.start_fishing('N5')$$, 'permission denied');
+reset role;
+
+reset role;
+revoke all on function public.start_fishing(text), public.finish_fishing(uuid, jsonb), public.fishing_overview(text) from authenticated;
+
+-- =====================================================================
+-- 0023: Kanji Fishing new rules — access, 10 credits a round, kg by level,
+-- storage, weekly kg ranking, wrong fish −3 s, old version switched off
+-- =====================================================================
+reset role;
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-0000000001f0', 'f2-low@test.dev', '{"first_name":"Low","last_name":"Angler"}'),
+  ('00000000-0000-0000-0000-0000000001f1', 'f2-pro@test.dev', '{"first_name":"Pro","last_name":"Angler"}'),
+  ('00000000-0000-0000-0000-0000000001f2', 'f2-two@test.dev', '{"first_name":"Two","last_name":"Angler"}'),
+  ('00000000-0000-0000-0000-0000000001f3', 'f2-adm@test.dev', '{"first_name":"Adm","last_name":"Angler"}');
+update public.profiles set role = 'admin' where id = '00000000-0000-0000-0000-0000000001f3';
+-- Pro and Two are level 5+ (lifetime 5,000) with 25 credits to spend; Low has 100 credits but a low level
+insert into public.credit_transactions (user_id, spendable_delta, lifetime_delta, kind, reason) values
+  ('00000000-0000-0000-0000-0000000001f0', 100, 100, 'admin_add', 'test'),
+  ('00000000-0000-0000-0000-0000000001f1', 25, 5000, 'admin_add', 'test'),
+  ('00000000-0000-0000-0000-0000000001f2', 25, 5000, 'admin_add', 'test');
+insert into public.questions (id, level, category, question_type, prompt, correct_answer, wrong_answers) values
+  ('T-F2-N1-1', 'N1', 'kanji', 'reading', '貢献', 'こうけん', '{こうげん,くけん,こけん}'),
+  ('T-F2-N3-1', 'N3', 'kanji', 'reading', '経験', 'けいけん', '{けいげん,きょうけん,けけん}')
+on conflict (id) do nothing;
+-- earlier sections leave only 2 test levels: set 6 so 5,000 lifetime is level 6 and 100 is level 1
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f3');
+do $$ begin perform public.admin_save_growth_levels('[{"level":1,"name":"L1","min_lifetime_credits":0},{"level":2,"name":"L2","min_lifetime_credits":200},{"level":3,"name":"L3","min_lifetime_credits":400},{"level":4,"name":"L4","min_lifetime_credits":800},{"level":5,"name":"L5","min_lifetime_credits":1600},{"level":6,"name":"L6","min_lifetime_credits":3200}]'); end $$;
+reset role;
+create temp table f2_g (who text, id uuid, words jsonb);
+grant select, insert, delete, update on f2_g to authenticated;
+
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f0');
+set role authenticated;
+select pg_temp.expect_error($$select public.start_fishing('N5')$$, 'permission denied');
+select pg_temp.expect_error($$select * from public.fishing_catches$$, 'permission denied');
+do $$ begin assert public.fishing_status() ->> 'access' = 'locked' and (public.fishing_status() ->> 'min_level')::int = 5
+             and (public.fishing_status() ->> 'cost')::int = 10, public.fishing_status()::text; end $$;
+select pg_temp.expect_error($$select public.request_fishing_access()$$, 'fishing_locked');
+select pg_temp.expect_error($$select public.start_fishing_round()$$, 'fishing_locked');
+
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f1');
+do $$
+begin
+  assert public.fishing_status() ->> 'access' = 'none' and (public.fishing_status() ->> 'level')::int >= 5, public.fishing_status()::text;
+  assert public.request_fishing_access() = 'pending';
+  assert public.fishing_status() ->> 'access' = 'pending';
+end $$;
+select pg_temp.expect_error($$select public.start_fishing_round()$$, 'fishing_no_access');
+select pg_temp.expect_error($$select public.admin_decide_fishing('x', true)$$, 'admin_only');
+select pg_temp.expect_error($$select public.admin_set_fishing_auto_approve(true)$$, 'admin_only');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f3');
+do $$
+declare o jsonb := public.admin_fishing_overview();
+begin
+  assert not (o ->> 'auto_approve')::boolean and jsonb_array_length(o -> 'people') = 1 and o -> 'people' -> 0 ->> 'status' = 'pending', o::text;
+  perform public.admin_decide_fishing((select username from public.profiles where id = '00000000-0000-0000-0000-0000000001f1'), true);
+  assert public.fishing_status() ->> 'access' = 'admin', 'admins always';
+  raise notice 'OK 0023: below level 5 locked; level 5+ requests, an admin approves (admins always may play); old free version off';
+end $$;
+
+-- Pro pays 10 credits a round (level stays); words from all levels with kg by level
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f1');
+do $$
+declare r jsonb; before int := (public.fishing_status() ->> 'balance')::int; lv_before int; w jsonb;
+begin
+  lv_before := (public.fishing_status() ->> 'level')::int;
+  assert public.fishing_status() ->> 'access' = 'approved';
+  r := public.start_fishing_round();
+  insert into f2_g values ('pro1', (r ->> 'game')::uuid, r -> 'words');
+  assert (r ->> 'cost')::int = 10 and (r ->> 'balance')::int = before - 10, r::text;
+  assert (public.fishing_status() ->> 'balance')::int = before - 10;
+  assert (public.fishing_status() ->> 'level')::int = lv_before, 'paying never lowers the level';
+  for w in select value from jsonb_array_elements(r -> 'words') loop
+    assert w ? 'kg' and w ? 'level' and w ? 'answer', w::text;
+    assert (w ->> 'kg')::numeric between
+      (case w ->> 'level' when 'N5' then 0.5 when 'N4' then 1 when 'N3' then 2 when 'N2' then 4 else 8 end)
+      and (case w ->> 'level' when 'N5' then 2 when 'N4' then 4 when 'N3' then 7 when 'N2' then 12 else 25 end) * (case when (w ->> 'golden')::boolean then 2 else 1 end),
+      'kg by level (golden ×2): ' || w::text;
+  end loop;
+  assert (select count(distinct value ->> 'level') from jsonb_array_elements(r -> 'words')) >= 3, 'mixed levels';
+  -- about 1 in 8 golden (once nearly all were: the shuffle's random() was reused)
+  assert (select count(*) from jsonb_array_elements(r -> 'words') x where (x.value ->> 'golden')::boolean) <= 16, 'not all golden: ' || r::text;
+  assert not exists (select 1 from jsonb_array_elements(r -> 'words') x
+                     where not (x.value ->> 'golden')::boolean and (x.value ->> 'kg')::numeric >
+                       case x.value ->> 'level' when 'N5' then 2 when 'N4' then 4 when 'N3' then 7 when 'N2' then 12 else 25 end), 'kg matches golden';
+  raise notice 'OK 0023: a round costs 10 spendable credits (level unchanged); kanji from all levels; kg by level, golden ×2';
+end $$;
+select pg_temp.expect_error($$select public.finish_fishing_round((select id from f2_g where who = 'pro1'), '[]')$$, 'fishing_too_early');
+
+-- after 52 s with 2 wrong fish (round 54 s): catch 2, one got away; storage + ranking
+reset role;
+update public.fishing_games set started_at = now() - interval '52 seconds' where id = (select id from f2_g where who = 'pro1');
+set role authenticated;
+do $$
+declare g f2_g; r jsonb; s jsonb; w1 jsonb; w2 jsonb; w3 jsonb;
+begin
+  select * into g from f2_g where who = 'pro1';
+  w1 := g.words -> 0; w2 := g.words -> 1; w3 := g.words -> 2;
+  r := public.finish_fishing_round(g.id, jsonb_build_array(
+    jsonb_build_object('q', w1 ->> 'id', 'r', 'c'), jsonb_build_object('q', 'x', 'r', 'w'), jsonb_build_object('q', 'x', 'r', 'w'),
+    jsonb_build_object('q', w2 ->> 'id', 'r', 'c'), jsonb_build_object('q', w3 ->> 'id', 'r', 'm'), jsonb_build_object('q', w1 ->> 'id', 'r', 'c')));
+  assert (r ->> 'caught')::int = 2 and (r ->> 'missed')::int = 1 and (r ->> 'wrong')::int = 2, r::text;
+  assert (r ->> 'kg')::numeric = (w1 ->> 'kg')::numeric + (w2 ->> 'kg')::numeric, 'kg = the two fish: ' || r::text;
+  assert (r -> 'heaviest' ->> 'kg')::numeric = greatest((w1 ->> 'kg')::numeric, (w2 ->> 'kg')::numeric) and (r ->> 'record')::boolean;
+  assert (r ->> 'rank')::int = 1 and (r ->> 'week_kg')::numeric = (r ->> 'kg')::numeric;
+  s := public.my_fish_storage();
+  assert (s ->> 'fish')::int = 2 and (s ->> 'kg')::numeric = (r ->> 'kg')::numeric and jsonb_array_length(s -> 'list') = 2, s::text;
+  assert s -> 'list' -> 0 ? 'word' and s -> 'list' -> 0 ? 'reading' and s -> 'list' -> 0 ? 'kg' and s -> 'heaviest' ? 'level';
+  raise notice 'OK 0023: wrong fish = −3 s (54-s round accepted); catches stored with kg; heaviest + record; this week''s kg and rank';
+end $$;
+select pg_temp.expect_error($$select public.finish_fishing_round((select id from f2_g where who = 'pro1'), '[]')$$, 'fishing_finished');
+
+-- not enough credits (15 left after the first round → one more, then 5 left)
+do $$ begin insert into f2_g values ('pro2', (public.start_fishing_round() ->> 'game')::uuid, null); end $$;
+select pg_temp.expect_error($$select public.start_fishing_round()$$, 'fishing_not_enough_credits');
+
+-- Auto-approve: Two (level 5+, no request) can play; declined people can ask again
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f3');
+do $$ begin perform public.admin_set_fishing_auto_approve(true); end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f2');
+do $$ begin assert public.fishing_status() ->> 'access' = 'open'; insert into f2_g values ('two1', (public.start_fishing_round() ->> 'game')::uuid, null); end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f0');
+do $$ begin assert public.fishing_status() ->> 'access' = 'locked', 'auto-approve still needs level 5'; end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f3');
+do $$
+begin
+  perform public.admin_set_fishing_auto_approve(false);
+  perform public.admin_decide_fishing((select username from public.profiles where id = '00000000-0000-0000-0000-0000000001f2'), false);
+end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f2');
+do $$
+begin
+  assert public.fishing_status() ->> 'access' = 'declined';
+  assert public.request_fishing_access() = 'pending', 'declined can ask again';
+  raise notice 'OK 0023: not enough credits refused; Auto-approve lets level 5+ in (not below); decline, then ask again';
+end $$;
+
+-- weekly Top Fisherman by kg; "show me" off hidden from others; last week not counted
+reset role;
+update public.profiles set show_in_community = false where id = '00000000-0000-0000-0000-0000000001f2';
+insert into public.fishing_catches (user_id, word, reading, level, kg, caught_at) values
+  ('00000000-0000-0000-0000-0000000001f2', '貢献', 'こうけん', 'N1', 24.0, now() - interval '1 minute'),
+  ('00000000-0000-0000-0000-0000000001f0', '山', 'やま', 'N5', 1.5, now() - interval '1 minute'),
+  ('00000000-0000-0000-0000-0000000001f0', '川', 'かわ', 'N5', 99.0, now() - interval '9 days');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f1');
+set role authenticated;
+do $$
+declare o jsonb := public.fishing_status();
+begin
+  assert jsonb_array_length(o -> 'top') = 2 and (o -> 'top' -> 0 ->> 'me')::boolean and (o ->> 'rank')::int = 1, 'Two hidden, Low''s 99 kg was last week: ' || o::text;
+  assert not (o -> 'top' -> 0 ? 'first_name');
+end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f2');
+do $$
+begin
+  assert (public.fishing_status() ->> 'rank')::int = 1 and (public.fishing_status() ->> 'week_kg')::numeric = 24.0, 'Two sees herself first';
+  raise notice 'OK 0023: Top Fisherman = this week''s total kg; "show me" off hidden from others; last week not counted';
+end $$;
+reset role;
+set role anon;
+select pg_temp.expect_error($$select public.fishing_status()$$, 'permission denied');
 reset role;
 
 \echo 'ALL TESTS PASSED'

@@ -1,29 +1,27 @@
 'use client'
 
+import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Flag } from '@/components/flag'
 import { isCountryCode } from '@/lib/countries'
 import { FishingSound } from '@/lib/fishing-sound'
 import {
-  FISHING_LEVELS,
   FISHING_SECONDS,
-  fishPoints,
+  WRONG_PENALTY,
+  type FishingLabels,
+  canFish,
+  fishSize,
+  kg,
   type FishingEvent,
-  type FishingLevel,
-  type FishingOverview,
   type FishingResult,
   type FishingStart,
+  type FishingStatus,
+  type FishingWord,
 } from '@/lib/fishing'
-import { finishFishingAction, fishingOverviewAction, startFishingAction } from '@/app/actions/fishing'
+import { finishFishingAction, fishingStatusAction, requestFishingAccessAction, startFishingAction } from '@/app/actions/fishing'
 import type { Pond3D } from './pond-3d'
 
-export type FishingLabels = Record<
-  | 'title' | 'intro' | 'how1' | 'how2' | 'how3' | 'level' | 'start' | 'starting' | 'best' | 'thisWeek' | 'creditsToday'
-  | 'top' | 'topEmpty' | 'you' | 'tapReading' | 'combo' | 'gotAway' | 'go' | 'timeUp' | 'caught' | 'missed' | 'wrong'
-  | 'bestCombo' | 'credits' | 'creditsLeft' | 'capped' | 'newBest' | 'rank' | 'again' | 'back' | 'saving' | 'quit'
-  | 'quitConfirm' | 'sound' | 'points' | 'noWebgl',
-  string
->
+export type { FishingLabels }
 
 const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ''))
 
@@ -37,29 +35,23 @@ interface Pop {
 }
 
 /**
- * Kanji Fishing (migration 0022): the start screen (level, best, rank,
- * credits today, weekly top 10), the 60-second 3D round, and the results.
+ * Kanji Fishing (migration 0023): the start screen (who may play, cost,
+ * credits, my storage, this week's Top Fisherman), the 60-second 3D round
+ * (kanji from N5–N1, weight by level, a wrong fish = −3 s), and the results.
  */
-export function FishingGame({
-  initialLevel,
-  initialOverview,
-  labels: L,
-}: {
-  initialLevel: FishingLevel
-  initialOverview: FishingOverview | null
-  labels: FishingLabels
-}) {
+export function FishingGame({ initialStatus, labels: L }: { initialStatus: FishingStatus | null; labels: FishingLabels }) {
   const [phase, setPhase] = useState<Phase>('lobby')
-  const [level, setLevel] = useState<FishingLevel>(initialLevel)
-  const [overview, setOverview] = useState<FishingOverview | null>(initialOverview)
+  const [status, setStatus] = useState<FishingStatus | null>(initialStatus)
   const [error, setError] = useState<string | null>(null)
+  const [asking, setAsking] = useState(false)
   const [muted, setMuted] = useState(false)
   const [count, setCount] = useState(3)
   const [timeLeft, setTimeLeft] = useState(FISHING_SECONDS)
-  const [score, setScore] = useState(0)
+  const [roundKg, setRoundKg] = useState(0)
   const [combo, setCombo] = useState(0)
-  const [word, setWord] = useState<{ word: string; answer: string } | null>(null)
+  const [word, setWord] = useState<FishingWord | null>(null)
   const [banner, setBanner] = useState<string | null>(null)
+  const [hit, setHit] = useState(0) // bumps on a wrong fish: the clock flashes red
   const [pops, setPops] = useState<Pop[]>([])
   const [result, setResult] = useState<FishingResult | null>(null)
 
@@ -73,6 +65,7 @@ export function FishingGame({
   const events = useRef<FishingEvent[]>([])
   const comboRef = useRef(0)
   const running = useRef(false)
+  const endsAt = useRef(0) // performance.now() when the round ends (a wrong fish brings it 3 s closer)
   const timers = useRef<number[]>([])
   const decoyN = useRef(0)
   const popN = useRef(0)
@@ -98,9 +91,9 @@ export function FishingGame({
     later(() => setPops((p) => p.filter((q) => q.id !== id)), 900)
   }
 
-  const loadOverview = useCallback(async (lv: FishingLevel) => {
-    const res = await fishingOverviewAction(lv)
-    if (res.ok) setOverview(res.data)
+  const loadStatus = useCallback(async () => {
+    const res = await fishingStatusAction()
+    if (res.ok) setStatus(res.data)
   }, [])
 
   // ---------- the round
@@ -114,7 +107,9 @@ export function FishingGame({
       if (pick && pick !== w?.answer && !p.hasReading(pick)) r = pick
     }
     if (!r || r === w?.answer) return
-    p.addFish({ key: `d${++decoyN.current}`, reading: r, golden: Math.random() < 0.08, correct: false, seconds: 6.5 + Math.random() * 3 })
+    // other fish are all sizes too, so the size never gives the answer away
+    const size = fishSize(Math.random() < 0.7 ? 0.5 + Math.random() * 6 : 6 + Math.random() * 18)
+    p.addFish({ key: `d${++decoyN.current}`, reading: r, golden: Math.random() < 0.08, correct: false, seconds: 6.5 + Math.random() * 3, size })
   }, [])
 
   const endRound = useCallback(async () => {
@@ -123,6 +118,7 @@ export function FishingGame({
     clearTimers()
     sound.current?.stopAmbient()
     sound.current?.end()
+    setTimeLeft(0)
     setPhase('saving')
     const g = game.current
     if (!g) return
@@ -136,8 +132,8 @@ export function FishingGame({
       setError(res.error)
       setPhase('lobby')
     }
-    loadOverview(g.level)
-  }, [loadOverview])
+    loadStatus()
+  }, [loadStatus])
 
   const nextWord = useCallback(() => {
     const g = game.current, p = pond.current
@@ -148,10 +144,10 @@ export function FishingGame({
       return
     }
     const w = g.words[idx.current]
-    setWord({ word: w.word, answer: w.answer })
+    setWord(w)
     p.removeReading(w.answer)
     correctKey.current = `c${idx.current}`
-    p.addFish({ key: correctKey.current, reading: w.answer, golden: w.golden, correct: true, seconds: 7.5 })
+    p.addFish({ key: correctKey.current, reading: w.answer, golden: w.golden, correct: true, seconds: 7.5, size: fishSize(w.kg) })
     w.near.slice(0, 2).forEach((r, i) => later(() => spawnDecoy(r), 300 + i * 450))
   }, [endRound, spawnDecoy])
 
@@ -162,22 +158,24 @@ export function FishingGame({
       const w = g.words[idx.current]
       if (key === correctKey.current && w) {
         comboRef.current += 1
-        const pts = fishPoints(comboRef.current, w.golden)
         events.current.push({ q: w.id, r: 'c' })
         setCombo(comboRef.current)
-        setScore((s) => s + pts)
+        setRoundKg((k) => Math.round((k + Number(w.kg)) * 10) / 10)
         p.catchFish(key)
         sound.current?.catch(w.golden, comboRef.current)
-        pop(x, y - 20, `+${pts}`, w.golden ? 'gold' : 'good')
+        pop(x, y - 20, `+${kg(w.kg)} kg`, w.golden ? 'gold' : 'good')
         correctKey.current = null
         later(nextWord, 380)
       } else {
+        // a wrong fish: 3 seconds off the clock and the combo resets
         comboRef.current = 0
         events.current.push({ q: w?.id ?? '', r: 'w' })
+        endsAt.current -= WRONG_PENALTY * 1000
         setCombo(0)
+        setHit((h) => h + 1)
         p.scareFish(key)
         sound.current?.wrong()
-        pop(x, y - 20, '✗', 'bad')
+        pop(x, y - 20, L.penalty, 'bad')
         // a little shake of the pond (without rebuilding it: that would lose the 3D pond)
         if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
           pondBox.current?.animate(
@@ -187,7 +185,7 @@ export function FishingGame({
         }
       }
     },
-    [nextWord],
+    [nextWord, L.penalty],
   )
 
   const onEscape = useCallback(
@@ -238,11 +236,11 @@ export function FishingGame({
           sound.current?.start()
           sound.current?.startAmbient()
           running.current = true
-          const t0 = performance.now()
+          endsAt.current = performance.now() + FISHING_SECONDS * 1000
           let lastTick = -1
           timers.current.push(
             window.setInterval(() => {
-              const left = Math.max(0, FISHING_SECONDS - (performance.now() - t0) / 1000)
+              const left = Math.max(0, (endsAt.current - performance.now()) / 1000)
               setTimeLeft(left)
               const s = Math.ceil(left)
               if (s <= 5 && s > 0 && s !== lastTick) {
@@ -292,18 +290,20 @@ export function FishingGame({
     sound.current?.unlock() // phones only allow sound after a tap
     setError(null)
     setPhase('starting')
-    const res = await startFishingAction(level)
+    const res = await startFishingAction()
     if (!res.ok) {
       setError(res.error)
       setPhase('lobby')
+      loadStatus()
       return
     }
     game.current = res.data
+    setStatus((s) => (s ? { ...s, balance: res.data.balance } : s))
     idx.current = -1
     events.current = []
     comboRef.current = 0
     correctKey.current = null
-    setScore(0)
+    setRoundKg(0)
     setCombo(0)
     setTimeLeft(FISHING_SECONDS)
     setWord(null)
@@ -311,14 +311,24 @@ export function FishingGame({
     setPhase('countdown')
   }
 
+  const ask = async () => {
+    setError(null)
+    setAsking(true)
+    const res = await requestFishingAccessAction()
+    setAsking(false)
+    if (!res.ok) setError(res.error)
+    loadStatus()
+  }
+
   const quit = () => {
-    if (!window.confirm(L.quitConfirm)) return
+    if (!window.confirm(fill(L.quitConfirm, { n: status?.cost ?? 10 }))) return
     running.current = false
     clearTimers()
     sound.current?.stopAmbient()
     pond.current?.dispose()
     pond.current = null
     setPhase('lobby')
+    loadStatus()
   }
 
   const toggleSound = () => {
@@ -333,12 +343,16 @@ export function FishingGame({
       onClick={toggleSound}
       aria-label={L.sound}
       aria-pressed={!muted}
-      className="flex h-10 w-10 items-center justify-center rounded-full bg-white/20 text-lg backdrop-blur hover:bg-white/30"
+      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/20 text-lg backdrop-blur hover:bg-white/30"
       data-testid="fish-sound"
     >
       {muted ? '🔇' : '🔊'}
     </button>
   )
+
+  const s = status
+  const cost = s?.cost ?? 10
+  const enough = !!s && s.balance >= cost
 
   // ---------- the round screen (full screen)
   if (phase === 'countdown' || phase === 'playing' || phase === 'saving') {
@@ -355,15 +369,19 @@ export function FishingGame({
               style={{ width: `${(timeLeft / FISHING_SECONDS) * 100}%` }}
             />
           </div>
-          <span className={`w-10 text-right font-mono text-lg font-bold ${urgent ? 'animate-pulse text-[#ffb3b3]' : ''}`} data-testid="fish-time">
+          <span
+            key={hit}
+            className={`w-10 text-right font-mono text-lg font-bold ${hit ? 'gz-time-hit' : ''} ${urgent ? 'animate-pulse text-[#ffb3b3]' : ''}`}
+            data-testid="fish-time"
+          >
             {Math.ceil(timeLeft)}
           </span>
           {soundButton}
         </div>
 
         <div className="flex items-center justify-between px-4 pb-2">
-          <span className="text-lg font-black" data-testid="fish-score">
-            ⭐ {score} <span className="text-xs font-semibold text-white/70">{L.points}</span>
+          <span className="text-lg font-black" data-testid="fish-kg">
+            ⚖️ {kg(roundKg)} <span className="text-xs font-semibold text-white/70">kg</span>
           </span>
           {combo >= 2 && (
             <span key={combo} className="motion-safe:animate-pop rounded-full bg-gradient-to-r from-[#ff8a3d] to-[#ff4f8b] px-3 py-1 text-sm font-black shadow" data-testid="fish-combo">
@@ -373,11 +391,16 @@ export function FishingGame({
         </div>
 
         <div className="mx-auto w-full max-w-md px-4">
-          <div className="rounded-3xl bg-white px-5 py-3 text-center text-ink shadow-xl ring-4 ring-white/30" data-testid="fish-word">
+          <div className="relative rounded-3xl bg-white px-5 py-3 text-center text-ink shadow-xl ring-4 ring-white/30" data-testid="fish-word">
             <p className="text-[11px] font-bold uppercase tracking-wide text-ink/50">{L.tapReading}</p>
             <p key={word?.word ?? '-'} className="motion-safe:animate-pop font-heading text-5xl leading-tight" lang="ja">
               {word?.word ?? '…'}
             </p>
+            {word && (
+              <span className="absolute right-3 top-3 rounded-full bg-indigo/10 px-2 py-0.5 text-xs font-black text-indigo" data-testid="fish-word-level">
+                {word.level}
+              </span>
+            )}
           </div>
         </div>
 
@@ -386,10 +409,11 @@ export function FishingGame({
           {pops.map((p) => (
             <span
               key={p.id}
-              className={`gz-pop pointer-events-none absolute z-10 -translate-x-1/2 text-2xl font-black drop-shadow ${
+              className={`gz-pop pointer-events-none absolute z-10 -translate-x-1/2 whitespace-nowrap text-2xl font-black drop-shadow ${
                 p.kind === 'bad' ? 'text-[#ff6b6b]' : p.kind === 'gold' ? 'text-[#ffd34d]' : 'text-[#7dffb6]'
               }`}
               style={{ left: p.x, top: p.y }}
+              data-testid={`fish-pop-${p.kind}`}
             >
               {p.text}
             </span>
@@ -428,32 +452,52 @@ export function FishingGame({
         <p className="text-[11px] text-white/70">{label}</p>
       </div>
     )
+    const h = result.heaviest
+    const again = result.balance >= cost
     return (
       <section className="mx-auto max-w-md px-4 py-6" data-testid="fish-results">
         <div className="overflow-hidden rounded-3xl bg-gradient-to-b from-[#0b3d66] to-[#11699c] p-5 text-center text-white shadow-xl">
           <p className="text-sm font-bold uppercase tracking-wide text-white/70">{L.timeUp}</p>
-          <p className="mt-1 font-heading text-6xl font-black" data-testid="fish-final-score">
-            ⭐ {result.score}
+          <p className="text-xs text-white/70">{L.totalKg}</p>
+          <p className="font-heading text-6xl font-black" data-testid="fish-total-kg">
+            {kg(result.kg)} <span className="text-2xl">kg</span>
           </p>
-          {result.new_best && result.score > 0 && (
-            <p className="motion-safe:animate-pop mt-2 inline-block rounded-full bg-[#ffd34d] px-4 py-1 text-sm font-black text-[#5a3d00]" data-testid="fish-newbest">
-              {L.newBest}
-            </p>
-          )}
           <div className="mt-4 grid grid-cols-4 gap-2">
             {stat('🐟', result.caught, L.caught, 'caught')}
             {stat('💨', result.missed, L.missed, 'missed')}
             {stat('✗', result.wrong, L.wrong, 'wrong')}
             {stat('🔥', result.best_combo, L.bestCombo, 'combo')}
           </div>
-          <div className="mt-4 rounded-2xl bg-white/10 p-3 text-sm" data-testid="fish-res-credits">
-            {result.credits > 0 ? (
-              <p className="text-lg font-black text-[#7dffb6]">{fill(L.credits, { n: result.credits })}</p>
-            ) : result.caught > 0 ? (
-              <p className="text-white/85">{L.capped}</p>
-            ) : null}
-            <p className="text-white/70">{fill(L.creditsLeft, { n: result.credits_today, max: result.credits_cap })}</p>
-            {result.rank && <p className="mt-1 font-bold text-[#ffd34d]">🏆 {fill(L.rank, { n: result.rank })}</p>}
+          {h && (
+            <div className="mt-4 flex items-center gap-3 rounded-2xl bg-white/10 p-3 text-left" data-testid="fish-heaviest">
+              <span className="text-3xl" aria-hidden>
+                {h.golden ? '🌟' : '🐟'}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="text-[11px] font-bold uppercase tracking-wide text-white/70">{L.heaviest}</p>
+                <p className="truncate font-heading text-xl" lang="ja">
+                  {h.word} <span className="text-sm text-white/80">{h.reading}</span>
+                </p>
+              </div>
+              <div className="text-right">
+                <p className="font-heading text-xl">{kg(h.kg)} kg</p>
+                <p className="text-[11px] font-bold text-white/70">{h.level}</p>
+              </div>
+            </div>
+          )}
+          {result.record && (
+            <p className="motion-safe:animate-pop mt-3 inline-block rounded-full bg-[#ffd34d] px-4 py-1 text-sm font-black text-[#5a3d00]" data-testid="fish-record">
+              {L.record}
+            </p>
+          )}
+          <div className="mt-3 rounded-2xl bg-white/10 p-3 text-sm" data-testid="fish-res-week">
+            <p className="font-bold text-[#ffd34d]">
+              🏆 {fill(L.weekLine, { kg: kg(result.week_kg) })}
+              {result.rank ? ` · #${result.rank}` : ''}
+            </p>
+            <p className="mt-0.5 text-white/75" data-testid="fish-res-balance">
+              {fill(L.balance, { n: result.balance })}
+            </p>
           </div>
           <div className="mt-5 flex gap-3">
             <button type="button" onClick={() => setPhase('lobby')} className="flex-1 rounded-2xl bg-white/15 py-3 font-bold hover:bg-white/25" data-testid="fish-back">
@@ -462,79 +506,114 @@ export function FishingGame({
             <button
               type="button"
               onClick={start}
-              className="flex-[2] rounded-2xl bg-gradient-to-r from-[#ffb02e] to-[#ff6b3d] py-3 text-lg font-black shadow-lg hover:brightness-105 active:scale-95"
+              disabled={!again}
+              className="flex-[2] rounded-2xl bg-gradient-to-r from-[#ffb02e] to-[#ff6b3d] py-3 text-lg font-black shadow-lg hover:brightness-105 active:scale-95 disabled:opacity-50"
               data-testid="fish-again"
             >
-              🎣 {L.again}
+              🎣 {fill(L.again, { n: cost })}
             </button>
           </div>
+          {!again && <p className="mt-2 text-xs text-white/80">{fill(L.needCredits, { n: cost })}</p>}
         </div>
+        <Link href="/fishing/storage" className="mt-3 block text-center text-sm font-semibold text-indigo hover:underline" data-testid="fish-storage-link">
+          🧺 {L.storageLink} →
+        </Link>
       </section>
     )
   }
 
   // ---------- start screen
-  const o = overview
   const medal = (r: number) => (r === 1 ? '🥇' : r === 2 ? '🥈' : r === 3 ? '🥉' : `#${r}`)
+  const box = 'rounded-2xl bg-white/10 p-3 text-sm'
+  let access: React.ReactNode = null
+  if (s?.access === 'locked')
+    access = (
+      <div className={box} data-testid="fish-locked">
+        <p className="text-base font-black">🔒 {fill(L.locked, { n: s.min_level })}</p>
+        <p className="mt-0.5 text-white/80">{fill(L.lockedYou, { n: s.level })}</p>
+      </div>
+    )
+  else if (s?.access === 'none' || s?.access === 'declined')
+    access = (
+      <div className={box} data-testid={s.access === 'none' ? 'fish-ask-box' : 'fish-declined'}>
+        <p className="font-semibold">{s.access === 'none' ? L.askTitle : L.declined}</p>
+        <button
+          type="button"
+          onClick={ask}
+          disabled={asking}
+          className="mt-3 w-full rounded-2xl bg-gradient-to-r from-[#ffb02e] to-[#ff6b3d] py-3 text-lg font-black shadow-lg transition hover:brightness-105 active:scale-[0.98] disabled:opacity-70"
+          data-testid="fish-ask"
+        >
+          {asking ? L.asking : `🙋 ${s.access === 'none' ? L.ask : L.askAgain}`}
+        </button>
+      </div>
+    )
+  else if (s?.access === 'pending')
+    access = (
+      <div className={box} data-testid="fish-pending">
+        <p className="font-semibold">⏳ {L.pending}</p>
+      </div>
+    )
+  else if (s && canFish(s.access))
+    access = (
+      <>
+        <p className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm" data-testid="fish-cost">
+          <span className="font-bold">🎟️ {fill(L.cost, { n: cost })}</span>
+          <span className="text-white/85" data-testid="fish-balance">
+            {fill(L.balance, { n: s.balance })}
+          </span>
+        </p>
+        <button
+          type="button"
+          onClick={start}
+          disabled={phase === 'starting' || !enough}
+          className="mt-2 w-full rounded-2xl bg-gradient-to-r from-[#ffb02e] to-[#ff6b3d] py-4 text-xl font-black shadow-lg transition hover:brightness-105 active:scale-[0.98] disabled:opacity-50"
+          data-testid="fish-start"
+        >
+          {phase === 'starting' ? L.starting : `🎣 ${L.start}`}
+        </button>
+        {!enough && (
+          <p className="mt-2 text-sm text-white/85" data-testid="fish-need">
+            {fill(L.needCredits, { n: cost })}
+          </p>
+        )}
+      </>
+    )
+
   return (
-    <section className="mx-auto max-w-md px-4 py-5 sm:py-8" data-testid="fish-lobby">
+    <section className="mx-auto max-w-md px-4 py-5 sm:py-8" data-testid="fish-lobby" data-access={s?.access ?? ''}>
       <div className="relative overflow-hidden rounded-3xl bg-gradient-to-b from-[#0b3d66] via-[#11699c] to-[#19a0c9] p-5 text-white shadow-xl">
         <div className="pointer-events-none absolute -right-6 -top-6 text-[110px] opacity-20" aria-hidden>
           🐟
         </div>
         <div className="flex items-start justify-between gap-2">
-          <h1 className="font-heading text-3xl leading-tight">🎣 {L.title}</h1>
+          <h1 className="font-heading text-2xl leading-tight sm:text-3xl">🎣 {L.title}</h1>
           {soundButton}
         </div>
         <p className="mt-1 text-sm text-white/85">{L.intro}</p>
 
-        <div className="mt-4 flex gap-2" role="radiogroup" aria-label={L.level}>
-          {FISHING_LEVELS.map((lv) => (
-            <button
-              key={lv}
-              type="button"
-              role="radio"
-              aria-checked={level === lv}
-              onClick={() => {
-                setLevel(lv)
-                loadOverview(lv)
-              }}
-              className={`flex-1 rounded-2xl py-2.5 text-lg font-black transition ${
-                level === lv ? 'bg-white text-[#0b3d66] shadow-lg' : 'bg-white/15 text-white hover:bg-white/25'
-              }`}
-              data-testid={`fish-level-${lv}`}
-            >
-              {lv}
-            </button>
-          ))}
-        </div>
-
-        <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+        <div className="mt-4 grid grid-cols-3 gap-2 text-center">
+          <Link href="/fishing/storage" className="rounded-2xl bg-white/10 p-2 transition hover:bg-white/20" data-testid="fish-storage">
+            <p className="text-[11px] text-white/70">🧺 {L.storage}</p>
+            <p className="font-heading text-xl">{s ? kg(s.storage.kg) : '—'}</p>
+            <p className="text-[10px] text-white/70">{s ? fill(L.storageLine, { n: s.storage.fish }) : ''}</p>
+          </Link>
           <div className="rounded-2xl bg-white/10 p-2">
-            <p className="text-[11px] text-white/70">{L.best}</p>
-            <p className="font-heading text-xl" data-testid="fish-best">{o?.best ?? '—'}</p>
+            <p className="text-[11px] text-white/70">⚖️ {L.thisWeek}</p>
+            <p className="font-heading text-xl" data-testid="fish-week-kg">
+              {s ? kg(s.week_kg) : '—'}
+            </p>
+            <p className="text-[10px] text-white/70">kg</p>
           </div>
           <div className="rounded-2xl bg-white/10 p-2">
-            <p className="text-[11px] text-white/70">{L.thisWeek}</p>
-            <p className="font-heading text-xl" data-testid="fish-rank">{o?.rank ? `#${o.rank}` : '—'}</p>
-          </div>
-          <div className="rounded-2xl bg-white/10 p-2">
-            <p className="text-[11px] text-white/70">{L.creditsToday}</p>
-            <p className="font-heading text-xl" data-testid="fish-credits">
-              {o ? `${o.credits_today}/${o.credits_cap}` : '—'}
+            <p className="text-[11px] text-white/70">🏆 {L.rankShort}</p>
+            <p className="font-heading text-xl" data-testid="fish-rank">
+              {s?.rank ? `#${s.rank}` : '—'}
             </p>
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={start}
-          disabled={phase === 'starting'}
-          className="mt-4 w-full rounded-2xl bg-gradient-to-r from-[#ffb02e] to-[#ff6b3d] py-4 text-xl font-black shadow-lg transition hover:brightness-105 active:scale-[0.98] disabled:opacity-70"
-          data-testid="fish-start"
-        >
-          {phase === 'starting' ? L.starting : `🎣 ${L.start}`}
-        </button>
+        <div className="mt-4">{access}</div>
         {error && (
           <p className="mt-3 rounded-xl bg-[#ff6b6b]/25 px-3 py-2 text-sm" role="alert" data-testid="fish-error">
             {error}
@@ -546,15 +625,16 @@ export function FishingGame({
         <li>🀄 {L.how1}</li>
         <li>👆 {L.how2}</li>
         <li>💨 {L.how3}</li>
+        <li>⚖️ {L.how4}</li>
       </ul>
 
       <div className="mt-4 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-sand" data-testid="fish-top">
-        <h2 className="font-heading text-lg text-ink">🏆 {L.top} · {level}</h2>
-        {!o || o.top.length === 0 ? (
+        <h2 className="font-heading text-lg text-ink">🏆 {L.top}</h2>
+        {!s || s.top.length === 0 ? (
           <p className="mt-2 text-sm text-ink/50">{L.topEmpty}</p>
         ) : (
           <ol className="mt-2 space-y-1">
-            {o.top.map((r) => (
+            {s.top.map((r) => (
               <li
                 key={r.username}
                 className={`flex items-center gap-2 rounded-xl px-2 py-1.5 text-sm ${r.me ? 'bg-indigo/10 font-bold text-indigo' : 'text-ink'}`}
@@ -570,10 +650,16 @@ export function FishingGame({
                   {r.username}
                   {r.me && <span className="font-normal text-ink/50"> ({L.you})</span>}
                 </span>
-                <span className="font-heading">{r.score}</span>
+                <span className="text-xs text-ink/50">🐟 {r.fish}</span>
+                <span className="w-16 text-right font-heading">{kg(r.kg)} kg</span>
               </li>
             ))}
           </ol>
+        )}
+        {s?.rank && !s.top.some((r) => r.me) && (
+          <p className="mt-2 rounded-xl bg-indigo/10 px-3 py-1.5 text-sm font-bold text-indigo" data-testid="fish-my-rank">
+            #{s.rank} · {L.you} · {kg(s.week_kg)} kg
+          </p>
         )}
       </div>
     </section>
