@@ -2,6 +2,18 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-06 — Pull down to reload (installed app)
+
+No database change. In the installed app (Home Screen on iPhone / iPad,
+"Install app" on Android), pulling down hard at the top of a page now
+reloads it, like in a browser: a round arrow follows the finger, turns blue
+when the pull is far enough (about 160 px of finger travel), and letting go
+reloads. If the page is a little way down, the same swipe first scrolls to
+the top. Not during a quiz, not while typing in a box, not while a pop-up or
+the MENU is open. Ordinary Safari / Chrome tabs keep the browser's own
+pull-to-refresh. Component: `components/pull-to-refresh.tsx` (in the root
+layout).
+
 ## 2026-12-06 — Members list in meeting rooms
 
 Database (`supabase/migrations/0021_meeting_members.sql`, new — needs 0020;

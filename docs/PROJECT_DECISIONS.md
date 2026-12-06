@@ -252,6 +252,10 @@ that hasn't seen the earlier discussion.
   room, with username, role and an online dot (owner's choices); usernames
   only, never real names; the "show me" opt-out hides the dot. Right-hand
   column on wide screens, "👥 N people" button on phones (default chosen).
+- Pull down to reload (owner, Dec 2026): a hard pull at the top of a page
+  reloads it. Defaults chosen: only in the installed app (browsers already do
+  it), about 160 px of finger travel, not during a quiz, not while typing, not
+  with a pop-up / MENU open.
 - Referrals (owner, Nov 2026): for every account; code + link; Total
   Referrals and Referral Impact (sum of current levels); list shows only
   Full Name, Username, Join Date, Current Level (the referrer **does** see
