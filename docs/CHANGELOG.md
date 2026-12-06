@@ -2,6 +2,21 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-06 — Loading screen
+
+No database change. When a page is slow, a loading screen shows (owner's
+choice of three): the Gakuzen logo gently bouncing, sakura petals drifting
+down, "Loading ● ● ●" and a card "Learn while you wait" with a random easy
+N5 word (reading, word, meaning — in Nepali on Nepali screens).
+
+- Link to link: after half a second the screen covers the page area under
+  the header and tab bar (`components/navigation-progress.tsx`).
+- Opening the site / a reload: shown straight away while the page loads
+  (`app/loading.tsx`); the header and tab bar now load on their own (a plain
+  header with the logo shows for that moment), so the screen can appear
+  before the person's details are ready.
+- Quick pages don't flash it; still pictures for "reduce motion".
+
 ## 2026-12-06 — Pull down to reload
 
 No database change. On phones and tablets, pulling down hard at the top of

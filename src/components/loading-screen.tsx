@@ -16,18 +16,20 @@ const PETALS = [
 ]
 
 /**
- * Shown while a page is loading (app/loading.tsx): the logo gently bouncing,
- * sakura petals drifting down, "Loading…" and an easy Japanese word to learn
- * while waiting. It fades in only after a moment, so quick pages don't flash it.
+ * Shown while a page is loading: the logo gently bouncing, sakura petals
+ * drifting down, "Loading…" and an easy Japanese word to learn while
+ * waiting. Used when the site is opened (app/loading.tsx; fades in after a
+ * moment so quick pages don't flash it) and when a link is slow
+ * (navigation-progress.tsx; `instant`, it already waited half a second).
  */
-export function LoadingScreen({ lang, title, learn }: { lang: Lang; title: string; learn: string }) {
+export function LoadingScreen({ lang, title, learn, instant = false }: { lang: Lang; title: string; learn: string; instant?: boolean }) {
   // the word is picked in the browser (a new one each time)
   const [w, setW] = useState<LoadingWord | null>(null)
   useEffect(() => setW(LOADING_WORDS[Math.floor(Math.random() * LOADING_WORDS.length)]), [])
 
   return (
     <div
-      className="gz-fade-in mx-auto flex min-h-[60vh] max-w-md flex-col items-center justify-center px-6 py-12 text-center"
+      className={`${instant ? 'gz-fade-in-now' : 'gz-fade-in'} mx-auto flex min-h-[60vh] max-w-md flex-col items-center justify-center px-6 py-12 text-center`}
       role="status"
       aria-live="polite"
       data-testid="loading-screen"
