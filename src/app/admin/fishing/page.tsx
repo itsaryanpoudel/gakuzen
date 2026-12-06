@@ -51,6 +51,7 @@ export default async function AdminFishingPage({ searchParams }: { searchParams:
   const o = data as AdminFishingOverview | null
   const pending = o?.people.filter((p) => p.status === 'pending') ?? []
   const decided = o?.people.filter((p) => p.status !== 'pending') ?? []
+  const passes = o?.passes ?? [] // missing until migration 0025 is run
 
   return (
     <div>
@@ -99,15 +100,15 @@ export default async function AdminFishingPage({ searchParams }: { searchParams:
             </div>
           </div>
 
-          <h2 className="mt-6 font-heading text-lg text-ink">Passes ({o.passes.length} running)</h2>
+          <h2 className="mt-6 font-heading text-lg text-ink">Passes ({passes.length} running)</h2>
           <div className="mt-2 grid gap-3 lg:grid-cols-2">
             {/* a new form after each change (the person and length start empty again) */}
             <FishingPassForm key={searchParams.ok ?? searchParams.error ?? ''} minLevel={o.min_level} />
-            {o.passes.length === 0 ? (
+            {passes.length === 0 ? (
               <p className="rounded-2xl bg-white px-4 py-4 text-sm text-ink/60 ring-1 ring-sand">No passes running.</p>
             ) : (
               <ul className="space-y-2" data-testid="fish-admin-passes">
-                {o.passes.map((p) => (
+                {passes.map((p) => (
                   <li key={p.username} className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-sand" data-testid="fish-admin-pass" data-username={p.username}>
                     <p className="font-semibold text-ink">
                       {p.name || p.username} <span className="font-normal text-ink/50">@{p.username}</span>
