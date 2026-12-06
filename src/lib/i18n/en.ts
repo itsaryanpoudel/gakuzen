@@ -955,4 +955,7 @@ export const en = {
   'err.meeting_room_limit': "Up to 30 meeting rooms can be open at the same time.",
   'err.meeting_description_too_long': "The description can be up to 500 characters.",
   'err.meeting_too_many_people': "Up to 500 people can be added by name.",
+  // Loading screen (app/loading.tsx)
+  'loading.title': "Loading",
+  'loading.learn': "Learn while you wait",
 }

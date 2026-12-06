@@ -785,4 +785,7 @@ export const ne: Partial<Dict> = {
   'err.meeting_room_limit': "एकै पटक बढीमा ३० वटा मिटिङ कोठा खुला राख्न सकिन्छ।",
   'err.meeting_description_too_long': "विवरण बढीमा ५०० अक्षरको हुन सक्छ।",
   'err.meeting_too_many_people': "नामबाट बढीमा ५०० जना थप्न सकिन्छ।",
+  // Loading screen (app/loading.tsx)
+  'loading.title': "लोड हुँदैछ",
+  'loading.learn': "पर्खँदै गर्दा सिक्नुहोस्",
 }
