@@ -329,6 +329,20 @@ that hasn't seen the earlier discussion.
   countdown, which uses the chosen level's start time; estimated dates
   (first Sunday of July/December) only when no future date is saved.
 
+- Privacy Policy + Terms (owner, Dec 2026: "update terms and policy page… do
+  not make mistakes"). Written from what the code really does (checked in
+  the migrations), in plain language, English / 日本語 / नेपाली. Developer
+  choices: no email address on the pages (requests go through the Contact
+  page); "Last updated" 7 December 2026; no new rules invented beyond what
+  the site already does, except the usual fair-use rules (no cheating, spam,
+  bullying, impersonation, hacking, copying the questions) and the usual
+  "as is" / changes clauses. **Deliberately left out because only the owner
+  can decide them (add later if wanted):** the legal name and country of
+  whoever runs Gakuzen, which country's law applies, a fixed minimum age
+  (the pages say minors need a parent's or guardian's permission), and
+  a set response time for data requests. The texts say Gakuzen is free "at
+  the moment" (school billing is still undecided).
+
 ## Provisional — chosen during the overnight build (Nov 2026), please review
 
 These were needed to make the platform work end-to-end. Each is easy to

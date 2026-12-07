@@ -94,7 +94,9 @@ src/
   app/
     layout.tsx            root layout: NavigationProgress, banner, header, footer
     page.tsx              public landing page
-    about|privacy|terms/page.tsx   placeholder info pages (translated)
+    about/page.tsx        About (placeholder text, translated)
+    privacy|terms/page.tsx  Privacy Policy + Terms (text: src/lib/i18n/legal/,
+                          layout: src/components/legal/legal-page.tsx)
     contact/page.tsx      Contact Us: form (saved for admins, 0027), quick answers
     login/ (page + actions.ts: email OR username login, suspension check)
     register/, forgot-password/, reset-password/   auth pages
@@ -671,7 +673,7 @@ results; show the owner before/after; run all browser tests.
   bright orange MENU button plus the bottom tab bar.
 - Spendable balance can go negative (nothing to spend credits on yet).
 - Placeholders still in production: growth level names/thresholds,
-  achievements, About/Privacy/Terms text.
+  achievements, About text.
 - The browser end-to-end test harness (a Node mock of the Supabase
   Auth/REST API + Playwright scripts for student, admin and teacher flows)
   existed only in the developer's temporary scratch folder and is **not
@@ -725,7 +727,7 @@ No known functional bugs at the time of writing.
 - Security: all writes via checked SQL functions; RLS everywhere; no
   service key in the app.
 - Still open: backups schedule/retention; auto-switch to Japanese for
-  Japanese browsers; final growth levels/achievements; legal pages;
+  Japanese browsers; final growth levels/achievements;
   leaderboard tie-breaks; Driving/Daily formats; teacher review of the
   AI-written questions.
 
@@ -743,8 +745,9 @@ No known functional bugs at the time of writing.
 5. Optional: auto-select Japanese for `Accept-Language: ja` visitors
    (owner decision pending).
 6. `explanation_ja` column + sheet column + UI fallback (owner decision).
-7. Real About / Privacy Policy / Terms content (owner to supply;
-   privacy policy must mention teachers can see name/email/progress).
+7. Real About content (owner to supply). Privacy Policy + Terms are done
+   (Dec 2026); when a feature changes what is stored or who sees it, update
+   `src/lib/i18n/legal/` (all three languages) and `LEGAL_UPDATED`.
 8. Final growth level names/thresholds (owner can do in Admin).
 9. Backups plan (Supabase Pro daily backups and/or scheduled dumps) —
    owner decision.

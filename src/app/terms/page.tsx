@@ -1,11 +1,15 @@
-import { getT } from '@/lib/i18n-server'
+import type { Metadata } from 'next'
+import { SITE_NAME } from '@/lib/constants'
+import { getLang } from '@/lib/i18n-server'
+import { getLegalTexts } from '@/lib/i18n/legal'
+import { LegalPage, plainText } from '@/components/legal/legal-page'
 
+export function generateMetadata(): Metadata {
+  const doc = getLegalTexts(getLang()).terms
+  return { title: `${doc.title} — ${SITE_NAME}`, description: plainText(doc.intro) }
+}
+
+/** Terms and Conditions (text: src/lib/i18n/legal). Public: no login needed. */
 export default function TermsPage() {
-  const t = getT()
-  return (
-    <section className="mx-auto max-w-2xl px-5 py-16">
-      <h1 className="font-heading text-3xl text-ink">{t('terms.title')}</h1>
-      <p className="mt-6 text-ink/70">{t('terms.body')}</p>
-    </section>
-  )
+  return <LegalPage kind="terms" lang={getLang()} />
 }
