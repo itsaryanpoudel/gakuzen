@@ -17,7 +17,7 @@ import type { DictKey } from '@/lib/i18n'
 import { RoleChip } from '@/components/dashboard/role-chip'
 import { HomeBadges } from '@/components/home-badges'
 import { HomeHero } from '@/components/home-hero'
-import { badgeStatsFrom, badgeTextKeys, computeBadges } from '@/lib/badges'
+import { badgeExtrasFrom, badgeStatsFrom, badgeTextKeys, computeBadges } from '@/lib/badges'
 import { EMPTY_EXTRAS, type Activity, type ProfileExtras } from '@/lib/profile-extras'
 
 export const dynamic = 'force-dynamic'
@@ -51,7 +51,7 @@ export default async function DashboardPage() {
   // Daily login bonus: awarded at most once per Tokyo calendar day.
   await supabase.rpc('claim_daily_bonus')
   const builtInRole = ['student', 'teacher', 'admin'].includes(profile.role)
-  const [{ data, error }, eventsRes, pendingRes, countryRes, exams, pubRes, activityRes, extrasRes, wonRes, roleRes, welcomeRes] = await Promise.all([
+  const [{ data, error }, eventsRes, pendingRes, countryRes, exams, pubRes, activityRes, extrasRes, wonRes, roleRes, welcomeRes, moreRes] = await Promise.all([
     supabase.rpc('my_summary'),
     supabase.rpc('my_events', { p_view: 'current', p_limit: 3 }),
     supabase.rpc('my_pending_confirmations'),
@@ -67,6 +67,7 @@ export default async function DashboardPage() {
       : supabase.from('roles').select('name').eq('key', profile.role).maybeSingle<{ name: string }>(),
     // Admin → Welcome Animation (migration 0029); before it is run: on, 4 seconds
     supabase.from('platform_settings').select('welcome_enabled, welcome_seconds').maybeSingle<{ welcome_enabled: boolean; welcome_seconds: number }>(),
+    supabase.rpc('get_badge_extras', { p_username: profile.username }), // migration 0031; zeros without it
   ])
   const welcomeOn = welcomeRes.data?.welcome_enabled !== false
   const welcomeSeconds = welcomeRes.data?.welcome_seconds ?? 4
@@ -90,7 +91,7 @@ export default async function DashboardPage() {
   )
   const won = pubRes.data
     ? computeBadges(
-        badgeStatsFrom(pubRes.data, (activityRes.data as Activity | null)?.best_streak ?? 0, (extrasRes.data ?? EMPTY_EXTRAS) as ProfileExtras)
+        badgeStatsFrom(pubRes.data, (activityRes.data as Activity | null)?.best_streak ?? 0, (extrasRes.data ?? EMPTY_EXTRAS) as ProfileExtras, badgeExtrasFrom(moreRes.data))
       )
         .map((b, i) => ({ b, i, at: wonAt.get(b.id) ?? Infinity }))
         .filter((x) => x.b.earned)

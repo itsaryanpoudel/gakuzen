@@ -6,7 +6,7 @@
  * language. Opening the Notifications page marks everything as seen.
  */
 import type { DictKey } from './i18n'
-import { badgeTextKeys, computeBadges } from './badges'
+import { EMPTY_BADGE_EXTRAS, badgeTextKeys, computeBadges } from './badges'
 import { passEnd } from './fishing'
 import { growthLabel } from './labels'
 import { CONTACT_TOPICS, type ContactTopic } from './contact'
@@ -47,7 +47,7 @@ type T = (key: DictKey, values?: Record<string, string | number>) => string
 // Every badge with its emoji and texts (the stats don't matter here).
 const ALL_BADGES = computeBadges({
   total_quizzes: 0, total_questions: 0, perfect_count: 0, levels_tried: 0, growth_level: 0, best_streak: 0,
-  levels: {}, grammar_quizzes: 0, grammar_levels: {},
+  levels: {}, grammar_quizzes: 0, grammar_levels: {}, more: EMPTY_BADGE_EXTRAS,
 })
 
 const str = (v: unknown) => (typeof v === 'string' ? v : v == null ? '' : String(v))

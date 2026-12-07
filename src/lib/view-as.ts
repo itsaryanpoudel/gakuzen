@@ -60,6 +60,7 @@ export const READ_ONLY_RPCS = new Set([
   'get_user_country',
   'get_public_profile',
   'get_profile_extras',
+  'get_badge_extras',
   'get_profile_activity',
   'get_leaderboard',
   'get_activity_feed',

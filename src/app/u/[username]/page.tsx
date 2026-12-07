@@ -9,7 +9,7 @@ import { LevelRing } from '@/components/profile/level-ring'
 import { JlptRings } from '@/components/profile/jlpt-rings'
 import { BadgeGrid } from '@/components/profile/badge-grid'
 import { CountUp } from '@/components/profile/count-up'
-import { badgeStatsFrom, computeBadges } from '@/lib/badges'
+import { badgeExtrasFrom, badgeStatsFrom, computeBadges } from '@/lib/badges'
 import { countryName, isCountryCode } from '@/lib/countries'
 import { EMPTY_EXTRAS, type Activity, type ProfileExtras } from '@/lib/profile-extras'
 import { FriendButton, type Relation } from '@/components/friends/friend-button'
@@ -38,13 +38,14 @@ export default async function ProfilePage({ params }: { params: { username: stri
   const t = getT()
   const lang = getLang()
   const username = decodeURIComponent(params.username)
-  const [{ data }, { data: country }, { data: activityData }, { data: extrasData }, { data: friendData }, { data: aquaData }] = await Promise.all([
+  const [{ data }, { data: country }, { data: activityData }, { data: extrasData }, { data: friendData }, { data: aquaData }, { data: moreData }] = await Promise.all([
     supabase.rpc('get_public_profile', { p_username: username }),
     supabase.rpc('get_user_country', { p_username: username }),
     supabase.rpc('get_profile_activity', { p_username: username }),
     supabase.rpc('get_profile_extras', { p_username: username }),
     supabase.rpc('friend_status', { p_username: username }), // migration 0019; no button without it
     supabase.rpc('get_aquarium', { p_username: username }), // migration 0030; no box without it
+    supabase.rpc('get_badge_extras', { p_username: username }), // migration 0031; zeros without it
   ])
   const aqua = (aquaData ?? null) as PublicAquarium | null
   const friend = (friendData ?? null) as { relation: Relation; allow: boolean } | null
@@ -85,7 +86,7 @@ export default async function ProfilePage({ params }: { params: { username: stri
     goalText = t('profile.goal', { level: extras.goal_level, date: '' }).replace(/\s*·\s*$/, '')
   }
 
-  const badges = computeBadges(badgeStatsFrom(p, activity?.best_streak ?? 0, extras))
+  const badges = computeBadges(badgeStatsFrom(p, activity?.best_streak ?? 0, extras, badgeExtrasFrom(moreData)))
 
   // The four headline numbers, in one compact row.
   const stats: { id: string; label: string; value: number | null; suffix?: string; decimals?: number }[] = [

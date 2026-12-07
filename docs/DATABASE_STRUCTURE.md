@@ -224,6 +224,16 @@ function for this.)
 - `admin_aquarium_overview()`, `admin_set_aquarium_settings(fish, feed,
   hours, max)` — admins only; logged as `aquarium_settings`.
 
+### More badges (migration 0031)
+
+- `get_badge_extras(username)` → read-only numbers for My Page badges:
+  `fish {count, kg, golden, top_weeks}`, `aquarium {added, strongest,
+  longest_days, most_alive}`, `friends`, `cards {reviewed, best_streak}`.
+  `top_weeks` = Japan weeks (from Monday) in which the student caught the
+  most kg among active students shown in Community (plus themself). Any
+  logged-in user (like the profile); null for unknown / suspended accounts.
+  No new tables; changes no data.
+
 ### Welcome Animation settings (migration 0029)
 
 - `platform_settings.welcome_enabled` (default on), `welcome_seconds`

@@ -17,11 +17,45 @@ export interface BadgeStats {
   /** Grammar: finished Grammar quizzes, and answers per level (migration 0010). */
   grammar_quizzes: number
   grammar_levels: Partial<Record<string, LevelCount>>
+  /** Fishing, Aquarium, friends and flashcards (migration 0031; zeros before it is run). */
+  more: BadgeExtras
+}
+
+/** The numbers from get_badge_extras (migration 0031). */
+export interface BadgeExtras {
+  fish: { count: number; kg: number; golden: number; top_weeks: number }
+  aquarium: { added: number; strongest: number; longest_days: number; most_alive: number }
+  friends: number
+  cards: { reviewed: number; best_streak: number }
+}
+
+export const EMPTY_BADGE_EXTRAS: BadgeExtras = {
+  fish: { count: 0, kg: 0, golden: 0, top_weeks: 0 },
+  aquarium: { added: 0, strongest: 0, longest_days: 0, most_alive: 0 },
+  friends: 0,
+  cards: { reviewed: 0, best_streak: 0 },
+}
+
+/** Reads get_badge_extras' answer safely (missing numbers = 0, e.g. before 0031 is run). */
+export function badgeExtrasFrom(raw: unknown): BadgeExtras {
+  const o = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
+  const part = (k: string) => (o[k] && typeof o[k] === 'object' ? (o[k] as Record<string, unknown>) : {})
+  const n = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : Number(v) || 0)
+  const f = part('fish')
+  const a = part('aquarium')
+  const c = part('cards')
+  return {
+    fish: { count: n(f.count), kg: n(f.kg), golden: n(f.golden), top_weeks: n(f.top_weeks) },
+    aquarium: { added: n(a.added), strongest: n(a.strongest), longest_days: n(a.longest_days), most_alive: n(a.most_alive) },
+    friends: n(o.friends),
+    cards: { reviewed: n(c.reviewed), best_streak: n(c.best_streak) },
+  }
 }
 
 export interface Badge {
   id: string
-  /** Series the badge belongs to (quiz, q, perfect, streak, level, explorer, star, grammar, gstar):
+  /** Series the badge belongs to (quiz, q, perfect, streak, level, explorer, star, grammar, gstar,
+   *  fish, golden, kg, topfish, aqua, aquaalive, strong, aquadays, friend, cards, cardstreak):
    *  picks the "what it means" / "how to get it" texts in the badge popup. */
   group: string
   emoji: string
@@ -46,6 +80,9 @@ const T = {
   gold: 'from-[#FFD43B] to-[#F59F00]',
   red: 'from-[#FF8787] to-[#E03131]',
   teal: 'from-[#63E6BE] to-[#0CA678]',
+  sea: 'from-[#66D9E8] to-[#1098AD]',
+  indigo: 'from-[#91A7FF] to-[#4263EB]',
+  lime: 'from-[#A9E34B] to-[#66A80F]',
 }
 
 const count = (id: string, emoji: string, tone: string, current: number, target: number): Badge => ({
@@ -83,38 +120,71 @@ function levelStars(prefix: string, i18n: string, emoji: string, tone: string, l
 
 export function computeBadges(s: BadgeStats): Badge[] {
   const grammarAnswered = Object.values(s.grammar_levels).reduce((n, c) => n + (c?.answered ?? 0), 0)
+  const m = s.more
   return [
     count('quiz-1', '📝', T.blue, s.total_quizzes, 1),
     count('quiz-10', '📚', T.blue, s.total_quizzes, 10),
     count('quiz-50', '🏅', T.blue, s.total_quizzes, 50),
     count('quiz-100', '🏆', T.blue, s.total_quizzes, 100),
+    count('quiz-250', '🎖️', T.blue, s.total_quizzes, 250),
+    count('quiz-500', '🏛️', T.blue, s.total_quizzes, 500),
     count('q-100', '✍️', T.green, s.total_questions, 100),
     count('q-500', '🧠', T.green, s.total_questions, 500),
     count('q-1000', '🌟', T.green, s.total_questions, 1000),
+    count('q-2500', '💫', T.green, s.total_questions, 2500),
+    count('q-5000', '🌌', T.green, s.total_questions, 5000),
     count('perfect-1', '🎯', T.pink, s.perfect_count, 1),
     count('perfect-5', '💎', T.pink, s.perfect_count, 5),
     count('perfect-20', '👑', T.pink, s.perfect_count, 20),
+    count('perfect-50', '🏵️', T.pink, s.perfect_count, 50),
+    count('perfect-100', '💯', T.pink, s.perfect_count, 100),
     count('streak-3', '🔥', T.orange, s.best_streak, 3),
     count('streak-7', '⚡', T.orange, s.best_streak, 7),
+    count('streak-14', '☄️', T.orange, s.best_streak, 14),
     count('streak-30', '🌋', T.orange, s.best_streak, 30),
+    count('streak-100', '☀️', T.orange, s.best_streak, 100),
     count('level-5', '🌱', T.purple, s.growth_level, 5),
     count('level-10', '🌿', T.purple, s.growth_level, 10),
     count('level-20', '🌳', T.purple, s.growth_level, 20),
+    count('level-30', '🌸', T.purple, s.growth_level, 30),
     count('explorer', '🗾', T.red, s.levels_tried, 5),
     ...levelStars('star', 'badge.star', '⭐', T.gold, s.levels),
     // Grammar (文法)
     count('grammar-1', '🖋️', T.teal, s.grammar_quizzes, 1),
     count('grammar-100', '📖', T.teal, grammarAnswered, 100),
     count('grammar-500', '🎓', T.teal, grammarAnswered, 500),
+    count('grammar-1000', '📜', T.teal, grammarAnswered, 1000),
     ...levelStars('gstar', 'badge.gstar', '💮', T.teal, s.grammar_levels),
+    // Kanji Fishing
+    count('fish-1', '🎣', T.sea, m.fish.count, 1),
+    count('fish-50', '🐟', T.sea, m.fish.count, 50),
+    count('fish-500', '🐋', T.sea, m.fish.count, 500),
+    count('golden-1', '✨', T.gold, m.fish.golden, 1),
+    count('kg-100', '⚖️', T.sea, Math.floor(m.fish.kg), 100),
+    count('topfish', '🥇', T.gold, m.fish.top_weeks, 1),
+    // Aquarium
+    count('aqua-1', '🐠', T.sea, m.aquarium.added, 1),
+    count('aquaalive-5', '🪸', T.sea, m.aquarium.most_alive, 5),
+    count('strong-10', '💪', T.lime, m.aquarium.strongest, 10),
+    count('strong-30', '🦈', T.lime, m.aquarium.strongest, 30),
+    count('aquadays-30', '🗓️', T.lime, m.aquarium.longest_days, 30),
+    // Friends
+    count('friend-1', '🤝', T.indigo, m.friends, 1),
+    count('friend-5', '👫', T.indigo, m.friends, 5),
+    count('friend-20', '🎉', T.indigo, m.friends, 20),
+    // Flashcards
+    count('cards-1', '🃏', T.indigo, m.cards.reviewed, 1),
+    count('cardstreak-7', '📅', T.indigo, m.cards.best_streak, 7),
+    count('cards-1000', '🗂️', T.indigo, m.cards.reviewed, 1000),
   ]
 }
 
-/** The numbers the badges are calculated from (get_public_profile + get_profile_activity + get_profile_extras). */
+/** The numbers the badges are calculated from (get_public_profile + get_profile_activity + get_profile_extras + get_badge_extras). */
 export function badgeStatsFrom(
   p: { total_quizzes: number; total_questions: number; perfect_count: number; levels_tried: number; growth: { level: number } },
   bestStreak: number,
   extras: ProfileExtras,
+  more: BadgeExtras = EMPTY_BADGE_EXTRAS,
 ): BadgeStats {
   return {
     total_quizzes: p.total_quizzes,
@@ -126,6 +196,7 @@ export function badgeStatsFrom(
     levels: extras.levels,
     grammar_quizzes: extras.grammar?.quizzes ?? 0,
     grammar_levels: extras.grammar?.levels ?? {},
+    more,
   }
 }
 
