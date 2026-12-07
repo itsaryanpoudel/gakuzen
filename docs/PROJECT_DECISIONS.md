@@ -378,7 +378,7 @@ that hasn't seen the earlier discussion.
   runs out, with a countdown shown ("C is ok with time remaining"). Admin
   dashboard for all aquariums, dead fish and the strongest fish; prices
   customizable in the admin panel. Food is tiny hiragana that the fish
-  chase; genki fish are fast (owner). Developer choices: max 7 days of food
+  chase; genki fish are fast (owner). Fish are realistic 3D (owner: "make fish more realistic and 3d", chose real 3D, slimmer fish, "make like this … with different designs" from a photo): six designs, one per JLPT level + Golden for golden catches (level mapping is a developer choice). Developer choices: max 7 days of food
   ahead (admin can change, 1–720 h), "Hungry!" under 12 h, a dead fish stays
   in the memorial (it is not deleted), one aquarium fish per caught fish,
   everyone logged in can see the living fish on a profile (like the rest of

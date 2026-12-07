@@ -413,9 +413,12 @@ for non-admins, purple bar in `header-nav.tsx`, `/admin/view-as`,
 
 **Aquarium** (Dec 2026; migration 0030): `/aquarium` (`components/aquarium/aquarium-view.tsx`:
 cards with countdown, Feed with floating "−N", Add-a-fish picker, memorial;
-`app/actions/aquarium.ts`), `components/aquarium/fish-tank.tsx` (requestAnimationFrame
-swimming: speed from `fishEnergy` in `lib/aquarium.ts` = time left vs one feed's time +
-strength; `feedKey` drops hiragana food the fish chase and eat; reduce motion = still),
+`app/actions/aquarium.ts`), `components/aquarium/fish-tank.tsx` loads the 3D tank `tank-3d.ts` (three.js: sand with
+caustics, seaweed, rocks; fish from `fish-model.ts` = lathe body with painted scale skin +
+bump, fins, eyes; designs per level in `DESIGN`; CSS2D labels `tank-fish-<id>` and food
+`aq-food`) and falls back to the emoji tank `fish-tank-2d.tsx` without WebGL. Swimming speed
+from `fishEnergy` in `lib/aquarium.ts` (time left vs one feed's time + strength); `feedKey`
+drops hiragana food the fish chase and eat; reduce motion = still; paused when off-screen),
 profile box on `/u/[username]` (`get_aquarium`), MENU tile `aquarium`, admin
 `/admin/aquarium` (`saveAquariumSettingsAction`). `my_aquarium` and `get_aquarium` are in
 `READ_ONLY_RPCS`; add/feed are blocked in View As.
