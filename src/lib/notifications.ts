@@ -32,6 +32,15 @@ export interface NotificationView {
   href: string
 }
 
+/** One line in the 🔔 popup (texts already in the reader's language). */
+export interface NotificationRow extends NotificationView {
+  id: string
+  kind: string
+  new: boolean
+  /** "5 minutes ago" */
+  ago: string
+}
+
 type T = (key: DictKey, values?: Record<string, string | number>) => string
 
 // Every badge with its emoji and texts (the stats don't matter here).

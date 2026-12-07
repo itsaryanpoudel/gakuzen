@@ -2,6 +2,7 @@ import { getSessionUser } from '@/lib/auth'
 import { getLang } from '@/lib/i18n-server'
 import { getDictionary } from '@/lib/i18n'
 import { HeaderNav, type MenuItem, type NavLink } from './header-nav'
+import type { NotificationsPopupLabels } from './notifications/notifications-popup'
 
 /** Site header: public links for visitors, learning links for students. */
 export async function SiteHeader() {
@@ -9,7 +10,7 @@ export async function SiteHeader() {
   const dict = getDictionary(lang)
   let loggedIn = false
   let viewAs: { banner: string; readOnly: string; exit: string } | null = null
-  let bell: { count: number; label: string; newLabel: string } | null = null
+  let bell: { count: number; label: string; newLabel: string; popup: NotificationsPopupLabels } | null = null
   let links: NavLink[] = [{ href: '/about', label: dict['nav.about'] }]
   // Pop-up menu (☰ on phones/tablets): a grid of tiles, 3 per row.
   let menu: MenuItem[] = [
@@ -58,7 +59,19 @@ export async function SiteHeader() {
       } catch {
         // not set up yet
       }
-      bell = { count: unread, label: dict['nav.notifications'], newLabel: dict['notif.bellNew'] }
+      bell = {
+        count: unread,
+        label: dict['nav.notifications'],
+        newLabel: dict['notif.bellNew'],
+        popup: {
+          title: dict['notif.title'],
+          close: dict['popup.close'],
+          seeAll: dict['notif.seeAll'],
+          empty: dict['notif.empty'],
+          new: dict['notif.new'],
+          error: dict['err.generic'],
+        },
+      }
       links = [
         { href: '/dashboard', label: dict['nav.dashboard'] },
         // (no "JLPT" link here: the red Start quiz button opens /jlpt)

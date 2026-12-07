@@ -297,6 +297,11 @@ that hasn't seen the earlier discussion.
   pass ends; friend declines stay silent; the bell number is checked again
   when moving between pages (at most every 15 s); phones under 420 px show the
   logo without the word "Gakuzen", under 360 px the bell is only in MENU.
+- Notifications popup (owner, Dec 2026): the bell opens a popup over the page
+  with a × close button (owner's choice: "Bell opens a popup", not automatic
+  pop-ups). Defaults chosen: the MENU tile opens the same popup; newest 20 in
+  the popup with "See all →" to the full page; opening the popup marks all as
+  seen; closes with ×, a tap outside, Escape or after choosing one.
 - Referrals (owner, Nov 2026): for every account; code + link; Total
   Referrals and Referral Impact (sum of current levels); list shows only
   Full Name, Username, Join Date, Current Level (the referrer **does** see

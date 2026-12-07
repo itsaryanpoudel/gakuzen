@@ -2,6 +2,17 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-07 — 🔔 Notifications open as a popup
+
+No database change.
+
+- Tapping the **🔔 bell** (or the *Notifications* tile in MENU) now opens a
+  **popup over the page** instead of a new page: the newest 20 notifications,
+  "New" on the ones not seen yet, a **×** close button (also closes with a tap
+  outside or Escape) and **See all →** for the full Notifications page.
+- Opening the popup clears the red number (not during View As). Tapping a
+  notification closes the popup and opens what it is about.
+
 ## 2026-12-06 — Notifications (🔔 bell) for everyone
 
 Database (`supabase/migrations/0026_notifications.sql`, new — run in the

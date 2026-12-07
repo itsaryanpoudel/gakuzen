@@ -341,8 +341,10 @@ Questions and it stops appearing).
 Everyone who is logged in has a **🔔 bell** at the top of every page (on
 phones between *Start quiz* and *MENU*; on very small phones only as the
 *Notifications* tile in MENU). A red number = new notifications. Tap the bell
-to see them (newest first, the last 60 days); opening the page clears the
-number. Tap a notification to open what it is about.
+and a **popup** opens over the page with the newest ones (the red number
+clears); close it with **×**, a tap outside, or Escape. Tap a notification to
+open what it is about, or **See all →** for the full Notifications page (the
+last 60 days).
 
 - **You (admins) get**: someone asked to play Kanji Fishing; someone asked for
   a Kanji Fishing pass (both open Admin → Kanji Fishing).

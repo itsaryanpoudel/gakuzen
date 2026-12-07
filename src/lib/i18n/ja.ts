@@ -1007,6 +1007,7 @@ export const ja: Partial<Dict> = {
   'notif.empty': "まだ通知はありません。あなたに何かあると、ここに表示されます。",
   'notif.new': "新着",
   'notif.bellNew': "新着{n}件",
+  'notif.seeAll': "すべて見る",
   'notif.someone': "だれか",
   'notif.k.fishing_play_request': "@{user} さんが漢字フィッシングの参加を申請しました。",
   'notif.k.fishing_pass_request': "@{user} さんが漢字フィッシングの特別パスを申請しました。",
