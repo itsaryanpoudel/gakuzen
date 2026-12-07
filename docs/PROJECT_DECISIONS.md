@@ -362,6 +362,14 @@ that hasn't seen the earlier discussion.
   also shows when the bonus is 0). The daily bonus stays once a day; the
   welcome comes first when both are due. The 3 hours are fixed in the
   database function (not an admin setting).
+  **Changed again (owner, Dec 2026: "make it for 4 sec.. and make it
+  changeable in settings tab"; owner chose "Admin only"):** default length
+  4 seconds; Admin → Welcome Animation sets on/off, the length (2–10 s) and
+  how often (every 1–168 hours, default 3) for everyone; students cannot
+  change it. Developer choices: the longer time is filled with a slower
+  opening (up to 1.5×) plus floating logo, falling petals and a repeated
+  shine; a Preview button in three languages; "reduce motion" stays a short
+  fade (about 1.5 s) whatever the length.
 
 ## Provisional — chosen during the overnight build (Nov 2026), please review
 

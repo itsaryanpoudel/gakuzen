@@ -2,6 +2,19 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-07 — Welcome animation: 4 seconds + Admin → Welcome Animation
+
+Database change: **`0029_welcome_settings.sql`** (run it in Supabase).
+
+- The welcome animation now lasts **4 seconds**: the opening plays a little
+  slower, then the logo gently floats, cherry petals fall down the screen
+  and the shine passes over the name again before it fades. Tap or Skip
+  still ends it at once; "reduce motion" still gets a short fade.
+- New admin page **Admin → Welcome Animation**: on/off for everyone, how
+  long it lasts (2–10 s) and how often it can play per account (every
+  1–168 hours, default 3). A Preview plays it in English / 日本語 / नेपाली
+  with the typed length (nothing saved). Changes are in the Admin Log.
+
 ## 2026-12-07 — "Welcome to Gakuzen" every 3 hours
 
 Database change: **`0028_welcome_every_3_hours.sql`** (run it in Supabase).

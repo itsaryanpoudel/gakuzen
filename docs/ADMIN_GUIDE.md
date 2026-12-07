@@ -477,6 +477,22 @@ computer opens the dashboard first — not again after logging out and in.
 - The current numbers are **placeholders** until you confirm them (a
   warning is shown until you tick "These are the confirmed values").
 
+## Welcome Animation
+
+Admin → **Welcome Animation**: the full-screen "Welcome to Gakuzen"
+animation students see on their home page (dashboard).
+
+- **Show the welcome animation**: on or off for everyone.
+- **How long it lasts**: 2–10 seconds (default 4).
+- **Play it at most once every … hours**: 1–168 (default 3; 24 = once a
+  day). It counts per account, so a phone and a computer share the same
+  hours. It plays on the first home page visit after that time.
+- **Preview**: plays it right there in English, 日本語 or नेपाली with the
+  length you typed (even before saving). Students are not affected.
+- Students can always tap it or press Skip. When the daily bonus is due
+  too, the bonus pop-up comes after it. Saving is recorded in the Admin Log
+  (`welcome_settings`).
+
 ## Growth Levels
 
 The level table: name and lifetime credits needed for each level. Level 1

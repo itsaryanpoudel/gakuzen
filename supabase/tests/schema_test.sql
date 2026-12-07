@@ -3011,4 +3011,68 @@ begin
   raise notice 'OK 0028: welcome at most once every 3 hours per account (any device); private table; suspended = error; removed with the account';
 end $$;
 
+-- =====================================================================
+-- 0029: welcome settings (Admin → Welcome Animation): on/off, seconds, hours
+-- =====================================================================
+reset role;
+do $$
+begin
+  assert (select welcome_enabled and welcome_seconds = 4 and welcome_every_hours = 3 from public.platform_settings where id), 'defaults: on, 4 s, every 3 h';
+end $$;
+-- visitors and students can't change them; students can read them (the dashboard needs the length)
+select set_config('request.jwt.claims', '{}', false);
+set role anon;
+select pg_temp.expect_error($q$select public.admin_set_welcome_settings(true, 4, 3)$q$, 'permission denied');
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000281');
+set role authenticated;
+select pg_temp.expect_error($q$select public.admin_set_welcome_settings(false, 4, 3)$q$, 'admin_only');
+select pg_temp.expect_error($q$update public.platform_settings set welcome_enabled = false where id$q$, 'permission denied');
+do $$ begin assert (select welcome_seconds from public.platform_settings) = 4, 'students can read the length'; end $$;
+-- the admin: values outside the limits are refused
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f3');
+set role authenticated;
+select pg_temp.expect_error($q$select public.admin_set_welcome_settings(true, 1, 3)$q$, 'invalid_request');
+select pg_temp.expect_error($q$select public.admin_set_welcome_settings(true, 11, 3)$q$, 'invalid_request');
+select pg_temp.expect_error($q$select public.admin_set_welcome_settings(true, 4, 0)$q$, 'invalid_request');
+select pg_temp.expect_error($q$select public.admin_set_welcome_settings(true, 4, 169)$q$, 'invalid_request');
+select pg_temp.expect_error($q$select public.admin_set_welcome_settings(null, 4, 3)$q$, 'invalid_request');
+-- every hour, 6 seconds
+select public.admin_set_welcome_settings(true, 6, 1);
+reset role;
+do $$ begin assert (select welcome_enabled and welcome_seconds = 6 and welcome_every_hours = 1 from public.platform_settings where id), 'saved'; end $$;
+update public.welcome_seen set seen_at = now() - interval '61 minutes' where user_id = '00000000-0000-0000-0000-000000000281';
+select pg_temp.as_user('00000000-0000-0000-0000-000000000281');
+set role authenticated;
+do $$
+begin
+  assert public.mark_welcome_seen() = true, 'every hour: due after 61 minutes';
+  assert public.mark_welcome_seen() = false, 'then not again';
+end $$;
+-- turned off: never plays, nothing recorded
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f3');
+set role authenticated;
+select public.admin_set_welcome_settings(false, 6, 1);
+reset role;
+update public.welcome_seen set seen_at = now() - interval '5 hours' where user_id = '00000000-0000-0000-0000-000000000281';
+select pg_temp.as_user('00000000-0000-0000-0000-000000000281');
+set role authenticated;
+do $$ begin assert public.mark_welcome_seen() = false, 'off: never plays'; end $$;
+reset role;
+do $$ begin assert (select seen_at from public.welcome_seen where user_id = '00000000-0000-0000-0000-000000000281') < now() - interval '4 hours', 'off: nothing recorded'; end $$;
+-- back on with the defaults; the changes are in the Admin Log
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f3');
+set role authenticated;
+select public.admin_set_welcome_settings(true, 4, 3);
+reset role;
+do $$
+begin
+  assert (select count(*) from public.admin_logs where action = 'welcome_settings') = 3, 'logged';
+  assert exists (select 1 from public.admin_logs where action = 'welcome_settings'
+                 and details = '{"on": false, "seconds": 6, "every_hours": 1}'::jsonb), 'log details';
+  raise notice 'OK 0029: admin sets the welcome on/off, 2–10 seconds and every 1–168 hours (logged); students can only read them; off = never plays';
+end $$;
+
 \echo 'ALL TESTS PASSED'

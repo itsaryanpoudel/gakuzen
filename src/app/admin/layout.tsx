@@ -66,6 +66,7 @@ const NAV: { href: string; label: string; icon?: React.ReactNode; highlight?: bo
   { href: '/admin/questions', label: 'Questions' },
   { href: '/admin/settings/quiz', label: 'Quiz Settings' },
   { href: '/admin/settings/credits', label: 'Credit Settings' },
+  { href: '/admin/settings/welcome', label: 'Welcome Animation' },
   { href: '/admin/growth', label: 'Growth Levels' },
   { href: '/admin/logs', label: 'Admin Log' },
 ]

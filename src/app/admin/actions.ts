@@ -176,6 +176,27 @@ export async function saveCreditRulesAction(fd: FormData) {
   back(path, { ok: 'Credit settings saved. Past credit records are not changed.' })
 }
 
+// ---------------------------------------------------------------- welcome animation
+
+export async function saveWelcomeSettingsAction(fd: FormData) {
+  const { supabase } = await requireAdmin()
+  const path = '/admin/settings/welcome'
+  const on = fd.get('welcome_enabled') === 'on'
+  const seconds = int(fd, 'welcome_seconds')
+  const hours = int(fd, 'welcome_every_hours')
+  if (!(seconds >= 2 && seconds <= 10)) back(path, { error: 'The length must be a whole number of seconds from 2 to 10.' })
+  if (!(hours >= 1 && hours <= 168)) back(path, { error: 'How often must be a whole number of hours from 1 to 168 (one week).' })
+  const { error } = await supabase.rpc('admin_set_welcome_settings', { p_enabled: on, p_seconds: seconds, p_every_hours: hours })
+  if (error) back(path, { error: friendlyError(error) })
+  revalidatePath(path)
+  revalidatePath('/dashboard')
+  back(path, {
+    ok: on
+      ? `Saved: the welcome animation lasts ${seconds} second${seconds === 1 ? '' : 's'} and plays at most once every ${hours} hour${hours === 1 ? '' : 's'} per student.`
+      : 'Saved: the welcome animation is turned off for everyone.',
+  })
+}
+
 // ---------------------------------------------------------------- growth levels
 
 export interface GrowthLevelInput {
