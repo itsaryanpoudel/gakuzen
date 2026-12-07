@@ -56,6 +56,31 @@ const config: Config = {
         drift: { '0%, 100%': { transform: 'translateY(0) rotate(0deg)' }, '50%': { transform: 'translateY(-10px) rotate(-6deg)' } },
         // level ring on My Page fills from empty (uses the --ring-c CSS variable)
         'ring-fill': { '0%': { strokeDashoffset: 'var(--ring-c)' } },
+        // "press one of these next": a hop plus a glowing ring in the card's colour (--halo = "r g b")
+        nudge: {
+          '0%, 55%, 100%': { transform: 'translateY(0) scale(1)', boxShadow: '0 0 0 0 rgb(var(--halo) / 0)' },
+          '18%': { transform: 'translateY(-6px) scale(1.06)', boxShadow: '0 0 0 3px rgb(var(--halo) / 0.55)' },
+          '34%': { transform: 'translateY(0) scale(0.98)', boxShadow: '0 0 0 9px rgb(var(--halo) / 0)' },
+        },
+        // daily "Welcome to Gakuzen" (under 2 seconds)
+        'welcome-logo': {
+          '0%': { opacity: '0', transform: 'scale(0.2) rotate(-200deg)' },
+          '70%': { opacity: '1', transform: 'scale(1.15) rotate(10deg)' },
+          '100%': { opacity: '1', transform: 'none' },
+        },
+        'welcome-ring': { '0%': { opacity: '0.8', transform: 'scale(0.3)' }, '100%': { opacity: '0', transform: 'scale(3.2)' } },
+        'welcome-up': { '0%': { opacity: '0', transform: 'translateY(14px)' }, '100%': { opacity: '1', transform: 'none' } },
+        'welcome-letter': {
+          '0%': { opacity: '0', transform: 'translateY(-40px) scale(0.6) rotate(-12deg)' },
+          '60%': { opacity: '1', transform: 'translateY(6px) scale(1.12) rotate(3deg)' },
+          '100%': { opacity: '1', transform: 'none' },
+        },
+        'welcome-shine': { '0%': { transform: 'translateX(-120%) skewX(-20deg)' }, '100%': { transform: 'translateX(220%) skewX(-20deg)' } },
+        'welcome-petal': {
+          '0%': { opacity: '0', transform: 'translate(0, 0) scale(0.3) rotate(0deg)' },
+          '15%': { opacity: '1' },
+          '100%': { opacity: '0', transform: 'translate(var(--dx), var(--dy)) scale(1) rotate(var(--rot))' },
+        },
       },
       animation: {
         pop: 'pop 320ms ease-out',
@@ -72,6 +97,13 @@ const config: Config = {
         'star-in': 'star-in 500ms cubic-bezier(0.2, 0.9, 0.3, 1.3) both',
         'menu-in': 'menu-in 220ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both',
         'tile-in': 'tile-in 260ms ease-out both',
+        nudge: 'nudge 1.8s ease-in-out infinite',
+        'welcome-logo': 'welcome-logo 650ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both',
+        'welcome-ring': 'welcome-ring 1100ms ease-out both',
+        'welcome-up': 'welcome-up 450ms ease-out both',
+        'welcome-letter': 'welcome-letter 520ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both',
+        'welcome-shine': 'welcome-shine 700ms ease-in-out both',
+        'welcome-petal': 'welcome-petal 1400ms cubic-bezier(0.1, 0.7, 0.3, 1) both',
       },
       fontFamily: {
         body: ['var(--font-body)', 'sans-serif'],

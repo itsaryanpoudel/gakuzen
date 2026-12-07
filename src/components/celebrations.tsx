@@ -1,10 +1,11 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { makeT, type Lang } from '@/lib/i18n'
 import { markDailyBonusSeenAction } from '@/app/actions/popups'
 import { checkNewBadgesAction, type WonBadge } from '@/app/actions/badges'
+import { WelcomeSplash } from './welcome-splash'
 
 const COLORS = ['#2F5BD3', '#F5A524', '#16A673', '#F76B5B', '#7048E8', '#3B9EFF']
 
@@ -110,8 +111,8 @@ function write(key: string, value: string) {
 /**
  * Pop-ups for happy moments, shown one after another:
  * - the daily login bonus: once per Japan calendar day for the account (not
- *   per device) — the database decides which page view gets to show it, and
- *
+ *   per device) — the database decides which page view gets to show it —
+ *   after a short "Welcome to Gakuzen" animation (WelcomeSplash, under 2 s).
  * - "Level up!" when the growth level is higher than the last one seen on
  *   this device (the first visit just remembers the level).
  * - "You won a badge!" (checkBadges): badges won since the last check, once
@@ -163,12 +164,16 @@ export function Celebrations({
 
   // Daily bonus: ask the database first. Only the first page view of the day
   // (on any phone or computer) gets "true"; everything later shows nothing.
+  // That first view also plays "Welcome to Gakuzen" (under 2 s) before the
+  // bonus pop-up.
   const [bonusPending, setBonusPending] = useState(bonus > 0)
+  const [welcome, setWelcome] = useState(false)
   useEffect(() => {
     if (!(bonus > 0)) return
     markDailyBonusSeenAction()
       .then((first) => {
         if (first) {
+          setWelcome(true)
           setQueue((q) => [{ emoji: '🎁', title: t('bonus.title'), body: t('bonus.body', { n: bonus }), ok: t('bonus.ok'), confetti: false }, ...q])
         }
       })
@@ -203,7 +208,7 @@ export function Celebrations({
   }, [checkBadges, t])
 
   // Other pop-ups (announcements) wait while a celebration is open or still being checked.
-  const busy = bonusPending || badgesPending || queue.length > 0
+  const busy = bonusPending || badgesPending || welcome || queue.length > 0
   useEffect(() => {
     const el = document.documentElement
     if (busy) el.setAttribute('data-celebrating', '1')
@@ -211,7 +216,8 @@ export function Celebrations({
     return () => el.removeAttribute('data-celebrating')
   }, [busy])
 
-  const current = queue[0]
+  const endWelcome = useCallback(() => setWelcome(false), [])
+  const current = welcome ? undefined : queue[0]
   useEffect(() => {
     if (current?.confetti) setFire(Date.now())
   }, [current])
@@ -219,6 +225,7 @@ export function Celebrations({
   return (
     <>
       <Confetti fire={fire} />
+      {welcome && <WelcomeSplash top={t('welcome.top')} line={t('welcome.line')} skip={t('welcome.skip')} latin={lang === 'en'} onDone={endWelcome} />}
       {current && (
         <div
           className="fixed inset-0 z-50 flex animate-fade-in items-center justify-center bg-ink/40 px-6"

@@ -343,6 +343,20 @@ that hasn't seen the earlier discussion.
   a set response time for data requests. The texts say Gakuzen is free "at
   the moment" (school billing is still undecided).
 
+- Quiz picker hint + daily welcome (owner, Dec 2026: "make the red one
+  disappear and green one animated so that the user will know what to press
+  next… also add animated [Welcome to Gakuzen] cool animation for the daily
+  login 1 times a day.. 2 sec max"). The orange "choose the test type" bar
+  was removed; the four test-type cards hop and glow in turn after a level
+  is picked and stop once a type is chosen. Developer choices: the welcome is
+  tied to the daily login bonus (same once-per-Japan-day, any-device record,
+  no new table), so it shows on the first dashboard visit of the day, just
+  before the bonus pop-up. **If an admin sets the daily bonus to 0, the
+  welcome does not show either** (say if it should show anyway). Length
+  about 1.95 s; tap or Skip ends it; "reduce motion" gets a plain fade.
+  Texts: "Welcome to / Let's study today! 🌸", "ようこそ / 今日もいっしょに
+  がんばろう！🌸", "स्वागत छ / आज पनि सँगै पढौं! 🌸".
+
 ## Provisional — chosen during the overnight build (Nov 2026), please review
 
 These were needed to make the platform work end-to-end. Each is easy to

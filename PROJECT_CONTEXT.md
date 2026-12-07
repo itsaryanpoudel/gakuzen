@@ -408,6 +408,15 @@ for non-admins, purple bar in `header-nav.tsx`, `/admin/view-as`,
 `app/actions/view-as.ts`. New read-only database functions must be added to
 `READ_ONLY_RPCS` or they are blocked during previews.
 
+**Daily "Welcome to Gakuzen"** (Dec 2026, no migration):
+`components/welcome-splash.tsx` (full-screen, ~1.95 s, tap/Skip ends it,
+English-only letter spacing) is shown by `Celebrations` when
+`markDailyBonusSeenAction` returns true (first dashboard visit of the Japan
+day, any device), before the bonus pop-up. Animations are Tailwind keyframes
+`welcome-*` in `tailwind.config.ts`. The quiz picker's test-type cards use the
+`nudge` keyframe (colour via the `--halo` CSS variable) while a level is
+picked but no type yet.
+
 **Staff dashboards** (migration 0015): `components/dashboard/staff-dashboard.tsx`
 (server component: header with username + `RoleChip`, live "studying now",
 period links `?days=1|7|30|90`, 8 tiles with sparklines, boxes; role chips

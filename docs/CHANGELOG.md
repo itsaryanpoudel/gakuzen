@@ -2,6 +2,27 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-07 — Quiz picker hint + daily "Welcome to Gakuzen"
+
+No database change.
+
+- **Quiz picker (`/jlpt`):** the orange "Now choose the test type" bar under
+  the level cards is gone. Instead, once a level is picked, the four test-type
+  cards (Kanji / Vocabulary / Grammar / Mixed) hop and glow one after
+  another, in their own colours, until one is chosen. The hint is still read
+  out to screen readers. With "reduce motion" on, the cards stay still.
+- **Daily "Welcome to Gakuzen":** a full-screen animation (logo spins in,
+  rings, flying cherry petals, the letters drop in, a shine passes over the
+  word, 学善 and "Let's study today! 🌸"), then it fades away. Under 2 seconds
+  (about 1.95 s); a tap anywhere or **Skip** ends it at once. English /
+  日本語 / नेपाली (the spaced-out capitals are only used in English, so
+  Nepali letters stay joined). With "reduce motion" on, only a short fade.
+- It plays **once a day per account** (Japan day, any device), on the first
+  dashboard visit, together with the daily login bonus: welcome first, then
+  the bonus pop-up. It uses the same "seen today" record as the bonus, so
+  reloading or opening another device the same day does not show it again.
+  Not shown in admin "View as" preview.
+
 ## 2026-12-07 — Real Privacy Policy and Terms pages
 
 No database change.
