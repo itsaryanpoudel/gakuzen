@@ -2,6 +2,33 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-07 — Real Privacy Policy and Terms pages
+
+No database change.
+
+- **Privacy Policy** (`/privacy`) and **Terms and Conditions** (`/terms`)
+  replace the "placeholder" pages, in English, 日本語 and नेपाली. Public (no
+  login needed).
+- Every sentence describes what Gakuzen really does, checked against the
+  database: what is collected, how it is used, **who can see what** (members,
+  friends, the person who invited you, meeting rooms, teachers — including
+  that class teachers see name, email, credits, answers and Study Notebook —
+  and admins), Settings choices, cookies (login, language, invitation, admin
+  preview — no advertising or analytics), the two services used (Supabase,
+  Vercel), how long things are kept and what stays after an account is
+  deleted, security, children and schools, and how to ask for a copy,
+  a correction or deletion (Contact page). The Terms cover accounts, fair
+  use, what you write, credits (no money value), the JLPT disclaimer (not
+  connected with the Japan Foundation / JEES), content, teachers, suspension
+  and responsibility. Nothing invented: no company name, country law or
+  minimum age is stated (see PROJECT_DECISIONS.md).
+- New layout: coloured header with a Privacy / Terms switch and the "Last
+  updated" date, four "at a glance" cards, a list of contents (fold-out on
+  phones, beside the text on computers), numbered sections, a Contact box.
+  Browser tab titles per language.
+- The long texts live in `src/lib/i18n/legal/` (only the two pages load them,
+  so other pages don't get bigger).
+
 ## 2026-12-07 — Contact Us page + Admin → Messages
 
 Database (`supabase/migrations/0027_contact_messages.sql`, new — run in the
