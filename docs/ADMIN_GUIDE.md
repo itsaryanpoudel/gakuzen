@@ -477,6 +477,22 @@ computer opens the dashboard first — not again after logging out and in.
 - The current numbers are **placeholders** until you confirm them (a
   warning is shown until you tick "These are the confirmed values").
 
+## Aquarium
+
+Admin → **Aquarium**: students keep fish they caught in Kanji Fishing in an
+aquarium on their My Page and feed them with credits.
+
+- **Prices and times**: price to add a fish (default 200 credits), price of
+  one feed (default 3), time one feed gives (default 24 hours) and the most
+  time a fish can have ahead (default 168 hours = 7 days). New prices apply
+  from the next tap; fish keep the time they already have.
+- **Boxes**: number of aquariums, fish alive, fish dying within 24 hours,
+  dead fish, total feeds and credits spent.
+- **Strongest fish** (most feeds), **All aquariums** (alive / dead / last
+  fed / when the next fish dies) and **Dead fish** (latest 100). Times are
+  Japan time. Tap a name to open their profile.
+- Saving is recorded in the Admin Log (`aquarium_settings`).
+
 ## Welcome Animation
 
 Admin → **Welcome Animation**: the full-screen "Welcome to Gakuzen"

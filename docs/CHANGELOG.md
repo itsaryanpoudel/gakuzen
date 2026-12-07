@@ -2,6 +2,30 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-07 — Aquarium 🐠
+
+Database change: **`0030_aquarium.sql`** (run it in Supabase).
+
+- New page **My Aquarium** (MENU → Aquarium): put fish you caught in Kanji
+  Fishing into your aquarium for **200 credits** each.
+- **Feed** a fish for **3 credits** (a red "−3" floats up): it gets **+24
+  hours** (up to 7 days ahead) and **+1 strength**. Fed fish grow bigger.
+  When a fish's time runs out it dies and goes to the 🪦 Memorial.
+- A realistic **3D tank**: real-looking fish with scales, gill plates, big
+  eyes, see-through fins and swishing tails, in six designs by JLPT level
+  (N5 mackerel, N4 rainbow trout, N3 sunset bream, N2 red snapper, N1 koi;
+  golden catches are Golden). Sunlight ripples on the sand, seaweed, rocks
+  and bubbles. Phones without 3D get a simple 2D tank instead.
+- The food is tiny hiragana that sink into the water; the fish swim to it
+  and eat it. Genki fish (lots of time, many feeds) swim fast; hungry fish
+  swim slowly. Each fish shows its time left; under 12 hours it says
+  "Hungry!".
+- **My Page** shows the aquarium; friends (and other students) can see the
+  living fish and how many are in the memorial.
+- New admin page **Admin → Aquarium**: change the prices (fish, feed) and
+  times (per feed, most ahead), and see every aquarium, the strongest fish
+  and dead fish. Changes are in the Admin Log.
+
 ## 2026-12-07 — Welcome animation: 4 seconds + Admin → Welcome Animation
 
 Database change: **`0029_welcome_settings.sql`** (run it in Supabase).

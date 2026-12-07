@@ -47,6 +47,8 @@ export const READ_ONLY_RPCS = new Set([
   'meeting_room_members',
   'fishing_status',
   'my_fish_storage',
+  'my_aquarium',
+  'get_aquarium',
   'my_notifications',
   'my_notification_count',
   'staff_dashboard',

@@ -13,6 +13,8 @@ import { badgeStatsFrom, computeBadges } from '@/lib/badges'
 import { countryName, isCountryCode } from '@/lib/countries'
 import { EMPTY_EXTRAS, type Activity, type ProfileExtras } from '@/lib/profile-extras'
 import { FriendButton, type Relation } from '@/components/friends/friend-button'
+import { FishTank } from '@/components/aquarium/fish-tank'
+import { fishEnergy, type PublicAquarium } from '@/lib/aquarium'
 
 export const dynamic = 'force-dynamic'
 
@@ -36,13 +38,15 @@ export default async function ProfilePage({ params }: { params: { username: stri
   const t = getT()
   const lang = getLang()
   const username = decodeURIComponent(params.username)
-  const [{ data }, { data: country }, { data: activityData }, { data: extrasData }, { data: friendData }] = await Promise.all([
+  const [{ data }, { data: country }, { data: activityData }, { data: extrasData }, { data: friendData }, { data: aquaData }] = await Promise.all([
     supabase.rpc('get_public_profile', { p_username: username }),
     supabase.rpc('get_user_country', { p_username: username }),
     supabase.rpc('get_profile_activity', { p_username: username }),
     supabase.rpc('get_profile_extras', { p_username: username }),
     supabase.rpc('friend_status', { p_username: username }), // migration 0019; no button without it
+    supabase.rpc('get_aquarium', { p_username: username }), // migration 0030; no box without it
   ])
+  const aqua = (aquaData ?? null) as PublicAquarium | null
   const friend = (friendData ?? null) as { relation: Relation; allow: boolean } | null
   const activity = (activityData ?? null) as Activity | null
   const extras = (extrasData ?? EMPTY_EXTRAS) as ProfileExtras
@@ -247,6 +251,33 @@ export default async function ProfilePage({ params }: { params: { username: stri
       <div className="mt-3">
         <BadgeGrid badges={badges} t={tt} />
       </div>
+
+      {aqua && (aqua.mine || aqua.fish.length > 0 || aqua.dead > 0) && (
+        <div className="mt-3 rounded-2xl bg-white p-3.5 shadow-sm ring-1 ring-sand sm:p-5" data-testid="profile-aquarium">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-heading text-lg text-ink">🐠 {t('aq.profileTitle')}</h2>
+            <span className="text-xs text-ink/60">
+              {t('aq.alive', { n: aqua.fish.length })}
+              {aqua.dead > 0 && ` · ${t('aq.profileDead', { n: aqua.dead })}`}
+            </span>
+          </div>
+          <div className="mt-2.5">
+            <FishTank
+              fish={aqua.fish.map((f) => ({ ...f, energy: fishEnergy(f.left_hours * 3600_000, (aqua.feed_hours || 24) * 3600_000, f.feeds) }))}
+              small
+            >
+              {aqua.fish.length === 0 && (
+                <p className="absolute inset-x-4 top-1/2 -translate-y-1/2 rounded-xl bg-white/85 p-2 text-center text-sm text-ink">{t('aq.profileEmpty')}</p>
+              )}
+            </FishTank>
+          </div>
+          {aqua.mine && (
+            <Link href="/aquarium" className="mt-2.5 inline-block text-sm font-semibold text-indigo hover:underline" data-testid="profile-aquarium-open">
+              {t('aq.open')}
+            </Link>
+          )}
+        </div>
+      )}
 
       <div className="mt-3 grid gap-3 md:grid-cols-2">
         <div className="rounded-2xl bg-white p-3.5 shadow-sm ring-1 ring-sand sm:p-5" data-testid="score-distribution">

@@ -3075,4 +3075,154 @@ begin
   raise notice 'OK 0029: admin sets the welcome on/off, 2–10 seconds and every 1–168 hours (logged); students can only read them; off = never plays';
 end $$;
 
+-- =====================================================================
+-- 0030: Aquarium — add caught fish (credits), feed (credits, time, strength),
+-- fish die when time runs out; admin prices + overview
+-- =====================================================================
+reset role;
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-000000000301', 'aq-1@test.dev', '{"first_name":"Aqua","last_name":"One"}'),
+  ('00000000-0000-0000-0000-000000000302', 'aq-2@test.dev', '{"first_name":"Aqua","last_name":"Two"}');
+insert into public.credit_transactions (user_id, spendable_delta, lifetime_delta, kind, reason, idempotency_key)
+values ('00000000-0000-0000-0000-000000000301', 410, 410, 'admin_add', 'test', 'aq-test-1'),
+       ('00000000-0000-0000-0000-000000000302', 50, 50, 'admin_add', 'test', 'aq-test-2');
+insert into public.fishing_catches (user_id, word, reading, level, kg, golden) values
+  ('00000000-0000-0000-0000-000000000301', '日', 'にち', 'N5', 1.2, false),
+  ('00000000-0000-0000-0000-000000000301', '海', 'うみ', 'N4', 3.5, true),
+  ('00000000-0000-0000-0000-000000000301', '魚', 'さかな', 'N5', 0.8, false),
+  ('00000000-0000-0000-0000-000000000302', '川', 'かわ', 'N5', 1.0, false);
+create temp table aq_ids as select c.id, c.word from public.fishing_catches c where c.word in ('日', '海', '魚', '川') and c.user_id::text like '%30_';
+grant select on aq_ids to authenticated;
+-- visitors: nothing; table closed to everyone
+select set_config('request.jwt.claims', '{}', false);
+set role anon;
+select pg_temp.expect_error($q$select public.my_aquarium()$q$, 'permission denied');
+select pg_temp.expect_error($q$select public.get_aquarium('x')$q$, 'permission denied');
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000301');
+set role authenticated;
+select pg_temp.expect_error($q$select * from public.aquarium_fish$q$, 'permission denied');
+select pg_temp.expect_error($q$select public._aquarium_settings()$q$, 'permission denied');
+select pg_temp.expect_error($q$select public.admin_aquarium_overview()$q$, 'admin_only');
+select pg_temp.expect_error($q$select public.admin_set_aquarium_settings(0, 0, 24, 168)$q$, 'admin_only');
+do $$
+declare r jsonb; v_balance int;
+begin
+  r := public.my_aquarium();
+  assert r -> 'settings' = '{"fish_cost": 200, "feed_cost": 3, "feed_hours": 24, "max_hours": 168}'::jsonb, r::text;
+  assert (r ->> 'balance')::int = 410 and jsonb_array_length(r -> 'fish') = 0 and jsonb_array_length(r -> 'catches') = 3, r::text;
+  assert r -> 'catches' -> 0 ->> 'word' = '海', 'golden first';
+  -- add two fish (200 each)
+  r := public.aquarium_add_fish((select id from aq_ids where word = '海'));
+  assert (r ->> 'balance')::int = 210 and (r ->> 'cost')::int = 200 and (r -> 'fish' ->> 'alive')::boolean
+         and (r -> 'fish' ->> 'feeds')::int = 0 and (r -> 'fish' ->> 'golden')::boolean, r::text;
+  assert (r -> 'fish' ->> 'fed_until')::timestamptz between now() + interval '23 hours 59 minutes' and now() + interval '24 hours 1 minute', 'starts with one feed of time';
+  r := public.aquarium_add_fish((select id from aq_ids where word = '日'));
+  assert (r ->> 'balance')::int = 10;
+  r := public.my_aquarium();
+  assert jsonb_array_length(r -> 'fish') = 2 and jsonb_array_length(r -> 'catches') = 1, 'added fish leave the list';
+end $$;
+reset role;
+create temp table aq_fish as select id, word from public.aquarium_fish;
+grant select on aq_fish to authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000301');
+set role authenticated;
+select pg_temp.expect_error($q$select public.aquarium_add_fish((select id from aq_ids where word = '日'))$q$, 'aquarium_already_added');
+select pg_temp.expect_error($q$select public.aquarium_add_fish((select id from aq_ids where word = '魚'))$q$, 'aquarium_not_enough_credits');
+select pg_temp.expect_error($q$select public.aquarium_add_fish((select id from aq_ids where word = '川'))$q$, 'aquarium_fish_not_found');
+-- feed: −3, +24 h, +1 strength
+do $$
+declare r jsonb; v_id bigint := (select id from aq_fish where word = '日'); v_before timestamptz;
+begin
+  v_before := (select (f ->> 'fed_until')::timestamptz from jsonb_array_elements(public.my_aquarium() -> 'fish') f where (f ->> 'id')::bigint = v_id);
+  r := public.aquarium_feed(v_id);
+  assert (r ->> 'balance')::int = 7 and (r ->> 'cost')::int = 3 and (r -> 'fish' ->> 'feeds')::int = 1, r::text;
+  assert (r -> 'fish' ->> 'fed_until')::timestamptz = v_before + interval '24 hours', 'adds 24 hours';
+  r := public.aquarium_feed(v_id);
+  r := public.aquarium_feed(v_id);
+  assert (r ->> 'balance')::int = 1 and (r -> 'fish' ->> 'feeds')::int = 3, r::text;
+end $$;
+select pg_temp.expect_error($q$select public.aquarium_feed((select id from aq_fish where word = '日'))$q$, 'aquarium_not_enough_credits');
+-- someone else's fish can't be fed
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000302');
+set role authenticated;
+select pg_temp.expect_error($q$select public.aquarium_feed((select id from aq_fish where word = '日'))$q$, 'aquarium_fish_not_found');
+-- the profile view: living fish only, no times or ids of catches
+do $$
+declare r jsonb := public.get_aquarium('aqua_one');
+begin
+  assert r is not null and not (r ->> 'mine')::boolean and jsonb_array_length(r -> 'fish') = 2 and (r ->> 'dead')::int = 0, r::text;
+  assert not (r -> 'fish' -> 0 ? 'fed_until'), 'no timers for others';
+  assert public.get_aquarium('nobody_here') is null;
+end $$;
+-- full: can't feed past 7 days ahead; dead fish can't be fed
+reset role;
+insert into public.credit_transactions (user_id, spendable_delta, lifetime_delta, kind, reason, idempotency_key)
+values ('00000000-0000-0000-0000-000000000301', 100, 100, 'admin_add', 'test', 'aq-test-3');
+update public.aquarium_fish set fed_until = now() + interval '160 hours' where word = '日';
+update public.aquarium_fish set fed_until = now() - interval '1 minute' where word = '海';
+select pg_temp.as_user('00000000-0000-0000-0000-000000000301');
+set role authenticated;
+select pg_temp.expect_error($q$select public.aquarium_feed((select id from aq_fish where word = '日'))$q$, 'aquarium_fish_full');
+select pg_temp.expect_error($q$select public.aquarium_feed((select id from aq_fish where word = '海'))$q$, 'aquarium_fish_dead');
+do $$
+declare r jsonb;
+begin
+  r := public.my_aquarium();
+  assert (r -> 'fish' -> 0 ->> 'word') = '日' and (r -> 'fish' -> 0 ->> 'alive')::boolean, 'alive first';
+  assert not (r -> 'fish' -> 1 ->> 'alive')::boolean, 'dead fish stay (memorial)';
+  assert (public.get_aquarium('aqua_one') ->> 'dead')::int = 1 and jsonb_array_length(public.get_aquarium('aqua_one') -> 'fish') = 1;
+  assert (public.get_aquarium('aqua_one') ->> 'mine')::boolean;
+end $$;
+-- partly full: the time is capped at 7 days ahead
+reset role;
+update public.aquarium_fish set fed_until = now() + interval '150 hours' where word = '日';
+select pg_temp.as_user('00000000-0000-0000-0000-000000000301');
+set role authenticated;
+select pg_temp.expect_error($q$select public.aquarium_feed((select id from aq_fish where word = '日'))$q$, 'aquarium_fish_full');
+reset role;
+update public.aquarium_fish set fed_until = now() + interval '140 hours' where word = '日';
+select pg_temp.as_user('00000000-0000-0000-0000-000000000301');
+set role authenticated;
+do $$
+declare r jsonb := public.aquarium_feed((select id from aq_fish where word = '日'));
+begin
+  assert (r -> 'fish' ->> 'fed_until')::timestamptz between now() + interval '163 hours 59 minutes' and now() + interval '164 hours 1 minute', r::text;
+end $$;
+-- admin: prices, overview, logged
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f3');
+set role authenticated;
+select pg_temp.expect_error($q$select public.admin_set_aquarium_settings(200, 3, 48, 24)$q$, 'invalid_request');
+select pg_temp.expect_error($q$select public.admin_set_aquarium_settings(-1, 3, 24, 168)$q$, 'invalid_request');
+select pg_temp.expect_error($q$select public.admin_set_aquarium_settings(200, 3, 0, 168)$q$, 'invalid_request');
+select public.admin_set_aquarium_settings(50, 1, 12, 48);
+do $$
+declare r jsonb := public.admin_aquarium_overview();
+begin
+  assert r -> 'settings' = '{"fish_cost": 50, "feed_cost": 1, "feed_hours": 12, "max_hours": 48}'::jsonb, r::text;
+  assert (r -> 'totals' ->> 'aquariums')::int = 1 and (r -> 'totals' ->> 'alive')::int = 1 and (r -> 'totals' ->> 'dead')::int = 1, r::text;
+  assert (r -> 'totals' ->> 'credits')::int = 400 + 3 * 4 and (r -> 'totals' ->> 'feeds')::int = 4, r::text;
+  assert r -> 'aquariums' -> 0 ->> 'username' = 'aqua_one' and (r -> 'aquariums' -> 0 ->> 'alive')::int = 1, r::text;
+  assert r -> 'strongest' -> 0 ->> 'word' = '日' and (r -> 'strongest' -> 0 ->> 'feeds')::int = 4, r::text;
+  assert r -> 'dead_fish' -> 0 ->> 'word' = '海' and r -> 'dead_fish' -> 0 ->> 'username' = 'aqua_one', r::text;
+end $$;
+select public.admin_set_aquarium_settings(200, 3, 24, 168);
+reset role;
+do $$
+begin
+  assert (select count(*) from public.admin_logs where action = 'aquarium_settings') = 2, 'logged';
+  assert (select count(*) from public.credit_transactions where kind = 'aquarium') = 6, 'every spend recorded';
+  assert (select lifetime from public.credit_totals('00000000-0000-0000-0000-000000000301')) = 510, 'spending never lowers growth';
+  raise notice 'OK 0030: aquarium — add caught fish (200), feed (−3, +24 h, +1 strength, max 7 days), dead fish stay, only my fish; admin prices (checked, logged) + overview';
+end $$;
+-- a suspended account can't use it
+update public.profiles set status = 'suspended' where id = '00000000-0000-0000-0000-000000000302';
+select pg_temp.as_user('00000000-0000-0000-0000-000000000302');
+set role authenticated;
+select pg_temp.expect_error($q$select public.my_aquarium()$q$, 'account_suspended');
+reset role;
+update public.profiles set status = 'active' where id = '00000000-0000-0000-0000-000000000302';
+
 \echo 'ALL TESTS PASSED'

@@ -19,6 +19,7 @@ const CODES = [
   'meeting_needs_people', 'meeting_invalid_role', 'meeting_pdf_first', 'meeting_not_closed', 'meeting_room_limit',
   'meeting_description_too_long', 'meeting_too_many_people',
   'fishing_not_found', 'fishing_finished', 'fishing_too_early', 'fishing_locked', 'fishing_no_access', 'fishing_not_enough_credits',
+  'aquarium_fish_not_found', 'aquarium_already_added', 'aquarium_not_enough_credits', 'aquarium_fish_dead', 'aquarium_fish_full',
   'fishing_pass_wait',
   'contact_invalid_name', 'contact_invalid_email', 'contact_message_length', 'contact_too_many',
 ] as const

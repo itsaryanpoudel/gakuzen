@@ -190,6 +190,7 @@ Full plain-English description: `docs/DATABASE_STRUCTURE.md`.
 | `0026_notifications.sql` | Notifications (🔔): `notifications`, `notification_seen`, `platform_settings.notifications_since`; triggers on `fishing_access`, `fishing_pass_requests`, `fishing_passes`, `friendships`, `credit_transactions` (level up), `badge_awards` save them (errors ignored, so the real action never fails); events, meeting rooms and the pass-ending reminder are read directly; `my_notification_count()`, `my_notifications(limit)`, `mark_notifications_seen()`. Needs 0025. Safe to run twice. **Run before merging the PR.** |
 | `0027_contact_messages.sql` | Contact Us: `contact_messages` (no user access); `send_contact_message(name, email, topic, message, lang)` for anyone (checks + limits: 3/hour per email or account, 30 per 10 min site-wide; 🔔 `contact_message` to every admin); admin `admin_contact_messages(status)`, `admin_set_contact_status(id, status)`, `admin_delete_contact_message(id)` (logged). Needs 0026. Safe to run twice. **Run before merging the PR.** |
 | `0028_welcome_every_3_hours.sql` | `welcome_seen` (no user access) + `mark_welcome_seen()`: true at most once every 3 hours per account (any device) — the dashboard's "Welcome to Gakuzen" animation. Safe to run twice. **Run before merging the PR.** |
+| `0030_aquarium.sql` | `aquarium_fish` (one per caught fish; alive while `fed_until > now()`); `platform_settings.aquarium_fish_cost / feed_cost / feed_hours / max_hours`; credit kind `aquarium`; `my_aquarium()`, `aquarium_add_fish(catch)`, `aquarium_feed(fish)`, `get_aquarium(username)`, `admin_aquarium_overview()`, `admin_set_aquarium_settings(...)` (logged). Needs 0023. Safe to run twice. **Run before merging the PR.** |
 | `0029_welcome_settings.sql` | `platform_settings.welcome_enabled / welcome_seconds (2–10, default 4) / welcome_every_hours (1–168, default 3)`; `mark_welcome_seen()` uses them (off = false); `admin_set_welcome_settings(enabled, seconds, every_hours)` (admin, logged). Needs 0028. Safe to run twice. **Run before merging the PR.** |
 | `0023_fishing_rules.sql` | Kanji Fishing new rules: settings `fishing_auto_approve` / `fishing_min_level` (5) / `fishing_cost` (10); `fishing_access`, `fishing_catches` (storage); `fishing_status`, `request_fishing_access`, `start_fishing_round` (pays 10 credits), `finish_fishing_round` (kg, −3 s per wrong fish), `my_fish_storage`; admin `admin_fishing_overview`, `admin_set_fishing_auto_approve`, `admin_decide_fishing`. Turns off the 0022 functions for users (data kept). Needs 0022. Safe to run twice. **Run before merging the PR.** |
 | `0022_kanji_fishing.sql` | Kanji Fishing: `fishing_games`; credit kind `game`; `start_fishing(level)`, `finish_fishing(game, events)` (scored here, 50 s+, 1 credit per fish up to 10 a Japan day), `fishing_overview(level)` (best, week rank, credits today, top 10; "show me" off hidden from others). Safe to run twice. **Run before merging the PR.** |
@@ -409,6 +410,18 @@ read-only client whenever the cookie is set, `lib/auth.ts` swaps
 for non-admins, purple bar in `header-nav.tsx`, `/admin/view-as`,
 `app/actions/view-as.ts`. New read-only database functions must be added to
 `READ_ONLY_RPCS` or they are blocked during previews.
+
+**Aquarium** (Dec 2026; migration 0030): `/aquarium` (`components/aquarium/aquarium-view.tsx`:
+cards with countdown, Feed with floating "−N", Add-a-fish picker, memorial;
+`app/actions/aquarium.ts`), `components/aquarium/fish-tank.tsx` loads the 3D tank `tank-3d.ts` (three.js: sand with
+caustics, seaweed, rocks; fish from `fish-model.ts` = lathe body with painted scale skin +
+bump, fins, eyes; designs per level in `DESIGN`; CSS2D labels `tank-fish-<id>` and food
+`aq-food`) and falls back to the emoji tank `fish-tank-2d.tsx` without WebGL. Swimming speed
+from `fishEnergy` in `lib/aquarium.ts` (time left vs one feed's time + strength); `feedKey`
+drops hiragana food the fish chase and eat; reduce motion = still; paused when off-screen),
+profile box on `/u/[username]` (`get_aquarium`), MENU tile `aquarium`, admin
+`/admin/aquarium` (`saveAquariumSettingsAction`). `my_aquarium` and `get_aquarium` are in
+`READ_ONLY_RPCS`; add/feed are blocked in View As.
 
 **"Welcome to Gakuzen"** (Dec 2026; migrations 0028 + 0029):
 `components/welcome-splash.tsx` (full-screen, length from `seconds` 2–10:

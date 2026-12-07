@@ -22,6 +22,9 @@ export default async function FishStoragePage() {
       <Link href="/fishing" className="text-sm font-semibold text-indigo hover:underline" data-testid="fish-storage-back">
         ← {t('fish.stBack')}
       </Link>
+      <Link href="/aquarium" className="float-right text-sm font-semibold text-[#0B7285] hover:underline" data-testid="fish-storage-aquarium">
+        {t('fish.aquariumLink')} →
+      </Link>
 
       <div className="mt-3 overflow-hidden rounded-3xl bg-gradient-to-b from-[#0b3d66] via-[#11699c] to-[#19a0c9] p-5 text-white shadow-xl">
         <h1 className="font-heading text-3xl leading-tight">🧺 {t('fish.stTitle')}</h1>

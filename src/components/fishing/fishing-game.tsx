@@ -538,6 +538,9 @@ export function FishingGame({
         <Link href="/fishing/storage" className="mt-3 block text-center text-sm font-semibold text-indigo hover:underline" data-testid="fish-storage-link">
           🧺 {L.storageLink} →
         </Link>
+        <Link href="/aquarium" className="mt-2 block text-center text-sm font-semibold text-[#0B7285] hover:underline" data-testid="fish-aquarium-link">
+          {L.aquariumLink} →
+        </Link>
       </section>
     )
   }

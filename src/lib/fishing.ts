@@ -158,7 +158,7 @@ export const FISHING_LABEL_KEYS = [
   'storageLine', 'thisWeek', 'rankShort', 'top', 'topEmpty', 'you', 'tapReading', 'combo', 'gotAway', 'go', 'timeUp',
   'caught', 'missed', 'wrong', 'bestCombo', 'penalty', 'totalKg', 'heaviest', 'record', 'weekLine', 'again', 'back',
   'saving', 'quit', 'quitConfirm', 'sound', 'noWebgl', 'locked', 'lockedYou', 'askTitle', 'ask', 'asking', 'pending',
-  'declined', 'askAgain', 'storageLink', 'passUntil', 'askPass', 'askPassNote', 'passAsked', 'passDeclined',
+  'declined', 'askAgain', 'storageLink', 'aquariumLink', 'passUntil', 'askPass', 'askPassNote', 'passAsked', 'passDeclined',
 ] as const
 export type FishingLabels = Record<(typeof FISHING_LABEL_KEYS)[number], string>
 
