@@ -1117,6 +1117,8 @@ export const en = {
   'fish.gameOver': "Game over!",
   'fish.gameOverNote': "2 wrong fish — the fish you caught still count.",
   'fish.hearts': "Hearts left: {n}",
+  'fish.lastChance': "Last chance!",
+  'fish.lastChanceNote': "One more wrong fish = game over",
   'fish.totalKg': "Your catch",
   'fish.heaviest': "Heaviest fish",
   'fish.record': "Your heaviest fish ever! 🎉",

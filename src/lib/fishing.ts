@@ -163,7 +163,7 @@ export const FISHING_LABEL_KEYS = [
   'caught', 'missed', 'wrong', 'bestCombo', 'penalty', 'totalKg', 'heaviest', 'record', 'weekLine', 'again', 'back',
   'saving', 'quit', 'quitConfirm', 'sound', 'noWebgl', 'locked', 'lockedYou', 'askTitle', 'ask', 'asking', 'pending',
   'declined', 'askAgain', 'storageLink', 'aquariumLink', 'passUntil', 'askPass', 'askPassNote', 'passAsked', 'passDeclined',
-  'gameOver', 'gameOverNote', 'hearts',
+  'gameOver', 'gameOverNote', 'hearts', 'lastChance', 'lastChanceNote',
 ] as const
 export type FishingLabels = Record<(typeof FISHING_LABEL_KEYS)[number], string>
 

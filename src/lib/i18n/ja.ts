@@ -1089,6 +1089,8 @@ export const ja: Partial<Dict> = {
   'fish.gameOver': "ゲームオーバー！",
   'fish.gameOverNote': "2回まちがえました。釣った魚はそのまま残ります。",
   'fish.hearts': "残りのハート：{n}",
+  'fish.lastChance': "ラストチャンス！",
+  'fish.lastChanceNote': "次にまちがえるとゲームオーバー",
   'fish.totalKg': "今回の釣果",
   'fish.heaviest': "いちばん重い魚",
   'fish.record': "今までで一番重い魚！🎉",

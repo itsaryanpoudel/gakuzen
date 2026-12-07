@@ -915,6 +915,8 @@ export const ne: Partial<Dict> = {
   'fish.gameOver': "खेल सकियो!",
   'fish.gameOverNote': "२ पटक गलत माछा — समातेका माछा भने गनिन्छन्।",
   'fish.hearts': "बाँकी मुटु: {n}",
+  'fish.lastChance': "अन्तिम मौका!",
+  'fish.lastChanceNote': "अर्को गलत माछा = खेल सकियो",
   'fish.totalKg': "तपाईंको माछा",
   'fish.heaviest': "सबैभन्दा गह्रौं माछा",
   'fish.record': "अहिलेसम्मकै सबैभन्दा गह्रौं माछा! 🎉",

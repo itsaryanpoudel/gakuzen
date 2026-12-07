@@ -69,6 +69,7 @@ export function FishingGame({
   const [hit, setHit] = useState(0) // bumps on a wrong fish: the clock flashes red
   const [wrongs, setWrongs] = useState(0) // hearts lost this round
   const [over, setOver] = useState(false) // 2 wrong fish: game over
+  const [lastChance, setLastChance] = useState(0) // > 0 while "Last chance!" shows (the key restarts it)
   const [pops, setPops] = useState<Pop[]>([])
   const [result, setResult] = useState<FishingResult | null>(null)
 
@@ -204,7 +205,14 @@ export function FishingGame({
             { duration: 320, easing: 'ease-in-out' },
           )
         }
+        if (wrongRef.current === MAX_WRONG - 1) {
+          // one heart left: "Last chance!" fades in and out over the pond (taps go through it)
+          const n = Date.now()
+          setLastChance(n)
+          later(() => setLastChance((c) => (c === n ? 0 : c)), 1900)
+        }
         if (gameOver) {
+          setLastChance(0)
           // the 2nd wrong fish: game over (the shake plays first)
           setOver(true)
           later(() => endRoundRef.current(), 600)
@@ -331,6 +339,7 @@ export function FishingGame({
     wrongRef.current = 0
     setWrongs(0)
     setOver(false)
+    setLastChance(0)
     correctKey.current = null
     setRoundKg(0)
     setCombo(0)
@@ -472,6 +481,17 @@ export function FishingGame({
               {p.text}
             </span>
           ))}
+          {lastChance > 0 && (
+            <div className="pointer-events-none absolute inset-x-0 top-[22%] z-10 flex justify-center px-4" role="status" data-testid="fish-last-chance">
+              <span
+                key={lastChance}
+                className="gz-last-chance rounded-3xl bg-[#e03131]/85 px-6 py-3 text-center font-heading text-3xl font-black text-white shadow-2xl ring-4 ring-white/40 backdrop-blur-sm"
+              >
+                ❤️ {L.lastChance}
+                <span className="mt-0.5 block font-sans text-sm font-bold text-white/90">{L.lastChanceNote}</span>
+              </span>
+            </div>
+          )}
           {banner && (
             <div className="pointer-events-none absolute inset-x-0 top-3 z-10 flex justify-center px-4" data-testid="fish-gotaway">
               <span className="motion-safe:animate-pop rounded-full bg-black/55 px-4 py-2 text-base font-bold backdrop-blur" lang="ja">

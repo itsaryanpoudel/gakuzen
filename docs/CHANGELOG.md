@@ -10,6 +10,9 @@ Database change: **`0033_fishing_game_over_results.sql`** (run it in Supabase).
   fish breaks a heart and still takes 3 seconds off the clock. The 2nd wrong
   fish is **Game over!** The fish caught before it still count. A kanji
   that swims away does not cost a heart.
+- After the 1st wrong fish a big **"❤️ Last chance!"** pops up over the pond
+  and fades out after about 1.5 seconds. Taps go straight through it, so the
+  game keeps going underneath.
 - **Admin → Kanji Fishing → 📋 Match results**: every finished round and
   battle, newest first (Japan time): player(s), fish, kg, wrong fish,
   credits paid, and the result (time's up / game over / winner / draw /

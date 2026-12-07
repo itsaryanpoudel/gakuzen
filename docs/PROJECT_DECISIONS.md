@@ -401,6 +401,8 @@ that hasn't seen the earlier discussion.
   3-second penalty too: the 1st wrong fish costs a ❤️ and 3 s, the 2nd ends
   the round. Developer choices: fish caught before it still count (kg,
   storage, ranking); a kanji that swims away does not cost a heart.
+  The owner asked for a "Last chance" message after the 1st wrong fish that
+  fades out without disturbing the game (it does not block taps).
 - **Admin → Kanji Fishing → Match results** (owner, Dec 2026, migration
   0033): the owner chose "both" — one list of every finished round and
   battle, newest first, with a Rounds / Battles filter and username search.
