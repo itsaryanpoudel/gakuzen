@@ -69,7 +69,16 @@ export default async function AdminFishingPage({ searchParams }: { searchParams:
 
   return (
     <div>
-      <h1 className="font-heading text-2xl text-ink">Kanji Fishing</h1>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="font-heading text-2xl text-ink">Kanji Fishing</h1>
+        <Link
+          href="/admin/fishing/results"
+          className="rounded-lg bg-indigo px-3 py-1.5 text-sm font-semibold text-white hover:bg-indigo/90"
+          data-testid="fish-admin-results-link"
+        >
+          📋 Match results
+        </Link>
+      </div>
       <p className="mt-1 max-w-2xl text-sm text-ink/60">
         A round costs {o?.cost ?? 10} credits (fishing gives no credits back — fish go to the player&apos;s storage and the weekly
         Top Fisherman ranking). Students and teachers from level {o?.min_level ?? 5} can ask to play; you say yes here, or turn on

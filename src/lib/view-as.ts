@@ -64,6 +64,7 @@ export const READ_ONLY_RPCS = new Set([
   'battle_friends',
   'my_battles',
   'admin_battle_suspects',
+  'admin_fishing_results',
   'get_profile_activity',
   'get_leaderboard',
   'get_activity_feed',
