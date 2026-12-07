@@ -1157,6 +1157,7 @@ export const ja: Partial<Dict> = {
   'home.fishSub': "漢字の魚を釣って重さを競おう。今週の釣り名人をめざせ！",
   'home.fishPlay': "遊ぶ",
   'sd.kind.game': "ゲーム",
+  'sd.kind.aquarium': "水族館",
   'err.fishing_not_found': "そのゲームはもうありません。",
   'err.fishing_finished': "このゲームはすでに保存されています。",
   'err.fishing_too_early': "ラウンドはまだ終わっていません。",

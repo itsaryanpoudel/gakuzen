@@ -1185,6 +1185,7 @@ export const en = {
   'home.fishSub': "Catch kanji fish by weight — be this week's Top Fisherman",
   'home.fishPlay': "Play",
   'sd.kind.game': "Games",
+  'sd.kind.aquarium': "Aquarium",
   'err.fishing_not_found': "That game is no longer there.",
   'err.fishing_finished': "This game was already saved.",
   'err.fishing_too_early': "The round isn't over yet.",

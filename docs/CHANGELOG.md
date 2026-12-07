@@ -2,6 +2,16 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-07 — Fix: admin panel crashed ("Application error")
+
+No database change.
+
+- The admin (and teacher) dashboard crashed as soon as anyone had spent
+  credits in the **Aquarium**: the "Credits" box had no name for that kind
+  of credit, and a missing text made the whole page fail.
+- Added the name (Aquarium / 水族館 / एक्वेरियम), and a missing text can no
+  longer crash a page: it now shows the plain name instead.
+
 ## 2026-12-07 — Kanji Fishing battle ⚔️
 
 Database change: **`0032_fishing_battle.sql`** (run it in Supabase).
