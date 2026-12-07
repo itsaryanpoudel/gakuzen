@@ -3287,4 +3287,199 @@ set role anon;
 select pg_temp.expect_error($q$select public.get_badge_extras('badge_one')$q$, 'permission denied');
 reset role;
 
+-- =====================================================================
+-- 0032: Kanji Fishing battle — invite, shared pond, finish, history, admin list
+-- =====================================================================
+reset role;
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-000000000321', 'bt-1@test.dev', '{"first_name":"Bat","last_name":"One"}'),
+  ('00000000-0000-0000-0000-000000000322', 'bt-2@test.dev', '{"first_name":"Bat","last_name":"Two"}'),
+  ('00000000-0000-0000-0000-000000000323', 'bt-3@test.dev', '{"first_name":"Bat","last_name":"Three"}');
+insert into public.credit_transactions (user_id, spendable_delta, lifetime_delta, kind, reason, idempotency_key)
+values ('00000000-0000-0000-0000-000000000321', 100, 100, 'admin_add', 'test', 'bt-test-1'),
+       ('00000000-0000-0000-0000-000000000322', 100, 100, 'admin_add', 'test', 'bt-test-2'),
+       ('00000000-0000-0000-0000-000000000323', 100, 100, 'admin_add', 'test', 'bt-test-3');
+insert into public.friendships (requester, addressee, status, responded_at)
+values ('00000000-0000-0000-0000-000000000321', '00000000-0000-0000-0000-000000000322', 'accepted', now());
+create temp table bt_save as select fishing_auto_approve, fishing_min_level from public.platform_settings limit 1;
+update public.platform_settings set fishing_auto_approve = true, fishing_min_level = 1 where true;
+create temp table bt (k text primary key, id uuid);
+grant all on bt to authenticated;
+-- visitors: nothing; tables closed
+select set_config('request.jwt.claims', '{}', false);
+set role anon;
+select pg_temp.expect_error($q$select public.battle_invite('bat_two', 'ALL')$q$, 'permission denied');
+select pg_temp.expect_error($q$select public.my_battles()$q$, 'permission denied');
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000321');
+set role authenticated;
+select pg_temp.expect_error($q$select * from public.fishing_battles$q$, 'permission denied');
+select pg_temp.expect_error($q$select * from public.fishing_battle_catches$q$, 'permission denied');
+-- not a friend / bad level / offline
+select pg_temp.expect_error($q$select public.battle_invite('bat_three', 'ALL')$q$, 'battle_not_friend');
+select pg_temp.expect_error($q$select public.battle_invite('bat_two', 'N9')$q$, 'invalid_request');
+select pg_temp.expect_error($q$select public.battle_invite('bat_two', 'ALL')$q$, 'battle_friend_offline');
+reset role;
+insert into public.user_presence (user_id, last_seen_at) values
+  ('00000000-0000-0000-0000-000000000321', now()), ('00000000-0000-0000-0000-000000000322', now())
+on conflict (user_id) do update set last_seen_at = now();
+select pg_temp.as_user('00000000-0000-0000-0000-000000000321');
+set role authenticated;
+do $$
+declare f jsonb := public.battle_friends();
+begin
+  assert jsonb_array_length(f) = 1 and f -> 0 ->> 'username' = 'bat_two' and (f -> 0 ->> 'online')::boolean and (f -> 0 ->> 'can_fish')::boolean, f::text;
+end $$;
+insert into bt values ('b1', public.battle_invite('bat_two', 'ALL'));
+select pg_temp.expect_error($q$select public.battle_invite('bat_two', 'N5')$q$, 'battle_busy');
+select pg_temp.expect_error($q$select public.battle_respond((select id from bt where k = 'b1'), true)$q$, 'battle_not_found');
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000322');
+set role authenticated;
+do $$
+declare i jsonb := public.my_battle_invite();
+declare r jsonb;
+begin
+  assert i ->> 'from' = 'bat_one' and i ->> 'level' = 'ALL' and (i ->> 'expires_in')::numeric between 50 and 60, i::text;
+  r := public.battle_respond((select id from bt where k = 'b1'), true);
+  assert r ->> 'status' = 'playing' and r ->> 'opponent' = 'bat_one' and (r ->> 'starts_in')::numeric between 3 and 5, r::text;
+  assert r -> 'word' = 'null'::jsonb and (r ->> 'balance')::int = 90, 'no kanji before the start; paid 10: ' || r::text;
+  assert (public.my_battle_invite() ->> 'playing')::boolean, 'back to the battle';
+end $$;
+reset role;
+do $$ begin
+  assert (select spendable from public.credit_totals('00000000-0000-0000-0000-000000000321')) = 90, 'inviter paid 10';
+end $$;
+-- start now
+update public.fishing_battles set started_at = now() - interval '1 second', idx_since = now() - interval '1 second', ends_at = now() + interval '59 seconds'
+where id = (select id from bt where k = 'b1');
+select pg_temp.as_user('00000000-0000-0000-0000-000000000322');
+set role authenticated;
+do $$
+declare r jsonb := public.battle_catch((select id from bt where k = 'b1'), 0);
+begin
+  assert (r ->> 'got')::boolean and (r ->> 'idx')::int = 1 and (r ->> 'my_fish')::int = 1 and (r ->> 'my_kg')::numeric > 0, r::text;
+  assert (r -> 'catches' -> 0 ->> 'me')::boolean and r -> 'word' ->> 'answer' is not null, r::text;
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000321');
+set role authenticated;
+do $$
+declare r jsonb := public.battle_catch((select id from bt where k = 'b1'), 0);
+begin
+  assert not (r ->> 'got')::boolean and (r ->> 'their_fish')::int = 1 and not (r -> 'catches' -> 0 ->> 'me')::boolean, 'too late: ' || r::text;
+  r := public.battle_catch((select id from bt where k = 'b1'), 1);
+  assert (r ->> 'got')::boolean and (r ->> 'my_fish')::int = 1 and (r ->> 'idx')::int = 2, r::text;
+  r := public.battle_wrong((select id from bt where k = 'b1'));
+  assert (r ->> 'stun_left')::numeric > 2, r::text;
+  r := public.battle_catch((select id from bt where k = 'b1'), 2);
+  assert not (r ->> 'got')::boolean and (r ->> 'idx')::int = 2, 'stunned: ' || r::text;
+end $$;
+reset role;
+do $$ begin
+  assert (select count(*) from public.fishing_catches where user_id in ('00000000-0000-0000-0000-000000000321', '00000000-0000-0000-0000-000000000322')) = 2,
+    'caught fish go to the storage';
+end $$;
+-- a kanji nobody catches swims away after 8 s
+update public.fishing_battles set idx_since = now() - interval '17 seconds', invitee_stun = null where id = (select id from bt where k = 'b1');
+select pg_temp.as_user('00000000-0000-0000-0000-000000000322');
+set role authenticated;
+do $$ begin
+  assert (public.battle_state((select id from bt where k = 'b1')) ->> 'idx')::int = 4, 'two kanji swam away';
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000323');
+set role authenticated;
+select pg_temp.expect_error($q$select public.battle_state((select id from bt where k = 'b1'))$q$, 'battle_not_found');
+select pg_temp.expect_error($q$select public.battle_catch((select id from bt where k = 'b1'), 4)$q$, 'battle_not_found');
+reset role;
+-- time up: most kg wins (Two's fish weighs 1 kg more)
+update public.fishing_battles set invitee_kg = inviter_kg + 1, ends_at = now() - interval '1 second' where id = (select id from bt where k = 'b1');
+select pg_temp.as_user('00000000-0000-0000-0000-000000000321');
+set role authenticated;
+do $$
+declare r jsonb := public.battle_state((select id from bt where k = 'b1'));
+declare h jsonb;
+begin
+  assert r ->> 'status' = 'finished' and r ->> 'result' = 'loss' and not (r ->> 'forfeit')::boolean, r::text;
+  h := public.my_battles();
+  assert (h ->> 'played')::int = 1 and (h ->> 'wins')::int = 0 and h -> 'list' -> 0 ->> 'opponent' = 'bat_two' and h -> 'list' -> 0 ->> 'result' = 'loss', h::text;
+  assert public.battle_catch((select id from bt where k = 'b1'), 4) ->> 'got' = 'false', 'no catches after the end';
+end $$;
+-- decline, cancel, expiry
+insert into bt values ('b2', public.battle_invite('bat_two', 'N5'));
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000322');
+set role authenticated;
+do $$ begin
+  assert public.battle_respond((select id from bt where k = 'b2'), false) ->> 'status' = 'declined';
+  assert public.my_battle_invite() is null;
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000321');
+set role authenticated;
+insert into bt values ('b3', public.battle_invite('bat_two', 'N5'));
+do $$ begin
+  assert public.battle_quit((select id from bt where k = 'b3')) ->> 'status' = 'cancelled';
+end $$;
+insert into bt values ('b4', public.battle_invite('bat_two', 'ALL'));
+reset role;
+update public.fishing_battles set expires_at = now() - interval '1 second' where id = (select id from bt where k = 'b4');
+select pg_temp.as_user('00000000-0000-0000-0000-000000000322');
+set role authenticated;
+select pg_temp.expect_error($q$select public.battle_respond((select id from bt where k = 'b4'), true)$q$, 'battle_expired');
+-- forfeit: someone who quits loses (even with more kg); someone who disappears loses
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000321');
+set role authenticated;
+insert into bt values ('b5', public.battle_invite('bat_two', 'ALL'));
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000322');
+set role authenticated;
+select public.battle_respond((select id from bt where k = 'b5'), true);
+do $$ begin
+  assert public.battle_quit((select id from bt where k = 'b5')) ->> 'result' = 'loss';
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000321');
+set role authenticated;
+insert into bt values ('b6', public.battle_invite('bat_two', 'ALL'));
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000322');
+set role authenticated;
+select public.battle_respond((select id from bt where k = 'b6'), true);
+reset role;
+update public.fishing_battles set started_at = now() - interval '30 seconds', ends_at = now() + interval '30 seconds',
+  idx_since = now(), invitee_seen = now() - interval '20 seconds', invitee_kg = 50
+where id = (select id from bt where k = 'b6');
+select pg_temp.as_user('00000000-0000-0000-0000-000000000321');
+set role authenticated;
+do $$
+declare r jsonb := public.battle_state((select id from bt where k = 'b6'));
+declare h jsonb := public.my_battles();
+begin
+  assert r ->> 'result' = 'win' and (r ->> 'forfeit')::boolean, 'Two disappeared: ' || r::text;
+  assert (h ->> 'played')::int = 3 and (h ->> 'wins')::int = 2, h::text;
+  assert (public.get_badge_extras('bat_one') -> 'battle' ->> 'wins')::int = 2 and (public.get_badge_extras('bat_two') -> 'battle' ->> 'played')::int = 3,
+    'badge numbers';
+end $$;
+select pg_temp.expect_error($q$select public.admin_battle_suspects()$q$, 'admin_only');
+reset role;
+do $$ begin
+  assert (select spendable from public.credit_totals('00000000-0000-0000-0000-000000000322')) = 70, 'three battles played = 30 credits';
+end $$;
+-- admin: bat_one beat bat_two 2 of 3, both by forfeit → listed
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f3');
+set role authenticated;
+do $$
+declare r jsonb := public.admin_battle_suspects(30);
+begin
+  assert jsonb_array_length(r) = 1 and r -> 0 ->> 'winner' = 'bat_one' and r -> 0 ->> 'loser' = 'bat_two', r::text;
+  assert (r -> 0 ->> 'battles')::int = 3 and (r -> 0 ->> 'wins')::int = 2 and (r -> 0 ->> 'losses')::int = 1 and (r -> 0 ->> 'forfeits')::int = 2, r::text;
+  assert r -> 0 -> 'reasons' ? 'many_forfeits', r::text;
+  raise notice 'OK 0032: fishing battle — friends online only, invite/decline/cancel/expire, both pay 10, shared pond (first catch wins, too late, wrong = 3 s stun, kanji swim away after 8 s), fish to storage, most kg wins, quit/disappear loses, history, badge numbers, admin farming list';
+end $$;
+reset role;
+update public.platform_settings set fishing_auto_approve = (select fishing_auto_approve from bt_save), fishing_min_level = (select fishing_min_level from bt_save) where true;
+
 \echo 'ALL TESTS PASSED'
