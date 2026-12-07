@@ -12,6 +12,7 @@ import { SubmitButton } from '@/components/ui/submit-button'
 import { InstallMenuLink } from '@/components/install-app'
 import { NOTIFICATIONS_SEEN_EVENT, bellCount } from '@/lib/notifications'
 import { notificationCountAction } from '@/app/actions/notifications'
+import { NotificationsPopup, type NotificationsPopupLabels } from '@/components/notifications/notifications-popup'
 
 export interface NavLink {
   href: string
@@ -92,12 +93,27 @@ export function HeaderNav({
   labels: { login: string; register: string; logout: string; menu: string; menuTitle: string; back: string; startQuiz: string; installApp: string }
   /** Admin → View As: the role being previewed, with the bar's texts. */
   viewAs?: { banner: string; readOnly: string; exit: string } | null
-  /** 🔔 Notifications (logged in): new ones since the page was last opened, and the texts. */
-  bell?: { count: number; label: string; newLabel: string } | null
+  /** 🔔 Notifications (logged in): new ones since they were last looked at, and the texts. */
+  bell?: { count: number; label: string; newLabel: string; popup: NotificationsPopupLabels } | null
 }) {
   const [open, setOpen] = useState(false)
   const pathname = usePathname()
   useEffect(() => setOpen(false), [pathname])
+
+  // 🔔 popup (opened by the bell or the MENU tile); focus goes back to
+  // whatever opened it when it closes.
+  const [notifOpen, setNotifOpen] = useState(false)
+  const notifOpener = useRef<HTMLElement | null>(null)
+  useEffect(() => setNotifOpen(false), [pathname])
+  const openNotifications = useCallback((opener: HTMLElement | null) => {
+    notifOpener.current = opener
+    setOpen(false)
+    setNotifOpen(true)
+  }, [])
+  const closeNotifications = useCallback(() => {
+    setNotifOpen(false)
+    notifOpener.current?.focus()
+  }, [])
 
   // The bell's red number: from the server on every page, cleared at once
   // when the Notifications page has marked everything as seen.
@@ -132,18 +148,21 @@ export function HeaderNav({
     return () => document.removeEventListener('visibilitychange', check)
   }, [hasBell, pathname])
   const menuItems = menu.map((m) => (m.icon === 'notifications' ? { ...m, badge: unread } : m))
-  const bellLink = (size: 'lg' | 'sm') =>
+  // Tapping the bell opens the 🔔 popup over the page.
+  const bellButton = (size: 'lg' | 'sm') =>
     bell ? (
-      <Link
-        href="/notifications"
+      <button
+        type="button"
+        onClick={(e) => openNotifications(e.currentTarget)}
         aria-label={unread ? `${bell.label} (${bell.newLabel.replace('{n}', String(unread))})` : bell.label}
         title={bell.label}
-        aria-current={pathname === '/notifications' ? 'page' : undefined}
+        aria-haspopup="dialog"
+        aria-expanded={notifOpen}
         className={`relative flex shrink-0 items-center justify-center rounded-xl transition active:scale-95 ${
           size === 'lg'
             ? // very small phones (under 360 px): no room — the MENU dot and tile show it instead
               'h-11 w-11 bg-white text-xl shadow-sm ring-1 ring-sand hover:bg-sand/30 max-[359px]:hidden'
-            : `h-9 w-8 text-lg hover:bg-sand/40 ${pathname === '/notifications' ? 'bg-sand/50' : ''}`
+            : `h-9 w-8 text-lg hover:bg-sand/40 ${notifOpen || pathname === '/notifications' ? 'bg-sand/50' : ''}`
         }`}
         data-testid={size === 'lg' ? 'bell' : 'bell-desktop'}
       >
@@ -156,7 +175,7 @@ export function HeaderNav({
             {bellCount(unread)}
           </span>
         )}
-      </Link>
+      </button>
     ) : null
 
   // Publish the header's height (--header-h) so bars like the JLPT
@@ -243,7 +262,7 @@ export function HeaderNav({
               )}
             </Link>
           ))}
-          {bellLink('sm')}
+          {bellButton('sm')}
           {startQuiz('sm')}
           <LanguageToggle lang={lang} tight={!!bell} />
           {loggedIn ? (
@@ -270,7 +289,7 @@ export function HeaderNav({
         {/* Phones and tablets: red Start quiz, then the orange MENU button */}
         <div className="flex items-center gap-2 xl:hidden">
           {startQuiz('lg')}
-          {bellLink('lg')}
+          {bellButton('lg')}
           <button
             ref={menuButtonRef}
             type="button"
@@ -310,8 +329,10 @@ export function HeaderNav({
           loggedIn={loggedIn}
           labels={labels}
           onClose={closeMenu}
+          onNotifications={bell ? () => openNotifications(menuButtonRef.current) : undefined}
         />
       )}
+      {notifOpen && bell && <NotificationsPopup labels={bell.popup} onClose={closeNotifications} />}
     </header>
   )
 }
@@ -328,6 +349,7 @@ function MenuPopup({
   loggedIn,
   labels,
   onClose,
+  onNotifications,
 }: {
   menu: MenuItem[]
   pathname: string
@@ -335,6 +357,8 @@ function MenuPopup({
   loggedIn: boolean
   labels: { logout: string; menuTitle: string; back: string; installApp: string }
   onClose: () => void
+  /** The Notifications tile opens the 🔔 popup instead of a page. */
+  onNotifications?: () => void
 }) {
   const backRef = useRef<HTMLButtonElement>(null)
   useEffect(() => {
@@ -378,29 +402,36 @@ function MenuPopup({
           {menu.map((m, i) => {
             const st = MENU_STYLE[m.icon]
             const here = pathname === m.href || pathname.startsWith(m.href + '/')
+            const tileClass = `flex h-full w-full flex-col items-center gap-1.5 rounded-2xl px-1 py-3 text-center transition active:scale-95 ${
+              here ? 'bg-indigo/10 ring-2 ring-indigo' : 'bg-paper hover:bg-sand/40'
+            }`
+            const inner = (
+              <>
+                <span
+                  className={`relative flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br ${st.tile} text-2xl shadow-md`}
+                  aria-hidden
+                >
+                  {st.emoji}
+                  {!!m.badge && (
+                    <span className="absolute -right-1.5 -top-1.5 inline-flex min-w-[1.25rem] justify-center rounded-full bg-incorrect px-1 text-xs font-bold leading-5 text-white ring-2 ring-white">
+                      {m.badge}
+                    </span>
+                  )}
+                </span>
+                <span className="line-clamp-2 text-xs font-semibold leading-tight text-ink">{m.label}</span>
+              </>
+            )
             return (
               <li key={m.href} className="motion-safe:animate-tile-in" style={{ animationDelay: `${60 + i * 30}ms` }}>
-                <Link
-                  href={m.href}
-                  onClick={onClose}
-                  aria-current={here ? 'page' : undefined}
-                  className={`flex h-full flex-col items-center gap-1.5 rounded-2xl px-1 py-3 text-center transition active:scale-95 ${
-                    here ? 'bg-indigo/10 ring-2 ring-indigo' : 'bg-paper hover:bg-sand/40'
-                  }`}
-                >
-                  <span
-                    className={`relative flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br ${st.tile} text-2xl shadow-md`}
-                    aria-hidden
-                  >
-                    {st.emoji}
-                    {!!m.badge && (
-                      <span className="absolute -right-1.5 -top-1.5 inline-flex min-w-[1.25rem] justify-center rounded-full bg-incorrect px-1 text-xs font-bold leading-5 text-white ring-2 ring-white">
-                        {m.badge}
-                      </span>
-                    )}
-                  </span>
-                  <span className="line-clamp-2 text-xs font-semibold leading-tight text-ink">{m.label}</span>
-                </Link>
+                {m.icon === 'notifications' && onNotifications ? (
+                  <button type="button" onClick={onNotifications} aria-haspopup="dialog" className={tileClass} data-testid="menu-notifications">
+                    {inner}
+                  </button>
+                ) : (
+                  <Link href={m.href} onClick={onClose} aria-current={here ? 'page' : undefined} className={tileClass}>
+                    {inner}
+                  </Link>
+                )}
               </li>
             )
           })}

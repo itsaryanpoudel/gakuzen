@@ -1035,6 +1035,7 @@ export const en = {
   'notif.empty': "Nothing yet. When something happens for you, you'll see it here.",
   'notif.new': "New",
   'notif.bellNew': "{n} new",
+  'notif.seeAll': "See all",
   'notif.someone': "Someone",
   'notif.k.fishing_play_request': "@{user} asked to play Kanji Fishing.",
   'notif.k.fishing_pass_request': "@{user} asked for a Kanji Fishing pass.",

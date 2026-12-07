@@ -865,6 +865,7 @@ export const ne: Partial<Dict> = {
   'notif.empty': "अहिलेसम्म केही छैन। तपाईंका लागि केही भएमा यहाँ देखिनेछ।",
   'notif.new': "नयाँ",
   'notif.bellNew': "{n} नयाँ",
+  'notif.seeAll': "सबै हेर्नुहोस्",
   'notif.someone': "कसैले",
   'notif.k.fishing_play_request': "@{user} ले कान्जी फिसिङ खेल्न अनुमति माग्नुभयो।",
   'notif.k.fishing_pass_request': "@{user} ले कान्जी फिसिङको विशेष पास माग्नुभयो।",
