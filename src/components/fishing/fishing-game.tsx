@@ -7,6 +7,7 @@ import { isCountryCode } from '@/lib/countries'
 import { FishingSound } from '@/lib/fishing-sound'
 import {
   FISHING_SECONDS,
+  MAX_WRONG,
   WRONG_PENALTY,
   type FishingLabels,
   canFish,
@@ -38,7 +39,8 @@ interface Pop {
 /**
  * Kanji Fishing (migration 0023): the start screen (who may play, cost,
  * credits, my storage, this week's Top Fisherman), the 60-second 3D round
- * (kanji from N5–N1, weight by level, a wrong fish = −3 s), and the results.
+ * (kanji from N5–N1, weight by level, a wrong fish = −3 s and a heart; the
+ * 2nd wrong fish = game over, migration 0033), and the results.
  */
 export function FishingGame({
   initialStatus,
@@ -65,6 +67,9 @@ export function FishingGame({
   const [word, setWord] = useState<FishingWord | null>(null)
   const [banner, setBanner] = useState<string | null>(null)
   const [hit, setHit] = useState(0) // bumps on a wrong fish: the clock flashes red
+  const [wrongs, setWrongs] = useState(0) // hearts lost this round
+  const [over, setOver] = useState(false) // 2 wrong fish: game over
+  const [lastChance, setLastChance] = useState(0) // > 0 while "Last chance!" shows (the key restarts it)
   const [pops, setPops] = useState<Pop[]>([])
   const [result, setResult] = useState<FishingResult | null>(null)
 
@@ -77,6 +82,7 @@ export function FishingGame({
   const correctKey = useRef<string | null>(null)
   const events = useRef<FishingEvent[]>([])
   const comboRef = useRef(0)
+  const wrongRef = useRef(0)
   const running = useRef(false)
   const endsAt = useRef(0) // performance.now() when the round ends (a wrong fish brings it 3 s closer)
   const timers = useRef<number[]>([])
@@ -167,7 +173,7 @@ export function FishingGame({
   const onTap = useCallback(
     (key: string, x: number, y: number) => {
       const g = game.current, p = pond.current
-      if (!running.current || !g || !p) return
+      if (!running.current || !g || !p || wrongRef.current >= MAX_WRONG) return
       const w = g.words[idx.current]
       if (key === correctKey.current && w) {
         comboRef.current += 1
@@ -180,21 +186,36 @@ export function FishingGame({
         correctKey.current = null
         later(nextWord, 380)
       } else {
-        // a wrong fish: 3 seconds off the clock and the combo resets
+        // a wrong fish: 3 seconds off the clock, a heart, and the combo resets
         comboRef.current = 0
         events.current.push({ q: w?.id ?? '', r: 'w' })
-        endsAt.current -= WRONG_PENALTY * 1000
+        wrongRef.current += 1
+        setWrongs(wrongRef.current)
+        const gameOver = wrongRef.current >= MAX_WRONG
+        if (!gameOver) endsAt.current -= WRONG_PENALTY * 1000
         setCombo(0)
         setHit((h) => h + 1)
         p.scareFish(key)
         sound.current?.wrong()
-        pop(x, y - 20, L.penalty, 'bad')
+        pop(x, y - 20, gameOver ? '💔' : `💔 ${L.penalty}`, 'bad')
         // a little shake of the pond (without rebuilding it: that would lose the 3D pond)
         if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
           pondBox.current?.animate(
             [{ transform: 'translateX(0)' }, { transform: 'translateX(-8px)' }, { transform: 'translateX(7px)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(0)' }],
             { duration: 320, easing: 'ease-in-out' },
           )
+        }
+        if (wrongRef.current === MAX_WRONG - 1) {
+          // one heart left: "Last chance!" fades in and out over the pond (taps go through it)
+          const n = Date.now()
+          setLastChance(n)
+          later(() => setLastChance((c) => (c === n ? 0 : c)), 1900)
+        }
+        if (gameOver) {
+          setLastChance(0)
+          // the 2nd wrong fish: game over (the shake plays first)
+          setOver(true)
+          later(() => endRoundRef.current(), 600)
         }
       }
     },
@@ -315,6 +336,10 @@ export function FishingGame({
     idx.current = -1
     events.current = []
     comboRef.current = 0
+    wrongRef.current = 0
+    setWrongs(0)
+    setOver(false)
+    setLastChance(0)
     correctKey.current = null
     setRoundKg(0)
     setCombo(0)
@@ -403,8 +428,23 @@ export function FishingGame({
         </div>
 
         <div className="flex items-center justify-between px-4 pb-2">
-          <span className="text-lg font-black" data-testid="fish-kg">
-            ⚖️ {kg(roundKg)} <span className="text-xs font-semibold text-white/70">kg</span>
+          <span className="flex items-center gap-3">
+            <span className="text-lg font-black" data-testid="fish-kg">
+              ⚖️ {kg(roundKg)} <span className="text-xs font-semibold text-white/70">kg</span>
+            </span>
+            <span
+              className="flex gap-0.5 text-lg"
+              role="img"
+              aria-label={fill(L.hearts, { n: MAX_WRONG - wrongs })}
+              data-testid="fish-hearts"
+              data-left={MAX_WRONG - wrongs}
+            >
+              {Array.from({ length: MAX_WRONG }, (_, i) => (
+                <span key={`${i}-${i < MAX_WRONG - wrongs}`} className={i < MAX_WRONG - wrongs ? '' : 'motion-safe:animate-pop opacity-40 grayscale'} aria-hidden>
+                  {i < MAX_WRONG - wrongs ? '❤️' : '💔'}
+                </span>
+              ))}
+            </span>
           </span>
           {combo >= 2 && (
             <span key={combo} className="motion-safe:animate-pop rounded-full bg-gradient-to-r from-[#ff8a3d] to-[#ff4f8b] px-3 py-1 text-sm font-black shadow" data-testid="fish-combo">
@@ -441,6 +481,17 @@ export function FishingGame({
               {p.text}
             </span>
           ))}
+          {lastChance > 0 && (
+            <div className="pointer-events-none absolute inset-x-0 top-[22%] z-10 flex justify-center px-4" role="status" data-testid="fish-last-chance">
+              <span
+                key={lastChance}
+                className="gz-last-chance rounded-3xl bg-[#e03131]/85 px-6 py-3 text-center font-heading text-3xl font-black text-white shadow-2xl ring-4 ring-white/40 backdrop-blur-sm"
+              >
+                ❤️ {L.lastChance}
+                <span className="mt-0.5 block font-sans text-sm font-bold text-white/90">{L.lastChanceNote}</span>
+              </span>
+            </div>
+          )}
           {banner && (
             <div className="pointer-events-none absolute inset-x-0 top-3 z-10 flex justify-center px-4" data-testid="fish-gotaway">
               <span className="motion-safe:animate-pop rounded-full bg-black/55 px-4 py-2 text-base font-bold backdrop-blur" lang="ja">
@@ -457,7 +508,7 @@ export function FishingGame({
           )}
           {phase === 'saving' && (
             <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-[#0b3d66]/70 backdrop-blur-sm">
-              <span className="font-heading text-4xl font-black">{L.timeUp}</span>
+              <span className="font-heading text-4xl font-black" data-testid="fish-saving-title">{over ? L.gameOver : L.timeUp}</span>
               <span className="text-sm text-white/80">{L.saving}</span>
             </div>
           )}
@@ -480,7 +531,10 @@ export function FishingGame({
     return (
       <section className="mx-auto max-w-md px-4 py-6" data-testid="fish-results">
         <div className="overflow-hidden rounded-3xl bg-gradient-to-b from-[#0b3d66] to-[#11699c] p-5 text-center text-white shadow-xl">
-          <p className="text-sm font-bold uppercase tracking-wide text-white/70">{L.timeUp}</p>
+          <p className={`text-sm font-bold uppercase tracking-wide ${result.game_over ? 'text-[#ffb3b3]' : 'text-white/70'}`} data-testid="fish-res-title" data-over={result.game_over ? '1' : '0'}>
+            {result.game_over ? `💔 ${L.gameOver}` : L.timeUp}
+          </p>
+          {result.game_over && <p className="mb-1 text-xs text-white/70" data-testid="fish-gameover-note">{L.gameOverNote}</p>}
           <p className="text-xs text-white/70">{L.totalKg}</p>
           <p className="font-heading text-6xl font-black" data-testid="fish-total-kg">
             {kg(result.kg)} <span className="text-2xl">kg</span>

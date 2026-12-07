@@ -60,7 +60,8 @@ non-programmer: follow the steps in order.
    `0029_welcome_settings.sql` (Admin → Welcome Animation: on/off, length, how often) and
    `0030_aquarium.sql` (My Aquarium + Admin → Aquarium) and
    `0031_more_badges.sql` (the new My Page badges: fishing, aquarium, friends, flashcards) and
-   `0032_fishing_battle.sql` (Kanji Fishing battle with a friend + Admin farming list).
+   `0032_fishing_battle.sql` (Kanji Fishing battle with a friend + Admin farming list) and
+   `0033_fishing_game_over_results.sql` (2 wrong fish = game over + Admin → Kanji Fishing → Match results).
    After 0010 / 0011, load the questions with Admin → Questions →
    "Update from built-in list".
 

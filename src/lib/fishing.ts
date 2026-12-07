@@ -11,6 +11,8 @@
 export const FISHING_SECONDS = 60
 /** Seconds a wrong fish takes off the round. */
 export const WRONG_PENALTY = 3
+/** Hearts in a normal round (migration 0033): the 2nd wrong fish = game over. Not in battles. */
+export const MAX_WRONG = 2
 
 export type FishLevel = 'N5' | 'N4' | 'N3' | 'N2' | 'N1'
 
@@ -64,6 +66,8 @@ export interface FishingResult {
   caught: number
   missed: number
   wrong: number
+  /** 2 wrong fish ended the round (migration 0033) */
+  game_over?: boolean
   best_combo: number
   kg: number
   heaviest: FishCatch | null
@@ -159,6 +163,7 @@ export const FISHING_LABEL_KEYS = [
   'caught', 'missed', 'wrong', 'bestCombo', 'penalty', 'totalKg', 'heaviest', 'record', 'weekLine', 'again', 'back',
   'saving', 'quit', 'quitConfirm', 'sound', 'noWebgl', 'locked', 'lockedYou', 'askTitle', 'ask', 'asking', 'pending',
   'declined', 'askAgain', 'storageLink', 'aquariumLink', 'passUntil', 'askPass', 'askPassNote', 'passAsked', 'passDeclined',
+  'gameOver', 'gameOverNote', 'hearts', 'lastChance', 'lastChanceNote',
 ] as const
 export type FishingLabels = Record<(typeof FISHING_LABEL_KEYS)[number], string>
 
@@ -171,3 +176,30 @@ export const passEnd = (iso: string, locale: string) =>
 
 /** Fish size on screen by weight: 0.5 kg → small, 25 kg+ → big. */
 export const fishSize = (weight: number) => 0.8 + 0.6 * Math.min(Math.max(weight, 0) / 20, 1)
+
+/** Admin → Kanji Fishing → Match results (admin_fishing_results, migration 0033). */
+export interface AdminFishingResultPlayer {
+  username: string
+  fish: number
+  kg: number
+  credits: number
+  winner: boolean
+  /** normal rounds only */
+  wrong?: number
+  missed?: number
+}
+export interface AdminFishingResult {
+  kind: 'round' | 'battle'
+  id: string
+  at: string
+  level: string
+  players: AdminFishingResultPlayer[]
+  /** battles: win | draw | forfeit */
+  result: string | null
+  game_over: boolean
+  forfeit: boolean
+}
+export interface AdminFishingResults {
+  total: number
+  list: AdminFishingResult[]
+}

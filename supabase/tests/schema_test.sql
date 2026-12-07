@@ -2445,7 +2445,7 @@ begin
 end $$;
 select pg_temp.expect_error($$select public.finish_fishing_round((select id from f2_g where who = 'pro1'), '[]')$$, 'fishing_too_early');
 
--- after 52 s with 2 wrong fish (round 54 s): catch 2, one got away; storage + ranking
+-- after 52 s with 1 wrong fish (round 57 s): catch 2, one got away; storage + ranking
 reset role;
 update public.fishing_games set started_at = now() - interval '52 seconds' where id = (select id from f2_g where who = 'pro1');
 set role authenticated;
@@ -2455,16 +2455,16 @@ begin
   select * into g from f2_g where who = 'pro1';
   w1 := g.words -> 0; w2 := g.words -> 1; w3 := g.words -> 2;
   r := public.finish_fishing_round(g.id, jsonb_build_array(
-    jsonb_build_object('q', w1 ->> 'id', 'r', 'c'), jsonb_build_object('q', 'x', 'r', 'w'), jsonb_build_object('q', 'x', 'r', 'w'),
+    jsonb_build_object('q', w1 ->> 'id', 'r', 'c'), jsonb_build_object('q', 'x', 'r', 'w'),
     jsonb_build_object('q', w2 ->> 'id', 'r', 'c'), jsonb_build_object('q', w3 ->> 'id', 'r', 'm'), jsonb_build_object('q', w1 ->> 'id', 'r', 'c')));
-  assert (r ->> 'caught')::int = 2 and (r ->> 'missed')::int = 1 and (r ->> 'wrong')::int = 2, r::text;
+  assert (r ->> 'caught')::int = 2 and (r ->> 'missed')::int = 1 and (r ->> 'wrong')::int = 1 and not (r ->> 'game_over')::boolean, r::text;
   assert (r ->> 'kg')::numeric = (w1 ->> 'kg')::numeric + (w2 ->> 'kg')::numeric, 'kg = the two fish: ' || r::text;
   assert (r -> 'heaviest' ->> 'kg')::numeric = greatest((w1 ->> 'kg')::numeric, (w2 ->> 'kg')::numeric) and (r ->> 'record')::boolean;
   assert (r ->> 'rank')::int = 1 and (r ->> 'week_kg')::numeric = (r ->> 'kg')::numeric;
   s := public.my_fish_storage();
   assert (s ->> 'fish')::int = 2 and (s ->> 'kg')::numeric = (r ->> 'kg')::numeric and jsonb_array_length(s -> 'list') = 2, s::text;
   assert s -> 'list' -> 0 ? 'word' and s -> 'list' -> 0 ? 'reading' and s -> 'list' -> 0 ? 'kg' and s -> 'heaviest' ? 'level';
-  raise notice 'OK 0023: wrong fish = −3 s (54-s round accepted); catches stored with kg; heaviest + record; this week''s kg and rank';
+  raise notice 'OK 0023: wrong fish = −3 s (57-s round accepted); catches stored with kg; heaviest + record; this week''s kg and rank';
 end $$;
 select pg_temp.expect_error($$select public.finish_fishing_round((select id from f2_g where who = 'pro1'), '[]')$$, 'fishing_finished');
 
@@ -3481,5 +3481,75 @@ begin
 end $$;
 reset role;
 update public.platform_settings set fishing_auto_approve = (select fishing_auto_approve from bt_save), fishing_min_level = (select fishing_min_level from bt_save) where true;
+
+-- ---------------------------------------------------------------------
+-- 0033: 2 wrong fish = game over; Admin → Kanji Fishing results
+-- ---------------------------------------------------------------------
+reset role;
+create temp table go_save as select fishing_auto_approve, fishing_min_level from public.platform_settings;
+update public.platform_settings set fishing_auto_approve = true, fishing_min_level = 1 where true;
+insert into public.credit_transactions (user_id, spendable_delta, lifetime_delta, kind, reason, idempotency_key)
+values ('00000000-0000-0000-0000-000000000323', 100, 100, 'admin_add', 'test', 'go-test-1');
+create temp table go_g (who text primary key, id uuid, words jsonb);
+grant all on go_g to authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000323');
+set role authenticated;
+do $$
+declare r jsonb;
+begin
+  r := public.start_fishing_round(); insert into go_g values ('a', (r ->> 'game')::uuid, r -> 'words');
+  r := public.start_fishing_round(); insert into go_g values ('b', (r ->> 'game')::uuid, r -> 'words');
+end $$;
+-- one wrong fish right away: still too early to finish
+select pg_temp.expect_error($q$select public.finish_fishing_round((select id from go_g where who = 'b'), '[{"q":"x","r":"w"}]')$q$, 'fishing_too_early');
+do $$
+declare g go_g; r jsonb; w1 jsonb; w2 jsonb;
+begin
+  select * into g from go_g where who = 'a';
+  w1 := g.words -> 0; w2 := g.words -> 1;
+  -- caught one, 2 wrong (game over, a few seconds in), then fishing on is ignored
+  r := public.finish_fishing_round(g.id, jsonb_build_array(
+    jsonb_build_object('q', w1 ->> 'id', 'r', 'c'), jsonb_build_object('q', 'x', 'r', 'w'), jsonb_build_object('q', 'x', 'r', 'w'),
+    jsonb_build_object('q', w2 ->> 'id', 'r', 'c'), jsonb_build_object('q', 'x', 'r', 'w')));
+  assert (r ->> 'game_over')::boolean and (r ->> 'wrong')::int = 2 and (r ->> 'caught')::int = 1, r::text;
+  assert (r ->> 'kg')::numeric = (w1 ->> 'kg')::numeric, 'only the fish before game over: ' || r::text;
+  raise notice 'OK 0033: 2 wrong fish = game over (early finish accepted, fish before it kept, nothing after it counts)';
+end $$;
+reset role;
+do $$ begin
+  assert (select count(*) from public.fishing_catches where game_id = (select id from go_g where who = 'a')) = 1;
+  assert (select wrong from public.fishing_games where id = (select id from go_g where who = 'a')) = 2;
+end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000323');
+set role authenticated;
+-- students cannot see the admin results
+select pg_temp.expect_error($q$select public.admin_fishing_results()$q$, 'admin_only');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f3');
+set role authenticated;
+do $$
+declare a jsonb := public.admin_fishing_results(); r jsonb; b jsonb; s jsonb; x jsonb;
+begin
+  assert (a ->> 'total')::int >= 3 and jsonb_array_length(a -> 'list') = (a ->> 'total')::int, a::text;
+  -- newest first
+  assert (a -> 'list' -> 0 ->> 'at')::timestamptz >= (a -> 'list' -> 1 ->> 'at')::timestamptz;
+  r := public.admin_fishing_results('round', (select username from public.profiles where id = '00000000-0000-0000-0000-000000000323'));
+  assert (r ->> 'total')::int = 1, r::text;  -- round b is not finished
+  x := r -> 'list' -> 0;
+  assert x ->> 'kind' = 'round' and (x ->> 'game_over')::boolean and x -> 'players' -> 0 ->> 'wrong' = '2'
+     and (x -> 'players' -> 0 ->> 'fish')::int = 1 and (x -> 'players' -> 0 ->> 'credits')::int = 10, x::text;
+  b := public.admin_fishing_results('battle');
+  assert (b ->> 'total')::int >= 1 and not exists (select 1 from jsonb_array_elements(b -> 'list') e where e.value ->> 'kind' <> 'battle'), b::text;
+  x := b -> 'list' -> 0;
+  assert jsonb_array_length(x -> 'players') = 2 and x ? 'result' and x -> 'players' -> 0 ? 'kg' and x -> 'players' -> 0 ? 'winner', x::text;
+  assert (x -> 'players' -> 0 ->> 'credits')::int = 10, 'battle cost: ' || x::text;
+  s := public.admin_fishing_results('all', 'BAT_T');  -- case-insensitive part of a name
+  assert (s ->> 'total')::int >= 1 and not exists (select 1 from jsonb_array_elements(s -> 'list') e
+     where not exists (select 1 from jsonb_array_elements(e.value -> 'players') p where p.value ->> 'username' ilike '%bat_t%')), s::text;
+  assert jsonb_array_length(public.admin_fishing_results('all', null, 1) -> 'list') = 1, 'limit';
+  assert (public.admin_fishing_results('all', 'nobody-like-this') ->> 'total')::int = 0;
+  raise notice 'OK 0033: admin results — every finished round and battle, newest first, filter rounds/battles, search by username, cost';
+end $$;
+reset role;
+update public.platform_settings set fishing_auto_approve = (select fishing_auto_approve from go_save), fishing_min_level = (select fishing_min_level from go_save) where true;
 
 \echo 'ALL TESTS PASSED'

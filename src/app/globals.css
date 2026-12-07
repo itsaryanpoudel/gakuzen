@@ -78,3 +78,18 @@ ruby rt {
 }
 .gz-time-hit { animation: gz-time-hit 0.6s ease-out; }
 @media (prefers-reduced-motion: reduce) { .gz-time-hit { animation: none; } }
+/* Kanji Fishing: "Last chance!" after the 1st wrong fish — pops in, stays, fades out (taps go through) */
+@keyframes gz-last-chance {
+  0% { opacity: 0; transform: scale(0.7); }
+  12% { opacity: 1; transform: scale(1.12); }
+  22% { transform: scale(1); }
+  70% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.04) translateY(-12px); }
+}
+@keyframes gz-last-chance-fade {
+  0% { opacity: 0; }
+  10%, 70% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.gz-last-chance { animation: gz-last-chance 1.8s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .gz-last-chance { animation-name: gz-last-chance-fade; } }

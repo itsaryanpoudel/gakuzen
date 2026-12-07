@@ -243,6 +243,17 @@ function for this.)
 - Each player pays `platform_settings.fishing_cost` (credit kind `game`)
   when the battle starts.
 
+### Kanji Fishing: game over + match results (migration 0033)
+
+- No new tables. `finish_fishing_round` (normal rounds only) now stops at
+  the 2nd wrong fish: anything sent after it is ignored, `wrong` is at most
+  2, a round ended by 2 wrong fish may finish early, and it returns
+  `game_over`.
+- `admin_fishing_results(kind, search, limit, offset)` (admins only): every
+  finished round (`fishing_games`) and battle (`fishing_battles`), newest
+  first, with players, fish, kg, wrong fish, credits paid and the result.
+  `kind` is `all`, `round` or `battle`; `search` is part of a username.
+
 ### More badges (migration 0031)
 
 - `get_badge_extras(username)` → read-only numbers for My Page badges:
