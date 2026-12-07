@@ -355,6 +355,26 @@ last 60 days).
 - Nothing to set up. Notifications show inside Gakuzen only (no phone
   lock-screen alerts). Database file 0026.
 
+## Messages (Contact page)
+
+People write to you from the **Contact** page (link at the bottom of every
+page, and in MENU for visitors). Anyone can send one, logged in or not.
+
+- Each new message gives every admin a **🔔** notification. Open it, or go to
+  **Admin → Messages**.
+- **New / Done / All** tabs. Each message shows the topic (Question, Problem,
+  School / teacher, Partnership, Other), the name and email they typed, their
+  account (@username) if they were logged in, the language the page was in,
+  and the message.
+- **Reply by email** opens your email app (Gmail, Mail…) with their address
+  and a subject filled in. Write your answer there.
+- Then press **Mark done** (it moves to *Done*; **Mark as new** moves it back).
+- **Delete** removes a message for good (use it for spam). Every Done / New /
+  Delete is written to the Admin Log.
+- Your own email address is not shown on the page. Limits against spam: 3
+  messages an hour from the same email or account, and at most 30 in 10
+  minutes for the whole site. Database file 0027.
+
 ## Questions
 
 The JLPT question bank is updated from **one Google Sheet**.

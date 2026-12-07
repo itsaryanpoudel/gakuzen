@@ -9,6 +9,7 @@ import type { DictKey } from './i18n'
 import { badgeTextKeys, computeBadges } from './badges'
 import { passEnd } from './fishing'
 import { growthLabel } from './labels'
+import { CONTACT_TOPICS, type ContactTopic } from './contact'
 
 export interface NotificationItem {
   id: string
@@ -110,6 +111,15 @@ export function notificationView(n: NotificationItem, t: T, ctx: { username: str
         text: t('notif.k.meeting', { title: str(d.title) }),
         href: str(d.id) ? `/meetings/${encodeURIComponent(str(d.id))}` : '/meetings',
       }
+    case 'contact_message': {
+      // to admins (migration 0027): someone sent a message on the Contact page
+      const topic = CONTACT_TOPICS.includes(str(d.topic) as ContactTopic) ? str(d.topic) : 'other'
+      return {
+        emoji: '📩',
+        text: t('notif.k.contact_message', { name: str(d.name) || user, topic: t(`contact.topic.${topic}` as DictKey) }),
+        href: '/admin/messages',
+      }
+    }
     default:
       return { emoji: '🔔', text: t('notif.k.other'), href: '/dashboard' }
   }

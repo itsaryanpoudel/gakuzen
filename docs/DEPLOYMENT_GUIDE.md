@@ -54,7 +54,8 @@ non-programmer: follow the steps in order.
    `0023_fishing_rules.sql` (Kanji Fishing: credits, weight, storage, access) and
    `0024_fishing_auto_approve_fix.sql` (fixes the Auto-approve button) and
    `0025_fishing_passes.sql` (Kanji Fishing passes below level 5) and
-   `0026_notifications.sql` (the 🔔 notifications).
+   `0026_notifications.sql` (the 🔔 notifications) and
+   `0027_contact_messages.sql` (Contact page messages, Admin → Messages).
    After 0010 / 0011, load the questions with Admin → Questions →
    "Update from built-in list".
 

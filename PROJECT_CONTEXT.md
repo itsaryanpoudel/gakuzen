@@ -94,7 +94,8 @@ src/
   app/
     layout.tsx            root layout: NavigationProgress, banner, header, footer
     page.tsx              public landing page
-    about|contact|privacy|terms/page.tsx   placeholder info pages (translated)
+    about|privacy|terms/page.tsx   placeholder info pages (translated)
+    contact/page.tsx      Contact Us: form (saved for admins, 0027), quick answers
     login/ (page + actions.ts: email OR username login, suspension check)
     register/, forgot-password/, reset-password/   auth pages
     auth/callback/route.ts  email confirmation / password reset landing
@@ -185,6 +186,7 @@ Full plain-English description: `docs/DATABASE_STRUCTURE.md`.
 | `0024_fishing_auto_approve_fix.sql` | Fixes `admin_set_fishing_auto_approve` (UPDATE now has `where id`; Supabase's safe-update rule refuses UPDATE/DELETE without WHERE from the API — "UPDATE requires a WHERE clause"). Rule for new functions: **every UPDATE/DELETE needs a WHERE** (single-row tables: `where id`; all rows: `where true`); `schema_test.sql` checks all functions. Safe to run twice. |
 | `0025_fishing_passes.sql` | Kanji Fishing passes: `fishing_passes` (user pk, until, given_by, given_at; no user access); `_fishing_access` = `approved` while a pass runs; `fishing_status` adds `pass_until`; `admin_fishing_overview` adds `passes`; `admin_give_fishing_pass(username, until)` (future, ≤ 366 days, logged) and `admin_end_fishing_pass(username)` (logged); "Ask for a pass": `fishing_pass_requests`, `request_fishing_pass()` (below the level; again a day after a decline), `admin_decline_fishing_pass(username)` (logged), `fishing_status.pass_request`, overview `pass_requests`. Needs 0023. Safe to run twice. **Run before merging the PR.** |
 | `0026_notifications.sql` | Notifications (🔔): `notifications`, `notification_seen`, `platform_settings.notifications_since`; triggers on `fishing_access`, `fishing_pass_requests`, `fishing_passes`, `friendships`, `credit_transactions` (level up), `badge_awards` save them (errors ignored, so the real action never fails); events, meeting rooms and the pass-ending reminder are read directly; `my_notification_count()`, `my_notifications(limit)`, `mark_notifications_seen()`. Needs 0025. Safe to run twice. **Run before merging the PR.** |
+| `0027_contact_messages.sql` | Contact Us: `contact_messages` (no user access); `send_contact_message(name, email, topic, message, lang)` for anyone (checks + limits: 3/hour per email or account, 30 per 10 min site-wide; 🔔 `contact_message` to every admin); admin `admin_contact_messages(status)`, `admin_set_contact_status(id, status)`, `admin_delete_contact_message(id)` (logged). Needs 0026. Safe to run twice. **Run before merging the PR.** |
 | `0023_fishing_rules.sql` | Kanji Fishing new rules: settings `fishing_auto_approve` / `fishing_min_level` (5) / `fishing_cost` (10); `fishing_access`, `fishing_catches` (storage); `fishing_status`, `request_fishing_access`, `start_fishing_round` (pays 10 credits), `finish_fishing_round` (kg, −3 s per wrong fish), `my_fish_storage`; admin `admin_fishing_overview`, `admin_set_fishing_auto_approve`, `admin_decide_fishing`. Turns off the 0022 functions for users (data kept). Needs 0022. Safe to run twice. **Run before merging the PR.** |
 | `0022_kanji_fishing.sql` | Kanji Fishing: `fishing_games`; credit kind `game`; `start_fishing(level)`, `finish_fishing(game, events)` (scored here, 50 s+, 1 credit per fish up to 10 a Japan day), `fishing_overview(level)` (best, week rank, credits today, top 10; "show me" off hidden from others). Safe to run twice. **Run before merging the PR.** |
 | `0009_profile_extras.sql` | `profiles.goal_level/goal_date/bio`, `set_my_profile_extras`, `get_profile_extras(username)` (extras + answered/correct per level and kanji/vocabulary). **Must be run before merging the badges PR.** |
@@ -669,7 +671,7 @@ results; show the owner before/after; run all browser tests.
   bright orange MENU button plus the bottom tab bar.
 - Spendable balance can go negative (nothing to spend credits on yet).
 - Placeholders still in production: growth level names/thresholds,
-  achievements, About/Contact/Privacy/Terms text.
+  achievements, About/Privacy/Terms text.
 - The browser end-to-end test harness (a Node mock of the Supabase
   Auth/REST API + Playwright scripts for student, admin and teacher flows)
   existed only in the developer's temporary scratch folder and is **not
@@ -741,7 +743,7 @@ No known functional bugs at the time of writing.
 5. Optional: auto-select Japanese for `Accept-Language: ja` visitors
    (owner decision pending).
 6. `explanation_ja` column + sheet column + UI fallback (owner decision).
-7. Real About / Contact / Privacy Policy / Terms content (owner to supply;
+7. Real About / Privacy Policy / Terms content (owner to supply;
    privacy policy must mention teachers can see name/email/progress).
 8. Final growth level names/thresholds (owner can do in Admin).
 9. Backups plan (Supabase Pro daily backups and/or scheduled dumps) —
