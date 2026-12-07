@@ -14,6 +14,18 @@ export async function markDailyBonusSeenAction(): Promise<boolean> {
   return !error && data === true
 }
 
+/**
+ * "Welcome to Gakuzen" animation: true at most once every 3 hours per
+ * account, on any device (migration 0028). Refused during View As, so an
+ * admin preview never plays it.
+ */
+export async function markWelcomeSeenAction(): Promise<boolean> {
+  const { supabase, user } = await getSessionUser()
+  if (!user) return false
+  const { data, error } = await supabase.rpc('mark_welcome_seen')
+  return !error && data === true
+}
+
 /** Popup announcements: the user saw, closed, or pressed the link of one. */
 export async function markPopupAction(id: string, event: 'shown' | 'closed' | 'clicked'): Promise<void> {
   if (!/^[0-9a-f-]{36}$/i.test(id) || !['shown', 'closed', 'clicked'].includes(event)) return

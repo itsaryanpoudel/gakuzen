@@ -189,6 +189,7 @@ Full plain-English description: `docs/DATABASE_STRUCTURE.md`.
 | `0025_fishing_passes.sql` | Kanji Fishing passes: `fishing_passes` (user pk, until, given_by, given_at; no user access); `_fishing_access` = `approved` while a pass runs; `fishing_status` adds `pass_until`; `admin_fishing_overview` adds `passes`; `admin_give_fishing_pass(username, until)` (future, ≤ 366 days, logged) and `admin_end_fishing_pass(username)` (logged); "Ask for a pass": `fishing_pass_requests`, `request_fishing_pass()` (below the level; again a day after a decline), `admin_decline_fishing_pass(username)` (logged), `fishing_status.pass_request`, overview `pass_requests`. Needs 0023. Safe to run twice. **Run before merging the PR.** |
 | `0026_notifications.sql` | Notifications (🔔): `notifications`, `notification_seen`, `platform_settings.notifications_since`; triggers on `fishing_access`, `fishing_pass_requests`, `fishing_passes`, `friendships`, `credit_transactions` (level up), `badge_awards` save them (errors ignored, so the real action never fails); events, meeting rooms and the pass-ending reminder are read directly; `my_notification_count()`, `my_notifications(limit)`, `mark_notifications_seen()`. Needs 0025. Safe to run twice. **Run before merging the PR.** |
 | `0027_contact_messages.sql` | Contact Us: `contact_messages` (no user access); `send_contact_message(name, email, topic, message, lang)` for anyone (checks + limits: 3/hour per email or account, 30 per 10 min site-wide; 🔔 `contact_message` to every admin); admin `admin_contact_messages(status)`, `admin_set_contact_status(id, status)`, `admin_delete_contact_message(id)` (logged). Needs 0026. Safe to run twice. **Run before merging the PR.** |
+| `0028_welcome_every_3_hours.sql` | `welcome_seen` (no user access) + `mark_welcome_seen()`: true at most once every 3 hours per account (any device) — the dashboard's "Welcome to Gakuzen" animation. Safe to run twice. **Run before merging the PR.** |
 | `0023_fishing_rules.sql` | Kanji Fishing new rules: settings `fishing_auto_approve` / `fishing_min_level` (5) / `fishing_cost` (10); `fishing_access`, `fishing_catches` (storage); `fishing_status`, `request_fishing_access`, `start_fishing_round` (pays 10 credits), `finish_fishing_round` (kg, −3 s per wrong fish), `my_fish_storage`; admin `admin_fishing_overview`, `admin_set_fishing_auto_approve`, `admin_decide_fishing`. Turns off the 0022 functions for users (data kept). Needs 0022. Safe to run twice. **Run before merging the PR.** |
 | `0022_kanji_fishing.sql` | Kanji Fishing: `fishing_games`; credit kind `game`; `start_fishing(level)`, `finish_fishing(game, events)` (scored here, 50 s+, 1 credit per fish up to 10 a Japan day), `fishing_overview(level)` (best, week rank, credits today, top 10; "show me" off hidden from others). Safe to run twice. **Run before merging the PR.** |
 | `0009_profile_extras.sql` | `profiles.goal_level/goal_date/bio`, `set_my_profile_extras`, `get_profile_extras(username)` (extras + answered/correct per level and kanji/vocabulary). **Must be run before merging the badges PR.** |
@@ -408,11 +409,13 @@ for non-admins, purple bar in `header-nav.tsx`, `/admin/view-as`,
 `app/actions/view-as.ts`. New read-only database functions must be added to
 `READ_ONLY_RPCS` or they are blocked during previews.
 
-**Daily "Welcome to Gakuzen"** (Dec 2026, no migration):
+**"Welcome to Gakuzen"** (Dec 2026; every 3 hours since migration 0028):
 `components/welcome-splash.tsx` (full-screen, ~1.95 s, tap/Skip ends it,
-English-only letter spacing) is shown by `Celebrations` when
-`markDailyBonusSeenAction` returns true (first dashboard visit of the Japan
-day, any device), before the bonus pop-up. Animations are Tailwind keyframes
+English-only letter spacing) is shown by `Celebrations` (prop `welcome`,
+dashboard only) when `markWelcomeSeenAction` (`mark_welcome_seen`) returns
+true — at most once every 3 hours per account, any device. Other pop-ups
+(daily bonus, level up, badges, announcements) wait until it has finished.
+Not in View As (the function is not in `READ_ONLY_RPCS`). Animations are Tailwind keyframes
 `welcome-*` in `tailwind.config.ts`. The quiz picker's test-type cards use the
 `nudge` keyframe (colour via the `--halo` CSS variable) while a level is
 picked but no type yet.

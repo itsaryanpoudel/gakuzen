@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { makeT, type Lang } from '@/lib/i18n'
-import { markDailyBonusSeenAction } from '@/app/actions/popups'
+import { markDailyBonusSeenAction, markWelcomeSeenAction } from '@/app/actions/popups'
 import { checkNewBadgesAction, type WonBadge } from '@/app/actions/badges'
 import { WelcomeSplash } from './welcome-splash'
 
@@ -110,9 +110,11 @@ function write(key: string, value: string) {
 
 /**
  * Pop-ups for happy moments, shown one after another:
+ * - (dashboard) a short "Welcome to Gakuzen" animation (WelcomeSplash, under
+ *   2 s), at most once every 3 hours for the account (not per device) — the
+ *   database decides which page view gets to play it. It comes first.
  * - the daily login bonus: once per Japan calendar day for the account (not
- *   per device) — the database decides which page view gets to show it —
- *   after a short "Welcome to Gakuzen" animation (WelcomeSplash, under 2 s).
+ *   per device) — the database decides which page view gets to show it.
  * - "Level up!" when the growth level is higher than the last one seen on
  *   this device (the first visit just remembers the level).
  * - "You won a badge!" (checkBadges): badges won since the last check, once
@@ -127,6 +129,7 @@ export function Celebrations({
   levelLabel,
   confettiNow = false,
   checkBadges = false,
+  welcome: canWelcome = false,
 }: {
   lang: Lang
   userId: string
@@ -137,6 +140,8 @@ export function Celebrations({
   confettiNow?: boolean
   /** Look for newly won badges (dashboard, quiz results, flashcards). */
   checkBadges?: boolean
+  /** Play "Welcome to Gakuzen" if it hasn't played in the last 3 hours (dashboard). */
+  welcome?: boolean
 }) {
   const t = useMemo(() => makeT(lang), [lang])
   const [queue, setQueue] = useState<Item[]>([])
@@ -162,18 +167,29 @@ export function Celebrations({
     if (confettiNow) setFire(Date.now())
   }, [level, levelLabel, userId, confettiNow, t])
 
+  // "Welcome to Gakuzen": ask the database first. Only one page view in
+  // 3 hours (on any phone or computer) gets "true". Other pop-ups wait until
+  // the answer is known and the animation (under 2 s) has finished.
+  const [welcomePending, setWelcomePending] = useState(canWelcome)
+  const [welcome, setWelcome] = useState(false)
+  useEffect(() => {
+    if (!canWelcome) return
+    markWelcomeSeenAction()
+      .then((play) => {
+        if (play) setWelcome(true)
+      })
+      .catch(() => {})
+      .finally(() => setWelcomePending(false))
+  }, [canWelcome])
+
   // Daily bonus: ask the database first. Only the first page view of the day
   // (on any phone or computer) gets "true"; everything later shows nothing.
-  // That first view also plays "Welcome to Gakuzen" (under 2 s) before the
-  // bonus pop-up.
   const [bonusPending, setBonusPending] = useState(bonus > 0)
-  const [welcome, setWelcome] = useState(false)
   useEffect(() => {
     if (!(bonus > 0)) return
     markDailyBonusSeenAction()
       .then((first) => {
         if (first) {
-          setWelcome(true)
           setQueue((q) => [{ emoji: '🎁', title: t('bonus.title'), body: t('bonus.body', { n: bonus }), ok: t('bonus.ok'), confetti: false }, ...q])
         }
       })
@@ -208,7 +224,7 @@ export function Celebrations({
   }, [checkBadges, t])
 
   // Other pop-ups (announcements) wait while a celebration is open or still being checked.
-  const busy = bonusPending || badgesPending || welcome || queue.length > 0
+  const busy = welcomePending || bonusPending || badgesPending || welcome || queue.length > 0
   useEffect(() => {
     const el = document.documentElement
     if (busy) el.setAttribute('data-celebrating', '1')
@@ -217,7 +233,7 @@ export function Celebrations({
   }, [busy])
 
   const endWelcome = useCallback(() => setWelcome(false), [])
-  const current = welcome ? undefined : queue[0]
+  const current = welcome || welcomePending ? undefined : queue[0]
   useEffect(() => {
     if (current?.confetti) setFire(Date.now())
   }, [current])
