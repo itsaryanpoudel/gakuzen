@@ -206,6 +206,24 @@ function for this.)
   not seen it in the last 3 hours, so only one page view on one device plays
   it. Suspended accounts get `account_suspended`. Blocked during View As.
 
+### Aquarium (migration 0030)
+
+- `aquarium_fish` (id, user_id, catch_id → fishing_catches, unique, set null
+  if the catch is removed; word, reading, level, kg, golden copied from the
+  catch; feeds, added_at, last_fed_at, fed_until). A fish is alive while
+  `fed_until > now()`; dead fish are kept. No table access for users.
+- `platform_settings.aquarium_fish_cost` (default 200), `aquarium_feed_cost`
+  (3), `aquarium_feed_hours` (24), `aquarium_max_hours` (168).
+- Credit kind `aquarium` in `credit_transactions` (spendable only).
+- `my_aquarium()` → settings, balance, fish, up to 60 caught fish not yet added.
+- `aquarium_add_fish(catch)` / `aquarium_feed(fish)` → own fish only; errors
+  `aquarium_fish_not_found`, `aquarium_already_added`, `aquarium_fish_dead`,
+  `aquarium_fish_full`, `aquarium_not_enough_credits`.
+- `get_aquarium(username)` → living fish (with hours left), dead count; any
+  logged-in user (like the profile). Null for unknown / suspended accounts.
+- `admin_aquarium_overview()`, `admin_set_aquarium_settings(fish, feed,
+  hours, max)` — admins only; logged as `aquarium_settings`.
+
 ### Welcome Animation settings (migration 0029)
 
 - `platform_settings.welcome_enabled` (default on), `welcome_seconds`

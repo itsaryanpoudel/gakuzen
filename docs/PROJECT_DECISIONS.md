@@ -371,6 +371,19 @@ that hasn't seen the earlier discussion.
   shine; a Preview button in three languages; "reduce motion" stays a short
   fade (about 1.5 s) whatever the length.
 
+- **Aquarium** (owner, Dec 2026, migration 0030): on My Page, friends can
+  see it. Fish come from Kanji Fishing catches (owner chose "C": pick from
+  your caught fish), 200 credits each. Feeding is per fish (option C):
+  −3 credits, +24 h, strength = number of feeds. Fish die when their time
+  runs out, with a countdown shown ("C is ok with time remaining"). Admin
+  dashboard for all aquariums, dead fish and the strongest fish; prices
+  customizable in the admin panel. Food is tiny hiragana that the fish
+  chase; genki fish are fast (owner). Developer choices: max 7 days of food
+  ahead (admin can change, 1–720 h), "Hungry!" under 12 h, a dead fish stays
+  in the memorial (it is not deleted), one aquarium fish per caught fish,
+  everyone logged in can see the living fish on a profile (like the rest of
+  the profile). Next steps agreed: real-time friend battle, then share links.
+
 ## Provisional — chosen during the overnight build (Nov 2026), please review
 
 These were needed to make the platform work end-to-end. Each is easy to

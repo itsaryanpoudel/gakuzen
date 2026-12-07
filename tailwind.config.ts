@@ -82,6 +82,9 @@ const config: Config = {
           '100%': { opacity: '0', transform: 'translate(var(--dx), var(--dy)) scale(1) rotate(var(--rot))' },
         },
         'welcome-float': { '0%, 100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-8px)' } },
+        bob: { '0%, 100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-6px)' } },
+        'minus-up': { '0%': { opacity: '0', transform: 'translateY(4px) scale(0.8)' }, '20%': { opacity: '1', transform: 'translateY(-6px) scale(1.15)' }, '100%': { opacity: '0', transform: 'translateY(-36px) scale(1)' } },
+        bubble: { '0%': { opacity: '0', transform: 'translateY(0) scale(0.6)' }, '20%': { opacity: '0.7' }, '100%': { opacity: '0', transform: 'translateY(-180px) scale(1.1)' } },
         'welcome-fall': {
           '0%': { opacity: '0', transform: 'translate3d(0, 0, 0) rotate(0deg)' },
           '12%': { opacity: '0.85' },
@@ -112,6 +115,9 @@ const config: Config = {
         'welcome-shine': 'welcome-shine 700ms ease-in-out both',
         'welcome-petal': 'welcome-petal 1400ms cubic-bezier(0.1, 0.7, 0.3, 1) both',
         'welcome-float': 'welcome-float 2.4s ease-in-out infinite both',
+        bob: 'bob 2.6s ease-in-out infinite',
+        'minus-up': 'minus-up 1.1s ease-out both',
+        bubble: 'bubble 5s ease-in infinite',
         'welcome-fall': 'welcome-fall 4s linear infinite both',
       },
       fontFamily: {
