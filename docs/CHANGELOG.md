@@ -2,6 +2,20 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-07 — "Welcome to Gakuzen" every 3 hours
+
+Database change: **`0028_welcome_every_3_hours.sql`** (run it in Supabase).
+
+- The welcome animation now plays at most **once every 3 hours** per
+  account (any phone or computer) instead of once a day, on the first
+  dashboard visit after the 3 hours. Reloading, other pages and other
+  devices within the 3 hours don't play it again.
+- It no longer depends on the daily login bonus: it also plays when the
+  bonus was already shown today (or is set to 0). When both are due, the
+  welcome comes first, then the bonus pop-up.
+- The daily bonus is unchanged (once a day). Not shown in admin "View as"
+  preview.
+
 ## 2026-12-07 — Quiz picker hint + daily "Welcome to Gakuzen"
 
 No database change.

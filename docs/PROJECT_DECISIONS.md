@@ -356,6 +356,12 @@ that hasn't seen the earlier discussion.
   about 1.95 s; tap or Skip ends it; "reduce motion" gets a plain fade.
   Texts: "Welcome to / Let's study today! 🌸", "ようこそ / 今日もいっしょに
   がんばろう！🌸", "स्वागत छ / आज पनि सँगै पढौं! 🌸".
+  **Changed (owner, Dec 2026: "make it show 1 time in three hours"):** the
+  welcome now plays at most once every 3 hours per account (not per device),
+  on the dashboard only, and no longer depends on the daily bonus (so it
+  also shows when the bonus is 0). The daily bonus stays once a day; the
+  welcome comes first when both are due. The 3 hours are fixed in the
+  database function (not an admin setting).
 
 ## Provisional — chosen during the overnight build (Nov 2026), please review
 

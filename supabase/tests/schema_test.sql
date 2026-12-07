@@ -2946,4 +2946,69 @@ begin
   raise notice 'OK 0027: whole-site limit (30 in 10 minutes); admins get a 🔔 per message, see the newest first with the account (if any), mark done / new and delete — all logged';
 end $$;
 
+-- =====================================================================
+-- 0028: "Welcome to Gakuzen" at most once every 3 hours per account
+-- =====================================================================
+reset role;
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-000000000281', 'wel-1@test.dev', '{"first_name":"Wel","last_name":"One"}'),
+  ('00000000-0000-0000-0000-000000000282', 'wel-2@test.dev', '{"first_name":"Wel","last_name":"Two"}');
+-- nobody can read or change the table directly; visitors can't call the function
+select set_config('request.jwt.claims', '{}', false);
+set role anon;
+select pg_temp.expect_error($q$select * from public.welcome_seen$q$, 'permission denied');
+select pg_temp.expect_error($q$select public.mark_welcome_seen()$q$, 'permission denied');
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000281');
+set role authenticated;
+select pg_temp.expect_error($q$select * from public.welcome_seen$q$, 'permission denied');
+select pg_temp.expect_error($q$insert into public.welcome_seen (user_id) values ('00000000-0000-0000-0000-000000000281')$q$, 'permission denied');
+select pg_temp.expect_error($q$update public.welcome_seen set seen_at = now() - interval '1 day'$q$, 'permission denied');
+do $$
+begin
+  assert public.mark_welcome_seen() = true, 'first time: play it';
+  assert public.mark_welcome_seen() = false, 'right after: not again (reload, other device, other tab)';
+end $$;
+-- another account is not affected
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000282');
+set role authenticated;
+do $$ begin assert public.mark_welcome_seen() = true, 'each account has its own 3 hours'; end $$;
+-- 2 h 59 min later: still not; 3 hours later: again (once)
+reset role;
+update public.welcome_seen set seen_at = now() - interval '2 hours 59 minutes' where user_id = '00000000-0000-0000-0000-000000000281';
+select pg_temp.as_user('00000000-0000-0000-0000-000000000281');
+set role authenticated;
+do $$ begin assert public.mark_welcome_seen() = false, 'under 3 hours'; end $$;
+reset role;
+update public.welcome_seen set seen_at = now() - interval '3 hours' where user_id = '00000000-0000-0000-0000-000000000281';
+select pg_temp.as_user('00000000-0000-0000-0000-000000000281');
+set role authenticated;
+do $$
+begin
+  assert public.mark_welcome_seen() = true, '3 hours later: play it again';
+  assert public.mark_welcome_seen() = false, 'and only once';
+end $$;
+reset role;
+do $$
+begin
+  assert (select seen_at from public.welcome_seen where user_id = '00000000-0000-0000-0000-000000000281') > now() - interval '1 minute', 'time saved';
+  assert (select count(*) from public.welcome_seen where user_id in ('00000000-0000-0000-0000-000000000281', '00000000-0000-0000-0000-000000000282')) = 2, 'one row per account';
+end $$;
+-- a suspended account gets an error (the dashboard then shows nothing)
+update public.profiles set status = 'suspended' where id = '00000000-0000-0000-0000-000000000282';
+update public.welcome_seen set seen_at = now() - interval '4 hours' where user_id = '00000000-0000-0000-0000-000000000282';
+select pg_temp.as_user('00000000-0000-0000-0000-000000000282');
+set role authenticated;
+select pg_temp.expect_error($q$select public.mark_welcome_seen()$q$, 'account_suspended');
+reset role;
+update public.profiles set status = 'active' where id = '00000000-0000-0000-0000-000000000282';
+-- deleting an account deletes its row
+delete from auth.users where id = '00000000-0000-0000-0000-000000000282';
+do $$
+begin
+  assert not exists (select 1 from public.welcome_seen where user_id = '00000000-0000-0000-0000-000000000282'), 'removed with the account';
+  raise notice 'OK 0028: welcome at most once every 3 hours per account (any device); private table; suspended = error; removed with the account';
+end $$;
+
 \echo 'ALL TESTS PASSED'

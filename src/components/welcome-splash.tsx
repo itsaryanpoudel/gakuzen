@@ -16,7 +16,7 @@ function reducedMotion() {
 
 /**
  * "Welcome to Gakuzen": a full-screen animation of under 2 seconds, played
- * once a day (with the daily login bonus, see Celebrations). The logo spins
+ * on the dashboard at most once every 3 hours (see Celebrations). The logo spins
  * in with rings, petals burst out, the letters drop in one by one and a
  * shine passes over the word, then everything fades away. A tap (or Skip)
  * ends it at once. With "reduce motion" on, it simply fades in and out.

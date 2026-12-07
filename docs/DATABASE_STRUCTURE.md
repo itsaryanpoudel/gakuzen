@@ -197,6 +197,15 @@ function for this.)
   Internal: `_notify`, `_notify_admins`, `_notification_items`,
   `_notifications_seen_at`, `_tg_notify_*`.
 
+### "Welcome to Gakuzen" every 3 hours (migration 0028)
+
+- `welcome_seen` (user_id → profiles, deleted with the account; seen_at): when
+  the account last saw the dashboard's welcome animation. No table access for
+  users.
+- `mark_welcome_seen()` → true (and saves the time) only if the account has
+  not seen it in the last 3 hours, so only one page view on one device plays
+  it. Suspended accounts get `account_suspended`. Blocked during View As.
+
 ### Contact messages (migration 0027)
 
 - `contact_messages` (id, user_id = the account when logged in (set null if
