@@ -2519,4 +2519,48 @@ set role anon;
 select pg_temp.expect_error($$select public.fishing_status()$$, 'permission denied');
 reset role;
 
+-- =====================================================================
+-- 0024: no database function changes rows without WHERE. Supabase refuses
+-- an UPDATE / DELETE without WHERE coming from the website ("UPDATE requires
+-- a WHERE clause"); the 0023 Auto-approve button failed this way.
+-- =====================================================================
+reset role;
+create or replace function pg_temp.changes_without_where() returns text[] language plpgsql as $f$
+declare f record; stmt text; bad text[] := '{}';
+begin
+  for f in select p.oid::regprocedure::text as name, p.prosrc
+           from pg_proc p join pg_namespace n on n.oid = p.pronamespace join pg_language l on l.oid = p.prolang
+           where n.nspname = 'public' and l.lanname in ('plpgsql', 'sql') loop
+    foreach stmt in array string_to_array(regexp_replace(f.prosrc, '--[^\n]*', '', 'g'), ';') loop
+      if (stmt ~* '\mupdate\s+[a-z_."]+\s+(as\s+\w+\s+)?set\M' or stmt ~* '\mdelete\s+from\M') and stmt !~* '\mwhere\M' then
+        bad := bad || (f.name || ': ' || left(regexp_replace(btrim(stmt), '\s+', ' ', 'g'), 90));
+      end if;
+    end loop;
+  end loop;
+  return bad;
+end $f$;
+-- the check itself works: a function without WHERE is found
+create function public._t_no_where() returns void language plpgsql as $f$
+begin
+  update public.platform_settings set daily_login_bonus = daily_login_bonus;
+end $f$;
+do $$ begin assert pg_temp.changes_without_where()::text like '%_t_no_where%', 'the check finds a missing WHERE'; end $$;
+drop function public._t_no_where();
+do $$
+begin
+  assert cardinality(pg_temp.changes_without_where()) = 0, 'UPDATE / DELETE without WHERE: ' || array_to_string(pg_temp.changes_without_where(), ' | ');
+  raise notice 'OK 0024: no database function changes rows without WHERE (Supabase refuses that from the website)';
+end $$;
+-- Auto-approve on / off works (only the settings row changes)
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f3');
+do $$
+begin
+  perform public.admin_set_fishing_auto_approve(true);
+  assert (public.admin_fishing_overview() ->> 'auto_approve')::boolean;
+  perform public.admin_set_fishing_auto_approve(false);
+  assert not (public.admin_fishing_overview() ->> 'auto_approve')::boolean;
+end $$;
+reset role;
+do $$ begin assert (select count(*) from public.platform_settings) = 1, 'still one settings row'; end $$;
+
 \echo 'ALL TESTS PASSED'

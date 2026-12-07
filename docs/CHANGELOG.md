@@ -2,6 +2,19 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-06 — Fix: Admin → Kanji Fishing → Auto-approve button
+
+Database (`supabase/migrations/0024_fishing_auto_approve_fix.sql`, new — run
+in the Supabase SQL Editor; safe to run twice; changes no data).
+
+- "Turn Auto-approve on / off" failed on Supabase with "UPDATE requires a
+  WHERE clause": Supabase refuses a change without "which row" when it comes
+  from the website, and the 0023 function didn't say which settings row. It
+  now changes only the one settings row.
+- New database test: every database function is checked for an UPDATE or
+  DELETE without WHERE (the local test database doesn't have Supabase's rule,
+  so this is how such a mistake is caught before it reaches the site).
+
 ## 2026-12-06 — Kanji Fishing: new rules (credits, weight, storage, Top Fisherman, access)
 
 Database (`supabase/migrations/0023_fishing_rules.sql`, new — run in the
