@@ -44,11 +44,14 @@ export function FishingGame({
   initialStatus,
   labels: L,
   locale,
+  extra,
 }: {
   initialStatus: FishingStatus | null
   labels: FishingLabels
   /** for dates, e.g. 'ja-JP' */
   locale: string
+  /** shown under the start box on the start screen (⚔️ Battle a friend) */
+  extra?: React.ReactNode
 }) {
   const [phase, setPhase] = useState<Phase>('lobby')
   const [status, setStatus] = useState<FishingStatus | null>(initialStatus)
@@ -670,6 +673,8 @@ export function FishingGame({
           </p>
         )}
       </div>
+
+      {extra}
 
       <ul className="mt-4 space-y-1.5 rounded-2xl bg-white p-4 text-sm text-ink/75 shadow-sm ring-1 ring-sand">
         <li>🀄 {L.how1}</li>

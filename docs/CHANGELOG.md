@@ -2,6 +2,29 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-07 — Kanji Fishing battle ⚔️
+
+Database change: **`0032_fishing_battle.sql`** (run it in Supabase).
+
+- **Battle a friend** (Kanji Fishing page, ⚔️ on the Friends list and on a
+  friend's My Page): pick a level (all levels or N5–N1) and invite a friend
+  who is online.
+- Your friend gets a pop-up on whatever page they have open: **Accept** or
+  **No thanks**, with 60 seconds to answer.
+- You both fish in **one shared pond**, live. Both see the same kanji; the
+  first to catch the right fish gets it and the next kanji comes. A wrong
+  fish = 3 seconds without fishing. A kanji nobody catches swims away after
+  8 seconds.
+- Both pay the normal price (10 credits). Caught fish go to the fish storage.
+  After 60 seconds the most kg wins; the same kg is a draw. Leaving (or
+  disappearing for 15 seconds) loses.
+- **Battle history** on the Kanji Fishing page (wins, losses, draws).
+- 3 new badges: First Battle, First Victory, Battle Champion (10 wins). My
+  Page now has **60 badges**.
+- **Admin → Kanji Fishing**: a "possible farming" list. It shows pairs who
+  battle a lot where one side almost always wins, the loser catches almost
+  nothing, or battles often end with someone leaving.
+
 ## 2026-12-07 — Twice as many badges 🏅
 
 Database change: **`0031_more_badges.sql`** (run it in Supabase).

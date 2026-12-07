@@ -224,6 +224,25 @@ function for this.)
 - `admin_aquarium_overview()`, `admin_set_aquarium_settings(fish, feed,
   hours, max)` — admins only; logged as `aquarium_settings`.
 
+### Kanji Fishing battle (migration 0032)
+
+- `fishing_battles`: one row per invite or battle. It holds:
+  - who invited whom, at which level;
+  - status: invited, declined, expired, cancelled, playing, finished;
+  - the 40 kanji;
+  - the kanji now in the pond (`idx`, since when);
+  - per player: last contact, "wrong fish" pause, kg and fish;
+  - the result (win / draw / forfeit) and the winner.
+- `fishing_battle_catches`: one row per caught kanji (battle, idx is the
+  primary key, so only the first catch counts). The fish also go to
+  `fishing_catches` (the storage).
+- No table access for users. Functions: `battle_friends`, `battle_invite`,
+  `my_battle_invite`, `battle_respond`, `battle_state`, `battle_catch`,
+  `battle_wrong`, `battle_quit`, `my_battles`, and the admin-only
+  `admin_battle_suspects(days)`.
+- Each player pays `platform_settings.fishing_cost` (credit kind `game`)
+  when the battle starts.
+
 ### More badges (migration 0031)
 
 - `get_badge_extras(username)` → read-only numbers for My Page badges:

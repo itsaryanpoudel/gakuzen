@@ -152,6 +152,13 @@ export default async function FriendsPage({
                       <span className={f.studied_today ? 'font-semibold text-correct' : 'text-ink/40'} data-testid="friend-today">
                         {f.studied_today ? t('friends.studiedToday') : t('friends.notToday')}
                       </span>
+                      <Link
+                        href={`/fishing?battle=${encodeURIComponent(f.username)}#battle`}
+                        className="ml-auto rounded-full bg-gradient-to-r from-[#7048E8] to-[#D6336C] px-3 py-1 font-black text-white shadow-sm"
+                        data-testid="friend-battle"
+                      >
+                        ⚔️ {t('battle.battleBtn')}
+                      </Link>
                       {f.last_active && (
                         <span className={online ? 'font-semibold text-correct' : 'text-ink/50'}>
                           {online ? `● ${t('friends.activeNow')}` : t('friends.lastActive', { ago: timeAgo(f.last_active, lang) })}

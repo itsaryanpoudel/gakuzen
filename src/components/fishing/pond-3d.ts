@@ -353,6 +353,11 @@ export class Pond3D {
     }
   }
 
+  /** Take a fish out of the pond at once (battle: its kanji is over). */
+  drop(key: string) {
+    this.remove(key)
+  }
+
   /** Caught: the fish leaps out of the water with a splash. */
   catchFish(key: string) {
     const f = this.fish.get(key)

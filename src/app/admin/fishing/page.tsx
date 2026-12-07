@@ -1,7 +1,9 @@
+import Link from 'next/link'
 import { requireAdmin } from '@/lib/auth'
 import { Notice } from '@/components/admin/notice'
 import { formatDate, timeAgo } from '@/lib/labels'
 import { kg, type AdminFishingOverview, type AdminFishingPerson } from '@/lib/fishing'
+import type { BattleSuspect } from '@/lib/battle'
 import { FishingPassForm } from '@/components/admin/fishing-pass-form'
 import { declineFishingPassAction, decideFishingAction, endFishingPassAction, giveFishingPassAction, setFishingAutoApproveAction } from './actions'
 
@@ -44,10 +46,21 @@ function Person({ p, children }: { p: AdminFishingPerson; children: React.ReactN
   )
 }
 
+const SUSPECT_REASON: Record<string, string> = {
+  wins_most: 'wins 80%+',
+  loser_catches_little: 'loser catches under 3 kg',
+  many_forfeits: 'half end with someone leaving',
+  many_battles: '10+ battles',
+}
+
 /** Admin → Kanji Fishing (migration 0023): Auto-approve, requests to play, who may play. */
 export default async function AdminFishingPage({ searchParams }: { searchParams: { ok?: string; error?: string } }) {
   const { supabase } = await requireAdmin()
-  const { data, error } = await supabase.rpc('admin_fishing_overview')
+  const [{ data, error }, suspectsRes] = await Promise.all([
+    supabase.rpc('admin_fishing_overview'),
+    supabase.rpc('admin_battle_suspects', { p_days: 30 }), // migration 0032; the box is hidden without it
+  ])
+  const suspects = suspectsRes.error ? null : ((suspectsRes.data ?? []) as BattleSuspect[])
   const o = data as AdminFishingOverview | null
   const pending = o?.people.filter((p) => p.status === 'pending') ?? []
   const decided = o?.people.filter((p) => p.status !== 'pending') ?? []
@@ -200,6 +213,65 @@ export default async function AdminFishingPage({ searchParams }: { searchParams:
                 </Person>
               ))}
             </ul>
+          )}
+
+          {suspects && (
+            <>
+              <h2 className="mt-6 font-heading text-lg text-ink">⚔️ Battles: possible farming ({suspects.length})</h2>
+              <p className="mt-1 max-w-2xl text-sm text-ink/60">
+                Pairs of friends with 3 or more battles in the last 30 days where one side wins almost every time, the loser
+                catches almost nothing, many battles end with someone leaving, or they battle very often. This can mean someone
+                is beating a second (dummy) account to collect wins. Look at the dates and decide yourself.
+              </p>
+              {suspects.length === 0 ? (
+                <p className="mt-2 rounded-2xl bg-white px-4 py-4 text-sm text-ink/60 ring-1 ring-sand" data-testid="battle-suspects-none">
+                  Nothing unusual.
+                </p>
+              ) : (
+                <div className="mt-2 overflow-x-auto rounded-2xl bg-white ring-1 ring-sand">
+                  <table className="w-full min-w-[640px] text-left text-sm" data-testid="battle-suspects">
+                    <thead className="bg-sand/40 text-xs text-ink/60">
+                      <tr>
+                        <th className="px-3 py-2">Wins most</th>
+                        <th className="px-3 py-2">Against</th>
+                        <th className="px-3 py-2 text-right">Battles</th>
+                        <th className="px-3 py-2 text-right">W – L – D</th>
+                        <th className="px-3 py-2 text-right">Left early</th>
+                        <th className="px-3 py-2 text-right">Avg kg (winner / loser)</th>
+                        <th className="px-3 py-2">Why listed</th>
+                        <th className="px-3 py-2">Last battle</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {suspects.map((x) => (
+                        <tr key={`${x.winner}-${x.loser}`} className="border-t border-sand" data-testid="battle-suspect-row">
+                          <td className="px-3 py-2 font-semibold">
+                            <Link href={`/u/${encodeURIComponent(x.winner)}`} className="text-indigo hover:underline">
+                              {x.winner}
+                            </Link>
+                          </td>
+                          <td className="px-3 py-2">
+                            <Link href={`/u/${encodeURIComponent(x.loser)}`} className="text-indigo hover:underline">
+                              {x.loser}
+                            </Link>
+                          </td>
+                          <td className="px-3 py-2 text-right">{x.battles}</td>
+                          <td className="px-3 py-2 text-right">
+                            {x.wins} – {x.losses} – {x.draws} <span className="text-ink/45">({x.win_rate}%)</span>
+                          </td>
+                          <td className="px-3 py-2 text-right">{x.forfeits}</td>
+                          <td className="px-3 py-2 text-right">
+                            {kg(x.winner_avg_kg)} / {kg(x.loser_avg_kg)}
+                          </td>
+                          <td className="px-3 py-2 text-xs text-ink/70">{x.reasons.map((r) => SUSPECT_REASON[r] ?? r).join(' · ')}</td>
+                          <td className="px-3 py-2 text-xs text-ink/60">{new Date(x.last_at).toLocaleDateString('en-GB', { timeZone: 'Asia/Tokyo' })}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </>
           )}
 
           <h2 className="mt-6 font-heading text-lg text-ink">Decided ({decided.length})</h2>

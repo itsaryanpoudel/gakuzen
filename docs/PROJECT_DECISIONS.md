@@ -396,6 +396,24 @@ that hasn't seen the earlier discussion.
   ranking like the Top Fisherman list; "friends" counts accepted friends
   right now; "5 alive at once" looks at the whole history of the aquarium.
 
+- **Kanji Fishing battle** (owner, Dec 2026, migration 0032): a battle in
+  Kanji Fishing, not the quiz ("Battle for fishing not quiz").
+  - Owner's choices: one shared pond, live; the same price as a normal round,
+    with fish going to storage; an invite with a live pop-up (60 s); the
+    inviter picks the level; same timer as a normal round; both need Kanji
+    Fishing access; a tie is a draw; leaving = losing; badges first battle /
+    first win / 10 wins; battle history.
+  - Against farming the owner chose only the **suspicious list** in Admin →
+    Kanji Fishing (no automatic limits, no cancelling, no blocking).
+  - Developer choices: "online" = a page open in the last 2 minutes; a kanji
+    swims away after 8 s; a wrong fish stops you for 3 s (the shared clock
+    can't lose time for one player); 15 s without contact = left. The
+    browser asks for the live state about once a second, and every open page
+    checks for invites every 5 s while on screen (no extra service needed).
+    The list shows pairs with 3+ battles in 30 days and at least one sign:
+    80%+ wins, loser averages under 3 kg, half end by leaving, or 10+
+    battles.
+
 ## Provisional — chosen during the overnight build (Nov 2026), please review
 
 These were needed to make the platform work end-to-end. Each is easy to

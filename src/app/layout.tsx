@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import { Noto_Sans, Zen_Old_Mincho } from 'next/font/google'
 import './globals.css'
 import { PresenceTracker } from '@/components/presence-tracker'
+import { BattleInviteTracker } from '@/components/battle-invite-tracker'
 import { PwaSetup } from '@/components/pwa-setup'
 import { PullToRefresh } from '@/components/pull-to-refresh'
 import { SiteHeader } from '@/components/site-header'
@@ -87,6 +88,9 @@ export default function RootLayout({
         </Suspense>
         <Suspense fallback={null}>
           <PresenceTracker />
+        </Suspense>
+        <Suspense fallback={null}>
+          <BattleInviteTracker />
         </Suspense>
         <PwaSetup />
         <PullToRefresh />
