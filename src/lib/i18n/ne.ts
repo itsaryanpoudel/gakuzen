@@ -983,6 +983,7 @@ export const ne: Partial<Dict> = {
   'home.fishSub': "कान्जी माछा समात्नुहोस्, तौलमा जित्नुहोस् — यो हप्ताको शीर्ष माछा मार्ने बन्नुहोस्",
   'home.fishPlay': "खेल्नुहोस्",
   'sd.kind.game': "खेल",
+  'sd.kind.aquarium': "एक्वेरियम",
   'err.fishing_not_found': "त्यो खेल अब छैन।",
   'err.fishing_finished': "यो खेल पहिले नै सेभ भइसक्यो।",
   'err.fishing_too_early': "राउन्ड अझै सकिएको छैन।",

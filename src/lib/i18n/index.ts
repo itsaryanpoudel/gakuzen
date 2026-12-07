@@ -38,8 +38,11 @@ export function getDictionary(lang: Lang): Dict {
   return { ...en, ...dictionaries[lang] } as Dict
 }
 
-/** Replaces {placeholders} in a dictionary string. */
-export function format(text: string, values: Record<string, string | number> = {}): string {
+/** Replaces {placeholders} in a dictionary string. A missing text (e.g. a new
+ *  credit kind without a label yet) shows as an empty string instead of
+ *  crashing the whole page. */
+export function format(text: string | undefined, values: Record<string, string | number> = {}): string {
+  if (typeof text !== 'string') return ''
   return text.replace(/\{(\w+)\}/g, (_, k) => (k in values ? String(values[k]) : `{${k}}`))
 }
 

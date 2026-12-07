@@ -721,7 +721,7 @@ export async function StaffDashboard({ days, basePath, viewAs = null }: { days: 
             <ul className="mt-1.5 space-y-0.5 text-[11px]">
               {d.credits.kinds.map((k) => (
                 <li key={k.kind} className="flex justify-between text-ink/65">
-                  <span>{t(`sd.kind.${k.kind}`)}</span>
+                  <span>{t(`sd.kind.${k.kind}`) || k.kind}</span>
                   <b className={k.n >= 0 ? 'text-correct' : 'text-incorrect'}>
                     {k.n >= 0 ? '+' : ''}
                     {fmt(k.n)}
