@@ -20,6 +20,7 @@ const CODES = [
   'meeting_description_too_long', 'meeting_too_many_people',
   'fishing_not_found', 'fishing_finished', 'fishing_too_early', 'fishing_locked', 'fishing_no_access', 'fishing_not_enough_credits',
   'fishing_pass_wait',
+  'contact_invalid_name', 'contact_invalid_email', 'contact_message_length', 'contact_too_many',
 ] as const
 
 /** Turns a database error into a plain message in the visitor's language. */

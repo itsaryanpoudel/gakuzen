@@ -2833,4 +2833,117 @@ end $$;
 alter table public.notifications drop constraint t_block_badge;
 do $$ begin raise notice 'OK 0026: only your own notifications; no table access; suspended = nothing; visitors refused; a failed notification never stops the action'; end $$;
 
+-- =====================================================================
+-- 0027: Contact Us messages — anyone can send (with spam limits); only
+-- admins read them (🔔), mark done / new, delete (logged)
+-- =====================================================================
+reset role;
+select set_config('request.jwt.claims', '{}', false);
+set role anon;
+select pg_temp.expect_error($q$select * from public.contact_messages$q$, 'permission denied');
+select pg_temp.expect_error($q$select public.admin_contact_messages()$q$, 'permission denied');
+select pg_temp.expect_error($q$select public.admin_set_contact_status(1, 'done')$q$, 'permission denied');
+select pg_temp.expect_error($q$select public.admin_delete_contact_message(1)$q$, 'permission denied');
+select pg_temp.expect_error($q$select public.send_contact_message('  ', 'a@b.co', 'question', 'Hello there, a question')$q$, 'contact_invalid_name');
+select pg_temp.expect_error($q$select public.send_contact_message(repeat('x', 81), 'a@b.co', 'question', 'Hello there, a question')$q$, 'contact_invalid_name');
+select pg_temp.expect_error($q$select public.send_contact_message('Sita', 'not-an-email', 'question', 'Hello there, a question')$q$, 'contact_invalid_email');
+select pg_temp.expect_error($q$select public.send_contact_message('Sita', 'sita @example.com', 'question', 'Hello there, a question')$q$, 'contact_invalid_email');
+select pg_temp.expect_error($q$select public.send_contact_message('Sita', 'sita@example.com', 'billing', 'Hello there, a question')$q$, 'invalid_request');
+select pg_temp.expect_error($q$select public.send_contact_message('Sita', 'sita@example.com', 'question', '  short    ')$q$, 'contact_message_length');
+select pg_temp.expect_error($q$select public.send_contact_message('Sita', 'sita@example.com', 'question', repeat('a', 3001))$q$, 'contact_message_length');
+do $$
+declare v bigint;
+begin
+  v := public.send_contact_message('  Sita   Sharma ', ' Sita@Example.com ', 'question', '  How do I change my JLPT level?  ', 'ne');
+  assert v > 0;
+  perform public.send_contact_message('Sita', 'sita@example.com', 'problem', 'Second message here', 'xx');
+  perform public.send_contact_message('Sita', 'SITA@example.com', 'other', 'Third message here!');
+end $$;
+-- a 4th from the same address within an hour
+select pg_temp.expect_error($q$select public.send_contact_message('Sita', 'sita@example.com', 'other', 'Fourth message here')$q$, 'contact_too_many');
+reset role;
+do $$
+begin
+  assert (select count(*) from public.contact_messages where email = 'sita@example.com') = 3;
+  assert exists (select 1 from public.contact_messages
+                 where name = 'Sita Sharma' and message = 'How do I change my JLPT level?' and lang = 'ne'
+                   and topic = 'question' and user_id is null and status = 'new');
+  assert exists (select 1 from public.contact_messages where message = 'Second message here' and lang = 'en'), 'unknown language = en';
+end $$;
+-- logged in: linked to the account; 3 an hour per account, even with other addresses
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f0');
+set role authenticated;
+select pg_temp.expect_error($q$select public.admin_contact_messages()$q$, 'admin_only');
+select pg_temp.expect_error($q$select public.admin_set_contact_status(1, 'done')$q$, 'admin_only');
+select pg_temp.expect_error($q$select public.admin_delete_contact_message(1)$q$, 'admin_only');
+select pg_temp.expect_error($q$select * from public.contact_messages$q$, 'permission denied');
+do $$
+begin
+  perform public.send_contact_message('Low Student', 'low1@example.com', 'school', 'Our school wants to use Gakuzen');
+  perform public.send_contact_message('Low Student', 'low2@example.com', 'school', 'Our school wants to use Gakuzen');
+  perform public.send_contact_message('Low Student', 'low3@example.com', 'partnership', 'Our school wants to use Gakuzen');
+end $$;
+select pg_temp.expect_error($q$select public.send_contact_message('Low Student', 'low4@example.com', 'school', 'Our school wants to use Gakuzen')$q$, 'contact_too_many');
+do $$ begin raise notice 'OK 0027: anyone can send a Contact message (name, valid email, topic, 10–3000 characters); 3 an hour per address or account; only admins can read them'; end $$;
+-- the whole site: at most 30 in 10 minutes
+reset role;
+insert into public.contact_messages (name, email, topic, message, created_at)
+select 'Flood', 'flood' || g || '@example.com', 'other', 'Flood message number ' || g, now() - interval '1 minute'
+from generate_series(1, 30) g;
+select set_config('request.jwt.claims', '{}', false);
+set role anon;
+select pg_temp.expect_error($q$select public.send_contact_message('New person', 'new@example.com', 'question', 'A normal question here')$q$, 'contact_too_many');
+reset role;
+update public.contact_messages set created_at = now() - interval '11 minutes' where name = 'Flood';
+set role anon;
+do $$ begin perform public.send_contact_message('New person', 'new@example.com', 'question', 'A normal question here'); end $$;
+reset role;
+delete from public.contact_messages where name = 'Flood';
+-- admin: a 🔔 for each one, the list, done / new again, delete (logged)
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f3');
+set role authenticated;
+do $$
+declare
+  low text := (select username from public.profiles where id = '00000000-0000-0000-0000-0000000001f0');
+  r jsonb := public.admin_contact_messages();
+  items jsonb := public.my_notifications() -> 'items';
+  v_id bigint;
+begin
+  assert (r -> 'counts' ->> 'new')::int = 7 and (r -> 'counts' ->> 'done')::int = 0 and (r -> 'counts' ->> 'all')::int = 7, r::text;
+  assert jsonb_array_length(r -> 'items') = 7, r::text;
+  assert (r -> 'items' -> 0 ->> 'name') = 'New person', 'newest first';
+  assert (select count(*) from jsonb_array_elements(r -> 'items') i where i ->> 'username' = low and i ->> 'email' like 'low%') = 3, r::text;
+  assert (select bool_and(i ->> 'username' is null) from jsonb_array_elements(r -> 'items') i where i ->> 'email' like 'sita%'), 'visitors have no account';
+  assert (select count(*) from jsonb_array_elements(items) i where i ->> 'kind' = 'contact_message') = 7, items::text;
+  assert exists (select 1 from jsonb_array_elements(items) i
+                 where i ->> 'kind' = 'contact_message' and i -> 'data' ->> 'name' = 'Sita Sharma' and i -> 'data' ->> 'topic' = 'question'
+                   and (i -> 'data' ->> 'id')::bigint > 0 and (i ->> 'new')::boolean), items::text;
+  v_id := (select (i ->> 'id')::bigint from jsonb_array_elements(r -> 'items') i where i ->> 'name' = 'Sita Sharma');
+  perform public.admin_set_contact_status(v_id, 'done');
+  r := public.admin_contact_messages('done');
+  assert jsonb_array_length(r -> 'items') = 1 and (r -> 'items' -> 0 ->> 'id')::bigint = v_id
+         and r -> 'items' -> 0 ->> 'done_by' = (select username from public.profiles where id = '00000000-0000-0000-0000-0000000001f3')
+         and (r -> 'items' -> 0 ->> 'done_at')::timestamptz <= now(), r::text;
+  assert (r -> 'counts' ->> 'new')::int = 6 and (r -> 'counts' ->> 'done')::int = 1, r::text;
+  assert jsonb_array_length(public.admin_contact_messages(null) -> 'items') = 7, 'all';
+  assert jsonb_array_length(public.admin_contact_messages('new') -> 'items') = 6, 'new';
+  perform public.admin_set_contact_status(v_id, 'new');
+  r := public.admin_contact_messages();
+  assert (r -> 'counts' ->> 'done')::int = 0;
+  assert (select i ->> 'done_at' from jsonb_array_elements(r -> 'items') i where (i ->> 'id')::bigint = v_id) is null, 'reopened';
+  perform public.admin_delete_contact_message((select (i ->> 'id')::bigint from jsonb_array_elements(r -> 'items') i where i ->> 'name' = 'New person'));
+  assert (public.admin_contact_messages(null) -> 'counts' ->> 'all')::int = 6, 'deleted';
+end $$;
+select pg_temp.expect_error($q$select public.admin_set_contact_status(999999, 'done')$q$, 'message_not_found');
+select pg_temp.expect_error($q$select public.admin_set_contact_status(1, 'spam')$q$, 'invalid_request');
+select pg_temp.expect_error($q$select public.admin_delete_contact_message(999999)$q$, 'message_not_found');
+reset role;
+do $$
+begin
+  assert (select count(*) from public.admin_logs where action = 'contact_message_done') = 1;
+  assert (select count(*) from public.admin_logs where action = 'contact_message_reopened') = 1;
+  assert (select count(*) from public.admin_logs where action = 'contact_message_deleted' and not details ? 'message') = 1, 'deleted (logged without the text)';
+  raise notice 'OK 0027: whole-site limit (30 in 10 minutes); admins get a 🔔 per message, see the newest first with the account (if any), mark done / new and delete — all logged';
+end $$;
+
 \echo 'ALL TESTS PASSED'

@@ -2,6 +2,28 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-07 — Contact Us page + Admin → Messages
+
+Database (`supabase/migrations/0027_contact_messages.sql`, new — run in the
+Supabase SQL Editor after 0026 and before merging; safe to run twice; changes
+no existing data).
+
+- **Contact Us page** (`/contact`, for everyone, logged in or not): a colourful
+  header, a form (topic chips: Question, Problem, School / teacher,
+  Partnership, Other; name; email; message with a counter), quick answers
+  (password, levels, Kanji Fishing, wrong question, schools) and a "For
+  schools & teachers" card. Phones: one column; computers: form and quick
+  answers side by side. English, 日本語, नेपाली. Logged in: name and email are
+  filled in. After sending: a thank-you card.
+- Messages are **saved in Gakuzen** (owner's choice — no email is sent and no
+  email address is shown on the page). Every admin gets a **🔔** for each one.
+- **Admin → Messages**: New / Done / All, who sent it (account if logged in),
+  language, the message, **Reply by email** (opens your email app with their
+  address), **Mark done** / **Mark as new**, **Delete** (for spam). All logged.
+- Spam limits: 3 messages an hour from the same email or account; at most 30
+  messages in 10 minutes for the whole site; a hidden field catches bots.
+- View As: sending is switched off.
+
 ## 2026-12-07 — 🔔 Notifications open as a popup
 
 No database change.

@@ -41,9 +41,19 @@ function Chats() {
   )
 }
 
+function Envelope() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="3" y="5" width="18" height="14" rx="2.5" />
+      <path d="m4 7 8 6 8-6" />
+    </svg>
+  )
+}
+
 const NAV: { href: string; label: string; icon?: React.ReactNode; highlight?: boolean }[] = [
   { href: '/admin/view-as', label: 'View As', icon: <Eye />, highlight: true },
   { href: '/admin', label: 'Dashboard' },
+  { href: '/admin/messages', label: 'Messages', icon: <Envelope /> },
   { href: '/admin/dashboard-settings', label: 'Dashboard Settings' },
   { href: '/admin/students', label: 'Students' },
   { href: '/admin/classes', label: 'Classes' },

@@ -197,6 +197,23 @@ function for this.)
   Internal: `_notify`, `_notify_admins`, `_notification_items`,
   `_notifications_seen_at`, `_tg_notify_*`.
 
+### Contact messages (migration 0027)
+
+- `contact_messages` (id, user_id = the account when logged in (set null if
+  the account is deleted), name ≤ 80, email ≤ 200, topic question / problem /
+  school / partnership / other, message 10–3000, lang en / ja / ne, status new /
+  done, created_at, done_at, done_by). No table access for users.
+- `send_contact_message(name, email, topic, message, lang)` — anyone (visitors
+  too); trims and checks (`contact_invalid_name`, `contact_invalid_email`,
+  `contact_message_length`, `invalid_request`); limits: 3 an hour per email or
+  account, 30 in 10 minutes for the whole site (`contact_too_many`); notifies
+  every admin (`contact_message` with id, name, topic).
+- Admin: `admin_contact_messages(status)` → {counts {new, done, all}, items
+  (newest first, max 200, with username / role / done_by)};
+  `admin_set_contact_status(id, 'new'|'done')` and
+  `admin_delete_contact_message(id)` — both logged (`contact_message_done`,
+  `contact_message_reopened`, `contact_message_deleted` without the text).
+
 ### Meeting room members (migration 0021)
 
 `meeting_room_members(room)` → {total, online, members: [{username, role,

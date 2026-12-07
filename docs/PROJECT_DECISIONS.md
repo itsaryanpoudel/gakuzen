@@ -297,6 +297,16 @@ that hasn't seen the earlier discussion.
   pass ends; friend declines stay silent; the bell number is checked again
   when moving between pages (at most every 15 s); phones under 420 px show the
   logo without the word "Gakuzen", under 360 px the bell is only in MENU.
+- Contact Us (owner, Dec 2026): a complete, lively, responsive Contact page;
+  owner's choice: a form whose messages are **saved in Admin only** (no email
+  sending, no extra service; the owner replies from their own Gmail).
+  Defaults chosen: no email address shown on the page; topics Question /
+  Problem / School / teacher / Partnership / Other; visitors and logged-in
+  users can send (name + email filled in when logged in); 10–3000 characters;
+  3 an hour per email or account, 30 in 10 minutes site-wide, hidden bot
+  field; every admin gets a 🔔; Admin → Messages with New / Done / All, Reply
+  by email (mailto), Mark done / new, Delete (logged); quick answers + a
+  schools card on the page.
 - Notifications popup (owner, Dec 2026): the bell opens a popup over the page
   with a × close button (owner's choice: "Bell opens a popup", not automatic
   pop-ups). Defaults chosen: the MENU tile opens the same popup; newest 20 in
@@ -385,7 +395,7 @@ change; none is hard-coded beyond where noted.
 - Backup schedule and retention period for Supabase data (recommendation
   in DEPLOYMENT_GUIDE.md).
 - Driving Test and Daily-Life Quiz: detailed question formats.
-- Final About Us and Contact content.
+- Final About Us content.
 
 ## Not yet built (by design)
 
