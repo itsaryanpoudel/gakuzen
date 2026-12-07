@@ -52,7 +52,9 @@ non-programmer: follow the steps in order.
    `0021_meeting_members.sql` (the members list inside a room) and
    `0022_kanji_fishing.sql` (the Kanji Fishing game) and
    `0023_fishing_rules.sql` (Kanji Fishing: credits, weight, storage, access) and
-   `0024_fishing_auto_approve_fix.sql` (fixes the Auto-approve button).
+   `0024_fishing_auto_approve_fix.sql` (fixes the Auto-approve button) and
+   `0025_fishing_passes.sql` (Kanji Fishing passes below level 5) and
+   `0026_notifications.sql` (the 🔔 notifications).
    After 0010 / 0011, load the questions with Admin → Questions →
    "Update from built-in list".
 

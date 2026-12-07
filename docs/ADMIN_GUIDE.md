@@ -309,17 +309,49 @@ Questions and it stops appearing).
   Fisherman** list is the most kg this week (starts again every Monday, Japan
   time). The 10 credits show as "Games" on the dashboards.
 - **Who can play:** level 5 and up, and only after you say yes. Admins can
-  always play.
+  always play. With a **pass** (below) someone can play for a while even
+  below level 5.
 
 **Admin → Kanji Fishing**
 
 - **Auto-approve** — press *Turn Auto-approve on* and everyone at level 5+ can
   play without asking. Press *Turn Auto-approve off* to go back to asking.
+- **Asking for a pass** — below level 5, people can press **Ask for a pass**
+  on the Kanji Fishing page. You get a 🔔 notification. Press **1 day**,
+  **7 days** or **30 days** to give a pass, or **Decline** (they can ask again
+  after a day). For a different end date use *Give a pass* below.
+- **Give a pass** — lets one person play for a while even below level 5,
+  without asking. Type part of their username or name, tap the person, choose
+  **1 day**, **7 days**, **30 days** or **Pick a date** (the pass lasts until
+  the end of that day, Japan time), press **Give pass**. Their Kanji Fishing
+  page shows "🎟️ Special pass until …". A round still costs them 10 credits.
+  Giving a new pass to someone who has one replaces the end date.
+- **Passes** — the passes still running, with the end date (Japan time) and
+  who gave it. **+7 days** adds a week to it; **End now** ends it at once.
+  When a pass ends the normal rule is back; their fish and ranking stay. At
+  most one year ahead.
 - **Waiting for a yes** — people who pressed *Ask to play*: press **Approve**
   or **Decline**. A declined person can ask again.
 - **Decided** — everyone you already answered, with their level, fish and kg.
   *Decline* takes access away again; *Approve* gives it back.
-- Every change is written to the Admin Log (database files 0022 + 0023).
+- Every change is written to the Admin Log (database files 0022–0025).
+
+## Notifications (🔔)
+
+Everyone who is logged in has a **🔔 bell** at the top of every page (on
+phones between *Start quiz* and *MENU*; on very small phones only as the
+*Notifications* tile in MENU). A red number = new notifications. Tap the bell
+to see them (newest first, the last 60 days); opening the page clears the
+number. Tap a notification to open what it is about.
+
+- **You (admins) get**: someone asked to play Kanji Fishing; someone asked for
+  a Kanji Fishing pass (both open Admin → Kanji Fishing).
+- **Everyone gets**: answers about Kanji Fishing (yes / no, pass given until
+  …, pass declined or ended) and a reminder one day before a pass ends; friend
+  requests and accepted requests; a new level; a new badge; a new event,
+  announcement or challenge for them; being in a new meeting room.
+- Nothing to set up. Notifications show inside Gakuzen only (no phone
+  lock-screen alerts). Database file 0026.
 
 ## Questions
 

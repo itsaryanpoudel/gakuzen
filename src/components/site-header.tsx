@@ -9,6 +9,7 @@ export async function SiteHeader() {
   const dict = getDictionary(lang)
   let loggedIn = false
   let viewAs: { banner: string; readOnly: string; exit: string } | null = null
+  let bell: { count: number; label: string; newLabel: string } | null = null
   let links: NavLink[] = [{ href: '/about', label: dict['nav.about'] }]
   // Pop-up menu (☰ on phones/tablets): a grid of tiles, 3 per row.
   let menu: MenuItem[] = [
@@ -49,6 +50,15 @@ export async function SiteHeader() {
       } catch {
         // not set up yet
       }
+      // 🔔 Notifications (migration 0026): new ones since the page was last opened
+      let unread = 0
+      try {
+        const { data } = await supabase.rpc('my_notification_count')
+        unread = typeof data === 'number' ? data : 0
+      } catch {
+        // not set up yet
+      }
+      bell = { count: unread, label: dict['nav.notifications'], newLabel: dict['notif.bellNew'] }
       links = [
         { href: '/dashboard', label: dict['nav.dashboard'] },
         // (no "JLPT" link here: the red Start quiz button opens /jlpt)
@@ -65,9 +75,10 @@ export async function SiteHeader() {
       if (profile?.role === 'teacher' || profile?.role === 'admin') links.push({ href: '/teacher', label: dict['nav.teacher'] })
       if (profile?.role === 'admin') links.push({ href: '/admin', label: dict['nav.admin'] })
 
-      // Students: 11 tiles; teachers 13 and admins 14 (3 per row); +1 "Meetings" while in a meeting room.
+      // Students: 12 tiles; teachers 14 and admins 15 (3 per row); +1 "Meetings" while in a meeting room.
       menu = [
         { href: '/dashboard', label: dict['nav.dashboard'], icon: 'home' },
+        { href: '/notifications', label: dict['nav.notifications'], icon: 'notifications', badge: unread },
         { href: '/jlpt', label: dict['nav.jlpt'], icon: 'quiz' },
         { href: '/fishing', label: dict['nav.fishing'], icon: 'fishing' },
         { href: '/notebook', label: dict['nav.notebook'], icon: 'notebook' },
@@ -101,6 +112,7 @@ export async function SiteHeader() {
       loggedIn={loggedIn}
       lang={lang}
       viewAs={viewAs}
+      bell={bell}
       labels={{
         login: dict['nav.login'],
         register: dict['nav.register'],

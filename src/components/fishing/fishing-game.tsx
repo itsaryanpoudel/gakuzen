@@ -12,13 +12,14 @@ import {
   canFish,
   fishSize,
   kg,
+  passEnd,
   type FishingEvent,
   type FishingResult,
   type FishingStart,
   type FishingStatus,
   type FishingWord,
 } from '@/lib/fishing'
-import { finishFishingAction, fishingStatusAction, requestFishingAccessAction, startFishingAction } from '@/app/actions/fishing'
+import { finishFishingAction, fishingStatusAction, requestFishingAccessAction, requestFishingPassAction, startFishingAction } from '@/app/actions/fishing'
 import type { Pond3D } from './pond-3d'
 
 export type { FishingLabels }
@@ -39,7 +40,16 @@ interface Pop {
  * credits, my storage, this week's Top Fisherman), the 60-second 3D round
  * (kanji from N5–N1, weight by level, a wrong fish = −3 s), and the results.
  */
-export function FishingGame({ initialStatus, labels: L }: { initialStatus: FishingStatus | null; labels: FishingLabels }) {
+export function FishingGame({
+  initialStatus,
+  labels: L,
+  locale,
+}: {
+  initialStatus: FishingStatus | null
+  labels: FishingLabels
+  /** for dates, e.g. 'ja-JP' */
+  locale: string
+}) {
   const [phase, setPhase] = useState<Phase>('lobby')
   const [status, setStatus] = useState<FishingStatus | null>(initialStatus)
   const [error, setError] = useState<string | null>(null)
@@ -320,6 +330,16 @@ export function FishingGame({ initialStatus, labels: L }: { initialStatus: Fishi
     loadStatus()
   }
 
+  // Below the level: ask an admin for a pass (0025)
+  const askPass = async () => {
+    setError(null)
+    setAsking(true)
+    const res = await requestFishingPassAction()
+    setAsking(false)
+    if (!res.ok) setError(res.error)
+    loadStatus()
+  }
+
   const quit = () => {
     if (!window.confirm(fill(L.quitConfirm, { n: status?.cost ?? 10 }))) return
     running.current = false
@@ -531,6 +551,28 @@ export function FishingGame({ initialStatus, labels: L }: { initialStatus: Fishi
       <div className={box} data-testid="fish-locked">
         <p className="text-base font-black">🔒 {fill(L.locked, { n: s.min_level })}</p>
         <p className="mt-0.5 text-white/80">{fill(L.lockedYou, { n: s.level })}</p>
+        {s.pass_request?.status === 'pending' ? (
+          <p className="mt-3 rounded-xl bg-white/15 px-3 py-2 font-semibold" data-testid="fish-pass-asked">
+            ⏳ {L.passAsked}
+          </p>
+        ) : s.pass_request?.status === 'declined' ? (
+          <p className="mt-3 rounded-xl bg-white/15 px-3 py-2 font-semibold" data-testid="fish-pass-declined">
+            {fill(L.passDeclined, { date: passEnd(s.pass_request.ask_after ?? new Date().toISOString(), locale) })}
+          </p>
+        ) : s.pass_request === undefined ? null : (
+          <div className="mt-3 border-t border-white/15 pt-3">
+            <p className="text-white/85">{fill(L.askPassNote, { n: s.min_level })}</p>
+            <button
+              type="button"
+              onClick={askPass}
+              disabled={asking}
+              className="mt-2 w-full rounded-2xl bg-gradient-to-r from-[#ffd34d] to-[#ffb02e] py-3 text-base font-black text-[#5c3b00] shadow-lg transition hover:brightness-105 active:scale-[0.98] disabled:opacity-70"
+              data-testid="fish-ask-pass"
+            >
+              {asking ? L.asking : `🎟️ ${L.askPass}`}
+            </button>
+          </div>
+        )}
       </div>
     )
   else if (s?.access === 'none' || s?.access === 'declined')
@@ -557,6 +599,11 @@ export function FishingGame({ initialStatus, labels: L }: { initialStatus: Fishi
   else if (s && canFish(s.access))
     access = (
       <>
+        {s.pass_until && s.access !== 'admin' && (
+          <p className="mb-2 rounded-xl bg-[#ffd34d]/20 px-3 py-1.5 text-sm font-bold text-[#ffe9a3]" data-testid="fish-pass">
+            {fill(L.passUntil, { date: passEnd(s.pass_until, locale) })}
+          </p>
+        )}
         <p className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm" data-testid="fish-cost">
           <span className="font-bold">🎟️ {fill(L.cost, { n: cost })}</span>
           <span className="text-white/85" data-testid="fish-balance">

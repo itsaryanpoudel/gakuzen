@@ -10,8 +10,8 @@ import { SITE_NAME, SITE_NAME_JA } from '@/lib/constants'
  * opengraph-image.png. To change the logo, replace those files.
  *
  * `compact` (header, logged in): 学善 is left out on phones and computers
- * (and "Gakuzen" on very small phones), so the Start quiz and MENU buttons or
- * the link row still fit.
+ * (and "Gakuzen" on phones narrower than 420 px), so the Start quiz, 🔔 and
+ * MENU buttons or the link row still fit.
  */
 export function Logo({ size = 'md', compact = false }: { size?: 'sm' | 'md'; compact?: boolean }) {
   const md = size === 'md'
@@ -27,7 +27,7 @@ export function Logo({ size = 'md', compact = false }: { size?: 'sm' | 'md'; com
         data-testid="logo-mark"
       />
       <span className="inline-flex items-baseline gap-1.5">
-        <span className={`font-heading tracking-tight text-navy ${md ? 'text-lg sm:text-xl' : 'text-base'} ${compact ? 'max-[359px]:hidden' : ''}`}>{SITE_NAME}</span>
+        <span className={`font-heading tracking-tight text-navy ${md ? 'text-lg sm:text-xl' : 'text-base'} ${compact ? 'max-[419px]:hidden' : ''}`}>{SITE_NAME}</span>
         <span className={`text-sm text-navy/60 ${compact ? 'hidden sm:inline xl:hidden' : ''}`}>{SITE_NAME_JA}</span>
       </span>
     </span>

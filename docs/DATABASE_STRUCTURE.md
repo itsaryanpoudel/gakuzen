@@ -149,6 +149,54 @@ function for this.)
 - The 0022 functions `start_fishing`, `finish_fishing`, `fishing_overview` are
   no longer callable by users (kept for history).
 
+### Kanji Fishing passes (migration 0025)
+
+- `fishing_passes` (user primary key, `until`, given_by, given_at): an admin's
+  pass lets someone play until `until`, even below the level. One row per
+  person (a new pass replaces the old end). No table access for users.
+- `_fishing_access` returns `approved` while a pass is running (after the admin
+  check), so the round functions need no change. `fishing_status()` adds
+  `pass_until` (null = no running pass). `admin_fishing_overview()` adds
+  `passes` (running passes: username, name, role, level, until, given_at,
+  given_by username, fish, kg; soonest end first).
+- Admin: `admin_give_fishing_pass(username, until)` (until in the future, at
+  most 366 days ahead; logged `fishing_pass_given` with until; answers a
+  waiting request), `admin_end_fishing_pass(username)` (logged
+  `fishing_pass_ended`).
+- "Ask for a pass": `fishing_pass_requests` (user primary key, status pending /
+  given / declined, requested_at, decided_at, decided_by; no user access).
+  `request_fishing_pass()` (only when locked by level; `fishing_pass_wait` for a
+  day after a decline), `admin_decline_fishing_pass(username)` (logged
+  `fishing_pass_declined`). `fishing_status()` adds `pass_request`
+  ({status: pending} or {status: declined, ask_after}); the overview adds
+  `pass_requests` (waiting ones, oldest first).
+
+### Notifications (migration 0026)
+
+- `notifications` (id, user, kind, actor = who it is about, data jsonb,
+  created_at; index user + time) and `notification_seen` (user, seen_at = last
+  visit of the page). `platform_settings.notifications_since` = install time
+  (before someone's first visit, only later things count as new). No table
+  access for users.
+- Saved by triggers on existing tables (no existing function changed):
+  `fishing_access` (asked → every active admin `fishing_play_request`; yes / no
+  → `fishing_play_approved` / `_declined`), `fishing_pass_requests`
+  (`fishing_pass_request` → admins, `fishing_pass_declined`), `fishing_passes`
+  (`fishing_pass_given` with until, `fishing_pass_ended` when ended early),
+  `friendships` (`friend_request`, `friend_accepted`; a request taken back
+  deletes its notification), `credit_transactions` (`level_up` with level,
+  name, fishing = just reached the Kanji Fishing level), `badge_awards`
+  (`badge`, not silent / `_baseline`). Every trigger ignores its own errors.
+- Read directly (not saved): published events for me (`event`, at = later of
+  publish and creation time), open meeting rooms I am in by role or name and
+  didn't make (`meeting`), `fishing_pass_ending` one day before a pass longer
+  than a day ends.
+- Functions: `my_notification_count()` (bell; 0 for suspended / logged out),
+  `my_notifications(limit)` → {seen_at, items: [{id, kind, at, actor username,
+  data, new}]} (last 60 days, newest first, max 100), `mark_notifications_seen()`.
+  Internal: `_notify`, `_notify_admins`, `_notification_items`,
+  `_notifications_seen_at`, `_tg_notify_*`.
+
 ### Meeting room members (migration 0021)
 
 `meeting_room_members(room)` → {total, online, members: [{username, role,

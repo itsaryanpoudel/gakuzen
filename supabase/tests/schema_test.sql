@@ -2494,11 +2494,12 @@ begin
 end $$;
 
 -- weekly Top Fisherman by kg; "show me" off hidden from others; last week not counted
+-- (weights chosen so Pro's random catch — 2 fish, 1–100 kg — can't change the order)
 reset role;
 update public.profiles set show_in_community = false where id = '00000000-0000-0000-0000-0000000001f2';
 insert into public.fishing_catches (user_id, word, reading, level, kg, caught_at) values
-  ('00000000-0000-0000-0000-0000000001f2', '貢献', 'こうけん', 'N1', 24.0, now() - interval '1 minute'),
-  ('00000000-0000-0000-0000-0000000001f0', '山', 'やま', 'N5', 1.5, now() - interval '1 minute'),
+  ('00000000-0000-0000-0000-0000000001f2', '貢献', 'こうけん', 'N1', 500.0, now() - interval '1 minute'),
+  ('00000000-0000-0000-0000-0000000001f0', '山', 'やま', 'N5', 0.5, now() - interval '1 minute'),
   ('00000000-0000-0000-0000-0000000001f0', '川', 'かわ', 'N5', 99.0, now() - interval '9 days');
 select pg_temp.as_user('00000000-0000-0000-0000-0000000001f1');
 set role authenticated;
@@ -2511,7 +2512,7 @@ end $$;
 select pg_temp.as_user('00000000-0000-0000-0000-0000000001f2');
 do $$
 begin
-  assert (public.fishing_status() ->> 'rank')::int = 1 and (public.fishing_status() ->> 'week_kg')::numeric = 24.0, 'Two sees herself first';
+  assert (public.fishing_status() ->> 'rank')::int = 1 and (public.fishing_status() ->> 'week_kg')::numeric = 500.0, 'Two sees herself first: ' || public.fishing_status()::text;
   raise notice 'OK 0023: Top Fisherman = this week''s total kg; "show me" off hidden from others; last week not counted';
 end $$;
 reset role;
@@ -2562,5 +2563,274 @@ begin
 end $$;
 reset role;
 do $$ begin assert (select count(*) from public.platform_settings) = 1, 'still one settings row'; end $$;
+
+-- =====================================================================
+-- 0025: Kanji Fishing passes — an admin lets someone below level 5 play
+-- for a while; when the pass ends the normal rule is back
+-- =====================================================================
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f0');
+set role authenticated;
+do $$ begin assert public.fishing_status() ->> 'access' = 'locked' and public.fishing_status() -> 'pass_until' = 'null'::jsonb, public.fishing_status()::text; end $$;
+select pg_temp.expect_error($q$select public.admin_give_fishing_pass('x', now() + interval '1 day')$q$, 'admin_only');
+select pg_temp.expect_error($q$select public.admin_end_fishing_pass('x')$q$, 'admin_only');
+select pg_temp.expect_error($q$select * from public.fishing_passes$q$, 'permission denied');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f3');
+select pg_temp.expect_error($q$select public.admin_give_fishing_pass('nobody_here', now() + interval '1 day')$q$, 'user_not_found');
+select pg_temp.expect_error($q$select public.admin_give_fishing_pass((select username from public.profiles where id = '00000000-0000-0000-0000-0000000001f0'), now() - interval '1 minute')$q$, 'invalid_request');
+select pg_temp.expect_error($q$select public.admin_give_fishing_pass((select username from public.profiles where id = '00000000-0000-0000-0000-0000000001f0'), now() + interval '400 days')$q$, 'invalid_request');
+do $$
+declare u text := (select username from public.profiles where id = '00000000-0000-0000-0000-0000000001f0'); o jsonb;
+begin
+  perform public.admin_give_fishing_pass(u, now() + interval '7 days');
+  o := public.admin_fishing_overview();
+  assert jsonb_array_length(o -> 'passes') = 1 and o -> 'passes' -> 0 ->> 'username' = u
+         and (o -> 'passes' -> 0 ->> 'level')::int < 5 and o -> 'passes' -> 0 ? 'given_by', o::text;
+end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f0');
+do $$
+declare r jsonb;
+begin
+  assert public.fishing_status() ->> 'access' = 'approved'
+         and (public.fishing_status() ->> 'pass_until')::timestamptz > now() + interval '6 days', public.fishing_status()::text;
+  assert (public.fishing_status() ->> 'level')::int < 5, 'still below level 5';
+  r := public.start_fishing_round();
+  assert (r ->> 'cost')::int = 10 and jsonb_array_length(r -> 'words') > 0, r::text;
+  raise notice 'OK 0025: an admin gives a 7-day pass; below level 5 the person can play (pays 10 credits as usual)';
+end $$;
+-- the pass runs out → locked again
+reset role;
+update public.fishing_passes set until = now() - interval '1 minute' where user_id = '00000000-0000-0000-0000-0000000001f0';
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f0');
+do $$ begin assert public.fishing_status() ->> 'access' = 'locked' and public.fishing_status() -> 'pass_until' = 'null'::jsonb, public.fishing_status()::text; end $$;
+select pg_temp.expect_error($q$select public.start_fishing_round()$q$, 'fishing_locked');
+-- a new pass, then ended early; both logged
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f3');
+do $$
+declare u text := (select username from public.profiles where id = '00000000-0000-0000-0000-0000000001f0');
+begin
+  assert jsonb_array_length(public.admin_fishing_overview() -> 'passes') = 0, 'an ended pass is not listed';
+  perform public.admin_give_fishing_pass(u, now() + interval '1 day');
+  assert jsonb_array_length(public.admin_fishing_overview() -> 'passes') = 1;
+  perform public.admin_end_fishing_pass(u);
+  assert jsonb_array_length(public.admin_fishing_overview() -> 'passes') = 0;
+end $$;
+reset role;
+do $$
+begin
+  assert (select count(*) from public.admin_logs where action = 'fishing_pass_given') = 2
+         and (select count(*) from public.admin_logs where action = 'fishing_pass_ended') = 1, 'passes logged';
+  assert not exists (select 1 from public.fishing_passes), 'ended pass removed';
+  raise notice 'OK 0025: when the pass ends the normal rule is back (locked); end a pass early; every pass logged; admin only';
+end $$;
+set role anon;
+select pg_temp.expect_error($q$select public.admin_give_fishing_pass('x', now() + interval '1 day')$q$, 'permission denied');
+reset role;
+
+-- 0025: "Ask for a pass" (below the level), admin declines or gives a pass
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f0');
+set role authenticated;
+do $$ begin assert public.fishing_status() -> 'pass_request' = 'null'::jsonb, public.fishing_status()::text; end $$;
+select pg_temp.expect_error($q$select * from public.fishing_pass_requests$q$, 'permission denied');
+select pg_temp.expect_error($q$select public.admin_decline_fishing_pass('x')$q$, 'admin_only');
+do $$
+begin
+  assert public.request_fishing_pass() = 'pending';
+  assert public.request_fishing_pass() = 'pending', 'asking twice is fine';
+  assert public.fishing_status() -> 'pass_request' ->> 'status' = 'pending', public.fishing_status()::text;
+end $$;
+-- level 5+ people ask to play instead; people who can play get their access back
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f1');
+do $$ begin assert public.request_fishing_pass() = 'approved'; end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f2');
+select pg_temp.expect_error($q$select public.request_fishing_pass()$q$, 'invalid_request');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f3');
+do $$
+declare u text := (select username from public.profiles where id = '00000000-0000-0000-0000-0000000001f0'); o jsonb := public.admin_fishing_overview();
+begin
+  assert jsonb_array_length(o -> 'pass_requests') = 1 and o -> 'pass_requests' -> 0 ->> 'username' = u
+         and (o -> 'pass_requests' -> 0 ->> 'level')::int < 5, o::text;
+  perform public.admin_decline_fishing_pass(u);
+  assert jsonb_array_length(public.admin_fishing_overview() -> 'pass_requests') = 0, 'declined: not waiting any more';
+end $$;
+select pg_temp.expect_error($q$select public.admin_decline_fishing_pass((select username from public.profiles where id = '00000000-0000-0000-0000-0000000001f0'))$q$, 'request_not_found');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f0');
+do $$
+begin
+  assert public.fishing_status() -> 'pass_request' ->> 'status' = 'declined'
+         and (public.fishing_status() -> 'pass_request' ->> 'ask_after')::timestamptz > now() + interval '23 hours', public.fishing_status()::text;
+end $$;
+select pg_temp.expect_error($q$select public.request_fishing_pass()$q$, 'fishing_pass_wait');
+-- a day later they can ask again; giving a pass answers the request
+reset role;
+update public.fishing_pass_requests set decided_at = now() - interval '25 hours' where user_id = '00000000-0000-0000-0000-0000000001f0';
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f0');
+do $$ begin assert public.fishing_status() -> 'pass_request' = 'null'::jsonb; assert public.request_fishing_pass() = 'pending'; end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f3');
+do $$ begin perform public.admin_give_fishing_pass((select username from public.profiles where id = '00000000-0000-0000-0000-0000000001f0'), now() + interval '1 day'); end $$;
+reset role;
+do $$
+begin
+  assert (select status from public.fishing_pass_requests where user_id = '00000000-0000-0000-0000-0000000001f0') = 'given';
+  assert (select count(*) from public.admin_logs where action = 'fishing_pass_declined') = 1, 'decline logged';
+end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f0');
+do $$
+begin
+  assert public.fishing_status() ->> 'access' = 'approved' and public.fishing_status() -> 'pass_request' = 'null'::jsonb, public.fishing_status()::text;
+  raise notice 'OK 0025: below level 5 "Ask for a pass" → admin declines (ask again after a day) or gives a pass; level 5+ ask to play instead';
+end $$;
+reset role;
+
+-- =====================================================================
+-- 0026: Notifications — the bell (saved ones + events + meeting rooms +
+-- the pass reminder), red number until the page is opened
+-- =====================================================================
+-- the admin was told about each pass request and request to play
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f3');
+set role authenticated;
+select pg_temp.expect_error($q$select * from public.notifications$q$, 'permission denied');
+select pg_temp.expect_error($q$select * from public.notification_seen$q$, 'permission denied');
+select pg_temp.expect_error($q$select public._notify('00000000-0000-0000-0000-0000000001f0', 'x')$q$, 'permission denied');
+do $$
+declare
+  low text := (select username from public.profiles where id = '00000000-0000-0000-0000-0000000001f0');
+  pro text := (select username from public.profiles where id = '00000000-0000-0000-0000-0000000001f1');
+  items jsonb := public.my_notifications() -> 'items';
+begin
+  assert (select count(*) from jsonb_array_elements(items) i where i ->> 'kind' = 'fishing_pass_request' and i ->> 'actor' = low) = 2, items::text;
+  assert exists (select 1 from jsonb_array_elements(items) i where i ->> 'kind' = 'fishing_play_request' and i ->> 'actor' = pro), items::text;
+  assert public.my_notification_count() >= 3, 'red number for the admin';
+end $$;
+-- the person was told the answers (the expired-pass change in the 0025 test is not "given")
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f0');
+do $$
+declare items jsonb := public.my_notifications() -> 'items';
+begin
+  assert (select count(*) from jsonb_array_elements(items) i where i ->> 'kind' = 'fishing_pass_given') = 3, items::text;
+  assert (select count(*) from jsonb_array_elements(items) i where i ->> 'kind' = 'fishing_pass_ended') = 1, items::text;
+  assert (select count(*) from jsonb_array_elements(items) i where i ->> 'kind' = 'fishing_pass_declined') = 1, items::text;
+  assert (select i -> 'data' ->> 'until' from jsonb_array_elements(items) i where i ->> 'kind' = 'fishing_pass_given' order by i ->> 'at' desc limit 1)::timestamptz > now(), 'pass end in the notification';
+  assert (select bool_and((i ->> 'new')::boolean) from jsonb_array_elements(items) i where i ->> 'kind' like 'fishing%'), 'new before the page is opened';
+  assert public.my_notification_count() = (select count(*) from jsonb_array_elements(items) i where (i ->> 'new')::boolean), 'red number = new ones';
+  assert public.my_notification_count() >= 5;
+  -- opening the page: nothing new any more
+  perform public.mark_notifications_seen();
+  assert public.my_notification_count() = 0;
+  assert not (select bool_or((i ->> 'new')::boolean) from jsonb_array_elements(public.my_notifications() -> 'items') i), 'seen';
+end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f1');
+do $$
+declare items jsonb := public.my_notifications() -> 'items';
+begin
+  assert exists (select 1 from jsonb_array_elements(items) i where i ->> 'kind' = 'fishing_play_approved'), items::text;
+end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f2');
+do $$ begin assert exists (select 1 from jsonb_array_elements(public.my_notifications() -> 'items') i where i ->> 'kind' = 'fishing_play_declined'); end $$;
+-- pass reminder: one day before the end of a longer pass
+reset role;
+update public.fishing_passes set given_at = now() - interval '6 days', until = now() + interval '20 hours'
+where user_id = '00000000-0000-0000-0000-0000000001f0';
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f0');
+do $$
+declare items jsonb := public.my_notifications() -> 'items';
+begin
+  assert exists (select 1 from jsonb_array_elements(items) i
+                 where i ->> 'kind' = 'fishing_pass_ending' and (i -> 'data' ->> 'until')::timestamptz > now()), items::text;
+end $$;
+reset role;
+delete from public.fishing_passes where user_id = '00000000-0000-0000-0000-0000000001f0';
+-- friends: a request (taken back = gone), then accepted
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f1');
+do $$ begin perform public.send_friend_request((select username from public.profiles where id = '00000000-0000-0000-0000-0000000001f2')); end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f2');
+do $$
+declare pro text := (select username from public.profiles where id = '00000000-0000-0000-0000-0000000001f1');
+begin
+  assert exists (select 1 from jsonb_array_elements(public.my_notifications() -> 'items') i where i ->> 'kind' = 'friend_request' and i ->> 'actor' = pro);
+end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f1');
+do $$ begin perform public.cancel_friend_request((select username from public.profiles where id = '00000000-0000-0000-0000-0000000001f2')); end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f2');
+do $$ begin assert not exists (select 1 from jsonb_array_elements(public.my_notifications() -> 'items') i where i ->> 'kind' = 'friend_request'), 'taken back'; end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f1');
+do $$ begin perform public.send_friend_request((select username from public.profiles where id = '00000000-0000-0000-0000-0000000001f2')); end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f2');
+do $$ begin perform public.respond_friend_request((select username from public.profiles where id = '00000000-0000-0000-0000-0000000001f1'), true); end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f1');
+do $$
+declare two text := (select username from public.profiles where id = '00000000-0000-0000-0000-0000000001f2');
+begin
+  assert exists (select 1 from jsonb_array_elements(public.my_notifications() -> 'items') i where i ->> 'kind' = 'friend_accepted' and i ->> 'actor' = two);
+  raise notice 'OK 0026: Kanji Fishing requests reach every admin; answers, pass end reminder and friends reach the person; red number until the page is opened';
+end $$;
+-- a new level (with the Kanji Fishing hint at level 5), badges (not silent ones)
+reset role;
+insert into public.credit_transactions (user_id, spendable_delta, lifetime_delta, kind, reason)
+values ('00000000-0000-0000-0000-0000000001f0', 0, 5000, 'admin_add', 'test');
+insert into public.credit_transactions (user_id, spendable_delta, lifetime_delta, kind, reason)
+values ('00000000-0000-0000-0000-0000000001f0', 0, 1, 'admin_add', 'test');
+insert into public.badge_awards (user_id, badge_id) values ('00000000-0000-0000-0000-0000000001f0', 'quiz-1');
+insert into public.badge_awards (user_id, badge_id, silent) values ('00000000-0000-0000-0000-0000000001f0', 'quiz-10', true);
+-- an event for everyone, a draft and a later one; a meeting room for students and a closed one
+insert into public.events (title, category, audience, status, created_by, created_by_role, publish_at) values
+  ('Notif test event', 'event', 'everyone', 'published', '00000000-0000-0000-0000-0000000001f3', 'admin', now() - interval '1 minute'),
+  ('Notif draft', 'event', 'everyone', 'draft', '00000000-0000-0000-0000-0000000001f3', 'admin', now() - interval '1 minute'),
+  ('Notif later', 'announcement', 'everyone', 'published', '00000000-0000-0000-0000-0000000001f3', 'admin', now() + interval '1 day');
+insert into public.meeting_rooms (title, audience_roles, created_by) values
+  ('Notif room', '{student}', '00000000-0000-0000-0000-0000000001f3');
+insert into public.meeting_rooms (title, audience_roles, created_by, status, closed_at) values
+  ('Notif closed room', '{student}', '00000000-0000-0000-0000-0000000001f3', 'closed', now());
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f0');
+set role authenticated;
+do $$
+declare items jsonb := public.my_notifications() -> 'items';
+begin
+  -- the +1 credit after it is not another level
+  assert (select count(*) from jsonb_array_elements(items) i where i ->> 'kind' = 'level_up' and (i -> 'data' ->> 'level')::int >= 5) = 1, items::text;
+  assert (select (i -> 'data' ->> 'fishing')::boolean and i -> 'data' ? 'name'
+          from jsonb_array_elements(items) i where i ->> 'kind' = 'level_up' and (i -> 'data' ->> 'level')::int >= 5), items::text;
+  assert not (select bool_or((i -> 'data' ->> 'fishing')::boolean) from jsonb_array_elements(items) i
+              where i ->> 'kind' = 'level_up' and (i -> 'data' ->> 'level')::int < 5), 'fishing hint only at level 5';
+  assert (select count(*) from jsonb_array_elements(items) i where i ->> 'kind' = 'badge') = 1
+         and exists (select 1 from jsonb_array_elements(items) i where i ->> 'kind' = 'badge' and i -> 'data' ->> 'badge' = 'quiz-1'), items::text;
+  assert (select count(*) from jsonb_array_elements(items) i where i ->> 'kind' = 'event' and i -> 'data' ->> 'title' like 'Notif%') = 1
+         and exists (select 1 from jsonb_array_elements(items) i where i ->> 'kind' = 'event' and i -> 'data' ->> 'title' = 'Notif test event'), items::text;
+  assert (select count(*) from jsonb_array_elements(items) i where i ->> 'kind' = 'meeting' and i -> 'data' ->> 'title' like 'Notif%') = 1
+         and exists (select 1 from jsonb_array_elements(items) i where i ->> 'kind' = 'meeting' and i -> 'data' ->> 'title' = 'Notif room'), items::text;
+  assert (select bool_and((i ->> 'new')::boolean) from jsonb_array_elements(items) i
+          where i ->> 'kind' = 'badge' or (i -> 'data' ->> 'level')::int >= 5 or i -> 'data' ->> 'title' like 'Notif%'), 'level, badge, event, room are new';
+  assert public.my_notification_count() = (select count(*) from jsonb_array_elements(items) i where (i ->> 'new')::boolean), 'red number';
+  assert (select bool_and(a >= b) from (
+            select (i ->> 'at')::timestamptz a, lead((i ->> 'at')::timestamptz) over (order by n) b
+            from jsonb_array_elements(items) with ordinality x(i, n)) t where b is not null), 'newest first';
+  raise notice 'OK 0026: new level (Kanji Fishing hint), badge (silent ones skipped), published events and open meeting rooms for me (drafts, later events, closed rooms not)';
+end $$;
+-- the admin who made the event and the room is not told about them
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f3');
+do $$ begin assert not exists (select 1 from jsonb_array_elements(public.my_notifications() -> 'items') i where i -> 'data' ->> 'title' like 'Notif%'); end $$;
+-- a suspended account sees nothing; logged-out visitors can't call these
+reset role;
+update public.profiles set status = 'suspended' where id = '00000000-0000-0000-0000-0000000001f2';
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f2');
+set role authenticated;
+do $$ begin assert public.my_notification_count() = 0; end $$;
+select pg_temp.expect_error($q$select public.my_notifications()$q$, 'account_suspended');
+reset role;
+update public.profiles set status = 'active' where id = '00000000-0000-0000-0000-0000000001f2';
+set role anon;
+select pg_temp.expect_error($q$select public.my_notifications()$q$, 'permission denied');
+select pg_temp.expect_error($q$select public.my_notification_count()$q$, 'permission denied');
+select pg_temp.expect_error($q$select public.mark_notifications_seen()$q$, 'permission denied');
+reset role;
+-- a notification that can't be saved never stops the real action
+alter table public.notifications add constraint t_block_badge check (kind <> 'badge') not valid;
+insert into public.badge_awards (user_id, badge_id) values ('00000000-0000-0000-0000-0000000001f0', 'quiz-50');
+do $$
+begin
+  assert exists (select 1 from public.badge_awards where user_id = '00000000-0000-0000-0000-0000000001f0' and badge_id = 'quiz-50'), 'badge saved anyway';
+  assert not exists (select 1 from public.notifications where kind = 'badge' and data ->> 'badge' = 'quiz-50');
+end $$;
+alter table public.notifications drop constraint t_block_badge;
+do $$ begin raise notice 'OK 0026: only your own notifications; no table access; suspended = nothing; visitors refused; a failed notification never stops the action'; end $$;
 
 \echo 'ALL TESTS PASSED'
