@@ -195,6 +195,14 @@ begin
                    when v_b.result = 'draw' then 'draw'
                    when v_b.winner = p_me then 'win' else 'loss' end,
     'forfeit', v_b.result = 'forfeit',
+    -- readings for the other fish in the pond (wrong answers to tap)
+    'pool', case when v_b.status = 'playing' then coalesce((
+      select jsonb_agg(distinct r) from (
+        select w ->> 'answer' as r from jsonb_array_elements(v_b.words) w
+        union all
+        select jsonb_array_elements_text(w -> 'near') from jsonb_array_elements(v_b.words) w
+      ) x where r is not null
+    ), '[]'::jsonb) else '[]'::jsonb end,
     'balance', (select spendable from public.credit_totals(p_me))
   );
 end;
@@ -332,7 +340,8 @@ begin
   select * into v_b from public.fishing_battles where id = v_id;
   if v_b.status = 'invited' and v_b.invitee = v_me then
     return jsonb_build_object('id', v_b.id, 'from', (select username from public.profiles where id = v_b.inviter),
-                              'level', v_b.level, 'expires_in', greatest(0, extract(epoch from v_b.expires_at - now())));
+                              'level', v_b.level, 'expires_in', greatest(0, extract(epoch from v_b.expires_at - now())),
+                              'cost', coalesce((select fishing_cost from public.platform_settings limit 1), 10));
   end if;
   if v_b.status = 'playing' then
     -- a battle I'm in (e.g. after reloading the page): go back to it

@@ -175,6 +175,15 @@ export default async function ProfilePage({ params }: { params: { username: stri
                 dark
               />
             )}
+            {!isMe && friend?.relation === 'friend' && (
+              <Link
+                href={`/fishing?battle=${encodeURIComponent(p.username)}#battle`}
+                className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#7048E8] to-[#D6336C] px-3 py-1 text-xs font-black text-white shadow-sm transition active:scale-95"
+                data-testid="profile-battle"
+              >
+                ⚔️ {t('battle.battleBtn')}
+              </Link>
+            )}
             {extras.bio && (
               <p className="w-full break-words text-sm italic text-white/95" data-testid="profile-bio">
                 “{extras.bio}”

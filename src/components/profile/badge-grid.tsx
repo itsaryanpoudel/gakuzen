@@ -2,7 +2,7 @@ import { badgeTextKeys, type Badge } from '@/lib/badges'
 import { BadgeBoard, type BadgeView } from './badge-board'
 
 // "First …" badges have their own "how to get it" sentence (no "1 quizzes").
-const OWN_HOW = new Set(['quiz-1', 'perfect-1', 'grammar-1', 'fish-1', 'aqua-1', 'friend-1', 'cards-1'])
+const OWN_HOW = new Set(['quiz-1', 'perfect-1', 'grammar-1', 'fish-1', 'aqua-1', 'friend-1', 'cards-1', 'battlewin-1'])
 
 /**
  * Colourful badges; locked ones are grey with how far along the student is.

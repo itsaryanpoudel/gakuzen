@@ -27,6 +27,8 @@ export interface BadgeExtras {
   aquarium: { added: number; strongest: number; longest_days: number; most_alive: number }
   friends: number
   cards: { reviewed: number; best_streak: number }
+  /** Kanji Fishing battles (migration 0032): finished battles and wins. */
+  battle: { played: number; wins: number }
 }
 
 export const EMPTY_BADGE_EXTRAS: BadgeExtras = {
@@ -34,6 +36,7 @@ export const EMPTY_BADGE_EXTRAS: BadgeExtras = {
   aquarium: { added: 0, strongest: 0, longest_days: 0, most_alive: 0 },
   friends: 0,
   cards: { reviewed: 0, best_streak: 0 },
+  battle: { played: 0, wins: 0 },
 }
 
 /** Reads get_badge_extras' answer safely (missing numbers = 0, e.g. before 0031 is run). */
@@ -44,18 +47,20 @@ export function badgeExtrasFrom(raw: unknown): BadgeExtras {
   const f = part('fish')
   const a = part('aquarium')
   const c = part('cards')
+  const b = part('battle')
   return {
     fish: { count: n(f.count), kg: n(f.kg), golden: n(f.golden), top_weeks: n(f.top_weeks) },
     aquarium: { added: n(a.added), strongest: n(a.strongest), longest_days: n(a.longest_days), most_alive: n(a.most_alive) },
     friends: n(o.friends),
     cards: { reviewed: n(c.reviewed), best_streak: n(c.best_streak) },
+    battle: { played: n(b.played), wins: n(b.wins) },
   }
 }
 
 export interface Badge {
   id: string
   /** Series the badge belongs to (quiz, q, perfect, streak, level, explorer, star, grammar, gstar,
-   *  fish, golden, kg, topfish, aqua, aquaalive, strong, aquadays, friend, cards, cardstreak):
+   *  fish, golden, kg, topfish, aqua, aquaalive, strong, aquadays, friend, cards, cardstreak, battle, battlewin):
    *  picks the "what it means" / "how to get it" texts in the badge popup. */
   group: string
   emoji: string
@@ -176,6 +181,10 @@ export function computeBadges(s: BadgeStats): Badge[] {
     count('cards-1', '🃏', T.indigo, m.cards.reviewed, 1),
     count('cardstreak-7', '📅', T.indigo, m.cards.best_streak, 7),
     count('cards-1000', '🗂️', T.indigo, m.cards.reviewed, 1000),
+    // Kanji Fishing battles
+    count('battle-1', '⚔️', T.red, m.battle.played, 1),
+    count('battlewin-1', '🏆', T.red, m.battle.wins, 1),
+    count('battlewin-10', '👑', T.red, m.battle.wins, 10),
   ]
 }
 
