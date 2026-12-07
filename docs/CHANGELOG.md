@@ -2,6 +2,25 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-07 — Twice as many badges 🏅
+
+Database change: **`0031_more_badges.sql`** (run it in Supabase).
+
+- My Page badges go from **30 to 57** (3 more come with the friend battle).
+- Bigger goals: 250 and 500 quizzes, 2,500 and 5,000 answers, 50 and 100
+  perfect scores, 14- and 100-day streaks, growth level 30, 1,000 grammar
+  answers.
+- Kanji Fishing: first catch, 50 fish, 500 fish, golden fish, 100 kg caught,
+  Top Fisherman of a week.
+- Aquarium: first fish, 5 fish alive at once, a fish with strength 10 and
+  30, a fish kept alive for 30 days.
+- Friends: 1, 5 and 20 friends. Flashcards: first card, a 7-day flashcard
+  streak, 1,000 cards.
+- Each badge has its own "what it means" and "how to get it" in English,
+  Japanese and Nepali, and the "You won a badge!" pop-up shows them. Badges
+  already earned (for example by catching fish before today) are congratulated
+  once.
+
 ## 2026-12-07 — Aquarium 🐠
 
 Database change: **`0030_aquarium.sql`** (run it in Supabase).

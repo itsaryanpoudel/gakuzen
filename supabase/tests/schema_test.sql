@@ -3225,4 +3225,66 @@ select pg_temp.expect_error($q$select public.my_aquarium()$q$, 'account_suspende
 reset role;
 update public.profiles set status = 'active' where id = '00000000-0000-0000-0000-000000000302';
 
+-- =====================================================================
+-- 0031: more badges — numbers for the new badge series
+-- =====================================================================
+reset role;
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-000000000311', 'bd-1@test.dev', '{"first_name":"Badge","last_name":"One"}'),
+  ('00000000-0000-0000-0000-000000000312', 'bd-2@test.dev', '{"first_name":"Badge","last_name":"Two"}');
+-- fishing: this week One has the most kg; 60 days ago Two had the most
+insert into public.fishing_catches (user_id, word, reading, level, kg, golden, caught_at) values
+  ('00000000-0000-0000-0000-000000000311', '一', 'いち', 'N5', 50.0, false, now()),
+  ('00000000-0000-0000-0000-000000000311', '二', 'に', 'N5', 60.5, true, now()),
+  ('00000000-0000-0000-0000-000000000312', '三', 'さん', 'N5', 20.0, false, now()),
+  ('00000000-0000-0000-0000-000000000311', '四', 'よん', 'N5', 1.0, false, now() - interval '60 days'),
+  ('00000000-0000-0000-0000-000000000312', '五', 'ご', 'N5', 9.0, false, now() - interval '60 days');
+-- aquarium: A lived 35 days (dead), B and C alive; at most 2 alive at the same time
+insert into public.aquarium_fish (user_id, word, reading, level, kg, golden, feeds, added_at, last_fed_at, fed_until) values
+  ('00000000-0000-0000-0000-000000000311', 'A', 'a', 'N5', 1, false, 12, now() - interval '40 days', now() - interval '6 days', now() - interval '5 days'),
+  ('00000000-0000-0000-0000-000000000311', 'B', 'b', 'N5', 1, false, 3, now() - interval '10 days', now(), now() + interval '1 day'),
+  ('00000000-0000-0000-0000-000000000311', 'C', 'c', 'N5', 1, false, 1, now() - interval '3 days', now(), now() + interval '2 days');
+insert into public.friendships (requester, addressee, status, responded_at)
+values ('00000000-0000-0000-0000-000000000311', '00000000-0000-0000-0000-000000000312', 'accepted', now());
+-- flashcards: 3 days in a row, a 0-card day, then 1 day
+insert into public.flashcard_days (user_id, day, cards) values
+  ('00000000-0000-0000-0000-000000000311', public.tokyo_today() - 10, 20),
+  ('00000000-0000-0000-0000-000000000311', public.tokyo_today() - 9, 15),
+  ('00000000-0000-0000-0000-000000000311', public.tokyo_today() - 8, 10),
+  ('00000000-0000-0000-0000-000000000311', public.tokyo_today() - 7, 0),
+  ('00000000-0000-0000-0000-000000000311', public.tokyo_today() - 5, 5);
+select pg_temp.as_user('00000000-0000-0000-0000-000000000312');
+set role authenticated;
+do $$
+declare r jsonb := public.get_badge_extras('badge_one');
+begin
+  assert (r -> 'fish' ->> 'count')::int = 3 and (r -> 'fish' ->> 'kg')::numeric = 111.5 and (r -> 'fish' ->> 'golden')::int = 1, r::text;
+  assert (r -> 'fish' ->> 'top_weeks')::int = 1, 'top fisherman this week only: ' || r::text;
+  assert (public.get_badge_extras('badge_two') -> 'fish' ->> 'top_weeks')::int = 1, 'Two was top last week';
+  assert (r -> 'aquarium' ->> 'added')::int = 3 and (r -> 'aquarium' ->> 'strongest')::int = 12, r::text;
+  assert (r -> 'aquarium' ->> 'longest_days')::int = 35, r::text;
+  assert (r -> 'aquarium' ->> 'most_alive')::int = 2, r::text;
+  assert (r ->> 'friends')::int = 1 and (public.get_badge_extras('BADGE_TWO') ->> 'friends')::int = 1, r::text;
+  assert (r -> 'cards' ->> 'reviewed')::int = 50 and (r -> 'cards' ->> 'best_streak')::int = 3, r::text;
+  -- nothing yet → zeros
+  r := public.get_badge_extras('badge_two');
+  assert (r -> 'aquarium' ->> 'added')::int = 0 and (r -> 'aquarium' ->> 'most_alive')::int = 0 and (r -> 'cards' ->> 'best_streak')::int = 0, r::text;
+  assert public.get_badge_extras('nobody_here') is null;
+  raise notice 'OK 0031: badge numbers — fish, kg, golden, Top Fisherman weeks, aquarium (added, strongest, longest life, most alive at once), friends, flashcards (reviewed, best streak)';
+end $$;
+reset role;
+-- a hidden person is not Top Fisherman for others; visitors can't call it
+update public.profiles set show_in_community = false where id = '00000000-0000-0000-0000-000000000311';
+select pg_temp.as_user('00000000-0000-0000-0000-000000000312');
+set role authenticated;
+do $$ begin
+  assert (public.get_badge_extras('badge_two') -> 'fish' ->> 'top_weeks')::int = 2, 'with One hidden, Two leads both weeks';
+end $$;
+reset role;
+update public.profiles set show_in_community = true where id = '00000000-0000-0000-0000-000000000311';
+select set_config('request.jwt.claims', '{}', false);
+set role anon;
+select pg_temp.expect_error($q$select public.get_badge_extras('badge_one')$q$, 'permission denied');
+reset role;
+
 \echo 'ALL TESTS PASSED'

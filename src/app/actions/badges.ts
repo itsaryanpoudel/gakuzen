@@ -3,7 +3,7 @@
 import { getSessionUser } from '@/lib/auth'
 import { getT } from '@/lib/i18n-server'
 import type { DictKey } from '@/lib/i18n'
-import { badgeStatsFrom, badgeTextKeys, computeBadges } from '@/lib/badges'
+import { badgeExtrasFrom, badgeStatsFrom, badgeTextKeys, computeBadges } from '@/lib/badges'
 import { EMPTY_EXTRAS, type Activity, type ProfileExtras } from '@/lib/profile-extras'
 
 /** A badge for the "You won a badge!" pop-up, with its texts translated. */
@@ -26,14 +26,15 @@ export async function checkNewBadgesAction(): Promise<{ badges: WonBadge[]; href
   const { supabase, user, profile, viewAs } = await getSessionUser()
   if (!user || !profile || viewAs) return null
   const username = profile.username
-  const [{ data: p }, { data: activity }, { data: extras }] = await Promise.all([
+  const [{ data: p }, { data: activity }, { data: extras }, { data: more }] = await Promise.all([
     supabase.rpc('get_public_profile', { p_username: username }),
     supabase.rpc('get_profile_activity', { p_username: username }),
     supabase.rpc('get_profile_extras', { p_username: username }),
+    supabase.rpc('get_badge_extras', { p_username: username }), // migration 0031; zeros without it
   ])
   if (!p) return null
   const badges = computeBadges(
-    badgeStatsFrom(p, (activity as Activity | null)?.best_streak ?? 0, (extras ?? EMPTY_EXTRAS) as ProfileExtras),
+    badgeStatsFrom(p, (activity as Activity | null)?.best_streak ?? 0, (extras ?? EMPTY_EXTRAS) as ProfileExtras, badgeExtrasFrom(more)),
   )
   const { data: fresh, error } = await supabase.rpc('claim_badges', { p_ids: badges.filter((b) => b.earned).map((b) => b.id) })
   if (error || !Array.isArray(fresh) || fresh.length === 0) return null

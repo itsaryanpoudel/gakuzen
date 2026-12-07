@@ -384,6 +384,18 @@ that hasn't seen the earlier discussion.
   everyone logged in can see the living fish on a profile (like the rest of
   the profile). Next steps agreed: real-time friend battle, then share links.
 
+- **Twice as many badges** (owner, Dec 2026, migration 0031: "add more
+  badges in badge section.. double them"; owner approved the list "Yes, this
+  list"): 30 new badges — 10 bigger goals for the old series, 6 Kanji
+  Fishing, 5 Aquarium, 3 Friends, 3 Flashcards, 3 battle badges (first
+  battle, first win, 10 wins) that come with the friend battle. Battle prize
+  = badge only (owner chose "A"). Developer choices: the names and emojis;
+  Top Fisherman counts any Japan week (Monday–Sunday) in which the student is
+  #1 by kg, including the week in progress (a badge, once congratulated,
+  stays recorded); hidden students (Community off) are left out of that
+  ranking like the Top Fisherman list; "friends" counts accepted friends
+  right now; "5 alive at once" looks at the whole history of the aquarium.
+
 ## Provisional — chosen during the overnight build (Nov 2026), please review
 
 These were needed to make the platform work end-to-end. Each is easy to
