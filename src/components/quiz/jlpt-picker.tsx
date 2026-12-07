@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState, type CSSProperties } from 'react'
 import { startQuizAction } from '@/app/quiz/actions'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { makeT, type DictKey, type Lang } from '@/lib/i18n'
@@ -20,6 +20,8 @@ const LEVEL_BG: Record<string, string> = {
 }
 const CATEGORIES = ['kanji', 'vocabulary', 'grammar', 'mixed'] as const
 const CATEGORY_ICON: Record<string, string> = { kanji: '漢', vocabulary: '語', grammar: '文', mixed: '混' }
+// The glow colour (r g b) of each card while it is waiting to be picked.
+const CATEGORY_HALO: Record<string, string> = { kanji: '247 107 91', vocabulary: '59 158 255', grammar: '22 166 115', mixed: '112 72 232' }
 const CATEGORY_TONE: Record<string, { text: string; idle: string; on: string }> = {
   kanji: { text: 'text-coral', idle: 'bg-coral/10 ring-1 ring-coral/30', on: 'bg-white ring-4 ring-coral' },
   vocabulary: { text: 'text-indigo', idle: 'bg-sky/10 ring-1 ring-sky/30', on: 'bg-white ring-4 ring-sky' },
@@ -140,23 +142,20 @@ export function JlptPicker({
         className={`scroll-mt-24 transition-opacity ${scope ? 'opacity-100' : 'opacity-50'}`}
       >
         <legend className="text-sm font-semibold text-ink/70">2. {t('jlpt.chooseCategory')}</legend>
-        {/* After a level is picked: a clear prompt for the next step. */}
-        {scope && !category && (
-          <p
-            key={scope}
-            role="status"
-            className="mt-2 flex items-center justify-center gap-2 rounded-2xl bg-sun px-4 py-2.5 text-center text-sm font-bold text-ink shadow-sm motion-safe:animate-bounce-in"
-            data-testid="choose-type-prompt"
-          >
-            <span className="motion-safe:animate-bounce" aria-hidden>
-              👇
-            </span>
-            {t('jlpt.nowChooseType')}
-          </p>
-        )}
-        <div className="mt-2 grid grid-cols-4 gap-2">
-          {CATEGORIES.map((c) => (
-            <label key={c} className="cursor-pointer" data-testid={`type-${c}`}>
+        {/* After a level is picked, the four cards hop and glow one after
+            another until one is chosen (the next thing to press). Screen
+            readers hear the same hint. */}
+        <p role="status" className="sr-only" data-testid="choose-type-status">
+          {scope && !category ? t('jlpt.nowChooseType') : ''}
+        </p>
+        <div className="mt-2 grid grid-cols-4 gap-2" data-testid="type-cards" data-waiting={scope && !category ? '1' : '0'}>
+          {CATEGORIES.map((c, i) => (
+            <label
+              key={c}
+              className={`block cursor-pointer rounded-2xl ${scope && !category ? 'motion-safe:animate-nudge' : ''}`}
+              style={scope && !category ? ({ '--halo': CATEGORY_HALO[c], animationDelay: `${i * 150}ms` } as CSSProperties) : undefined}
+              data-testid={`type-${c}`}
+            >
               <input
                 type="radio"
                 name="category"
