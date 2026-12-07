@@ -81,6 +81,13 @@ const config: Config = {
           '15%': { opacity: '1' },
           '100%': { opacity: '0', transform: 'translate(var(--dx), var(--dy)) scale(1) rotate(var(--rot))' },
         },
+        'welcome-float': { '0%, 100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-8px)' } },
+        'welcome-fall': {
+          '0%': { opacity: '0', transform: 'translate3d(0, 0, 0) rotate(0deg)' },
+          '12%': { opacity: '0.85' },
+          '85%': { opacity: '0.85' },
+          '100%': { opacity: '0', transform: 'translate3d(var(--sway), 112vh, 0) rotate(var(--rot))' },
+        },
       },
       animation: {
         pop: 'pop 320ms ease-out',
@@ -104,6 +111,8 @@ const config: Config = {
         'welcome-letter': 'welcome-letter 520ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both',
         'welcome-shine': 'welcome-shine 700ms ease-in-out both',
         'welcome-petal': 'welcome-petal 1400ms cubic-bezier(0.1, 0.7, 0.3, 1) both',
+        'welcome-float': 'welcome-float 2.4s ease-in-out infinite both',
+        'welcome-fall': 'welcome-fall 4s linear infinite both',
       },
       fontFamily: {
         body: ['var(--font-body)', 'sans-serif'],

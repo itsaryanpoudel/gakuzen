@@ -51,7 +51,7 @@ export default async function DashboardPage() {
   // Daily login bonus: awarded at most once per Tokyo calendar day.
   await supabase.rpc('claim_daily_bonus')
   const builtInRole = ['student', 'teacher', 'admin'].includes(profile.role)
-  const [{ data, error }, eventsRes, pendingRes, countryRes, exams, pubRes, activityRes, extrasRes, wonRes, roleRes] = await Promise.all([
+  const [{ data, error }, eventsRes, pendingRes, countryRes, exams, pubRes, activityRes, extrasRes, wonRes, roleRes, welcomeRes] = await Promise.all([
     supabase.rpc('my_summary'),
     supabase.rpc('my_events', { p_view: 'current', p_limit: 3 }),
     supabase.rpc('my_pending_confirmations'),
@@ -65,7 +65,11 @@ export default async function DashboardPage() {
     builtInRole
       ? Promise.resolve({ data: null })
       : supabase.from('roles').select('name').eq('key', profile.role).maybeSingle<{ name: string }>(),
+    // Admin → Welcome Animation (migration 0029); before it is run: on, 4 seconds
+    supabase.from('platform_settings').select('welcome_enabled, welcome_seconds').maybeSingle<{ welcome_enabled: boolean; welcome_seconds: number }>(),
   ])
+  const welcomeOn = welcomeRes.data?.welcome_enabled !== false
+  const welcomeSeconds = welcomeRes.data?.welcome_seconds ?? 4
   const country = countryRes.data?.country_code ?? null
   // Hidden (instead of an error) if the events migration hasn't been run yet.
   const events = eventsRes.error ? null : ((eventsRes.data ?? []) as EventRow[])
@@ -112,7 +116,7 @@ export default async function DashboardPage() {
 
   return (
     <section className="mx-auto max-w-4xl px-4 py-5 sm:px-5 sm:py-10">
-      <Celebrations lang={lang} userId={user.id} bonus={s.daily_bonus_unseen ?? 0} level={s.growth.level} levelLabel={levelText} checkBadges welcome />
+      <Celebrations lang={lang} userId={user.id} bonus={s.daily_bonus_unseen ?? 0} level={s.growth.level} levelLabel={levelText} checkBadges welcome={welcomeOn} welcomeSeconds={welcomeSeconds} />
 
       {/* "Install Gakuzen on your phone" (only when the phone can install it) */}
       <div className="mb-3 empty:hidden">

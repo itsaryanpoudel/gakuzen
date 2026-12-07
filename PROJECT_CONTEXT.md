@@ -190,6 +190,7 @@ Full plain-English description: `docs/DATABASE_STRUCTURE.md`.
 | `0026_notifications.sql` | Notifications (🔔): `notifications`, `notification_seen`, `platform_settings.notifications_since`; triggers on `fishing_access`, `fishing_pass_requests`, `fishing_passes`, `friendships`, `credit_transactions` (level up), `badge_awards` save them (errors ignored, so the real action never fails); events, meeting rooms and the pass-ending reminder are read directly; `my_notification_count()`, `my_notifications(limit)`, `mark_notifications_seen()`. Needs 0025. Safe to run twice. **Run before merging the PR.** |
 | `0027_contact_messages.sql` | Contact Us: `contact_messages` (no user access); `send_contact_message(name, email, topic, message, lang)` for anyone (checks + limits: 3/hour per email or account, 30 per 10 min site-wide; 🔔 `contact_message` to every admin); admin `admin_contact_messages(status)`, `admin_set_contact_status(id, status)`, `admin_delete_contact_message(id)` (logged). Needs 0026. Safe to run twice. **Run before merging the PR.** |
 | `0028_welcome_every_3_hours.sql` | `welcome_seen` (no user access) + `mark_welcome_seen()`: true at most once every 3 hours per account (any device) — the dashboard's "Welcome to Gakuzen" animation. Safe to run twice. **Run before merging the PR.** |
+| `0029_welcome_settings.sql` | `platform_settings.welcome_enabled / welcome_seconds (2–10, default 4) / welcome_every_hours (1–168, default 3)`; `mark_welcome_seen()` uses them (off = false); `admin_set_welcome_settings(enabled, seconds, every_hours)` (admin, logged). Needs 0028. Safe to run twice. **Run before merging the PR.** |
 | `0023_fishing_rules.sql` | Kanji Fishing new rules: settings `fishing_auto_approve` / `fishing_min_level` (5) / `fishing_cost` (10); `fishing_access`, `fishing_catches` (storage); `fishing_status`, `request_fishing_access`, `start_fishing_round` (pays 10 credits), `finish_fishing_round` (kg, −3 s per wrong fish), `my_fish_storage`; admin `admin_fishing_overview`, `admin_set_fishing_auto_approve`, `admin_decide_fishing`. Turns off the 0022 functions for users (data kept). Needs 0022. Safe to run twice. **Run before merging the PR.** |
 | `0022_kanji_fishing.sql` | Kanji Fishing: `fishing_games`; credit kind `game`; `start_fishing(level)`, `finish_fishing(game, events)` (scored here, 50 s+, 1 credit per fish up to 10 a Japan day), `fishing_overview(level)` (best, week rank, credits today, top 10; "show me" off hidden from others). Safe to run twice. **Run before merging the PR.** |
 | `0009_profile_extras.sql` | `profiles.goal_level/goal_date/bio`, `set_my_profile_extras`, `get_profile_extras(username)` (extras + answered/correct per level and kanji/vocabulary). **Must be run before merging the badges PR.** |
@@ -409,11 +410,16 @@ for non-admins, purple bar in `header-nav.tsx`, `/admin/view-as`,
 `app/actions/view-as.ts`. New read-only database functions must be added to
 `READ_ONLY_RPCS` or they are blocked during previews.
 
-**"Welcome to Gakuzen"** (Dec 2026; every 3 hours since migration 0028):
-`components/welcome-splash.tsx` (full-screen, ~1.95 s, tap/Skip ends it,
-English-only letter spacing) is shown by `Celebrations` (prop `welcome`,
-dashboard only) when `markWelcomeSeenAction` (`mark_welcome_seen`) returns
-true — at most once every 3 hours per account, any device. Other pop-ups
+**"Welcome to Gakuzen"** (Dec 2026; migrations 0028 + 0029):
+`components/welcome-splash.tsx` (full-screen, length from `seconds` 2–10:
+the opening plays up to 1.5× slower, then the logo floats, petals fall and
+the shine repeats; tap/Skip ends it; English-only letter spacing) is shown
+by `Celebrations` (props `welcome` + `welcomeSeconds`, dashboard only; the
+dashboard reads `platform_settings.welcome_enabled / welcome_seconds`) when
+`markWelcomeSeenAction` (`mark_welcome_seen`) returns true — at most once
+every `welcome_every_hours` per account, any device. Admin page
+`/admin/settings/welcome` (`components/admin/welcome-preview.tsx` plays a
+preview, nothing saved). Other pop-ups
 (daily bonus, level up, badges, announcements) wait until it has finished.
 Not in View As (the function is not in `READ_ONLY_RPCS`). Animations are Tailwind keyframes
 `welcome-*` in `tailwind.config.ts`. The quiz picker's test-type cards use the

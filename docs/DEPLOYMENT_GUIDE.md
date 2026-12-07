@@ -56,7 +56,8 @@ non-programmer: follow the steps in order.
    `0025_fishing_passes.sql` (Kanji Fishing passes below level 5) and
    `0026_notifications.sql` (the 🔔 notifications) and
    `0027_contact_messages.sql` (Contact page messages, Admin → Messages) and
-   `0028_welcome_every_3_hours.sql` ("Welcome to Gakuzen" at most every 3 hours).
+   `0028_welcome_every_3_hours.sql` ("Welcome to Gakuzen" at most every 3 hours) and
+   `0029_welcome_settings.sql` (Admin → Welcome Animation: on/off, length, how often).
    After 0010 / 0011, load the questions with Admin → Questions →
    "Update from built-in list".
 

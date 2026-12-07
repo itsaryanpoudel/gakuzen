@@ -110,9 +110,10 @@ function write(key: string, value: string) {
 
 /**
  * Pop-ups for happy moments, shown one after another:
- * - (dashboard) a short "Welcome to Gakuzen" animation (WelcomeSplash, under
- *   2 s), at most once every 3 hours for the account (not per device) — the
- *   database decides which page view gets to play it. It comes first.
+ * - (dashboard) the "Welcome to Gakuzen" animation (WelcomeSplash), at most
+ *   once every few hours for the account (not per device) — the database
+ *   decides which page view gets to play it; Admin → Welcome Animation sets
+ *   on/off, the length and how often. It comes first.
  * - the daily login bonus: once per Japan calendar day for the account (not
  *   per device) — the database decides which page view gets to show it.
  * - "Level up!" when the growth level is higher than the last one seen on
@@ -130,6 +131,7 @@ export function Celebrations({
   confettiNow = false,
   checkBadges = false,
   welcome: canWelcome = false,
+  welcomeSeconds = 4,
 }: {
   lang: Lang
   userId: string
@@ -140,8 +142,10 @@ export function Celebrations({
   confettiNow?: boolean
   /** Look for newly won badges (dashboard, quiz results, flashcards). */
   checkBadges?: boolean
-  /** Play "Welcome to Gakuzen" if it hasn't played in the last 3 hours (dashboard). */
+  /** Play "Welcome to Gakuzen" if it is due (dashboard; Admin → Welcome Animation sets how often). */
   welcome?: boolean
+  /** How long the welcome lasts (Admin → Welcome Animation). */
+  welcomeSeconds?: number
 }) {
   const t = useMemo(() => makeT(lang), [lang])
   const [queue, setQueue] = useState<Item[]>([])
@@ -167,9 +171,9 @@ export function Celebrations({
     if (confettiNow) setFire(Date.now())
   }, [level, levelLabel, userId, confettiNow, t])
 
-  // "Welcome to Gakuzen": ask the database first. Only one page view in
-  // 3 hours (on any phone or computer) gets "true". Other pop-ups wait until
-  // the answer is known and the animation (under 2 s) has finished.
+  // "Welcome to Gakuzen": ask the database first. Only one page view in the
+  // chosen hours (on any phone or computer) gets "true". Other pop-ups wait
+  // until the answer is known and the animation has finished.
   const [welcomePending, setWelcomePending] = useState(canWelcome)
   const [welcome, setWelcome] = useState(false)
   useEffect(() => {
@@ -241,7 +245,7 @@ export function Celebrations({
   return (
     <>
       <Confetti fire={fire} />
-      {welcome && <WelcomeSplash top={t('welcome.top')} line={t('welcome.line')} skip={t('welcome.skip')} latin={lang === 'en'} onDone={endWelcome} />}
+      {welcome && <WelcomeSplash top={t('welcome.top')} line={t('welcome.line')} skip={t('welcome.skip')} latin={lang === 'en'} seconds={welcomeSeconds} onDone={endWelcome} />}
       {current && (
         <div
           className="fixed inset-0 z-50 flex animate-fade-in items-center justify-center bg-ink/40 px-6"

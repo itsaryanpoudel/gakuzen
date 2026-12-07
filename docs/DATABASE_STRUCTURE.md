@@ -206,6 +206,16 @@ function for this.)
   not seen it in the last 3 hours, so only one page view on one device plays
   it. Suspended accounts get `account_suspended`. Blocked during View As.
 
+### Welcome Animation settings (migration 0029)
+
+- `platform_settings.welcome_enabled` (default on), `welcome_seconds`
+  (2–10, default 4), `welcome_every_hours` (1–168, default 3). Readable by
+  logged-in users (the dashboard reads the length).
+- `mark_welcome_seen()` now uses them: false when turned off (nothing
+  saved), otherwise true at most once every `welcome_every_hours`.
+- `admin_set_welcome_settings(enabled, seconds, every_hours)` — admins only;
+  `invalid_request` outside the limits; logged as `welcome_settings`.
+
 ### Contact messages (migration 0027)
 
 - `contact_messages` (id, user_id = the account when logged in (set null if
