@@ -64,3 +64,15 @@ export async function declineFishingPassAction(formData: FormData) {
   const { error } = await supabase.rpc('admin_decline_fishing_pass', { p_username: username })
   done(`No pass for @${username} this time (they can ask again after a day).`, error)
 }
+
+/** Open days for students (migration 0036), Japan time. */
+export async function setFishingScheduleAction(formData: FormData) {
+  const { supabase } = await requireAdmin()
+  const on = formData.get('on') === '1'
+  const days = formData.getAll('days').map((d) => Number(d)).filter((d) => Number.isInteger(d) && d >= 1 && d <= 7)
+  const allDay = formData.get('all_day') === '1'
+  const from = allDay ? '' : String(formData.get('from') ?? '').slice(0, 5)
+  const to = allDay ? '' : String(formData.get('to') ?? '').slice(0, 5)
+  const { error } = await supabase.rpc('admin_set_fishing_schedule', { p_on: on, p_days: days, p_from: from, p_to: to })
+  done(on ? 'Open days saved. Students can only play on those days (Japan time).' : 'Open days are off: students can play every day.', error)
+}

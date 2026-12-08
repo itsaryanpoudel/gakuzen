@@ -404,6 +404,12 @@ that hasn't seen the earlier discussion.
   the page). Only true facts on the page (free, 6,500 questions, 60 badges,
   3 languages). Added sitemap.xml and robots.txt; the owner still needs to
   add the site in Google Search Console.
+- **Kanji Fishing open days** (owner, Dec 2026, migration 0036): students
+  only on Saturday and Sunday, Japan time (the owner chose Japan time over
+  each student's own time); teachers and admins always; all controllable in
+  Admin → Kanji Fishing (on/off, days, optional hours). Developer choices:
+  battles closed too (no new invites/accepts); storage, aquarium and
+  collection stay open; a round or battle already started may finish.
 - **Event creatures in the aquarium** (owner, Dec 2026, migration 0035):
   feeding is free, once a day per creature (the owner chose this), and
   only makes it grow (full size 2× after 30 feeds); one per species (the

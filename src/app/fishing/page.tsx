@@ -1,7 +1,7 @@
 import { requireStudent } from '@/lib/auth'
 import { getLang, getT } from '@/lib/i18n-server'
 import { LOCALES } from '@/lib/i18n'
-import { FISHING_LABEL_KEYS, canFish, type FishingLabels, type FishingStatus } from '@/lib/fishing'
+import { FISHING_LABEL_KEYS, canFish, type FishingLabels, type FishingSchedule, type FishingStatus } from '@/lib/fishing'
 import { FishingGame } from '@/components/fishing/fishing-game'
 import { BattleLobby } from '@/components/fishing/battle-lobby'
 import { BATTLE_LOBBY_KEYS, type BattleLobbyLabels } from '@/lib/battle'
@@ -14,7 +14,12 @@ export default async function FishingPage({ searchParams }: { searchParams?: { b
   const { supabase } = await requireStudent()
   const t = getT()
   const tt = t as unknown as (key: string, values?: Record<string, string | number>) => string
-  const [{ data }, ev] = await Promise.all([supabase.rpc('fishing_status'), supabase.rpc('my_species_events')])
+  const [{ data }, ev, sc] = await Promise.all([
+    supabase.rpc('fishing_status'),
+    supabase.rpc('my_species_events'),
+    supabase.rpc('fishing_schedule'), // 0036 open days; always open before it is run
+  ])
+  const schedule = (sc.error ? null : sc.data) as FishingSchedule | null
   // special events going on now (0034; empty before the migration is run)
   const events = (ev.error ? [] : ev.data ?? []) as ActiveSpeciesEvent[]
   // placeholders like {n} stay in the text; the game fills them in
@@ -34,7 +39,8 @@ export default async function FishingPage({ searchParams }: { searchParams?: { b
       locale={LOCALES[getLang()]}
       lang={getLang()}
       events={events}
-      extra={status ? <BattleLobby labels={battleLabels} cost={status.cost ?? 10} canPlay={canFish(status.access)} pick={pick} /> : null}
+      schedule={schedule}
+      extra={status && (!schedule || schedule.open_for_me) ? <BattleLobby labels={battleLabels} cost={status.cost ?? 10} canPlay={canFish(status.access)} pick={pick} /> : null}
     />
   )
 }

@@ -2245,6 +2245,7 @@ reset role;
 -- 0022: Kanji Fishing — start, server scoring, credits (10 a day), weekly top 10
 -- =====================================================================
 reset role;
+update public.platform_settings set fishing_days_on = false where true; -- 0036 open days: tested in their own block
 -- 0023 switches the first version off; turned on again here only to test it
 grant execute on function public.start_fishing(text), public.finish_fishing(uuid, jsonb), public.fishing_overview(text) to authenticated;
 insert into auth.users (id, email, raw_user_meta_data) values
@@ -3814,5 +3815,97 @@ do $$ begin
   raise notice 'OK 0035: event species in the aquarium — free, one per species, rarest first, feed free once a Japan day, full size at 30, only the owner feeds, shown on the profile';
 end $$;
 reset role;
+
+
+-- ---------------------------------------------------------------------
+-- 0036: Kanji Fishing open days (students only; Japan time; admin settings)
+-- ---------------------------------------------------------------------
+reset role;
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-000000000361', 'fd-teacher@test.dev', '{"first_name":"Fd","last_name":"Teacher"}');
+update public.profiles set role = 'teacher' where id = '00000000-0000-0000-0000-000000000361';
+update public.platform_settings set fishing_days_on = true, fishing_days = '{6,7}', fishing_open_from = null, fishing_open_to = null where true;
+do $$
+declare w jsonb;
+begin
+  -- Saturday 10:00 Japan: open until Monday 00:00
+  w := public._fishing_window('2026-12-12 10:00+09');
+  assert (w ->> 'open')::boolean and (w ->> 'closes_at')::timestamptz = '2026-12-14 00:00+09' and w -> 'next_open' = 'null'::jsonb, w::text;
+  -- Friday 23:59 Japan (= Friday 20:44 in Nepal): closed, opens Saturday 00:00 Japan
+  w := public._fishing_window('2026-12-11 23:59+09');
+  assert not (w ->> 'open')::boolean and (w ->> 'next_open')::timestamptz = '2026-12-12 00:00+09', w::text;
+  -- Tuesday: closed; Sunday 23:59 open, Monday 00:00 closed
+  assert not (public._fishing_window('2026-12-08 12:00+09') ->> 'open')::boolean;
+  assert (public._fishing_window('2026-12-13 23:59+09') ->> 'open')::boolean;
+  assert not (public._fishing_window('2026-12-14 00:00+09') ->> 'open')::boolean;
+  assert (public._fishing_window('2026-12-14 00:00+09') ->> 'next_open')::timestamptz = '2026-12-19 00:00+09';
+end $$;
+-- opening hours 09:00–21:00
+update public.platform_settings set fishing_open_from = '09:00', fishing_open_to = '21:00' where true;
+do $$
+declare w jsonb;
+begin
+  w := public._fishing_window('2026-12-12 08:00+09');
+  assert not (w ->> 'open')::boolean and (w ->> 'next_open')::timestamptz = '2026-12-12 09:00+09', w::text;
+  w := public._fishing_window('2026-12-12 12:00+09');
+  assert (w ->> 'open')::boolean and (w ->> 'closes_at')::timestamptz = '2026-12-12 21:00+09' and w ->> 'from' = '09:00', w::text;
+  assert (public._fishing_window('2026-12-12 22:00+09') ->> 'next_open')::timestamptz = '2026-12-13 09:00+09';
+  assert (public._fishing_window('2026-12-13 22:00+09') ->> 'next_open')::timestamptz = '2026-12-19 09:00+09';
+end $$;
+-- switched off = always open
+update public.platform_settings set fishing_days_on = false where true;
+do $$ begin
+  assert (public._fishing_window('2026-12-08 03:00+09') ->> 'open')::boolean;
+end $$;
+-- closed right now (every day except today, all day): students blocked, teachers and admins not
+update public.platform_settings set fishing_days_on = true, fishing_open_from = null, fishing_open_to = null,
+  fishing_days = array(select d from generate_series(1, 7) d where d <> extract(isodow from now() at time zone 'Asia/Tokyo')::int)
+where true;
+do $$ begin
+  perform public._fishing_require_open('00000000-0000-0000-0000-000000000361');
+  perform public._fishing_require_open('00000000-0000-0000-0000-0000000001f3');
+end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000341');
+set role authenticated;
+select pg_temp.expect_error($q$select public.start_fishing_round()$q$, 'fishing_closed');
+select pg_temp.expect_error($q$select public.battle_invite('sp_two', 'N5')$q$, 'fishing_closed');
+select pg_temp.expect_error($q$select public._fishing_window()$q$, 'permission denied');
+select pg_temp.expect_error($q$select public.admin_set_fishing_schedule(false, '{6,7}', null, null)$q$, 'admin_only');
+do $$
+declare w jsonb := public.fishing_schedule();
+begin
+  assert not (w ->> 'open')::boolean and not (w ->> 'open_for_me')::boolean and not (w ->> 'staff')::boolean, w::text;
+  assert (w ->> 'next_open')::timestamptz > now() and (w ->> 'next_open')::timestamptz <= now() + interval '1 day', w::text;
+end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000361');
+set role authenticated;
+do $$ begin
+  assert (public.fishing_schedule() ->> 'open_for_me')::boolean, 'teachers can play';
+end $$;
+-- admin settings
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f3');
+set role authenticated;
+do $$ begin
+  assert (public.fishing_schedule() ->> 'open_for_me')::boolean, 'admins can play';
+end $$;
+select pg_temp.expect_error($q$select public.admin_set_fishing_schedule(true, '{}', null, null)$q$, 'fishing_no_days');
+select pg_temp.expect_error($q$select public.admin_set_fishing_schedule(true, '{6,7}', '21:00', '09:00')$q$, 'fishing_bad_hours');
+select pg_temp.expect_error($q$select public.admin_set_fishing_schedule(true, '{6,7}', '09:00', null)$q$, 'fishing_bad_hours');
+select pg_temp.expect_error($q$select public.admin_set_fishing_schedule(true, '{6,7}', '9am', '21:00')$q$, 'fishing_bad_hours');
+select pg_temp.expect_error($q$select public.admin_set_fishing_schedule(true, '{0,8}', null, null)$q$, 'invalid_request');
+do $$
+declare w jsonb;
+begin
+  w := public.admin_set_fishing_schedule(true, '{7,6,6}', '10:00', '20:30');
+  assert w -> 'days' = '[6, 7]'::jsonb and w ->> 'from' = '10:00' and w ->> 'to' = '20:30', w::text;
+  w := public.admin_set_fishing_schedule(true, '{1,2,3,4,5,6,7}', '', '');
+  assert w ->> 'from' is null and (w ->> 'open')::boolean, w::text;
+  raise notice 'OK 0036: Kanji Fishing open days — Sat+Sun Japan time, opening hours, next opening / closing time, off = always open, students blocked (rounds + battles), teachers and admins always, admin settings checked and logged';
+end $$;
+reset role;
+do $$ begin
+  assert exists (select 1 from public.admin_logs where action = 'fishing_schedule'), 'logged';
+end $$;
+update public.platform_settings set fishing_days_on = false where true;
 
 \echo 'ALL TESTS PASSED'

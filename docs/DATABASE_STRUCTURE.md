@@ -254,6 +254,19 @@ function for this.)
   first, with players, fish, kg, wrong fish, credits paid and the result.
   `kind` is `all`, `round` or `battle`; `search` is part of a username.
 
+### Kanji Fishing open days (migration 0036)
+
+- `platform_settings.fishing_days_on` (default on), `fishing_days` (ISO
+  days, 1 = Monday … 7 = Sunday; default Saturday + Sunday),
+  `fishing_open_from` / `fishing_open_to` (both empty = all day). Japan time.
+- `_fishing_window(at)` (open now, next opening, closing time),
+  `_fishing_require_open(user)` (raises `fishing_closed` for students;
+  teachers and admins pass), `fishing_schedule()` (for the page; `staff`,
+  `open_for_me`), admin `admin_set_fishing_schedule(on, days, from, to)`
+  (logged as `fishing_schedule`).
+- `start_fishing_round`, `battle_invite` and `battle_respond` (accepting)
+  check the open days first; otherwise unchanged.
+
 ### Event creatures in the aquarium (migration 0035)
 
 - `aquarium_species` (user, species, `feeds` 0–30, `added_at`,

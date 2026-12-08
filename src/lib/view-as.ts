@@ -69,7 +69,7 @@ export const READ_ONLY_RPCS = new Set([
   'admin_species_events',
   'admin_species_event_catches',
   'my_species_events',
-  'my_species_collection', 'my_aquarium_species', 'get_aquarium_species',
+  'my_species_collection', 'my_aquarium_species', 'get_aquarium_species', 'fishing_schedule',
   'get_profile_activity',
   'get_leaderboard',
   'get_activity_feed',

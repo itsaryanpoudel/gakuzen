@@ -1,11 +1,12 @@
 import Link from 'next/link'
+import type { FishingSchedule } from '@/lib/fishing'
 import { requireAdmin } from '@/lib/auth'
 import { Notice } from '@/components/admin/notice'
 import { formatDate, timeAgo } from '@/lib/labels'
 import { kg, type AdminFishingOverview, type AdminFishingPerson } from '@/lib/fishing'
 import type { BattleSuspect } from '@/lib/battle'
 import { FishingPassForm } from '@/components/admin/fishing-pass-form'
-import { declineFishingPassAction, decideFishingAction, endFishingPassAction, giveFishingPassAction, setFishingAutoApproveAction } from './actions'
+import { declineFishingPassAction, decideFishingAction, endFishingPassAction, giveFishingPassAction, setFishingAutoApproveAction, setFishingScheduleAction } from './actions'
 
 export const dynamic = 'force-dynamic'
 
@@ -56,10 +57,12 @@ const SUSPECT_REASON: Record<string, string> = {
 /** Admin → Kanji Fishing (migration 0023): Auto-approve, requests to play, who may play. */
 export default async function AdminFishingPage({ searchParams }: { searchParams: { ok?: string; error?: string } }) {
   const { supabase } = await requireAdmin()
-  const [{ data, error }, suspectsRes] = await Promise.all([
+  const [{ data, error }, suspectsRes, scheduleRes] = await Promise.all([
     supabase.rpc('admin_fishing_overview'),
     supabase.rpc('admin_battle_suspects', { p_days: 30 }), // migration 0032; the box is hidden without it
+    supabase.rpc('fishing_schedule'), // migration 0036; the box is hidden without it
   ])
+  const schedule = scheduleRes.error ? null : (scheduleRes.data as FishingSchedule)
   const suspects = suspectsRes.error ? null : ((suspectsRes.data ?? []) as BattleSuspect[])
   const o = data as AdminFishingOverview | null
   const pending = o?.people.filter((p) => p.status === 'pending') ?? []
@@ -123,6 +126,8 @@ export default async function AdminFishingPage({ searchParams }: { searchParams:
               </p>
             </div>
           </div>
+
+          {schedule && <OpenDaysBox s={schedule} />}
 
           <h2 className="mt-6 font-heading text-lg text-ink">Asking for a pass ({passRequests.length})</h2>
           {passRequests.length === 0 ? (
@@ -303,5 +308,66 @@ export default async function AdminFishingPage({ searchParams }: { searchParams:
         </>
       )}
     </div>
+  )
+}
+
+const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+const jstAt = (iso: string) =>
+  new Date(iso).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Tokyo' })
+
+/** Admin → Kanji Fishing → Open days (migration 0036): when students may play. */
+function OpenDaysBox({ s }: { s: FishingSchedule }) {
+  const allDay = !s.from || !s.to
+  return (
+    <form action={setFishingScheduleAction} className="mt-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-sand" data-testid="fish-admin-days">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="font-semibold text-ink">📅 Open days for students (Japan time)</p>
+        <span
+          className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${s.open ? 'bg-correct/15 text-correct' : 'bg-coral/15 text-coral'}`}
+          data-testid="fish-admin-days-state"
+          data-open={s.open ? '1' : '0'}
+        >
+          {s.open ? 'Students can play now' : 'Closed for students now'}
+        </span>
+      </div>
+      <p className="mt-1 text-sm text-ink/60">
+        {!s.on
+          ? 'Off: students can play every day.'
+          : s.open
+            ? s.closes_at ? `Open until ${jstAt(s.closes_at)} (Japan time).` : 'Open now.'
+            : s.next_open ? `Next opening: ${jstAt(s.next_open)} (Japan time).` : 'No open day chosen.'}{' '}
+        Teachers and admins can always play. A round or battle already started may finish.
+      </p>
+      <div className="mt-3 flex flex-wrap gap-4 text-sm">
+        <label className="flex items-center gap-1.5">
+          <input type="radio" name="on" value="1" defaultChecked={s.on} data-testid="fish-days-on" /> Only on the days below
+        </label>
+        <label className="flex items-center gap-1.5">
+          <input type="radio" name="on" value="0" defaultChecked={!s.on} data-testid="fish-days-off" /> Every day (no limit)
+        </label>
+      </div>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {DAYS.map((d, i) => (
+          <label key={d} className="flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm ring-1 ring-sand has-[:checked]:bg-indigo/10 has-[:checked]:ring-indigo">
+            <input type="checkbox" name="days" value={i + 1} defaultChecked={s.days.includes(i + 1)} data-testid={`fish-day-${i + 1}`} />
+            {d}
+          </label>
+        ))}
+      </div>
+      <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
+        <label className="flex items-center gap-1.5">
+          <input type="radio" name="all_day" value="1" defaultChecked={allDay} data-testid="fish-allday" /> All day
+        </label>
+        <label className="flex items-center gap-1.5">
+          <input type="radio" name="all_day" value="0" defaultChecked={!allDay} data-testid="fish-hours" /> Only from
+        </label>
+        <input type="time" name="from" defaultValue={s.from ?? '09:00'} className="rounded-lg px-2 py-1 ring-1 ring-sand" data-testid="fish-from" />
+        <span>to</span>
+        <input type="time" name="to" defaultValue={s.to ?? '21:00'} className="rounded-lg px-2 py-1 ring-1 ring-sand" data-testid="fish-to" />
+      </div>
+      <button type="submit" className={`${btn} mt-4 bg-indigo text-white hover:bg-indigo/90`} data-testid="fish-days-save">
+        Save open days
+      </button>
+    </form>
   )
 }

@@ -2,6 +2,20 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-08 — Kanji Fishing open days
+
+Database change: **`0036_fishing_open_days.sql`** (run it in the Supabase SQL Editor).
+
+- Students can play Kanji Fishing (rounds and battles) only on open days,
+  Japan time: **Saturday and Sunday** to start with. Teachers and admins can
+  always play.
+- On a closed day students see "Kanji Fishing is closed today", the open
+  days, and a countdown to the next opening (in their own time). Storage,
+  aquarium and collection book stay open. A round or battle that already
+  started may finish.
+- **Admin → Kanji Fishing → Open days**: on/off, which days, all day or
+  opening hours, and whether students can play right now.
+
 ## 2026-12-08 — Event creatures in the aquarium (special event species, Part 2)
 
 Database change: **`0035_aquarium_species.sql`** (run it in the Supabase SQL Editor after 0034).
