@@ -423,6 +423,9 @@ for non-admins, purple bar in `header-nav.tsx`, `/admin/view-as`,
 reveal/count-up + sticky CTA); CSS `about-*` in `globals.css`; texts `about.*`.
 `src/app/sitemap.ts`, `src/app/robots.ts`, `lib/site-url.ts`.
 
+**Admin menu** (Dec 2026): `components/admin/admin-nav.tsx` (grouped sidebar on `lg`, "☰ Admin menu"
+button below); the groups and links are `GROUPS` in `app/admin/layout.tsx` — add new admin pages there.
+
 **Kanji Fishing open days** (Dec 2026; migration 0036): `FishingSchedule` + `dayNames` in `lib/fishing.ts`;
 `components/fishing/fishing-closed.tsx` (closed box with countdown; staff note) used in the lobby of
 `fishing-game.tsx` (`schedule` prop); the battle box is hidden on closed days; Admin → Kanji Fishing

@@ -2,6 +2,16 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-08 — Admin menu in groups
+
+No database change.
+
+- The admin menu is now a sidebar with 6 groups: Overview, People,
+  Communication, Learning, Kanji Fishing, Site Settings. The page you are on
+  is highlighted.
+- On iPad and phone: one "☰ Admin menu" button (showing the page you are
+  on) that opens the same list.
+
 ## 2026-12-08 — Kanji Fishing open days
 
 Database change: **`0036_fishing_open_days.sql`** (run it in the Supabase SQL Editor).
