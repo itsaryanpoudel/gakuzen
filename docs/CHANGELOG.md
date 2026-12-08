@@ -2,6 +2,13 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-08 — Home: removed Today's goal and "Almost!" badge
+
+No database change.
+
+- Removed the "Today's goal" bar and the closest-badge box ("Almost! 73%")
+  from Home (owner's request). The gold badges card keeps the won badges.
+
 ## 2026-12-08 — New Home dashboard (design A)
 
 No database change.

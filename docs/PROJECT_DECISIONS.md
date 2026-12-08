@@ -118,7 +118,8 @@ that hasn't seen the earlier discussion.
   flashcard book were tried and removed by the owner. Developer choices:
   Challenge = fishing battle invite (owner didn't pick; recommended);
   events stay as a list (Notebook took the 4th tile); "Learning sections"
-  removed from Home; goal = a quiz + flashcards today.
+  removed from Home. Later removed by the owner: Today's goal bar and the
+  closest-badge ("Almost!") box.
 - **Dashboards** (owner, Dec 2026): a "cool", information-dense dashboard
   for admins and teachers; boxes per role chosen with checkboxes in Admin →
   Dashboard settings (recommended option chosen); the role is shown next to

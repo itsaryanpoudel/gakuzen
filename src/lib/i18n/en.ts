@@ -1444,13 +1444,8 @@ export const en = {
   'err.invalid_items': "Something is wrong with the species list.",
   // Home dashboard (design A)
   'dash.streak': "{n}-day streak",
-  'dash.goalTitle': "Today's goal",
-  'dash.goalDone': "{n} of {total} done",
-  'dash.goalQuiz': "Do a quiz",
-  'dash.goalCards': "Study flashcards",
   'dash.badgesEarned': "Badges · {n} earned",
   'dash.seeAll': "See all",
-  'dash.almost': "Almost!",
   'dash.fcDue': "{n} due",
   'dash.fcMissed': "{n} to review",
   'dash.fcFree': "All caught up",
