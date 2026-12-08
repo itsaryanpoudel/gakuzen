@@ -120,35 +120,10 @@ export default async function DashboardPage() {
   const to = s.growth.next_min ?? null
   const percent = to === null ? 100 : Math.max(2, Math.min(100, ((lifetime - from) / Math.max(1, to - from)) * 100))
 
-  // Badges card: the closest badge not won yet ("Almost!")
-  const nextBadge = allBadges
-    .filter((b) => !b.earned && b.current > 0)
-    .sort((a, b) => b.current / Math.max(1, b.target) - a.current / Math.max(1, a.target))[0]
-  const next = nextBadge
-    ? {
-        badge: nextBadge,
-        title: (() => {
-          const k = badgeTextKeys(nextBadge)
-          return t(k.title as DictKey, k.values)
-        })(),
-        text: nextBadge.percent
-          ? `${t('dash.almost')} ${Math.round(nextBadge.current)}%`
-          : `${t('dash.almost')} ${nextBadge.current}/${nextBadge.target}`,
-      }
-    : null
-
   // Flashcards book: cards due + cards answered wrong in a quiz since (0013)
   const decks = ((fcRes.data as { decks?: { due: number; missed: number }[] } | null)?.decks ?? []) as { due: number; missed: number }[]
   const fcDue = decks.reduce((n, d) => n + (d.due ?? 0), 0)
   const fcMissed = decks.reduce((n, d) => n + (d.missed ?? 0), 0)
-  const fcToday = (fcRes.data as { today?: number } | null)?.today ?? 0
-
-  // Today's goal: a quiz and some flashcards (Japan day)
-  const goals = [
-    { key: 'quiz', label: t('dash.goalQuiz'), done: !!activity?.studied_today },
-    { key: 'cards', label: t('dash.goalCards'), done: fcToday > 0 },
-  ]
-  const goalsDone = goals.filter((g) => g.done).length
   const streak = activity?.current_streak ?? 0
 
   const fishing = fishRes.error ? null : (fishRes.data as FishingSchedule | null)
@@ -203,27 +178,6 @@ export default async function DashboardPage() {
         streak={streak > 0 ? t('dash.streak', { n: streak }) : null}
       />
 
-      {/* Today's goal */}
-      <div className={`gzd-rise ${card} px-3 py-2.5`} style={{ animationDelay: '60ms' }} data-testid="home-goal">
-        <div className="flex items-center justify-between gap-2 text-xs">
-          <span className="font-bold text-ink">🎯 {t('dash.goalTitle')}</span>
-          <span className="text-ink/60" data-testid="home-goal-count">
-            {t('dash.goalDone', { n: goalsDone, total: goals.length })}
-          </span>
-        </div>
-        <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-indigo/10">
-          <div className="gzd-fill h-full rounded-full bg-indigo" style={{ width: `${(100 * goalsDone) / goals.length}%` }} />
-        </div>
-        <div className="mt-2 flex flex-wrap gap-1.5 text-[11px] font-semibold">
-          {goals.map((g) => (
-            <span key={g.key} className={`rounded-full px-2.5 py-0.5 ${g.done ? 'bg-correct/15 text-[#2B8A3E]' : 'bg-paper text-ink/60 ring-1 ring-sand'}`} data-done={g.done || undefined}>
-              {g.done ? '✓ ' : ''}
-              {g.label}
-            </span>
-          ))}
-        </div>
-      </div>
-
       {/* Badges, highlighted */}
       <HomeBadges
         badges={won}
@@ -232,7 +186,6 @@ export default async function DashboardPage() {
         label={t('dash.myBadges')}
         heading={t('dash.badgesEarned', { n: won.length })}
         seeAll={t('dash.seeAll')}
-        next={next}
       />
 
       {/* Stat tiles (count up) */}

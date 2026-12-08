@@ -1286,13 +1286,8 @@ export const ne: Partial<Dict> = {
   'err.invalid_items': "जीवहरूको सूचीमा समस्या छ।",
   // Home dashboard (design A)
   'dash.streak': "{n} दिन लगातार",
-  'dash.goalTitle': "आजको लक्ष्य",
-  'dash.goalDone': "{total} मध्ये {n} पूरा",
-  'dash.goalQuiz': "एउटा क्विज",
-  'dash.goalCards': "फ्ल्यासकार्ड पढ्ने",
   'dash.badgesEarned': "ब्याजहरू · {n} जितेका",
   'dash.seeAll': "सबै हेर्नुहोस्",
-  'dash.almost': "लगभग!",
   'dash.fcDue': "{n} दोहोर्याउन बाँकी",
   'dash.fcMissed': "{n} गलत भएका",
   'dash.fcFree': "सबै पूरा भयो",

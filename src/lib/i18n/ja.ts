@@ -1416,13 +1416,8 @@ export const ja: Partial<Dict> = {
   'err.invalid_items': "生き物のリストに問題があります。",
   // Home dashboard (design A)
   'dash.streak': "{n}日連続",
-  'dash.goalTitle': "今日の目標",
-  'dash.goalDone': "{total}つ中{n}つ完了",
-  'dash.goalQuiz': "クイズを1回",
-  'dash.goalCards': "単語カードを学習",
   'dash.badgesEarned': "バッジ · {n}個獲得",
   'dash.seeAll': "すべて見る",
-  'dash.almost': "あと少し!",
   'dash.fcDue': "復習{n}枚",
   'dash.fcMissed': "間違い{n}枚",
   'dash.fcFree': "今日の分は完了",
