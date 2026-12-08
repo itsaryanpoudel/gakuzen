@@ -1,5 +1,7 @@
 'use client'
 
+import { SpeciesEncounter } from '@/components/species/species-encounter'
+import type { Lang } from '@/lib/i18n'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -27,7 +29,7 @@ interface Pop {
  * The server says which kanji is on now; the first to catch its fish gets
  * it. The browser asks for the live state about once a second.
  */
-export function BattleGame({ initial, me, labels: L }: { initial: BattleState; me: string; labels: BattleLabels }) {
+export function BattleGame({ initial, me, labels: L, lang = 'en' }: { initial: BattleState; me: string; labels: BattleLabels; lang?: Lang }) {
   const router = useRouter()
   const [st, setSt] = useState<BattleState>(initial)
   const [word, setWord] = useState<BattleWord | null>(null)
@@ -364,6 +366,10 @@ export function BattleGame({ initial, me, labels: L }: { initial: BattleState; m
 
         <div ref={pondBox} className="relative mt-2 flex-1">
           <div ref={pondHost} className="absolute inset-0 overflow-hidden" data-testid="battle-pond" />
+          {/* a special event creature just for me (0034); the battle clock keeps running */}
+          <div className="pointer-events-none absolute inset-0 overflow-hidden">
+            <SpeciesEncounter place="battle" round={id} active={st.status === 'playing'} lang={lang} />
+          </div>
           {pops.map((p) => (
             <span
               key={p.id}

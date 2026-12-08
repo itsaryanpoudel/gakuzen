@@ -96,6 +96,11 @@ export function notificationView(n: NotificationItem, t: T, ctx: { username: str
       const keys = badgeTextKeys(b)
       return { emoji: b.emoji, text: t('notif.k.badge', { title: t(keys.title as DictKey, keys.values) }), href: `${me}#badges` }
     }
+    case 'species_legendary': {
+      // someone caught a legendary event species (migration 0034)
+      const name = ctx.locale.startsWith('ja') && str(d.name_ja) ? str(d.name_ja) : str(d.name_en)
+      return { emoji: '🌟', text: t('notif.k.species_legendary', { user, name }), href: '/fishing' }
+    }
     case 'event': {
       const cat = str(d.category)
       const key: DictKey = cat === 'announcement' ? 'notif.k.announcement' : cat === 'challenge' ? 'notif.k.challenge' : 'notif.k.event'

@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { requireStudent } from '@/lib/auth'
-import { getT } from '@/lib/i18n-server'
+import { getLang, getT } from '@/lib/i18n-server'
 import { friendlyError } from '@/lib/errors'
 import { BATTLE_LABEL_KEYS, type BattleLabels, type BattleState } from '@/lib/battle'
 import { BattleGame } from '@/components/fishing/battle-game'
@@ -27,5 +27,5 @@ export default async function BattlePage({ params }: { params: { id: string } })
   // placeholders like {name} stay in the text; the game fills them in
   const keep = { n: '{n}', name: '{name}', word: '{word}', kg: '{kg}' }
   const labels = Object.fromEntries(BATTLE_LABEL_KEYS.map((k) => [k, tt(`battle.${k}`, keep)])) as BattleLabels
-  return <BattleGame key={id} initial={data as BattleState} me={profile.username} labels={labels} />
+  return <BattleGame key={id} initial={data as BattleState} me={profile.username} labels={labels} lang={getLang()} />
 }

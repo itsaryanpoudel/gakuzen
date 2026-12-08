@@ -5,6 +5,7 @@ import { FISHING_LABEL_KEYS, canFish, type FishingLabels, type FishingStatus } f
 import { FishingGame } from '@/components/fishing/fishing-game'
 import { BattleLobby } from '@/components/fishing/battle-lobby'
 import { BATTLE_LOBBY_KEYS, type BattleLobbyLabels } from '@/lib/battle'
+import type { ActiveSpeciesEvent } from '@/lib/species'
 
 export const dynamic = 'force-dynamic'
 
@@ -13,7 +14,9 @@ export default async function FishingPage({ searchParams }: { searchParams?: { b
   const { supabase } = await requireStudent()
   const t = getT()
   const tt = t as unknown as (key: string, values?: Record<string, string | number>) => string
-  const { data } = await supabase.rpc('fishing_status')
+  const [{ data }, ev] = await Promise.all([supabase.rpc('fishing_status'), supabase.rpc('my_species_events')])
+  // special events going on now (0034; empty before the migration is run)
+  const events = (ev.error ? [] : ev.data ?? []) as ActiveSpeciesEvent[]
   // placeholders like {n} stay in the text; the game fills them in
   const labels = Object.fromEntries(
     FISHING_LABEL_KEYS.map((k) => [k, tt(`fish.${k}`, { n: '{n}', kg: '{kg}', word: '{word}', reading: '{reading}', date: '{date}' })]),
@@ -29,6 +32,8 @@ export default async function FishingPage({ searchParams }: { searchParams?: { b
       initialStatus={status}
       labels={labels}
       locale={LOCALES[getLang()]}
+      lang={getLang()}
+      events={events}
       extra={status ? <BattleLobby labels={battleLabels} cost={status.cost ?? 10} canPlay={canFish(status.access)} pick={pick} /> : null}
     />
   )

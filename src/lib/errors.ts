@@ -23,6 +23,7 @@ const CODES = [
   'fishing_pass_wait',
   'battle_not_friend', 'battle_friend_no_access', 'battle_friend_offline', 'battle_friend_busy', 'battle_busy',
   'battle_not_found', 'battle_expired', 'battle_friend_cannot',
+  'species_gone', 'round_not_found', 'species_name_taken', 'species_not_found', 'event_has_catches', 'invalid_items',
   'contact_invalid_name', 'contact_invalid_email', 'contact_message_length', 'contact_too_many',
 ] as const
 

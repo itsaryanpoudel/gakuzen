@@ -404,6 +404,22 @@ that hasn't seen the earlier discussion.
   the page). Only true facts on the page (free, 6,500 questions, 60 badges,
   3 languages). Added sitemap.xml and robots.txt; the owner still needs to
   add the site in Google Search Console.
+- **Special event species** (owner, Dec 2026, migration 0034): events only
+  (no tournaments). Caught in Kanji Fishing: the creature swims across, tap →
+  10-second bonus kanji question; right = caught + big see-through
+  congratulations, wrong = it escapes (no heart lost). Solo clock pauses;
+  battles: only that player sees it, clock keeps running. Collection book
+  with "???" shadows. Per-species conditions all set in admin (chance,
+  total, per player, who, where, bonus credits, 🔔). Advice the owner
+  accepted: 10–15 species per event; defaults common 1/5, rare 1/15, epic
+  1/40 (total 30), legendary 1/100 (total 5); never pay credits for chances;
+  test mode; 🔔 for legendary only; collection rewards later; built in 2
+  parts; pictures bundled in the app, new uploads in Supabase storage.
+  Part 2 (later): event species in the aquarium free, never die, feeding
+  optional (only makes them grow), real movement per kind; 🐠 "View
+  aquarium" next to each friend. Developer choices: the "JLPT level"
+  condition sets the bonus question's level (solo rounds mix levels); bonus
+  credits are spendable only; an event with catches can't be deleted.
 - **Kanji Fishing: 2 wrong fish = game over** (owner, Dec 2026, migration
   0033): only in normal rounds, not in battles. The owner chose to keep the
   3-second penalty too: the 1st wrong fish costs a ❤️ and 3 s, the 2nd ends

@@ -477,6 +477,22 @@ computer opens the dashboard first — not again after logging out and in.
 - The current numbers are **placeholders** until you confirm them (a
   warning is shown until you tick "These are the confirmed values").
 
+## Species Library and Special Events
+
+**Admin → Species Library**: all event species. Tap one to change its name,
+kind (how it moves), rarity or picture, or to hide it. **+ Add species** to
+add your own (PNG or WebP with a see-through background, 1 MB max).
+
+**Admin → Special Events → + New event**:
+1. Title, message, start and end (Japan time).
+2. Mode: **🧪 Test** (only admins see it — try it in Kanji Fishing first),
+   **Live** (everyone), **Off**.
+3. **+ Choose species** and set, for each: 1 in N chance per round, total limit,
+   per-player limit, who, where (solo/battle/both), bonus question level,
+   bonus credits, 🔔 (legendary only). Rarity fills in sensible defaults.
+4. **Save**. "Who caught what" lists the catches. An event with catches can't be
+   deleted — switch it **Off** instead.
+
 ## Aquarium
 
 Admin → **Aquarium**: students keep fish they caught in Kanji Fishing in an
