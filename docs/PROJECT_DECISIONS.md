@@ -396,6 +396,14 @@ that hasn't seen the earlier discussion.
   ranking like the Top Fisherman list; "friends" counts accepted friends
   right now; "5 alive at once" looks at the whole history of the aquarium.
 
+- **About page** (owner, Dec 2026): attractive, hooks visitors into
+  creating an account or logging in, animations about learning Japanese and
+  3D, and good for Google. The owner chose design **A** (a 3D scroll story:
+  Fuji + torii + sakura, 学善 stroke by stroke, feature demos, sticky sign-up
+  bar) over a mini-quiz. Stroke data from KanjiVG (CC BY-SA 3.0, credited on
+  the page). Only true facts on the page (free, 6,500 questions, 60 badges,
+  3 languages). Added sitemap.xml and robots.txt; the owner still needs to
+  add the site in Google Search Console.
 - **Kanji Fishing: 2 wrong fish = game over** (owner, Dec 2026, migration
   0033): only in normal rounds, not in battles. The owner chose to keep the
   3-second penalty too: the 1st wrong fish costs a ❤️ and 3 s, the 2nd ends

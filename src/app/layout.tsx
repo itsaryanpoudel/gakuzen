@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next'
+import { SITE_URL } from '@/lib/site-url' // so the share picture works in LINE, WhatsApp, Facebook…
 import { Noto_Sans, Zen_Old_Mincho } from 'next/font/google'
 import './globals.css'
 import { PresenceTracker } from '@/components/presence-tracker'
@@ -28,11 +29,6 @@ const zenOldMincho = Zen_Old_Mincho({
   display: 'swap',
 })
 
-// Full web address, so the link-sharing picture (opengraph-image.png) works
-// in LINE, WhatsApp, Facebook… Vercel provides the production address.
-const SITE_URL = process.env.VERCEL_PROJECT_PRODUCTION_URL
-  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-  : 'https://gakuzen.vercel.app'
 
 const TITLE = `${SITE_NAME} — Learn Japanese, Live in Japan`
 const DESCRIPTION = 'Gakuzen helps you prepare for the JLPT, the Japanese driving test, and everyday life in Japan.'

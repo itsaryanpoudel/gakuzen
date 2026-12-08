@@ -414,6 +414,12 @@ for non-admins, purple bar in `header-nav.tsx`, `/admin/view-as`,
 `app/actions/view-as.ts`. New read-only database functions must be added to
 `READ_ONLY_RPCS` or they are blocked during previews.
 
+**About page** (Dec 2026): `src/app/about/page.tsx` (metadata + JSON-LD, sections), `components/about/`
+(`hero-scene.ts` three.js Fuji/torii/sakura/kana, `hero-canvas.tsx` lazy + pause off screen,
+`kanji-draw.tsx` + `kanji-strokes.ts` KanjiVG strokes, `kana-origin.tsx`, `about-motion.tsx`
+reveal/count-up + sticky CTA); CSS `about-*` in `globals.css`; texts `about.*`.
+`src/app/sitemap.ts`, `src/app/robots.ts`, `lib/site-url.ts`.
+
 **Kanji Fishing game over + match results** (Dec 2026; migration 0033): `MAX_WRONG` (2) in
 `lib/fishing.ts`; hearts (`fish-hearts`) and "Game over!" in `components/fishing/fishing-game.tsx`
 (normal rounds only); `/admin/fishing/results` (filter `?kind=round|battle`, `?q=`, `?page=`), linked

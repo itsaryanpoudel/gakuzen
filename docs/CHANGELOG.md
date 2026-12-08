@@ -2,6 +2,30 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-08 — New About page (3D, animations, Google-friendly)
+
+No database change.
+
+- **/about** is now a full page that invites people to sign up:
+  - a 3D scene at the top: Mt Fuji at dawn, a torii gate in a lake, falling
+    sakura petals and kana / kanji drifting upwards;
+  - 学善 written stroke by stroke in the real stroke order, with what the
+    name means;
+  - Gakuzen in numbers (6,500+ questions, 5 levels, 60 badges, 3 languages,
+    free) counting up;
+  - "Did you know?": 安 melting into あ, 阿 into ア …;
+  - six features, each with a small live demo (quiz, flashcards, Kanji
+    Fishing, battles, levels and badges, learning together);
+  - three steps to start, questions and answers, and a final "Create free
+    account";
+  - a "Create free account" bar at the bottom while scrolling (visitors
+    only); logged-in people see "Go to my dashboard".
+- For Google: a proper title and description in each language, structured
+  data (organisation, website, about page, questions), a canonical address,
+  plus a new **sitemap.xml** and **robots.txt** for the whole site.
+- The 3D part loads after the text, pauses when off screen, and shows one
+  still picture for people who turned on "reduce motion".
+
 ## 2026-12-08 — Kanji Fishing: game over after 2 wrong fish + Match results
 
 Database change: **`0033_fishing_game_over_results.sql`** (run it in Supabase).
