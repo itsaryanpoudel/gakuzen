@@ -2,6 +2,18 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-08 — Aquarium guide (guided arrows)
+
+No database change.
+
+- First-time players get a 4-step guide after their first catch: a glowing
+  frame and speech bubble point at "My aquarium" on the fishing results,
+  then "Add a fish", then the fish to add (with its price), then Feed
+  ("Got it!"). Taps go straight to the glowing button.
+- Shown only while the player has caught fish but never added one; it stops
+  by itself after the first fish. "Skip" turns it off on that phone.
+  English, Japanese and Nepali; no animation with "reduce motion".
+
 ## 2026-12-08 — Home: removed Today's goal and "Almost!" badge
 
 No database change.

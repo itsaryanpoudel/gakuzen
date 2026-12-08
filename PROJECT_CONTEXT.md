@@ -429,6 +429,11 @@ friends); `components/home-hero.tsx` (white card, streak), `components/home-badg
 (off with reduce motion). Uses `my_flashcard_summary`, `fishing_schedule`, `my_friends` (online = active
 in the last 5 minutes). Challenge = `/fishing?battle=<name>#battle`. Test: `e2e_home2.mjs`.
 
+**Aquarium guide** (Dec 2026, no migration): `components/guide-spot.tsx` (`GuideSpot` glowing frame +
+bubble that follows a `data-testid`, `guideOff`/`setGuideOff` in localStorage `gz-guide-aquarium`; CSS
+`gzd-guide*`). Step 1 in `fishing-game.tsx` results (`guide` prop; `app/fishing/page.tsx` passes it when
+`my_aquarium` has no fish), steps 2–4 in `aquarium-view.tsx` (`guide` prop). Texts `guide.*`. Test: `e2e_guide.mjs`.
+
 **Admin menu** (Dec 2026): `components/admin/admin-nav.tsx` (grouped sidebar on `lg`, "☰ Admin menu"
 button below); the groups and links are `GROUPS` in `app/admin/layout.tsx` — add new admin pages there.
 

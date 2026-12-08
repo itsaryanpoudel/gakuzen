@@ -110,6 +110,10 @@ that hasn't seen the earlier discussion.
   badges won together share one pop-up; shown on the quiz results screen,
   Home and the Flashcards page, after the daily bonus / level-up; badges
   students already had are not announced; nothing during View As.
+- **Aquarium guide** (owner, Dec 2026): "the game is a little confusing";
+  guided arrows (chosen over a one-pop-up card) from the first catch to
+  the first feed. Developer choices: shown while the player never added a
+  fish (no migration); Skip is remembered on the phone (localStorage).
 - **Home dashboard design A** (owner, Dec 2026): chosen from 4 layouts
   (A compact hero + tiles, B today + swipe cards, C bento, D journey map),
   "a little more animated"; streak, live fishing countdown, highlighted

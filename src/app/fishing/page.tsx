@@ -14,11 +14,13 @@ export default async function FishingPage({ searchParams }: { searchParams?: { b
   const { supabase } = await requireStudent()
   const t = getT()
   const tt = t as unknown as (key: string, values?: Record<string, string | number>) => string
-  const [{ data }, ev, sc] = await Promise.all([
+  const [{ data }, ev, sc, aq] = await Promise.all([
     supabase.rpc('fishing_status'),
     supabase.rpc('my_species_events'),
     supabase.rpc('fishing_schedule'), // 0036 open days; always open before it is run
+    supabase.rpc('my_aquarium'), // only to know if the player ever added a fish (first-time guide)
   ])
+  const neverAdded = !aq.error && Array.isArray((aq.data as { fish?: unknown[] } | null)?.fish) && (aq.data as { fish: unknown[] }).fish.length === 0
   const schedule = (sc.error ? null : sc.data) as FishingSchedule | null
   // special events going on now (0034; empty before the migration is run)
   const events = (ev.error ? [] : ev.data ?? []) as ActiveSpeciesEvent[]
@@ -40,6 +42,14 @@ export default async function FishingPage({ searchParams }: { searchParams?: { b
       lang={getLang()}
       events={events}
       schedule={schedule}
+      guide={
+        neverAdded
+          ? {
+              labels: { skip: t('guide.skip'), done: t('guide.done'), stepOf: tt('guide.stepOf', { n: '{n}', t: '{t}' }) },
+              text: t('guide.aq1'),
+            }
+          : null
+      }
       extra={status && (!schedule || schedule.open_for_me) ? <BattleLobby labels={battleLabels} cost={status.cost ?? 10} canPlay={canFish(status.access)} pick={pick} /> : null}
     />
   )

@@ -1,5 +1,6 @@
 'use client'
 
+import { GuideSpot, guideOff, setGuideOff, type GuideLabels } from '@/components/guide-spot'
 import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Flag } from '@/components/flag'
@@ -56,6 +57,7 @@ export function FishingGame({
   events: speciesEvents = [],
   extra,
   schedule = null,
+  guide,
 }: {
   initialStatus: FishingStatus | null
   labels: FishingLabels
@@ -68,7 +70,14 @@ export function FishingGame({
   extra?: React.ReactNode
   /** open days (migration 0036); null before it is run */
   schedule?: FishingSchedule | null
+  /** first-time guide step 1 (only for players who never added a fish to the aquarium) */
+  guide?: { labels: GuideLabels; text: string } | null
 }) {
+  // guided arrows: checked after load (uses this phone's memory)
+  const [guideOn, setGuideOn] = useState(false)
+  useEffect(() => {
+    if (guide && !guideOff()) setGuideOn(true)
+  }, [guide])
   const [phase, setPhase] = useState<Phase>('lobby')
   const [status, setStatus] = useState<FishingStatus | null>(initialStatus)
   const [error, setError] = useState<string | null>(null)
@@ -637,6 +646,19 @@ export function FishingGame({
         <Link href="/fishing/collection" className="mt-2 block text-center text-sm font-semibold text-[#9b4de0] hover:underline" data-testid="fish-collection-link">
           {L.collectionLink} →
         </Link>
+        {guideOn && guide && result.caught > 0 && (
+          <GuideSpot
+            target="fish-aquarium-link"
+            text={guide.text}
+            step={1}
+            total={4}
+            labels={guide.labels}
+            onSkip={() => {
+              setGuideOff('skip')
+              setGuideOn(false)
+            }}
+          />
+        )}
       </section>
     )
   }
