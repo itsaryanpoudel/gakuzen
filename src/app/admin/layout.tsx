@@ -62,6 +62,8 @@ const NAV: { href: string; label: string; icon?: React.ReactNode; highlight?: bo
   { href: '/admin/meetings', label: 'Meeting Rooms', icon: <Chats /> },
   { href: '/admin/fishing', label: 'Kanji Fishing' },
   { href: '/admin/aquarium', label: 'Aquarium' },
+  { href: '/admin/species', label: 'Species Library' },
+  { href: '/admin/species/events', label: 'Special Events' },
   { href: '/admin/referrals', label: 'Referrals' },
   { href: '/admin/jlpt-exams', label: 'JLPT Exam Dates' },
   { href: '/admin/questions', label: 'Questions' },

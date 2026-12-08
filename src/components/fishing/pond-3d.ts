@@ -72,6 +72,8 @@ export class Pond3D {
   private geo: Record<string, THREE.BufferGeometry> = {}
   private observer: ResizeObserver
   private disposed = false
+  /** a bonus question is open (0034): everything waits */
+  private paused = false
 
   constructor(
     private host: HTMLElement,
@@ -454,7 +456,7 @@ export class Pond3D {
   private loop = () => {
     if (this.disposed) return
     this.raf = requestAnimationFrame(this.loop)
-    const dt = Math.min(this.clock.getDelta(), 0.05)
+    const dt = this.paused ? (this.clock.getDelta(), 0) : Math.min(this.clock.getDelta(), 0.05)
     this.time += dt
     const t = this.time
 
@@ -519,6 +521,10 @@ export class Pond3D {
 
     this.renderer.render(this.scene, this.camera)
     this.labels.render(this.scene, this.camera)
+  }
+
+  setPaused(on: boolean) {
+    this.paused = on
   }
 
   dispose() {

@@ -2,6 +2,31 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-08 — Special event species (Part 1)
+
+Database change: **`0034_event_species.sql`** (run it in the Supabase SQL Editor).
+
+- **Admin → Species Library**: the 100 species (fish, crabs, lobsters, eels,
+  jellyfish, shells, gadgets…) with pictures, name (English + Japanese),
+  kind and rarity. Search, filter, edit, add new ones with your own picture
+  (PNG/WebP, see-through background, 1 MB max), or hide one.
+- **Admin → Special Events**: choose dates, a title and message, and the
+  species. For each species: chance (1 in N per round), total limit,
+  per-player limit, who (everyone / level X+ / a class), where (solo /
+  battle / both), bonus-question JLPT level, bonus credits, and a 🔔 to
+  everyone (legendary only). Modes: 🧪 test (only admins see it), live, off.
+  See who caught what. An event with catches can't be deleted (switch it off).
+- **In Kanji Fishing**: during a live event a creature may swim across the
+  pond. Tap it → a 10-second bonus kanji question (the round clock stops).
+  Right → a big see-through "Congratulations!" and it goes into your
+  collection; wrong → it gets away (no heart lost). In battles it appears
+  only for you and the battle clock keeps running.
+- **Collection book** (`/fishing/collection`): every species, caught ones in
+  colour, the rest as "???" shadows. Banner with the event on the fishing
+  start screen.
+- Credits are never spent to get a chance. Part 2 (aquarium, "View aquarium"
+  in friends) comes later.
+
 ## 2026-12-08 — New About page (3D, animations, Google-friendly)
 
 No database change.

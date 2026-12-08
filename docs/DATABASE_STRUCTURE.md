@@ -254,6 +254,30 @@ function for this.)
   first, with players, fish, kg, wrong fish, credits paid and the result.
   `kind` is `all`, `round` or `battle`; `search` is part of a username.
 
+### Special event species (migration 0034)
+
+- `species` (library: `name_en` unique, `name_ja`, `kind`
+  fish/eel/crab/jelly/glide/shell/gadget, `rarity`
+  common/rare/epic/legendary, `image` = `/species/NNN.png` or an https link
+  from the `species-images` bucket, `hidden`). 100 seeded.
+- `species_events` (title, message, `starts_at`, `ends_at`, `mode`
+  off/test/live) and `species_event_items` (per species: `one_in`,
+  `total_limit`, `per_player`, `who` all/level/class + `min_level` /
+  `class_id`, `question_level`, `places` solo/battle/both, `bonus_credits`,
+  `notify` — legendary only).
+- `species_spawns` (one per user per round; status
+  none/waiting/asked/caught/escaped, the bonus question) and
+  `species_catches` (one per spawn, credits given). No direct user access.
+- Player functions: `species_roll(place, round)`, `species_tap(spawn)`
+  (10 s question, answer not sent), `species_answer(spawn, choice)`
+  (13 s server limit; limits re-checked; credits kind `species`;
+  legendary 🔔 `species_legendary` to all active users),
+  `my_species_events()`, `my_species_collection()`.
+- Admin functions: `admin_species_list`, `admin_save_species`,
+  `admin_species_events`, `admin_save_species_event`,
+  `admin_delete_species_event` (refused once there are catches),
+  `admin_species_event_catches`.
+
 ### More badges (migration 0031)
 
 - `get_badge_extras(username)` → read-only numbers for My Page badges:

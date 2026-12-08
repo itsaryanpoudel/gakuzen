@@ -3552,4 +3552,210 @@ end $$;
 reset role;
 update public.platform_settings set fishing_auto_approve = (select fishing_auto_approve from go_save), fishing_min_level = (select fishing_min_level from go_save) where true;
 
+-- ---------------------------------------------------------------------
+-- 0034: special event species — library, events, catching, collection
+-- ---------------------------------------------------------------------
+reset role;
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-000000000341', 'sp-1@test.dev', '{"first_name":"Spe","last_name":"One"}'),
+  ('00000000-0000-0000-0000-000000000342', 'sp-2@test.dev', '{"first_name":"Spe","last_name":"Two"}');
+update public.profiles set goal_level = 'N5' where id in ('00000000-0000-0000-0000-000000000341', '00000000-0000-0000-0000-000000000342');
+insert into public.credit_transactions (user_id, spendable_delta, lifetime_delta, kind, reason, idempotency_key)
+values ('00000000-0000-0000-0000-000000000341', 200, 200, 'admin_add', 'test', 'sp-test-1'),
+       ('00000000-0000-0000-0000-000000000342', 200, 200, 'admin_add', 'test', 'sp-test-2');
+create temp table sp_save as select fishing_auto_approve, fishing_min_level from public.platform_settings;
+update public.platform_settings set fishing_auto_approve = true, fishing_min_level = 1 where true;
+do $$ begin
+  assert (select count(*) from public.species) = 100, 'the first 100 species';
+  assert (select image from public.species where id = 44) = '/species/044.png';
+  assert (select rarity from public.species where id = 44) = 'legendary';
+end $$;
+create temp table sp_x (k text primary key, v text);
+grant all on sp_x to authenticated;
+
+-- students: no admin functions, an empty collection, no events yet
+select pg_temp.as_user('00000000-0000-0000-0000-000000000341');
+set role authenticated;
+select pg_temp.expect_error($q$select public.admin_species_list()$q$, 'admin_only');
+select pg_temp.expect_error($q$select public.admin_save_species(null, 'X', '', 'fish', 'common', '/species/x.png')$q$, 'admin_only');
+select pg_temp.expect_error($q$select public.admin_species_events()$q$, 'admin_only');
+select pg_temp.expect_error($q$select public.species_roll('solo', gen_random_uuid())$q$, 'round_not_found');
+select pg_temp.expect_error($q$select * from public.species$q$, 'permission denied');
+do $$
+declare c jsonb := public.my_species_collection();
+begin
+  assert jsonb_array_length(c -> 'species') = 100 and (c ->> 'collected')::int = 0, c::text;
+  assert jsonb_array_length(public.my_species_events()) = 0;
+end $$;
+
+-- admin: library + an event (live) and a test-only event
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f3');
+set role authenticated;
+do $$
+declare l jsonb := public.admin_species_list(); s jsonb; e jsonb;
+begin
+  assert jsonb_array_length(l) = 100 and l -> 0 ? 'caught', 'library';
+  s := public.admin_save_species(null, 'Test Turtle', 'テスト亀', 'glide', 'rare', 'https://example.com/t.png');
+  assert (s ->> 'id')::int = 101 and s ->> 'name_ja' = 'テスト亀', s::text;
+  s := public.admin_save_species(101, 'Test Turtle', 'テスト亀', 'glide', 'epic', 'https://example.com/t.png', true);
+  assert s ->> 'rarity' = 'epic' and (s ->> 'hidden')::boolean, s::text;
+  e := public.admin_save_species_event(null, 'Sakura Festival', 'Catch them!', now() - interval '1 hour', now() + interval '1 day', 'live',
+    '[{"species":44,"one_in":1,"total_limit":1,"bonus_credits":20,"notify":true,"places":"solo"},
+      {"species":1,"one_in":1,"per_player":1,"notify":true},
+      {"species":101,"one_in":1}]'::jsonb);
+  insert into sp_x values ('ev', e ->> 'id');
+  assert e ->> 'state' = 'live' and jsonb_array_length(e -> 'items') = 3, e::text;
+  -- the 🔔 only stays on for legendary species
+  assert (select bool_and(((i ->> 'notify')::boolean) = (i -> 'species' ->> 'rarity' = 'legendary')) from jsonb_array_elements(e -> 'items') i), e::text;
+  e := public.admin_save_species_event(null, 'Secret test', '', now() - interval '1 hour', now() + interval '1 day', 'test', '[{"species":2,"one_in":1}]');
+  insert into sp_x values ('test', e ->> 'id');
+  assert e ->> 'state' = 'test';
+  assert jsonb_array_length(public.my_species_events()) = 2, 'admins see test events';
+end $$;
+select pg_temp.expect_error($q$select public.admin_save_species(null, 'sakura koi', '', 'fish', 'common', '/species/011.png')$q$, 'species_name_taken');
+select pg_temp.expect_error($q$select public.admin_save_species(null, 'Bad', '', 'fish', 'common', 'javascript:alert(1)')$q$, 'species_image_check');
+select pg_temp.expect_error($q$select public.admin_save_species_event(null, 'Bad', '', now(), now() - interval '1 hour', 'live', '[]')$q$, 'invalid_dates');
+
+-- who / where rules
+reset role;
+do $$
+declare i public.species_event_items;
+begin
+  select * into i from public.species_event_items where event_id = (select v from sp_x where k = 'ev')::uuid and species_id = 44;
+  assert public._species_item_open(i, '00000000-0000-0000-0000-000000000341', 'solo');
+  assert not public._species_item_open(i, '00000000-0000-0000-0000-000000000341', 'battle'), 'solo only';
+  i.who := 'class'; i.class_id := '00000000-0000-0000-0000-00000000c001';
+  assert not public._species_item_open(i, '00000000-0000-0000-0000-000000000341', 'solo'), 'not in the class';
+  i.who := 'level'; i.min_level := 999;
+  assert not public._species_item_open(i, '00000000-0000-0000-0000-000000000341', 'solo'), 'level too low';
+  select * into i from public.species_event_items where event_id = (select v from sp_x where k = 'test')::uuid;
+  assert not public._species_item_open(i, '00000000-0000-0000-0000-000000000341', 'solo'), 'test events: admins only';
+  assert public._species_item_open(i, '00000000-0000-0000-0000-0000000001f3', 'solo');
+  select * into i from public.species_event_items where species_id = 101;
+  assert not public._species_item_open(i, '00000000-0000-0000-0000-000000000341', 'solo'), 'hidden species';
+end $$;
+
+-- student 1: legendary first (rarest first); a wrong answer lets it go
+select pg_temp.as_user('00000000-0000-0000-0000-000000000341');
+set role authenticated;
+do $$
+declare g uuid; r jsonb; r2 jsonb; q jsonb; a jsonb;
+begin
+  assert jsonb_array_length(public.my_species_events()) = 1, 'students do not see test events';
+  g := (public.start_fishing_round() ->> 'game')::uuid;
+  r := public.species_roll('solo', g);
+  assert r -> 'spawn' -> 'species' ->> 'id' = '44' and (r -> 'spawn' ->> 'at')::int between 8 and 60, r::text;
+  r2 := public.species_roll('solo', g);
+  assert r2 -> 'spawn' ->> 'id' = r -> 'spawn' ->> 'id', 'one roll per round';
+  q := public.species_tap((r -> 'spawn' ->> 'id')::uuid);
+  assert q ->> 'level' = 'N5' and (q ->> 'seconds')::int = 10 and jsonb_array_length(q -> 'choices') >= 3 and q ? 'word', q::text;
+  assert not q ? 'answer', 'the answer is not sent';
+  a := public.species_answer((r -> 'spawn' ->> 'id')::uuid, 'definitely-wrong');
+  assert not (a ->> 'caught')::boolean and a ? 'answer', a::text;
+  -- next round: it comes again (nobody has it yet)
+  g := (public.start_fishing_round() ->> 'game')::uuid;
+  r := public.species_roll('solo', g);
+  assert r -> 'spawn' -> 'species' ->> 'id' = '44', r::text;
+  perform public.species_tap((r -> 'spawn' ->> 'id')::uuid);
+  insert into sp_x values ('s1', r -> 'spawn' ->> 'id');
+end $$;
+select pg_temp.expect_error($q$select public.species_tap((select v from sp_x where k = 's1')::uuid)$q$, 'species_gone');
+reset role;
+insert into sp_x select 'a1', q.correct_answer from public.species_spawns s join public.questions q on q.id = s.question_id
+where s.id = (select v from sp_x where k = 's1')::uuid;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000341');
+set role authenticated;
+do $$
+declare a jsonb; c jsonb; g uuid; r jsonb; q jsonb;
+begin
+  a := public.species_answer((select v from sp_x where k = 's1')::uuid, (select v from sp_x where k = 'a1'));
+  assert (a ->> 'caught')::boolean and (a ->> 'first')::boolean and (a ->> 'credits')::int = 20 and (a ->> 'collected')::int = 1, a::text;
+  c := public.my_species_collection();
+  assert (c ->> 'collected')::int = 1
+     and (select (x ->> 'count')::int from jsonb_array_elements(c -> 'species') x where x ->> 'id' = '44') = 1, 'in my collection';
+  -- the only legendary is gone: now the common one
+  g := (public.start_fishing_round() ->> 'game')::uuid;
+  r := public.species_roll('solo', g);
+  assert r -> 'spawn' -> 'species' ->> 'id' = '1', r::text;
+  insert into sp_x values ('s2', r -> 'spawn' ->> 'id');
+  q := public.species_tap((r -> 'spawn' ->> 'id')::uuid);
+end $$;
+select pg_temp.expect_error($q$select public.species_answer((select v from sp_x where k = 's1')::uuid, 'x')$q$, 'species_gone');
+reset role;
+-- answered too late (more than 10 s + 3 s)
+update public.species_spawns set asked_at = now() - interval '20 seconds' where id = (select v from sp_x where k = 's2')::uuid;
+insert into sp_x select 'a2', q.correct_answer from public.species_spawns s join public.questions q on q.id = s.question_id
+where s.id = (select v from sp_x where k = 's2')::uuid;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000341');
+set role authenticated;
+do $$
+declare a jsonb; g uuid; r jsonb;
+begin
+  a := public.species_answer((select v from sp_x where k = 's2')::uuid, (select v from sp_x where k = 'a2'));
+  assert not (a ->> 'caught')::boolean and (a ->> 'late')::boolean, a::text;
+  g := (public.start_fishing_round() ->> 'game')::uuid;
+  r := public.species_roll('solo', g);
+  assert r -> 'spawn' -> 'species' ->> 'id' = '1', r::text;
+  perform public.species_tap((r -> 'spawn' ->> 'id')::uuid);
+  insert into sp_x values ('s3', r -> 'spawn' ->> 'id');
+end $$;
+reset role;
+insert into sp_x select 'a3', q.correct_answer from public.species_spawns s join public.questions q on q.id = s.question_id
+where s.id = (select v from sp_x where k = 's3')::uuid;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000341');
+set role authenticated;
+do $$
+declare a jsonb; g uuid; r jsonb;
+begin
+  a := public.species_answer((select v from sp_x where k = 's3')::uuid, (select v from sp_x where k = 'a3'));
+  assert (a ->> 'caught')::boolean and (a ->> 'credits')::int = 0 and (a ->> 'collected')::int = 2, a::text;
+  -- 1 per player reached and the legendary is gone: nothing comes now
+  g := (public.start_fishing_round() ->> 'game')::uuid;
+  r := public.species_roll('solo', g);
+  assert r -> 'spawn' = 'null'::jsonb, r::text;
+  assert public.species_roll('solo', g) -> 'spawn' = 'null'::jsonb, 'no second roll';
+end $$;
+reset role;
+do $$ begin
+  assert (select spendable_delta from public.credit_transactions where kind = 'species' and user_id = '00000000-0000-0000-0000-000000000341') = 20, 'bonus credits';
+  assert (select count(*) from public.notifications where kind = 'species_legendary' and user_id = '00000000-0000-0000-0000-000000000342') = 1, '🔔 legendary to others';
+  assert (select count(*) from public.notifications where kind = 'species_legendary' and user_id = '00000000-0000-0000-0000-000000000341') = 0, 'not to the catcher';
+  assert (select count(*) from public.notifications where kind = 'species_legendary') = (select count(*) from public.profiles where status = 'active') - 1;
+end $$;
+
+-- student 2: the legendary is gone for everyone; the common one comes
+select pg_temp.as_user('00000000-0000-0000-0000-000000000342');
+set role authenticated;
+do $$
+declare g uuid := (public.start_fishing_round() ->> 'game')::uuid; r jsonb;
+begin
+  r := public.species_roll('solo', g);
+  assert r -> 'spawn' -> 'species' ->> 'id' = '1', r::text;
+end $$;
+
+-- admin: catches list; an event with catches can't be deleted, an empty one can
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f3');
+set role authenticated;
+do $$
+declare l jsonb := public.admin_species_event_catches((select v from sp_x where k = 'ev')::uuid); e jsonb;
+begin
+  assert jsonb_array_length(l) = 2 and l -> 0 ->> 'username' is not null, l::text;
+  e := public.admin_species_events();
+  assert (select (x ->> 'caught')::int from jsonb_array_elements(e -> 'events') x where x ->> 'id' = (select v from sp_x where k = 'ev')) = 2, e::text;
+  assert (select (x ->> 'caught')::int from jsonb_array_elements(public.admin_species_list()) x where x ->> 'id' = '44') = 1;
+  perform public.admin_delete_species_event((select v from sp_x where k = 'test')::uuid);
+  assert jsonb_array_length(public.admin_species_events() -> 'events') = 1;
+end $$;
+select pg_temp.expect_error($q$select public.admin_delete_species_event((select v from sp_x where k = 'ev')::uuid)$q$, 'event_has_catches');
+do $$ begin
+  -- switching it off: nothing comes any more, but catches stay
+  perform public.admin_save_species_event((select v from sp_x where k = 'ev')::uuid, 'Sakura Festival', '', now() - interval '1 hour', now() + interval '1 day', 'off', '[{"species":1,"one_in":1}]');
+  raise notice 'OK 0034: event species — 100 in the library, admin add/edit/hide, live + test-only events, rarest first, 1 roll per round, bonus question (no answer sent, 10 s), wrong/late = escapes, total + per-player limits, bonus credits, 🔔 legendary only, collection book, catches kept (no delete)';
+end $$;
+reset role;
+do $$ begin
+  assert (select count(*) from public.species_catches) = 2, 'catches kept when an event is edited';
+end $$;
+update public.platform_settings set fishing_auto_approve = (select fishing_auto_approve from sp_save), fishing_min_level = (select fishing_min_level from sp_save) where true;
+
 \echo 'ALL TESTS PASSED'

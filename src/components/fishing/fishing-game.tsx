@@ -20,6 +20,10 @@ import {
   type FishingStatus,
   type FishingWord,
 } from '@/lib/fishing'
+import { SpeciesEncounter } from '@/components/species/species-encounter'
+import { SpeciesEventBanner } from '@/components/species/species-event-banner'
+import type { Lang } from '@/lib/i18n'
+import type { ActiveSpeciesEvent } from '@/lib/species'
 import { finishFishingAction, fishingStatusAction, requestFishingAccessAction, requestFishingPassAction, startFishingAction } from '@/app/actions/fishing'
 import type { Pond3D } from './pond-3d'
 
@@ -46,12 +50,17 @@ export function FishingGame({
   initialStatus,
   labels: L,
   locale,
+  lang = 'en',
+  events: speciesEvents = [],
   extra,
 }: {
   initialStatus: FishingStatus | null
   labels: FishingLabels
   /** for dates, e.g. 'ja-JP' */
   locale: string
+  lang?: Lang
+  /** special events going on now (migration 0034) */
+  events?: ActiveSpeciesEvent[]
   /** shown under the start box on the start screen (⚔️ Battle a friend) */
   extra?: React.ReactNode
 }) {
@@ -84,6 +93,8 @@ export function FishingGame({
   const comboRef = useRef(0)
   const wrongRef = useRef(0)
   const running = useRef(false)
+  const pausedAt = useRef<number | null>(null) // a bonus question is open: the clock and pond wait
+  const [roundId, setRoundId] = useState<string | null>(null)
   const endsAt = useRef(0) // performance.now() when the round ends (a wrong fish brings it 3 s closer)
   const timers = useRef<number[]>([])
   const decoyN = useRef(0)
@@ -170,10 +181,24 @@ export function FishingGame({
     w.near.slice(0, 2).forEach((r, i) => later(() => spawnDecoy(r), 300 + i * 450))
   }, [endRound, spawnDecoy])
 
+  // a special creature's bonus question (0034): the clock and the pond wait, then go on
+  const pauseRound = useCallback((on: boolean) => {
+    if (on) {
+      if (pausedAt.current == null) pausedAt.current = performance.now()
+      pond.current?.setPaused(true)
+      sound.current?.stopAmbient()
+    } else if (pausedAt.current != null) {
+      endsAt.current += performance.now() - pausedAt.current
+      pausedAt.current = null
+      pond.current?.setPaused(false)
+      if (running.current) sound.current?.startAmbient()
+    }
+  }, [])
+
   const onTap = useCallback(
     (key: string, x: number, y: number) => {
       const g = game.current, p = pond.current
-      if (!running.current || !g || !p || wrongRef.current >= MAX_WRONG) return
+      if (!running.current || !g || !p || wrongRef.current >= MAX_WRONG || pausedAt.current != null) return
       const w = g.words[idx.current]
       if (key === correctKey.current && w) {
         comboRef.current += 1
@@ -274,6 +299,7 @@ export function FishingGame({
           let lastTick = -1
           timers.current.push(
             window.setInterval(() => {
+              if (pausedAt.current != null) return
               const left = Math.max(0, (endsAt.current - performance.now()) / 1000)
               setTimeLeft(left)
               const s = Math.ceil(left)
@@ -284,7 +310,7 @@ export function FishingGame({
               if (left <= 0) endRoundRef.current()
             }, 100),
           )
-          timers.current.push(window.setInterval(() => spawnDecoyRef.current(), 650))
+          timers.current.push(window.setInterval(() => pausedAt.current == null && spawnDecoyRef.current(), 650))
           nextWordRef.current()
         }, 2100)
       })
@@ -332,6 +358,8 @@ export function FishingGame({
       return
     }
     game.current = res.data
+    pausedAt.current = null
+    setRoundId(res.data.game)
     setStatus((s) => (s ? { ...s, balance: res.data.balance } : s))
     idx.current = -1
     events.current = []
@@ -469,6 +497,9 @@ export function FishingGame({
 
         <div ref={pondBox} className="relative mt-2 flex-1">
           <div ref={pondHost} className="absolute inset-0 overflow-hidden" data-testid="fish-pond" />
+          <div className="pointer-events-none absolute inset-0 overflow-hidden">
+            <SpeciesEncounter place="solo" round={roundId} active={phase === 'playing'} lang={lang} onPause={pauseRound} />
+          </div>
           {pops.map((p) => (
             <span
               key={p.id}
@@ -598,6 +629,9 @@ export function FishingGame({
         <Link href="/aquarium" className="mt-2 block text-center text-sm font-semibold text-[#0B7285] hover:underline" data-testid="fish-aquarium-link">
           {L.aquariumLink} →
         </Link>
+        <Link href="/fishing/collection" className="mt-2 block text-center text-sm font-semibold text-[#9b4de0] hover:underline" data-testid="fish-collection-link">
+          {L.collectionLink} →
+        </Link>
       </section>
     )
   }
@@ -689,6 +723,7 @@ export function FishingGame({
 
   return (
     <section className="mx-auto max-w-md px-4 py-5 sm:py-8" data-testid="fish-lobby" data-access={s?.access ?? ''}>
+      <SpeciesEventBanner events={speciesEvents} lang={lang} locale={locale} />
       <div className="relative overflow-hidden rounded-3xl bg-gradient-to-b from-[#0b3d66] via-[#11699c] to-[#19a0c9] p-5 text-white shadow-xl">
         <div className="pointer-events-none absolute -right-6 -top-6 text-[110px] opacity-20" aria-hidden>
           🐟
@@ -736,6 +771,11 @@ export function FishingGame({
         <li>💨 {L.how3}</li>
         <li>⚖️ {L.how4}</li>
       </ul>
+
+      <Link href="/fishing/collection" className="mt-3 flex items-center justify-between rounded-2xl bg-white px-4 py-3 text-sm font-semibold text-ink shadow-sm ring-1 ring-sand hover:bg-paper" data-testid="fish-collection">
+        <span>{L.collectionLink}</span>
+        <span aria-hidden>→</span>
+      </Link>
 
       <div className="mt-4 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-sand" data-testid="fish-top">
         <h2 className="font-heading text-lg text-ink">🏆 {L.top}</h2>
