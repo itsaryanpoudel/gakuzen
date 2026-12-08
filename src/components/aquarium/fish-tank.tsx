@@ -5,6 +5,8 @@ import { fishScale, type Level } from '@/lib/aquarium'
 import type { DesignKey } from './fish-model'
 import type { Tank3D } from './tank-3d'
 import { FishTank2D } from './fish-tank-2d'
+import { SpeciesSwimmers } from '@/components/species/aquarium-species'
+import type { Species } from '@/lib/species'
 
 export interface TankFish {
   id: number
@@ -24,7 +26,16 @@ const DESIGN: Record<Level, DesignKey> = { N5: 'mackerel', N4: 'trout', N3: 'sun
  * here); while it loads, or on a phone without 3D (WebGL), the simple emoji
  * tank is shown instead. Food (feedKey) and genki speeds work in both.
  */
-export function FishTank({ fish, small, feedKey, children }: { fish: TankFish[]; small?: boolean; feedKey?: number; children?: ReactNode }) {
+export function FishTank({
+  fish, small, feedKey, children, species,
+}: {
+  fish: TankFish[]
+  small?: boolean
+  feedKey?: number
+  children?: ReactNode
+  /** event creatures (migration 0035), drawn on top of the water */
+  species?: { id: number; species: Species; feeds: number }[]
+}) {
   const host = useRef<HTMLDivElement>(null)
   const tank = useRef<Tank3D | null>(null)
   const [mode, setMode] = useState<'loading' | '3d' | '2d'>('loading')
@@ -64,7 +75,14 @@ export function FishTank({ fish, small, feedKey, children }: { fish: TankFish[];
     if (feedKey) tank.current?.drop(feedKey)
   }, [feedKey])
 
-  if (mode === '2d') return <FishTank2D fish={fish} small={small} feedKey={feedKey}>{children}</FishTank2D>
+  const creatures = species?.length ? <SpeciesSwimmers list={species} small={small} /> : null
+  if (mode === '2d')
+    return (
+      <FishTank2D fish={fish} small={small} feedKey={feedKey}>
+        {creatures}
+        {children}
+      </FishTank2D>
+    )
   const h = small ? 'h-44' : 'h-60 sm:h-80'
   return (
     <div
@@ -73,6 +91,7 @@ export function FishTank({ fish, small, feedKey, children }: { fish: TankFish[];
       data-mode={mode}
     >
       <div ref={host} className="absolute inset-0" />
+      {creatures}
       {children && <div className="pointer-events-none absolute inset-0 [&>*]:pointer-events-auto">{children}</div>}
     </div>
   )

@@ -62,7 +62,8 @@ non-programmer: follow the steps in order.
    `0031_more_badges.sql` (the new My Page badges: fishing, aquarium, friends, flashcards) and
    `0032_fishing_battle.sql` (Kanji Fishing battle with a friend + Admin farming list) and
    `0033_fishing_game_over_results.sql` (2 wrong fish = game over + Admin → Kanji Fishing → Match results) and
-   `0034_event_species.sql` (special event species, Species Library, collection book).
+   `0034_event_species.sql` (special event species, Species Library, collection book) and
+   `0035_aquarium_species.sql` (event creatures in the aquarium).
    After 0010 / 0011, load the questions with Admin → Questions →
    "Update from built-in list".
 
