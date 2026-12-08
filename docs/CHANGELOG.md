@@ -2,6 +2,26 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-08 — New Home dashboard (design A)
+
+No database change.
+
+- Compact white welcome card: level ring, waving "Welcome back", flag,
+  username, role, 🔥 study streak, progress to the next level.
+- New "Today's goal" bar (a quiz + flashcards today).
+- Badges card in gold: won badges pop in with a shine, plus the badge you
+  are closest to ("Almost! 2/5"). Tapping opens My Page → badges.
+- Quizzes / Credits / Lifetime count up; Start quiz bar shines.
+- 4 tiles: Flashcards as a purple book (単語帳, cards due and to review),
+  Kanji Fishing (swimming fish; live "Opens in…" countdown on closed days),
+  My Aquarium (bubbles), Study Notebook.
+- Recent results with a score bar; Friends list with online friends first,
+  their level in brackets (e.g. mai_tanaka(5)) and a "Challenge" button
+  that opens a fishing battle invite.
+- Removed from Home: the "Learning sections" boxes (JLPT is the Start quiz
+  button; Driving / Daily life were "coming soon"). Other links are small
+  buttons at the bottom. Animations stop when the phone's "reduce motion" is on.
+
 ## 2026-12-08 — Admin menu in groups
 
 No database change.
