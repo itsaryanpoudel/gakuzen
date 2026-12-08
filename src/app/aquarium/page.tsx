@@ -36,7 +36,19 @@ export default async function AquariumPage() {
         </Link>
       </div>
       {data ? (
-        <AquariumView initial={data as MyAquarium} labels={labels} locale={LOCALES[getLang()]} special={(special as MySpeciesAquarium | null) ?? null} lang={getLang()} />
+        <AquariumView
+          initial={data as MyAquarium}
+          labels={labels}
+          locale={LOCALES[getLang()]}
+          special={(special as MySpeciesAquarium | null) ?? null}
+          lang={getLang()}
+          guide={{
+            labels: { skip: t('guide.skip'), done: t('guide.done'), stepOf: tt('guide.stepOf', { n: '{n}', t: '{t}' }) },
+            add: t('guide.aq2'),
+            pick: tt('guide.aq3', { n: '{n}' }),
+            feed: t('guide.aq4'),
+          }}
+        />
       ) : (
         <p className="mt-6 rounded-xl bg-white p-4 text-sm text-ink/60 ring-1 ring-sand">{t('aq.empty')}</p>
       )}

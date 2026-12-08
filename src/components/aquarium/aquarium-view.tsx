@@ -8,6 +8,10 @@ import { FishTank } from './fish-tank'
 import { SpeciesAquariumPanel } from '@/components/species/aquarium-species'
 import type { MySpeciesAquarium } from '@/lib/species'
 import type { Lang } from '@/lib/i18n'
+import { GuideSpot, guideOff, setGuideOff, type GuideLabels } from '@/components/guide-spot'
+
+/** Texts for the first-time guide (steps 2–4; step 1 is on the fishing results). */
+export type AquaGuideTexts = { labels: GuideLabels; add: string; pick: string; feed: string }
 
 export type AquaLabels = Record<
   | 'balance' | 'rule' | 'empty' | 'add' | 'addCost' | 'pickTitle' | 'pickEmpty' | 'goFish' | 'addThis' | 'close'
@@ -24,7 +28,7 @@ const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w
  * memorial for fish that died. The database decides prices and times.
  */
 export function AquariumView({
-  initial, labels: L, locale, special, lang,
+  initial, labels: L, locale, special, lang, guide,
 }: {
   initial: MyAquarium
   labels: AquaLabels
@@ -32,6 +36,8 @@ export function AquariumView({
   /** event creatures (migration 0035); null before it is run */
   special?: MySpeciesAquarium | null
   lang: Lang
+  /** first-time guided arrows (shown until the first fish is added) */
+  guide?: AquaGuideTexts
 }) {
   const [data, setData] = useState(initial)
   const [sp, setSp] = useState<MySpeciesAquarium | null>(special ?? null)
@@ -44,6 +50,15 @@ export function AquariumView({
   const [pending, start] = useTransition()
   // the server clock can differ from the phone's clock
   const [skew] = useState(() => Date.parse(initial.now) - Date.now())
+  // guided arrows: only for players who never added a fish (checked after load: it uses this phone's memory)
+  const [guideOn, setGuideOn] = useState(false)
+  useEffect(() => {
+    if (guide && initial.fish.length === 0 && initial.catches.length > 0 && !guideOff()) setGuideOn(true)
+  }, [guide, initial.fish.length, initial.catches.length])
+  const endGuide = (how: 'skip' | 'done') => {
+    setGuideOff(how)
+    setGuideOn(false)
+  }
 
   useEffect(() => {
     const id = window.setInterval(() => setNow(Date.now()), 1000)
@@ -69,6 +84,7 @@ export function AquariumView({
 
   function feed(f: AquaFish) {
     setError('')
+    if (guideOn) endGuide('done')
     start(async () => {
       const r = await feedAquariumFishAction(f.id)
       if (!r.ok) return setError(r.error)
@@ -280,6 +296,28 @@ export function AquariumView({
           </div>
         </div>
       )}
+
+      {guideOn && guide && (() => {
+        const first = data.fish[0]
+        const spot =
+          first
+            ? { step: 4, target: `aq-feed-${first.id}`, text: guide.feed }
+            : picking && data.catches[0]
+              ? { step: 3, target: `aq-add-${data.catches[0].id}`, text: fill(guide.pick, { n: s.fish_cost }) }
+              : picking
+                ? null
+                : { step: 2, target: 'aq-add', text: guide.add }
+        return spot ? (
+          <GuideSpot
+            key={spot.step}
+            {...spot}
+            total={4}
+            labels={guide.labels}
+            onSkip={() => endGuide('skip')}
+            onDone={spot.step === 4 ? () => endGuide('done') : undefined}
+          />
+        ) : null
+      })()}
     </div>
   )
 }
