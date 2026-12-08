@@ -203,3 +203,23 @@ export interface AdminFishingResults {
   total: number
   list: AdminFishingResult[]
 }
+
+/** Open days (migration 0036): students play only on these days (Japan time); teachers and admins always. */
+export interface FishingSchedule {
+  on: boolean
+  /** ISO days: 1 = Monday … 7 = Sunday */
+  days: number[]
+  from: string | null
+  to: string | null
+  open: boolean
+  next_open: string | null
+  closes_at: string | null
+  staff: boolean
+  open_for_me: boolean
+  now: string
+}
+
+/** Short day names in a language (1 = Monday … 7 = Sunday). */
+export function dayNames(days: number[], locale: string) {
+  return days.map((d) => new Date(Date.UTC(2024, 0, d)).toLocaleDateString(locale, { weekday: 'short', timeZone: 'UTC' })).join(', ')
+}

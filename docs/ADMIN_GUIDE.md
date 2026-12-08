@@ -477,6 +477,14 @@ computer opens the dashboard first — not again after logging out and in.
 - The current numbers are **placeholders** until you confirm them (a
   warning is shown until you tick "These are the confirmed values").
 
+## Kanji Fishing open days
+
+**Admin → Kanji Fishing → Open days for students (Japan time)**: choose
+"Only on the days below" and tick the days (Saturday + Sunday to start), or
+"Every day (no limit)". Optionally "Only from … to …" for opening hours.
+**Save open days**. The badge shows whether students can play right now.
+Teachers and admins can always play.
+
 ## Species Library and Special Events
 
 **Admin → Species Library**: all event species. Tap one to change its name,

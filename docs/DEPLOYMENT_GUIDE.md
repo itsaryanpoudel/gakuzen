@@ -63,7 +63,8 @@ non-programmer: follow the steps in order.
    `0032_fishing_battle.sql` (Kanji Fishing battle with a friend + Admin farming list) and
    `0033_fishing_game_over_results.sql` (2 wrong fish = game over + Admin → Kanji Fishing → Match results) and
    `0034_event_species.sql` (special event species, Species Library, collection book) and
-   `0035_aquarium_species.sql` (event creatures in the aquarium).
+   `0035_aquarium_species.sql` (event creatures in the aquarium) and
+   `0036_fishing_open_days.sql` (Kanji Fishing only on open days for students).
    After 0010 / 0011, load the questions with Admin → Questions →
    "Update from built-in list".
 

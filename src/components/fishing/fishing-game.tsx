@@ -17,11 +17,13 @@ import {
   type FishingEvent,
   type FishingResult,
   type FishingStart,
+  type FishingSchedule,
   type FishingStatus,
   type FishingWord,
 } from '@/lib/fishing'
 import { SpeciesEncounter } from '@/components/species/species-encounter'
 import { SpeciesEventBanner } from '@/components/species/species-event-banner'
+import { FishingClosed, FishingStaffNote } from './fishing-closed'
 import type { Lang } from '@/lib/i18n'
 import type { ActiveSpeciesEvent } from '@/lib/species'
 import { finishFishingAction, fishingStatusAction, requestFishingAccessAction, requestFishingPassAction, startFishingAction } from '@/app/actions/fishing'
@@ -53,6 +55,7 @@ export function FishingGame({
   lang = 'en',
   events: speciesEvents = [],
   extra,
+  schedule = null,
 }: {
   initialStatus: FishingStatus | null
   labels: FishingLabels
@@ -63,6 +66,8 @@ export function FishingGame({
   events?: ActiveSpeciesEvent[]
   /** shown under the start box on the start screen (⚔️ Battle a friend) */
   extra?: React.ReactNode
+  /** open days (migration 0036); null before it is run */
+  schedule?: FishingSchedule | null
 }) {
   const [phase, setPhase] = useState<Phase>('lobby')
   const [status, setStatus] = useState<FishingStatus | null>(initialStatus)
@@ -690,9 +695,12 @@ export function FishingGame({
         <p className="font-semibold">⏳ {L.pending}</p>
       </div>
     )
+  else if (schedule && !schedule.open_for_me)
+    access = <FishingClosed s={schedule} lang={lang} locale={locale} />
   else if (s && canFish(s.access))
     access = (
       <>
+        {schedule && schedule.staff && schedule.on && !schedule.open && <FishingStaffNote s={schedule} lang={lang} locale={locale} />}
         {s.pass_until && s.access !== 'admin' && (
           <p className="mb-2 rounded-xl bg-[#ffd34d]/20 px-3 py-1.5 text-sm font-bold text-[#ffe9a3]" data-testid="fish-pass">
             {fill(L.passUntil, { date: passEnd(s.pass_until, locale) })}
