@@ -110,6 +110,15 @@ that hasn't seen the earlier discussion.
   badges won together share one pop-up; shown on the quiz results screen,
   Home and the Flashcards page, after the daily bonus / level-up; badges
   students already had are not announced; nothing during View As.
+- **Home dashboard design A** (owner, Dec 2026): chosen from 4 layouts
+  (A compact hero + tiles, B today + swipe cards, C bento, D journey map),
+  "a little more animated"; streak, live fishing countdown, highlighted
+  badges, friends list with online first and level in brackets, Challenge
+  button, Flashcards tile as a book. Leaderboard and the drop-down
+  flashcard book were tried and removed by the owner. Developer choices:
+  Challenge = fishing battle invite (owner didn't pick; recommended);
+  events stay as a list (Notebook took the 4th tile); "Learning sections"
+  removed from Home; goal = a quiz + flashcards today.
 - **Dashboards** (owner, Dec 2026): a "cool", information-dense dashboard
   for admins and teachers; boxes per role chosen with checkboxes in Admin →
   Dashboard settings (recommended option chosen); the role is shown next to

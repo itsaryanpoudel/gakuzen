@@ -17,6 +17,9 @@ import type { DictKey } from '@/lib/i18n'
 import { RoleChip } from '@/components/dashboard/role-chip'
 import { HomeBadges } from '@/components/home-badges'
 import { HomeHero } from '@/components/home-hero'
+import { CountUp } from '@/components/dashboard/count-up'
+import { FishingTile } from '@/components/dashboard/fishing-tile'
+import type { FishingSchedule } from '@/lib/fishing'
 import { badgeExtrasFrom, badgeStatsFrom, badgeTextKeys, computeBadges } from '@/lib/badges'
 import { EMPTY_EXTRAS, type Activity, type ProfileExtras } from '@/lib/profile-extras'
 
@@ -51,7 +54,7 @@ export default async function DashboardPage() {
   // Daily login bonus: awarded at most once per Tokyo calendar day.
   await supabase.rpc('claim_daily_bonus')
   const builtInRole = ['student', 'teacher', 'admin'].includes(profile.role)
-  const [{ data, error }, eventsRes, pendingRes, countryRes, exams, pubRes, activityRes, extrasRes, wonRes, roleRes, welcomeRes, moreRes] = await Promise.all([
+  const [{ data, error }, eventsRes, pendingRes, countryRes, exams, pubRes, activityRes, extrasRes, wonRes, roleRes, welcomeRes, moreRes, fcRes, fishRes, friendsRes] = await Promise.all([
     supabase.rpc('my_summary'),
     supabase.rpc('my_events', { p_view: 'current', p_limit: 3 }),
     supabase.rpc('my_pending_confirmations'),
@@ -68,6 +71,9 @@ export default async function DashboardPage() {
     // Admin → Welcome Animation (migration 0029); before it is run: on, 4 seconds
     supabase.from('platform_settings').select('welcome_enabled, welcome_seconds').maybeSingle<{ welcome_enabled: boolean; welcome_seconds: number }>(),
     supabase.rpc('get_badge_extras', { p_username: profile.username }), // migration 0031; zeros without it
+    supabase.rpc('my_flashcard_summary'), // due / missed cards for the Flashcards book (0013)
+    supabase.rpc('fishing_schedule'), // open days countdown on the Fishing tile (0036); hidden without it
+    supabase.rpc('my_friends'), // friends list, online first (0019)
   ])
   const welcomeOn = welcomeRes.data?.welcome_enabled !== false
   const welcomeSeconds = welcomeRes.data?.welcome_seconds ?? 4
@@ -89,10 +95,14 @@ export default async function DashboardPage() {
   const wonAt = new Map(
     ((wonRes.data ?? []) as { badge_id: string; earned_at: string }[]).map((r) => [r.badge_id, Date.parse(r.earned_at)])
   )
-  const won = pubRes.data
+  const activity = activityRes.data as Activity | null
+  const allBadges = pubRes.data
     ? computeBadges(
-        badgeStatsFrom(pubRes.data, (activityRes.data as Activity | null)?.best_streak ?? 0, (extrasRes.data ?? EMPTY_EXTRAS) as ProfileExtras, badgeExtrasFrom(moreRes.data))
+        badgeStatsFrom(pubRes.data, activity?.best_streak ?? 0, (extrasRes.data ?? EMPTY_EXTRAS) as ProfileExtras, badgeExtrasFrom(moreRes.data))
       )
+    : []
+  const won = pubRes.data
+    ? allBadges
         .map((b, i) => ({ b, i, at: wonAt.get(b.id) ?? Infinity }))
         .filter((x) => x.b.earned)
         .sort((x, y) => y.at - x.at || x.i - y.i)
@@ -103,29 +113,71 @@ export default async function DashboardPage() {
     return t(k.title as DictKey, k.values)
   })
   const lifetime = s.growth.lifetime_credits ?? 0
+  const locale = LOCALES[lang]
 
   const levelText = growthLabel(s.growth.level, s.growth.name, t('rules.level'))
   const from = s.growth.current_min ?? 0
   const to = s.growth.next_min ?? null
   const percent = to === null ? 100 : Math.max(2, Math.min(100, ((lifetime - from) / Math.max(1, to - from)) * 100))
 
-  const sections = [
-    { key: 'jlpt' as const, emoji: '📘', href: '/jlpt', tint: 'bg-sky/15', available: true },
-    { key: 'driving' as const, emoji: '🚗', href: null, tint: 'bg-mint/15', available: false },
-    { key: 'daily_life' as const, emoji: '🏯', href: null, tint: 'bg-coral/15', available: false },
+  // Badges card: the closest badge not won yet ("Almost!")
+  const nextBadge = allBadges
+    .filter((b) => !b.earned && b.current > 0)
+    .sort((a, b) => b.current / Math.max(1, b.target) - a.current / Math.max(1, a.target))[0]
+  const next = nextBadge
+    ? {
+        badge: nextBadge,
+        title: (() => {
+          const k = badgeTextKeys(nextBadge)
+          return t(k.title as DictKey, k.values)
+        })(),
+        text: nextBadge.percent
+          ? `${t('dash.almost')} ${Math.round(nextBadge.current)}%`
+          : `${t('dash.almost')} ${nextBadge.current}/${nextBadge.target}`,
+      }
+    : null
+
+  // Flashcards book: cards due + cards answered wrong in a quiz since (0013)
+  const decks = ((fcRes.data as { decks?: { due: number; missed: number }[] } | null)?.decks ?? []) as { due: number; missed: number }[]
+  const fcDue = decks.reduce((n, d) => n + (d.due ?? 0), 0)
+  const fcMissed = decks.reduce((n, d) => n + (d.missed ?? 0), 0)
+  const fcToday = (fcRes.data as { today?: number } | null)?.today ?? 0
+
+  // Today's goal: a quiz and some flashcards (Japan day)
+  const goals = [
+    { key: 'quiz', label: t('dash.goalQuiz'), done: !!activity?.studied_today },
+    { key: 'cards', label: t('dash.goalCards'), done: fcToday > 0 },
   ]
+  const goalsDone = goals.filter((g) => g.done).length
+  const streak = activity?.current_streak ?? 0
+
+  const fishing = fishRes.error ? null : (fishRes.data as FishingSchedule | null)
+
+  // Friends: online (last 5 minutes) first, then the most recently active
+  type Friend = { username: string; level: number; last_active: string | null }
+  const now = Date.now()
+  const friends = friendsRes.error
+    ? null
+    : (((friendsRes.data as { friends?: Friend[] } | null)?.friends ?? []) as Friend[])
+        .map((f) => ({ ...f, online: !!f.last_active && now - Date.parse(f.last_active) < 5 * 60 * 1000 }))
+        .sort((a, b) => Number(b.online) - Number(a.online) || (Date.parse(b.last_active ?? '') || 0) - (Date.parse(a.last_active ?? '') || 0))
+  const online = friends?.filter((f) => f.online).length ?? 0
+  const tints = ['bg-[#D6336C]', 'bg-[#0B7285]', 'bg-[#7048E8]', 'bg-[#E8590C]', 'bg-[#2F9E44]']
+
+  const isStaff = profile.role === 'teacher' || profile.role === 'admin'
+  const card = 'rounded-2xl bg-white shadow-sm ring-1 ring-sand'
 
   return (
-    <section className="mx-auto max-w-4xl px-4 py-5 sm:px-5 sm:py-10">
+    <section className="mx-auto max-w-xl space-y-3 px-4 py-4 sm:py-8">
       <Celebrations lang={lang} userId={user.id} bonus={s.daily_bonus_unseen ?? 0} level={s.growth.level} levelLabel={levelText} checkBadges welcome={welcomeOn} welcomeSeconds={welcomeSeconds} />
 
       {/* "Install Gakuzen on your phone" (only when the phone can install it) */}
-      <div className="mb-3 empty:hidden">
+      <div className="empty:hidden">
         <InstallBanner lang={lang} />
       </div>
 
       {/* Thin JLPT exam countdown (tap → JLPT page) */}
-      <JlptCountdown exams={exams} lang={lang} href="/jlpt" sticky className="-mt-2 mb-1 sm:-mt-4" />
+      <JlptCountdown exams={exams} lang={lang} href="/jlpt" sticky className="-mt-1" />
 
       {/* Welcome card */}
       <HomeHero
@@ -133,14 +185,10 @@ export default async function DashboardPage() {
         username={s.username}
         flag={
           country && isCountryCode(country) ? (
-            <Flag
-              code={country}
-              title={countryName(country, lang)}
-              className="h-5 w-7 shrink-0 rounded ring-1 ring-white/60"
-            />
+            <Flag code={country} title={countryName(country, lang)} className="h-4 w-6 shrink-0 rounded ring-1 ring-sand" />
           ) : null
         }
-        role={<RoleChip role={profile.role} name={roleRes.data?.name ?? null} t={t as unknown as (key: string) => string} dark />}
+        role={<RoleChip role={profile.role} name={roleRes.data?.name ?? null} t={t as unknown as (key: string) => string} />}
         addCountry={!country && !countryRes.error ? { href: '/settings#country', label: t('dash.addCountry') } : null}
         level={s.growth.level}
         levelText={levelText}
@@ -152,22 +200,53 @@ export default async function DashboardPage() {
             ? t('dash.toNext', { n: s.growth.next_min - lifetime, level: s.growth.next_level ? growthLabel(s.growth.next_level, s.growth.next_name ?? '', t('rules.level')) : '' })
             : t('dash.maxLevel')
         }
-        badges={<HomeBadges badges={won} titles={wonTitles} href={`/u/${encodeURIComponent(s.username)}#badges`} label={t('dash.myBadges')} />}
+        streak={streak > 0 ? t('dash.streak', { n: streak }) : null}
       />
 
-      {/* Stat tiles */}
-      <div className="mt-4 grid grid-cols-3 gap-3 text-center">
+      {/* Today's goal */}
+      <div className={`gzd-rise ${card} px-3 py-2.5`} style={{ animationDelay: '60ms' }} data-testid="home-goal">
+        <div className="flex items-center justify-between gap-2 text-xs">
+          <span className="font-bold text-ink">🎯 {t('dash.goalTitle')}</span>
+          <span className="text-ink/60" data-testid="home-goal-count">
+            {t('dash.goalDone', { n: goalsDone, total: goals.length })}
+          </span>
+        </div>
+        <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-indigo/10">
+          <div className="gzd-fill h-full rounded-full bg-indigo" style={{ width: `${(100 * goalsDone) / goals.length}%` }} />
+        </div>
+        <div className="mt-2 flex flex-wrap gap-1.5 text-[11px] font-semibold">
+          {goals.map((g) => (
+            <span key={g.key} className={`rounded-full px-2.5 py-0.5 ${g.done ? 'bg-correct/15 text-[#2B8A3E]' : 'bg-paper text-ink/60 ring-1 ring-sand'}`} data-done={g.done || undefined}>
+              {g.done ? '✓ ' : ''}
+              {g.label}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* Badges, highlighted */}
+      <HomeBadges
+        badges={won}
+        titles={wonTitles}
+        href={`/u/${encodeURIComponent(s.username)}#badges`}
+        label={t('dash.myBadges')}
+        heading={t('dash.badgesEarned', { n: won.length })}
+        seeAll={t('dash.seeAll')}
+        next={next}
+      />
+
+      {/* Stat tiles (count up) */}
+      <div className="grid grid-cols-3 gap-2 text-center">
         {[
-          { emoji: '📝', value: s.completed_quizzes, label: t('dash.tileQuizzes'), tint: 'bg-sun/20' },
-          { emoji: '🪙', value: s.spendable_credits, label: t('dash.tileCredits'), tint: 'bg-mint/15' },
-          { emoji: '🔥', value: lifetime, label: t('dash.tileLifetime'), tint: 'bg-sky/15' },
+          { value: s.completed_quizzes, label: t('dash.tileQuizzes'), tone: 'text-ink' },
+          { value: s.spendable_credits, label: t('dash.tileCredits'), tone: 'text-[#B35C00]' },
+          { value: lifetime, label: t('dash.tileLifetime'), tone: 'text-ink' },
         ].map((tile, i) => (
-          <div key={tile.label} className={`motion-safe:animate-rise rounded-2xl ${tile.tint} p-3`} style={{ animationDelay: `${80 + i * 60}ms` }}>
-            <p className="text-2xl" aria-hidden>
-              {tile.emoji}
+          <div key={tile.label} className={`gzd-rise ${card} px-2 py-2`} style={{ animationDelay: `${160 + i * 70}ms` }}>
+            <p className={`font-heading text-xl ${tile.tone}`}>
+              <CountUp value={tile.value} locale={locale} />
             </p>
-            <p className="font-heading text-2xl text-ink">{tile.value}</p>
-            <p className="text-[11px] text-ink/70">{tile.label}</p>
+            <p className="text-[11px] text-ink/60">{tile.label}</p>
           </div>
         ))}
       </div>
@@ -175,150 +254,214 @@ export default async function DashboardPage() {
       {/* Start quiz */}
       <Link
         href="/jlpt"
-        className="mt-4 flex items-center justify-between rounded-2xl bg-indigo px-5 py-4 text-white shadow-md transition active:scale-[0.97] hover:bg-indigo/90"
+        className="gzd-rise gzd-shine flex items-center gap-3 rounded-2xl bg-indigo px-4 py-3.5 text-white shadow-md shadow-indigo/30 transition active:scale-[0.97] hover:bg-indigo/90"
+        style={{ animationDelay: '220ms' }}
+        data-testid="dash-start"
       >
-        <span>
-          <span className="block text-lg font-bold">{t('dash.startQuiz')} 🚀</span>
-          <span className="block text-xs text-white/80">{t('dash.startQuizSub')}</span>
+        <span className="relative flex h-9 w-9 shrink-0 items-center justify-center">
+          <span className="gzd-ping absolute inset-0 rounded-full bg-white/30" style={{ animationDuration: '2s' }} aria-hidden />
+          <span className="relative text-xl" aria-hidden>
+            ▶
+          </span>
         </span>
-        <span className="text-2xl" aria-hidden>
+        <span className="min-w-0 flex-1">
+          <span className="block text-base font-bold">{t('dash.startQuiz')}</span>
+          <span className="block truncate text-xs text-white/80">{t('dash.startQuizSub')}</span>
+        </span>
+        <span className="gzd-nudge text-xl" aria-hidden>
           →
         </span>
       </Link>
 
-      {/* Flashcards */}
-      <Link
-        href="/flashcards"
-        className="mt-3 flex items-center justify-between rounded-2xl bg-white px-5 py-3 shadow-sm ring-1 ring-sand transition active:scale-[0.97] hover:ring-indigo"
-        data-testid="dash-flashcards"
-      >
-        <span>
-          <span className="block font-semibold text-ink">🎴 {t('fc.title')}</span>
-          <span className="block text-xs text-ink/60">{t('fc.homeSub')}</span>
-        </span>
-        <span className="text-xl text-indigo" aria-hidden>
-          →
-        </span>
-      </Link>
+      {/* 4 tiles: Flashcards book, Kanji Fishing, Aquarium, Notebook */}
+      <div className="grid grid-cols-2 gap-2.5">
+        <Link
+          href="/flashcards"
+          className="gzd-rise relative block pr-1.5 transition active:scale-[0.96] [perspective:600px]"
+          style={{ animationDelay: '280ms' }}
+          data-testid="dash-flashcards"
+        >
+          <span className="gzd-pages absolute bottom-1 right-0 top-1 w-3 rounded-r-md shadow-sm" aria-hidden />
+          <span className="gzd-peek relative flex h-full flex-col gap-1 rounded-l-md rounded-r-2xl bg-[#6741D9] py-3 pl-5 pr-3 text-white shadow-[inset_8px_0_0_#4C2A9E,0_6px_14px_-6px_rgba(76,42,158,0.6)]">
+            <span className="text-lg font-black leading-none" aria-hidden>
+              単語帳
+            </span>
+            <span className="text-sm font-bold">{t('fc.title')}</span>
+            <span className="text-[11px] text-white/90" data-testid="dash-fc-due">
+              {fcDue + fcMissed > 0 ? (
+                <>
+                  {t('dash.fcDue', { n: fcDue })}
+                  {fcMissed > 0 && (
+                    <>
+                      {' · '}
+                      <b className="text-[#FFC9C9]">{t('dash.fcMissed', { n: fcMissed })}</b>
+                    </>
+                  )}
+                </>
+              ) : (
+                t('dash.fcFree')
+              )}
+            </span>
+          </span>
+        </Link>
 
-      {/* Kanji Fishing (migration 0022) */}
-      <Link
-        href="/fishing"
-        className="mt-3 flex items-center justify-between overflow-hidden rounded-2xl bg-gradient-to-r from-[#0b3d66] via-[#11699c] to-[#19a0c9] px-5 py-3 text-white shadow-sm transition active:scale-[0.97] hover:brightness-110"
-        data-testid="dash-fishing"
-      >
-        <span>
-          <span className="block font-semibold">🎣 {t('home.fishTitle')}</span>
-          <span className="block text-xs text-white/80">{t('home.fishSub')}</span>
-        </span>
-        <span className="rounded-full bg-[#ffb02e] px-3 py-1 text-sm font-black text-[#3d2600]">{t('home.fishPlay')}</span>
-      </Link>
+        <FishingTile s={fishing} lang={lang} title={t('home.fishTitle')} delay={340} />
+
+        <Link href="/aquarium" className={`gzd-rise relative flex flex-col gap-1 overflow-hidden ${card} p-3 transition active:scale-[0.96]`} style={{ animationDelay: '400ms' }} data-testid="dash-aquarium">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#D0EBFF] text-lg" aria-hidden>
+            🐠
+          </span>
+          <span className="gzd-bubble absolute bottom-4 right-5 h-2 w-2 rounded-full border-[1.5px] border-[#74C0FC]" aria-hidden />
+          <span className="gzd-bubble absolute bottom-3 right-8 h-1.5 w-1.5 rounded-full border-[1.5px] border-[#A5D8FF]" style={{ animationDuration: '3.2s', animationDelay: '1.1s' }} aria-hidden />
+          <span className="text-sm font-bold text-ink">{t('aq.title')}</span>
+          <span className="text-[11px] text-ink/60">{t('dash.aquaSub')}</span>
+        </Link>
+
+        <Link href="/notebook" className={`gzd-rise flex flex-col gap-1 ${card} p-3 transition active:scale-[0.96]`} style={{ animationDelay: '460ms' }} data-testid="dash-notebook">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFF3BF] text-lg" aria-hidden>
+            📒
+          </span>
+          <span className="text-sm font-bold text-ink">{t('nav.notebook')}</span>
+          <span className="text-[11px] text-ink/60">{t('dash.notebookSub', { n: s.notebook_count })}</span>
+        </Link>
+      </div>
 
       {/* Events & announcements: up to 3, the ones waiting for "OK" first */}
       {events && (
-        <div className="mt-6" data-testid="dash-events">
+        <div className="gzd-rise pt-1" style={{ animationDelay: '500ms' }} data-testid="dash-events">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="flex min-w-0 items-center gap-2 font-heading text-lg text-ink">
+            <h2 className="flex min-w-0 items-center gap-2 text-sm font-bold text-ink">
               <span className="truncate">📣 {t('events.title')}</span>
               {pending > 0 && (
-                <span
-                  className="flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-vermillion px-1.5 font-body text-xs font-bold text-white motion-safe:animate-pop"
-                  title={t('events.pendingCount', { n: pending })}
-                  data-testid="pending-badge"
-                >
-                  {pending}
-                  <span className="sr-only"> {t('events.pendingCount', { n: pending })}</span>
+                <span className="relative flex h-5 min-w-5 shrink-0" title={t('events.pendingCount', { n: pending })} data-testid="pending-badge">
+                  <span className="gzd-ping absolute inset-0 rounded-full bg-vermillion" aria-hidden />
+                  <span className="relative flex h-5 min-w-5 items-center justify-center rounded-full bg-vermillion px-1.5 font-body text-[11px] font-bold text-white">
+                    {pending}
+                    <span className="sr-only"> {t('events.pendingCount', { n: pending })}</span>
+                  </span>
                 </span>
               )}
             </h2>
-            <Link href="/events" className="shrink-0 text-sm text-indigo hover:underline">
+            <Link href="/events" className="shrink-0 text-xs font-semibold text-indigo hover:underline">
               {t('events.viewAll')}
             </Link>
           </div>
           {events.length === 0 ? (
-            <p className="mt-3 rounded-2xl bg-white px-4 py-3 text-sm text-ink/60 shadow-sm ring-1 ring-sand">{t('events.none')}</p>
+            <p className={`mt-2 ${card} px-4 py-3 text-sm text-ink/60`}>{t('events.none')}</p>
           ) : (
-            <div className="mt-3">
-              <EventRows rows={events} t={t} locale={LOCALES[lang]} />
+            <div className="mt-2">
+              <EventRows rows={events} t={t} locale={locale} />
             </div>
           )}
         </div>
       )}
 
-      {/* Learning sections */}
-      <h2 className="mt-8 font-heading text-lg text-ink">{t('dash.sections')}</h2>
-      <ul className="mt-3 grid grid-cols-3 gap-3">
-        {sections.map((sec) => {
-          const inner = (
-            <>
-              <p className="text-3xl" aria-hidden>
-                {sec.emoji}
-              </p>
-              <p className="mt-1 text-sm font-semibold leading-tight text-ink">{t(`section.${sec.key}`)}</p>
-              <p className="mt-1 hidden text-xs text-ink/60 sm:block">{t(`section.${sec.key}.desc`)}</p>
-              <p className={`mt-2 text-[11px] font-semibold ${sec.available ? 'text-indigo' : 'text-ink/40'}`}>
-                {sec.available ? `${t('dash.play')} →` : t('dash.comingSoon')}
-              </p>
-            </>
-          )
-          return (
-            <li key={sec.key}>
-              {sec.available && sec.href ? (
-                <Link href={sec.href} className={`block h-full rounded-2xl ${sec.tint} p-3 text-center transition active:scale-[0.97] sm:p-5`}>
-                  {inner}
-                </Link>
-              ) : (
-                <div className={`h-full rounded-2xl ${sec.tint} p-3 text-center opacity-60 sm:p-5`}>{inner}</div>
-              )}
-            </li>
-          )
-        })}
-      </ul>
-
-      <div className="mt-8 flex items-baseline justify-between">
-        <h2 className="font-heading text-lg text-ink">{t('dash.recent')}</h2>
-        <Link href="/history" className="text-sm text-indigo hover:underline">
-          {t('dash.viewAll')}
-        </Link>
+      {/* Recent results with a score bar */}
+      <div className={`gzd-rise ${card} px-3 py-2.5`} style={{ animationDelay: '540ms' }} data-testid="dash-recent">
+        <div className="flex items-baseline justify-between">
+          <h2 className="text-sm font-bold text-ink">{t('dash.recent')}</h2>
+          <Link href="/history" className="text-xs font-semibold text-indigo hover:underline">
+            {t('dash.viewAll')}
+          </Link>
+        </div>
+        {s.recent.length === 0 ? (
+          <p className="mt-2 text-sm text-ink/60">{t('dash.noRecent')}</p>
+        ) : (
+          <ul className="mt-1">
+            {s.recent.map((r) => {
+              const pct = (100 * r.correct_count) / Math.max(1, r.question_count)
+              return (
+                <li key={r.id}>
+                  <Link href={`/history/${r.id}`} className="flex items-center gap-2.5 rounded-lg py-1.5 text-sm transition hover:bg-paper">
+                    <span className="w-28 shrink-0 truncate text-ink sm:w-40">
+                      {scopeLabel(r.scope, t)} <span className="text-ink/50">· {categoryLabel(r.category, t)}</span>
+                    </span>
+                    <span className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-sand/50">
+                      <span className={`gzd-fill block h-full rounded-full ${pct >= 80 ? 'bg-correct' : pct >= 50 ? 'bg-[#FAB005]' : 'bg-incorrect'}`} style={{ width: `${pct}%` }} />
+                    </span>
+                    <span className="shrink-0 font-semibold text-ink">
+                      {r.correct_count}/{r.question_count}
+                    </span>
+                    <span className="hidden w-10 shrink-0 text-right text-xs text-ink/50 sm:inline">{signed(r.credits_change)}</span>
+                    <span className="hidden shrink-0 text-xs text-ink/40 sm:inline">{timeAgo(r.completed_at, lang)}</span>
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
+        )}
       </div>
-      {s.recent.length === 0 ? (
-        <p className="mt-4 text-sm text-ink/60">{t('dash.noRecent')}</p>
-      ) : (
-        <ul className="mt-3 divide-y divide-sand/60 overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-sand">
-          {s.recent.map((r) => (
-            <li key={r.id}>
-              <Link href={`/history/${r.id}`} className="flex items-center justify-between px-4 py-3 transition hover:bg-paper active:bg-paper">
-                <span className="text-sm text-ink">
-                  {scopeLabel(r.scope, t)} <span className="text-ink/50">· {categoryLabel(r.category, t)}</span>
-                </span>
-                <span className="text-right text-sm">
-                  <span className="font-medium text-ink">
-                    {r.correct_count}/{r.question_count}
+
+      {/* Friends: online first, with their level; Challenge = a fishing battle */}
+      {friends && (
+        <div className={`gzd-rise ${card} px-3 py-2.5`} style={{ animationDelay: '580ms' }} data-testid="dash-friends">
+          <div className="flex items-baseline justify-between">
+            <h2 className="text-sm font-bold text-ink">
+              {t('nav.friends')}
+              {online > 0 && <span className="font-semibold text-[#2B8A3E]"> · {t('dash.friendsOnline', { n: online })}</span>}
+            </h2>
+            <Link href={friends.length ? '/friends' : '/friends?tab=add'} className="text-xs font-semibold text-indigo hover:underline">
+              {friends.length ? t('dash.seeAll') : t('friends.tabAdd')}
+            </Link>
+          </div>
+          {friends.length === 0 ? (
+            <p className="mt-1.5 text-sm text-ink/60">{t('dash.noFriends')}</p>
+          ) : (
+            <ul className="mt-1.5 space-y-1.5">
+              {friends.slice(0, 5).map((f, i) => (
+                <li
+                  key={f.username}
+                  className={`gzd-slide flex items-center gap-2.5 ${f.online ? '' : 'opacity-70'}`}
+                  style={{ animationDelay: `${650 + i * 90}ms` }}
+                  data-testid="dash-friend"
+                  data-online={f.online || undefined}
+                >
+                  <span className={`relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold uppercase text-white ${tints[i % tints.length]}`} aria-hidden>
+                    {f.username.slice(0, 2)}
+                    {f.online && (
+                      <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5">
+                        <span className="gzd-ping absolute inset-0 rounded-full bg-correct" />
+                        <span className="absolute inset-0 rounded-full border-2 border-white bg-correct" />
+                      </span>
+                    )}
                   </span>
-                  <span className="ml-3 text-xs text-ink/50">{signed(r.credits_change)}</span>
-                  <span className="ml-3 hidden text-xs text-ink/40 sm:inline">{timeAgo(r.completed_at, lang)}</span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+                  <Link href={`/u/${encodeURIComponent(f.username)}`} className="min-w-0 flex-1 leading-tight">
+                    <span className="block truncate text-sm font-bold text-ink" data-testid="dash-friend-name">
+                      {f.username}
+                      <span className="text-indigo">({f.level})</span>
+                    </span>
+                    <span className={`block text-[11px] ${f.online ? 'font-semibold text-[#2B8A3E]' : 'text-ink/50'}`}>
+                      {f.online ? t('friends.activeNow') : f.last_active ? t('friends.lastActive', { ago: timeAgo(f.last_active, lang) }) : '—'}
+                    </span>
+                  </Link>
+                  {f.online && (
+                    <Link
+                      href={`/fishing?battle=${encodeURIComponent(f.username)}#battle`}
+                      className="gzd-nudge shrink-0 rounded-full bg-indigo/10 px-3 py-1.5 text-xs font-bold text-indigo"
+                      style={{ animationDuration: '1.6s' }}
+                      data-testid="dash-challenge"
+                    >
+                      ⚔️ {t('dash.challenge')}
+                    </Link>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       )}
 
-      <nav className="mt-10 grid grid-cols-2 gap-3 text-sm sm:grid-cols-3 lg:grid-cols-6">
+      {/* Other pages */}
+      <nav className="flex flex-wrap gap-2 pt-1 text-xs font-semibold">
         {[
-          { href: '/notebook', label: `${t('nav.notebook')} (${s.notebook_count})` },
           { href: `/u/${profile.username}`, label: t('nav.profile') },
-          ...(profile.role === 'teacher' || profile.role === 'admin' ? [{ href: '/community', label: t('nav.community') }] : []),
+          ...(isStaff ? [{ href: '/community', label: t('nav.community') }] : []),
           { href: '/referrals', label: t('nav.referrals') },
           { href: '/history', label: t('nav.history') },
           { href: '/rules', label: t('nav.rules') },
           { href: '/settings', label: t('nav.settings') },
         ].map((l) => (
-          <Link
-            key={l.href}
-            href={l.href}
-            className="rounded-2xl bg-white shadow-sm ring-1 ring-sand px-4 py-3 text-center text-ink/80 hover:ring-indigo hover:text-ink"
-          >
+          <Link key={l.href} href={l.href} className="rounded-full bg-white px-3.5 py-2 text-ink/75 shadow-sm ring-1 ring-sand hover:text-ink hover:ring-indigo">
             {l.label}
           </Link>
         ))}

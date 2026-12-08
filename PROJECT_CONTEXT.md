@@ -423,6 +423,13 @@ for non-admins, purple bar in `header-nav.tsx`, `/admin/view-as`,
 reveal/count-up + sticky CTA); CSS `about-*` in `globals.css`; texts `about.*`.
 `src/app/sitemap.ts`, `src/app/robots.ts`, `lib/site-url.ts`.
 
+**Home dashboard, design A** (Dec 2026, no migration): `app/dashboard/page.tsx` (goal, tiles, recent,
+friends); `components/home-hero.tsx` (white card, streak), `components/home-badges.tsx` (gold badges card +
+closest badge), `components/dashboard/count-up.tsx`, `components/dashboard/fishing-tile.tsx` (countdown via
+`fishing_schedule`); `LevelRing` has a `light` style. Animations are CSS classes `gzd-*` in `globals.css`
+(off with reduce motion). Uses `my_flashcard_summary`, `fishing_schedule`, `my_friends` (online = active
+in the last 5 minutes). Challenge = `/fishing?battle=<name>#battle`. Test: `e2e_home2.mjs`.
+
 **Admin menu** (Dec 2026): `components/admin/admin-nav.tsx` (grouped sidebar on `lg`, "☰ Admin menu"
 button below); the groups and links are `GROUPS` in `app/admin/layout.tsx` — add new admin pages there.
 

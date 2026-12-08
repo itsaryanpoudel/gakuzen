@@ -1,12 +1,11 @@
-import Image from 'next/image'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { LevelRing } from '@/components/profile/level-ring'
 
 /**
- * The welcome card at the top of Home (owner's choice, Dec 2026: navy):
- * "WELCOME BACK", flag + username + role, won badges, the level ring, and a
- * thin progress bar with the level name and the credits to the next level.
+ * The welcome card at the top of Home (design A, Dec 2026): a compact white
+ * card with the level ring, a waving "Welcome back", flag + username + role,
+ * the study streak, and a thin progress bar with the credits to the next level.
  */
 export function HomeHero({
   hello,
@@ -20,7 +19,7 @@ export function HomeHero({
   percent,
   progressText,
   progressLabel,
-  badges,
+  streak,
 }: {
   hello: string
   username: string
@@ -33,47 +32,55 @@ export function HomeHero({
   percent: number
   progressText: string
   progressLabel: string
-  badges: ReactNode
+  /** "5-day streak" (null = no streak yet). */
+  streak: string | null
 }) {
-  const bar = (track: string, fill: string, h: string) => (
-    <div
-      className={`${h} w-full rounded-full ${track}`}
-      role="progressbar"
-      aria-valuenow={Math.round(percent)}
-      aria-valuemin={0}
-      aria-valuemax={100}
-      aria-label={progressLabel}
-    >
-      <div className={`${h} rounded-full ${fill} transition-all`} style={{ width: `${percent}%` }} />
+  return (
+    <div className="gzd-rise rounded-3xl bg-white p-4 shadow-sm ring-1 ring-sand" data-testid="home-hero">
+      <div className="flex items-center gap-3">
+        <LevelRing level={level} percent={percent} word={levelWord} light className="h-[72px] w-[72px]" />
+        <div className="min-w-0 flex-1">
+          <p className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink/50">
+            {hello}
+            <span className="gzd-wave text-sm" aria-hidden>
+              👋
+            </span>
+          </p>
+          <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
+            {flag}
+            <h1 className="min-w-0 break-all font-heading text-xl text-ink" data-testid="dash-username">
+              {username}
+            </h1>
+            {role}
+          </div>
+          {addCountry && (
+            <Link href={addCountry.href} className="mt-0.5 inline-block text-xs text-indigo underline underline-offset-2">
+              + {addCountry.label}
+            </Link>
+          )}
+          {streak && (
+            <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-[#FFE3E3] px-2 py-0.5 text-[11px] font-bold text-[#C92A2A]" data-testid="home-streak">
+              <span className="gzd-flicker" aria-hidden>
+                🔥
+              </span>
+              {streak}
+            </span>
+          )}
+        </div>
+      </div>
+      <div
+        className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-indigo/10"
+        role="progressbar"
+        aria-valuenow={Math.round(percent)}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-label={progressLabel}
+      >
+        <div className="gzd-fill h-full rounded-full bg-indigo" style={{ width: `${percent}%` }} />
+      </div>
+      <p className="mt-1.5 text-xs text-ink/60">
+        <span className="font-semibold text-ink/80">{levelText}</span> · {progressText}
+      </p>
     </div>
   )
-
-    return (
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-navy via-[#0B3A7E] to-indigo p-5 text-white shadow-lg motion-safe:animate-rise sm:p-7" data-testid="home-hero">
-        <Image src="/brand/logo-mark.png" alt="" width={384} height={203} className="pointer-events-none absolute -right-8 -top-3 w-44 opacity-[0.08]" aria-hidden />
-        <div className="relative flex items-center justify-between gap-4">
-          <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/60">{hello}</p>
-            <div className="mt-1.5 flex flex-wrap items-center gap-2">
-              {flag}
-              <h1 className="min-w-0 break-all font-heading text-2xl sm:text-3xl" data-testid="dash-username">
-                {username}
-              </h1>
-              {role}
-            </div>
-            {addCountry && (
-              <Link href={addCountry.href} className="mt-1 inline-block text-xs text-white/80 underline underline-offset-2">
-                + {addCountry.label}
-              </Link>
-            )}
-            <div className="mt-3">{badges}</div>
-          </div>
-          <LevelRing level={level} percent={percent} word={levelWord} className="h-20 w-20 sm:h-24 sm:w-24" />
-        </div>
-        <div className="relative mt-5">{bar('bg-white/15', 'bg-sun', 'h-1.5')}</div>
-        <p className="relative mt-2 text-xs text-white/70">
-          <span className="font-semibold text-white/90">{levelText}</span> · {progressText}
-        </p>
-      </div>
-    )
 }
