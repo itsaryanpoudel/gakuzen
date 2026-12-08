@@ -1,5 +1,5 @@
-import Link from 'next/link'
 import { requireAdmin } from '@/lib/auth'
+import { AdminNav, type AdminNavGroup } from '@/components/admin/admin-nav'
 
 export const dynamic = 'force-dynamic'
 
@@ -50,50 +50,71 @@ function Envelope() {
   )
 }
 
-const NAV: { href: string; label: string; icon?: React.ReactNode; highlight?: boolean }[] = [
-  { href: '/admin/view-as', label: 'View As', icon: <Eye />, highlight: true },
-  { href: '/admin', label: 'Dashboard' },
-  { href: '/admin/messages', label: 'Messages', icon: <Envelope /> },
-  { href: '/admin/dashboard-settings', label: 'Dashboard Settings' },
-  { href: '/admin/students', label: 'Students' },
-  { href: '/admin/classes', label: 'Classes' },
-  { href: '/admin/events', label: 'Events & Announcements', icon: <Megaphone /> },
-  { href: '/admin/popups', label: 'Popup Announcements', icon: <Bubble /> },
-  { href: '/admin/meetings', label: 'Meeting Rooms', icon: <Chats /> },
-  { href: '/admin/fishing', label: 'Kanji Fishing' },
-  { href: '/admin/aquarium', label: 'Aquarium' },
-  { href: '/admin/species', label: 'Species Library' },
-  { href: '/admin/species/events', label: 'Special Events' },
-  { href: '/admin/referrals', label: 'Referrals' },
-  { href: '/admin/jlpt-exams', label: 'JLPT Exam Dates' },
-  { href: '/admin/questions', label: 'Questions' },
-  { href: '/admin/settings/quiz', label: 'Quiz Settings' },
-  { href: '/admin/settings/credits', label: 'Credit Settings' },
-  { href: '/admin/settings/welcome', label: 'Welcome Animation' },
-  { href: '/admin/growth', label: 'Growth Levels' },
-  { href: '/admin/logs', label: 'Admin Log' },
+const GROUPS: AdminNavGroup[] = [
+  {
+    title: '🏠 Overview',
+    links: [
+      { href: '/admin', label: 'Dashboard' },
+      { href: '/admin/view-as', label: 'View As', icon: <Eye />, highlight: true },
+      { href: '/admin/messages', label: 'Messages', icon: <Envelope /> },
+      { href: '/admin/logs', label: 'Admin Log' },
+    ],
+  },
+  {
+    title: '👥 People',
+    links: [
+      { href: '/admin/students', label: 'Students' },
+      { href: '/admin/classes', label: 'Classes' },
+      { href: '/admin/referrals', label: 'Referrals' },
+    ],
+  },
+  {
+    title: '📢 Communication',
+    links: [
+      { href: '/admin/events', label: 'Events & Announcements', icon: <Megaphone /> },
+      { href: '/admin/popups', label: 'Popup Announcements', icon: <Bubble /> },
+      { href: '/admin/meetings', label: 'Meeting Rooms', icon: <Chats /> },
+    ],
+  },
+  {
+    title: '📚 Learning',
+    links: [
+      { href: '/admin/questions', label: 'Questions' },
+      { href: '/admin/settings/quiz', label: 'Quiz Settings' },
+      { href: '/admin/jlpt-exams', label: 'JLPT Exam Dates' },
+    ],
+  },
+  {
+    title: '🎣 Kanji Fishing',
+    links: [
+      { href: '/admin/fishing', label: 'Kanji Fishing' },
+      { href: '/admin/aquarium', label: 'Aquarium' },
+      { href: '/admin/species', label: 'Species Library' },
+      { href: '/admin/species/events', label: 'Special Events' },
+    ],
+  },
+  {
+    title: '⚙️ Site Settings',
+    links: [
+      { href: '/admin/settings/credits', label: 'Credit Settings' },
+      { href: '/admin/growth', label: 'Growth Levels' },
+      { href: '/admin/settings/welcome', label: 'Welcome Animation' },
+      { href: '/admin/dashboard-settings', label: 'Dashboard Settings' },
+    ],
+  },
 ]
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   await requireAdmin()
   return (
-    <div className="mx-auto max-w-6xl px-5 py-8">
+    <div className="mx-auto max-w-7xl px-5 py-8">
       <p className="text-xs uppercase tracking-wide text-vermillion">Administrator</p>
-      <nav className="mt-3 flex gap-2 overflow-x-auto border-b border-sand/60 pb-3 text-sm lg:flex-wrap lg:overflow-visible">
-        {NAV.map((n) => (
-          <Link
-            key={n.href}
-            href={n.href}
-            className={`flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 ${
-              n.highlight ? 'bg-grape/10 font-semibold text-grape hover:bg-grape/20' : 'text-ink/70 hover:bg-sand/30 hover:text-ink'
-            }`}
-          >
-            {n.icon}
-            {n.label}
-          </Link>
-        ))}
-      </nav>
-      <div className="pt-6">{children}</div>
+      <div className="mt-3 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8">
+        <aside className="lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto lg:border-r lg:border-sand/60 lg:pr-4">
+          <AdminNav groups={GROUPS} />
+        </aside>
+        <div className="min-w-0 pt-6 lg:pt-0">{children}</div>
+      </div>
     </div>
   )
 }

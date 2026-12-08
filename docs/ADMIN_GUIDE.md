@@ -7,6 +7,16 @@ Students who open /admin just see "page not found".
 Every admin change is recorded in **Admin Log** (who, when, what, why) and
 can't be edited or deleted from the site.
 
+## Finding your way
+
+The admin menu is grouped: **Overview** (Dashboard, View As, Messages,
+Admin Log), **People** (Students, Classes, Referrals), **Communication**
+(Events & Announcements, Popup Announcements, Meeting Rooms), **Learning**
+(Questions, Quiz Settings, JLPT Exam Dates), **Kanji Fishing** (Kanji
+Fishing, Aquarium, Species Library, Special Events) and **Site Settings**
+(Credit Settings, Growth Levels, Welcome Animation, Dashboard Settings).
+On a computer it is on the left; on iPad or phone tap **☰ Admin menu**.
+
 ## Dashboard
 
 The first page of the admin area. It updates itself every minute; switch
