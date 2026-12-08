@@ -254,6 +254,17 @@ function for this.)
   first, with players, fish, kg, wrong fish, credits paid and the result.
   `kind` is `all`, `round` or `battle`; `search` is part of a username.
 
+### Event creatures in the aquarium (migration 0035)
+
+- `aquarium_species` (user, species, `feeds` 0–30, `added_at`,
+  `last_fed_at`; one per user per species). No direct user access. Never
+  die (no time limit).
+- `my_aquarium_species()` → `tank` (my creatures, `fed_today`) and
+  `can_add` (caught species not in the tank, rarest first);
+  `aquarium_add_species(species)` (free; must have caught it);
+  `aquarium_feed_species(id)` (free; once per Japan day; up to 30);
+  `get_aquarium_species(username)` (profile: species + feeds only).
+
 ### Special event species (migration 0034)
 
 - `species` (library: `name_en` unique, `name_ja`, `kind`

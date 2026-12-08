@@ -404,6 +404,12 @@ that hasn't seen the earlier discussion.
   the page). Only true facts on the page (free, 6,500 questions, 60 badges,
   3 languages). Added sitemap.xml and robots.txt; the owner still needs to
   add the site in Google Search Console.
+- **Event creatures in the aquarium** (owner, Dec 2026, migration 0035):
+  feeding is free, once a day per creature (the owner chose this), and
+  only makes it grow (full size 2× after 30 feeds); one per species (the
+  owner chose this over every catch). Adding is free; they never die.
+  Developer choices: "a day" = Japan day (midnight JST); anyone logged in
+  can see them on a profile (same as the fish).
 - **Special event species** (owner, Dec 2026, migration 0034): events only
   (no tournaments). Caught in Kanji Fishing: the creature swims across, tap →
   10-second bonus kanji question; right = caught + big see-through

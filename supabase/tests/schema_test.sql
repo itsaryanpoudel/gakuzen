@@ -3758,4 +3758,61 @@ do $$ begin
 end $$;
 update public.platform_settings set fishing_auto_approve = (select fishing_auto_approve from sp_save), fishing_min_level = (select fishing_min_level from sp_save) where true;
 
+
+-- ---------------------------------------------------------------------
+-- 0035: event species in the aquarium — free, one per species, never die, feed once a Japan day
+-- ---------------------------------------------------------------------
+select pg_temp.as_user('00000000-0000-0000-0000-000000000341');
+set role authenticated;
+select pg_temp.expect_error($q$select * from public.aquarium_species$q$, 'permission denied');
+select pg_temp.expect_error($q$select public.aquarium_add_species(2)$q$, 'species_not_caught');
+do $$
+declare m jsonb := public.my_aquarium_species(); a jsonb; b numeric := (public.my_aquarium() ->> 'balance')::numeric;
+begin
+  assert jsonb_array_length(m -> 'tank') = 0 and jsonb_array_length(m -> 'can_add') = 2, m::text;
+  assert m -> 'can_add' -> 0 ->> 'id' = '44', 'rarest first';
+  a := public.aquarium_add_species(44);
+  assert a -> 'creature' -> 'species' ->> 'id' = '44' and (a -> 'creature' ->> 'feeds')::int = 0
+     and not (a -> 'creature' ->> 'fed_today')::boolean, a::text;
+  assert (public.my_aquarium() ->> 'balance')::numeric = b, 'adding is free';
+  insert into sp_x values ('aq', a -> 'creature' ->> 'id');
+  m := public.my_aquarium_species();
+  assert jsonb_array_length(m -> 'tank') = 1 and jsonb_array_length(m -> 'can_add') = 1, m::text;
+  a := public.aquarium_feed_species((select v from sp_x where k = 'aq')::bigint);
+  assert (a -> 'creature' ->> 'feeds')::int = 1 and (a -> 'creature' ->> 'fed_today')::boolean, a::text;
+  assert (public.my_aquarium() ->> 'balance')::numeric = b, 'feeding is free';
+end $$;
+select pg_temp.expect_error($q$select public.aquarium_add_species(44)$q$, 'aquarium_already_added');
+select pg_temp.expect_error($q$select public.aquarium_feed_species((select v from sp_x where k = 'aq')::bigint)$q$, 'species_fed_today');
+-- someone else can't feed it
+reset role;
+insert into sp_x select 'u1', username from public.profiles where id = '00000000-0000-0000-0000-000000000341';
+select pg_temp.as_user('00000000-0000-0000-0000-000000000342');
+set role authenticated;
+select pg_temp.expect_error($q$select public.aquarium_feed_species((select v from sp_x where k = 'aq')::bigint)$q$, 'aquarium_fish_not_found');
+do $$
+declare g jsonb := public.get_aquarium_species((select v from sp_x where k = 'u1'));
+begin
+  assert jsonb_array_length(g) = 1 and g -> 0 -> 'species' ->> 'id' = '44' and (g -> 0 ->> 'feeds')::int = 1, g::text;
+  assert not (g -> 0 ? 'fed_today'), 'only what the profile needs';
+  assert public.get_aquarium_species('nobody_here') is null;
+end $$;
+reset role;
+-- next Japan day: can feed again; full size stops at 30
+update public.aquarium_species set last_fed_at = now() - interval '1 day' where id = (select v from sp_x where k = 'aq')::bigint;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000341');
+set role authenticated;
+do $$ begin
+  assert (public.aquarium_feed_species((select v from sp_x where k = 'aq')::bigint) -> 'creature' ->> 'feeds')::int = 2;
+end $$;
+reset role;
+update public.aquarium_species set last_fed_at = now() - interval '1 day', feeds = 30 where id = (select v from sp_x where k = 'aq')::bigint;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000341');
+set role authenticated;
+select pg_temp.expect_error($q$select public.aquarium_feed_species((select v from sp_x where k = 'aq')::bigint)$q$, 'species_full_grown');
+do $$ begin
+  raise notice 'OK 0035: event species in the aquarium — free, one per species, rarest first, feed free once a Japan day, full size at 30, only the owner feeds, shown on the profile';
+end $$;
+reset role;
+
 \echo 'ALL TESTS PASSED'

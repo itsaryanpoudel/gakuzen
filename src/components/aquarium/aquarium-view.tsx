@@ -5,6 +5,9 @@ import Link from 'next/link'
 import { addAquariumFishAction, feedAquariumFishAction } from '@/app/actions/aquarium'
 import { FISH_EMOJI, fishEnergy, type AquaFish, type MyAquarium } from '@/lib/aquarium'
 import { FishTank } from './fish-tank'
+import { SpeciesAquariumPanel } from '@/components/species/aquarium-species'
+import type { MySpeciesAquarium } from '@/lib/species'
+import type { Lang } from '@/lib/i18n'
 
 export type AquaLabels = Record<
   | 'balance' | 'rule' | 'empty' | 'add' | 'addCost' | 'pickTitle' | 'pickEmpty' | 'goFish' | 'addThis' | 'close'
@@ -20,8 +23,19 @@ const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w
  * the water), "Add a fish" from the fish caught in Kanji Fishing, and the
  * memorial for fish that died. The database decides prices and times.
  */
-export function AquariumView({ initial, labels: L, locale }: { initial: MyAquarium; labels: AquaLabels; locale: string }) {
+export function AquariumView({
+  initial, labels: L, locale, special, lang,
+}: {
+  initial: MyAquarium
+  labels: AquaLabels
+  locale: string
+  /** event creatures (migration 0035); null before it is run */
+  special?: MySpeciesAquarium | null
+  lang: Lang
+}) {
   const [data, setData] = useState(initial)
+  const [sp, setSp] = useState<MySpeciesAquarium | null>(special ?? null)
+  const [spFeedKey, setSpFeedKey] = useState(0)
   const [now, setNow] = useState(() => Date.now())
   const [picking, setPicking] = useState(false)
   const [error, setError] = useState('')
@@ -83,7 +97,7 @@ export function AquariumView({ initial, labels: L, locale }: { initial: MyAquari
   }
 
   const fullAt = (f: AquaFish) => leftMs(f) + s.feed_hours * 3600_000 > s.max_hours * 3600_000 + 60_000
-  const feedKey = pops.length ? pops[pops.length - 1].key : 0
+  const feedKey = Math.max(pops.length ? pops[pops.length - 1].key : 0, spFeedKey)
   const tankFish = living.map((f) => ({ ...f, energy: fishEnergy(leftMs(f), s.feed_hours * 3600_000, f.feeds) }))
 
   return (
@@ -96,8 +110,8 @@ export function AquariumView({ initial, labels: L, locale }: { initial: MyAquari
       </div>
 
       <div className="mt-3">
-        <FishTank fish={tankFish} feedKey={feedKey}>
-          {living.length === 0 && (
+        <FishTank fish={tankFish} feedKey={feedKey} species={sp?.tank}>
+          {living.length === 0 && !sp?.tank.length && (
             <p className="absolute inset-x-4 top-1/2 -translate-y-1/2 rounded-xl bg-white/85 p-3 text-center text-sm text-ink" data-testid="aq-empty">
               {L.empty}
             </p>
@@ -178,6 +192,8 @@ export function AquariumView({ initial, labels: L, locale }: { initial: MyAquari
           )
         })}
       </ul>
+
+      {sp && <SpeciesAquariumPanel data={sp} onChange={setSp} onFed={() => setSpFeedKey(Date.now())} lang={lang} />}
 
       <button
         type="button"

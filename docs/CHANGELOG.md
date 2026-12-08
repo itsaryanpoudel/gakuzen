@@ -2,6 +2,20 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-08 — Event creatures in the aquarium (special event species, Part 2)
+
+Database change: **`0035_aquarium_species.sql`** (run it in the Supabase SQL Editor after 0034).
+
+- **My Aquarium → Event creatures**: put each species you caught into your
+  aquarium — free, one of each species. They never die.
+- They move the way their kind moves: fish swim and turn, eels snake up and
+  down, crabs walk sideways on the sand and stop, jellyfish rise and sink,
+  turtles and rays glide, shells sit on the sand and shine, gadgets bob.
+- **Feed** is free, once a day (Japan time) per creature, and only makes it
+  grow: a little bigger each time, full size (2×) after 30 feeds.
+- **Friends list**: a 🐠 Aquarium button next to each friend's name opens
+  their aquarium on their profile, creatures included.
+
 ## 2026-12-08 — Special event species (Part 1)
 
 Database change: **`0034_event_species.sql`** (run it in the Supabase SQL Editor).

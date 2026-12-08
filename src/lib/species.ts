@@ -133,3 +133,33 @@ export function speciesName(s: Pick<Species, 'name_en' | 'name_ja'>, locale: str
 export function validSpeciesImage(v: string) {
   return /^(\/species\/[a-z0-9_-]+\.(png|webp)|https:\/\/[^\s"<>]+)$/.test(v)
 }
+
+/** Part 2 (migration 0035): an event creature in my aquarium. */
+export interface AquaCreature {
+  id: number
+  species: Species
+  feeds: number
+  max_feeds: number
+  added_at: string
+  last_fed_at: string | null
+  fed_today: boolean
+}
+
+export interface MySpeciesAquarium {
+  tank: AquaCreature[]
+  /** caught species not in the tank yet (rarest first) */
+  can_add: (Species & { count: number })[]
+}
+
+/** Someone's creatures on their profile. */
+export interface PublicCreature {
+  id: number
+  species: Species
+  feeds: number
+}
+
+/** Creatures grow with every daily feed: 1× to 2× at 30 feeds. */
+export const CREATURE_MAX_FEEDS = 30
+export function creatureScale(feeds: number) {
+  return 1 + Math.min(CREATURE_MAX_FEEDS, Math.max(0, feeds)) / CREATURE_MAX_FEEDS
+}

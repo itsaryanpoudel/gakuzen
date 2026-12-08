@@ -2,7 +2,7 @@
 
 import { getSessionUser } from '@/lib/auth'
 import { friendlyError } from '@/lib/errors'
-import type { SpeciesAnswer, SpeciesQuestion, SpeciesSpawn } from '@/lib/species'
+import type { AquaCreature, SpeciesAnswer, SpeciesQuestion, SpeciesSpawn } from '@/lib/species'
 
 /** Event species in Kanji Fishing (migration 0034). The database checks every rule again. */
 type R<T> = { ok: true; data: T } | { ok: false; error: string }
@@ -29,4 +29,16 @@ export async function speciesTapAction(spawn: string) {
 /** The answer: caught or got away. */
 export async function speciesAnswerAction(spawn: string, choice: string) {
   return call<SpeciesAnswer>('species_answer', { p_spawn: spawn, p_choice: choice.slice(0, 300) })
+}
+
+/** Part 2 (migration 0035): put a caught species into my aquarium (free). */
+export async function addSpeciesToAquariumAction(speciesId: number) {
+  if (!Number.isInteger(speciesId) || speciesId <= 0) return { ok: false, error: friendlyError({ message: 'species_not_caught' }) } as R<never>
+  return call<{ creature: AquaCreature }>('aquarium_add_species', { p_species: speciesId })
+}
+
+/** Feed a creature: free, once per Japan day, makes it grow. */
+export async function feedSpeciesAction(id: number) {
+  if (!Number.isInteger(id) || id <= 0) return { ok: false, error: friendlyError({ message: 'aquarium_fish_not_found' }) } as R<never>
+  return call<{ creature: AquaCreature }>('aquarium_feed_species', { p_id: id })
 }

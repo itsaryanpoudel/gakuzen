@@ -133,7 +133,16 @@ export default async function FriendsPage({
                 return (
                   <li key={f.username} className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-sand" data-testid="friend-row">
                     <div className="flex items-center justify-between gap-2">
-                      {who(f)}
+                      <div className="flex min-w-0 items-center gap-2">
+                        {who(f)}
+                        <Link
+                          href={`/u/${encodeURIComponent(f.username)}#aquarium`}
+                          className="shrink-0 rounded-full bg-[#E3FAFC] px-2.5 py-1 text-xs font-bold text-[#0B7285] ring-1 ring-[#99E9F2] hover:bg-[#C5F6FA]"
+                          data-testid="friend-aquarium"
+                        >
+                          🐠 {t('friends.viewAquarium')}
+                        </Link>
+                      </div>
                       <form action={removeFriendAction} className="shrink-0">
                         <input type="hidden" name="username" value={f.username} />
                         <input type="hidden" name="back" value={here} />

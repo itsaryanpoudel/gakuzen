@@ -3,6 +3,7 @@ import { requireStudent } from '@/lib/auth'
 import { getLang, getT } from '@/lib/i18n-server'
 import { LOCALES } from '@/lib/i18n'
 import type { MyAquarium } from '@/lib/aquarium'
+import type { MySpeciesAquarium } from '@/lib/species'
 import { AquariumView, type AquaLabels } from '@/components/aquarium/aquarium-view'
 
 export const dynamic = 'force-dynamic'
@@ -17,7 +18,10 @@ export default async function AquariumPage() {
   const { supabase, profile } = await requireStudent()
   const t = getT()
   const tt = t as unknown as (key: string, values?: Record<string, string | number>) => string
-  const { data } = await supabase.rpc('my_aquarium')
+  const [{ data }, { data: special }] = await Promise.all([
+    supabase.rpc('my_aquarium'),
+    supabase.rpc('my_aquarium_species'), // migration 0035; no creatures without it
+  ])
   const keep = { n: '{n}', t: '{t}', cost: '{cost}', time: '{time}', max: '{max}', word: '{word}', date: '{date}' }
   const labels = Object.fromEntries(KEYS.map((k) => [k, tt(`aq.${k}`, keep)])) as AquaLabels
   return (
@@ -32,7 +36,7 @@ export default async function AquariumPage() {
         </Link>
       </div>
       {data ? (
-        <AquariumView initial={data as MyAquarium} labels={labels} locale={LOCALES[getLang()]} />
+        <AquariumView initial={data as MyAquarium} labels={labels} locale={LOCALES[getLang()]} special={(special as MySpeciesAquarium | null) ?? null} lang={getLang()} />
       ) : (
         <p className="mt-6 rounded-xl bg-white p-4 text-sm text-ink/60 ring-1 ring-sand">{t('aq.empty')}</p>
       )}
