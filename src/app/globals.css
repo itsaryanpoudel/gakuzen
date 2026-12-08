@@ -93,3 +93,90 @@ ruby rt {
 }
 .gz-last-chance { animation: gz-last-chance 1.8s ease-out both; }
 @media (prefers-reduced-motion: reduce) { .gz-last-chance { animation-name: gz-last-chance-fade; } }
+
+/* ===================== About page (/about) ===================== */
+/* dawn sky behind the transparent 3D canvas (also the picture without WebGL) */
+.about-sky {
+  background:
+    radial-gradient(120% 70% at 70% 30%, rgba(255, 214, 170, 0.75), transparent 60%),
+    linear-gradient(180deg, #2b3f78 0%, #6a6fb3 30%, #e9a3b3 62%, #ffd7c2 82%, #f8e7de 100%);
+}
+.about-hero-canvas canvas { opacity: 0; transition: opacity 1.2s ease; }
+.about-hero-canvas[data-ready] canvas { opacity: 1; }
+
+/* 学善: each stroke is drawn like a brush */
+@keyframes about-stroke { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.about-stroke { stroke-dasharray: 1; stroke-dashoffset: 1; animation-name: about-stroke; animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1); animation-fill-mode: forwards; }
+
+/* 安 → あ: the kanji blurs and melts into its kana */
+@keyframes about-morph-from { 0%, 30% { opacity: 1; filter: blur(0); transform: scale(1); } 60%, 100% { opacity: 0; filter: blur(10px); transform: scale(0.9); } }
+@keyframes about-morph-to { 0%, 35% { opacity: 0; filter: blur(12px); transform: scale(1.12); } 65%, 100% { opacity: 1; filter: blur(0); transform: scale(1); } }
+.about-morph-from { animation: about-morph-from 3.2s ease-in-out both; }
+.about-morph-to { animation: about-morph-to 3.2s ease-in-out both; }
+
+/* blocks fade up into view (only once the script runs: readable without it) */
+.about-js [data-reveal] { opacity: 0; transform: translateY(28px); transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.about-js [data-reveal].is-in { opacity: 1; transform: none; }
+.about-js [data-reveal='left'] { transform: translateX(-36px); }
+.about-js [data-reveal='right'] { transform: translateX(36px); }
+.about-js [data-reveal='left'].is-in, .about-js [data-reveal='right'].is-in { transform: none; }
+
+/* hero text pops in on load */
+@keyframes about-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.about-rise { animation: about-rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes about-bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+.about-bounce { animation: about-bounce 1.6s ease-in-out infinite; }
+
+/* mini demo: quiz — the timer ring runs down, the right answer lights up */
+@keyframes about-timer { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 1; } }
+.about-timer { stroke-dasharray: 1; animation: about-timer 4s linear infinite; }
+@keyframes about-pick { 0%, 55% { background: #fff; color: #18212F; box-shadow: 0 0 0 1px #DCE3EF; } 62%, 92% { background: #1F9D55; color: #fff; box-shadow: 0 0 0 3px rgba(31,157,85,.25); } 100% { background: #fff; color: #18212F; box-shadow: 0 0 0 1px #DCE3EF; } }
+.about-pick { animation: about-pick 4s ease infinite; }
+@keyframes about-plus { 0%, 60% { opacity: 0; transform: translateY(6px); } 66%, 88% { opacity: 1; transform: translateY(-4px); } 100% { opacity: 0; transform: translateY(-12px); } }
+.about-plus { animation: about-plus 4s ease infinite; }
+
+/* mini demo: flashcard flips */
+@keyframes about-flip { 0%, 40% { transform: rotateY(0); } 50%, 90% { transform: rotateY(180deg); } 100% { transform: rotateY(360deg); } }
+.about-flip { transform-style: preserve-3d; animation: about-flip 5s cubic-bezier(0.6, 0, 0.3, 1) infinite; }
+.about-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.about-back { transform: rotateY(180deg); }
+
+/* mini demo: fish swim across, one gets caught */
+@keyframes about-swim { from { transform: translateX(-130%); } to { transform: translateX(330%); } }
+.about-swim { animation: about-swim linear infinite; }
+@keyframes about-wiggle { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+.about-wiggle { animation: about-wiggle 0.8s ease-in-out infinite; display: inline-block; }
+@keyframes about-hook { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(10px); } }
+.about-hook { animation: about-hook 2.4s ease-in-out infinite; }
+
+/* mini demo: battle — two kg bars race */
+@keyframes about-race-a { 0% { width: 8%; } 30% { width: 38%; } 60% { width: 55%; } 100% { width: 82%; } }
+@keyframes about-race-b { 0% { width: 8%; } 30% { width: 30%; } 60% { width: 61%; } 100% { width: 70%; } }
+.about-race-a { animation: about-race-a 4.5s ease-in-out infinite alternate; }
+.about-race-b { animation: about-race-b 4.5s ease-in-out infinite alternate; }
+
+/* mini demo: aquarium fish bob, bubbles rise */
+@keyframes about-bob { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(10px, -6px); } 50% { transform: translate(18px, 2px); } 75% { transform: translate(6px, 6px); } }
+.about-bob { animation: about-bob 6s ease-in-out infinite; }
+@keyframes about-bubble { from { transform: translateY(0); opacity: 0.8; } to { transform: translateY(-90px); opacity: 0; } }
+.about-bubble { animation: about-bubble 3s ease-in infinite; }
+
+/* mini demo: badges pop in one by one, level ring fills */
+@keyframes about-badge { 0%, 10% { transform: scale(0); opacity: 0; } 18% { transform: scale(1.25); opacity: 1; } 24%, 90% { transform: scale(1); opacity: 1; } 100% { transform: scale(0); opacity: 0; } }
+.about-badge { animation: about-badge 5s ease infinite both; }
+@keyframes about-ring { from { stroke-dashoffset: 1; } 80%, to { stroke-dashoffset: 0.18; } }
+.about-ring { stroke-dasharray: 1; animation: about-ring 5s ease-out infinite; }
+
+/* soft glow behind the final call to action */
+@keyframes about-glow { 0%, 100% { opacity: 0.55; transform: scale(1); } 50% { opacity: 0.9; transform: scale(1.06); } }
+.about-glow { animation: about-glow 5s ease-in-out infinite; }
+@keyframes about-shine { from { transform: translateX(-120%) skewX(-20deg); } to { transform: translateX(260%) skewX(-20deg); } }
+.about-shine::after { content: ''; position: absolute; inset: 0; width: 40%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent); animation: about-shine 3.2s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .about-rise, .about-bounce, .about-timer, .about-pick, .about-plus, .about-flip, .about-swim, .about-wiggle, .about-hook,
+  .about-race-a, .about-race-b, .about-bob, .about-bubble, .about-badge, .about-ring, .about-glow, .about-morph-from, .about-morph-to { animation: none; }
+  .about-morph-from { opacity: 0; }
+  .about-ring { stroke-dashoffset: 0.18; }
+  .about-shine::after { display: none; }
+}
