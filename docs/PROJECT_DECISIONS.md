@@ -477,6 +477,10 @@ that hasn't seen the earlier discussion.
     The list shows pairs with 3+ battles in 30 days and at least one sign:
     80%+ wins, loser averages under 3 kg, half end by leaving, or 10+
     battles.
+- **Admin pages are translated too** (owner, Dec 2026): the Kanji Fishing
+  admin pages follow the language picker in en/ja/ne like the rest of the
+  site; new admin pages should do the same. Repeated feeds of the same fish
+  in a row show as one activity line with ×N.
 
 ## Provisional — chosen during the overnight build (Nov 2026), please review
 

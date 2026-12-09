@@ -4,6 +4,8 @@ import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 import { requireAdmin } from '@/lib/auth'
 import { friendlyError } from '@/lib/errors'
+import { getLang, getT } from '@/lib/i18n-server'
+import { LOCALES } from '@/lib/i18n'
 
 /** Admin → Kanji Fishing (migration 0023). The database checks admin rights again and logs every change. */
 function done(ok: string, error?: { message?: string } | null) {
@@ -15,7 +17,7 @@ export async function setFishingAutoApproveAction(formData: FormData) {
   const { supabase } = await requireAdmin()
   const on = formData.get('on') === '1'
   const { error } = await supabase.rpc('admin_set_fishing_auto_approve', { p_on: on })
-  done(on ? 'Auto-approve is on: everyone at the level can play without asking.' : 'Auto-approve is off: you approve each person here.', error)
+  done(getT()(on ? 'af.ok.autoOn' : 'af.ok.autoOff'), error)
 }
 
 export async function decideFishingAction(formData: FormData) {
@@ -23,7 +25,7 @@ export async function decideFishingAction(formData: FormData) {
   const username = String(formData.get('username') ?? '').slice(0, 60)
   const approve = formData.get('approve') === '1'
   const { error } = await supabase.rpc('admin_decide_fishing', { p_username: username, p_approve: approve })
-  done(approve ? `@${username} can play Kanji Fishing now.` : `@${username} can't play for now (they can ask again).`, error)
+  done(getT()(approve ? 'af.ok.approved' : 'af.ok.declined', { u: username }), error)
 }
 
 const DAY = 24 * 60 * 60 * 1000
@@ -46,15 +48,15 @@ export async function giveFishingPassAction(formData: FormData) {
     return
   }
   const { error } = await supabase.rpc('admin_give_fishing_pass', { p_username: username, p_until: until })
-  const end = new Date(until).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Tokyo' })
-  done(`@${username} can play Kanji Fishing until ${end} (Japan time).`, error)
+  const end = new Date(until).toLocaleString(LOCALES[getLang()], { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Tokyo' })
+  done(getT()('af.ok.passGiven', { u: username, date: end }), error)
 }
 
 export async function endFishingPassAction(formData: FormData) {
   const { supabase } = await requireAdmin()
   const username = String(formData.get('username') ?? '').slice(0, 60)
   const { error } = await supabase.rpc('admin_end_fishing_pass', { p_username: username })
-  done(`@${username}'s pass has ended (the normal rule is back).`, error)
+  done(getT()('af.ok.passEnded', { u: username }), error)
 }
 
 /** Say no to someone's "Ask for a pass" (they can ask again after a day). */
@@ -62,7 +64,7 @@ export async function declineFishingPassAction(formData: FormData) {
   const { supabase } = await requireAdmin()
   const username = String(formData.get('username') ?? '').slice(0, 60)
   const { error } = await supabase.rpc('admin_decline_fishing_pass', { p_username: username })
-  done(`No pass for @${username} this time (they can ask again after a day).`, error)
+  done(getT()('af.ok.passDeclined', { u: username }), error)
 }
 
 /** Open days for students (migration 0036), Japan time. */
@@ -74,5 +76,5 @@ export async function setFishingScheduleAction(formData: FormData) {
   const from = allDay ? '' : String(formData.get('from') ?? '').slice(0, 5)
   const to = allDay ? '' : String(formData.get('to') ?? '').slice(0, 5)
   const { error } = await supabase.rpc('admin_set_fishing_schedule', { p_on: on, p_days: days, p_from: from, p_to: to })
-  done(on ? 'Open days saved. Students can only play on those days (Japan time).' : 'Open days are off: students can play every day.', error)
+  done(getT()(on ? 'af.ok.daysSaved' : 'af.ok.daysOff'), error)
 }

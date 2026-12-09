@@ -2,6 +2,15 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-09 — Admin: Kanji Fishing pages in Japanese and Nepali
+
+No database change. The six Kanji Fishing admin pages (Kanji Fishing, Match
+results, Leaderboard & activity, Aquarium, Species Library, Special Events),
+their forms, their success/error messages and the "🎣 Kanji Fishing" menu
+group now follow the language picker (English / 日本語 / नेपाली). English text
+is unchanged. In the activity feed, feeds of the same fish by the same person
+in a row are merged into one line, e.g. "student1 fed 苦痛 ×7 (−35 credits)".
+
 ## 2026-12-09 — Admin: fishing leaderboard & activity
 
 Database: migration `0037_admin_fishing_leaderboard.sql` (read-only, admins only).

@@ -8,6 +8,7 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { requireAdmin } from '@/lib/auth'
 import { friendlyError } from '@/lib/errors'
+import { getT } from '@/lib/i18n-server'
 import {
   diffQuestions,
   fingerprint,
@@ -202,19 +203,20 @@ export async function saveWelcomeSettingsAction(fd: FormData) {
 export async function saveAquariumSettingsAction(fd: FormData) {
   const { supabase } = await requireAdmin()
   const path = '/admin/aquarium'
+  const t = getT()
   const fish = int(fd, 'fish_cost')
   const feed = int(fd, 'feed_cost')
   const hours = int(fd, 'feed_hours')
   const max = int(fd, 'max_hours')
-  if (!(fish >= 0 && fish <= 100000)) back(path, { error: 'The price of a fish must be a whole number from 0 to 100,000 credits.' })
-  if (!(feed >= 0 && feed <= 10000)) back(path, { error: 'The price of one feed must be a whole number from 0 to 10,000 credits.' })
-  if (!(hours >= 1 && hours <= 168)) back(path, { error: 'Time per feed must be a whole number of hours from 1 to 168.' })
-  if (!(max >= 1 && max <= 720) || max < hours) back(path, { error: 'The most time a fish can have must be 1–720 hours and at least the time per feed.' })
+  if (!(fish >= 0 && fish <= 100000)) back(path, { error: t('aaq.err.fish') })
+  if (!(feed >= 0 && feed <= 10000)) back(path, { error: t('aaq.err.feed') })
+  if (!(hours >= 1 && hours <= 168)) back(path, { error: t('aaq.err.hours') })
+  if (!(max >= 1 && max <= 720) || max < hours) back(path, { error: t('aaq.err.max') })
   const { error } = await supabase.rpc('admin_set_aquarium_settings', { p_fish_cost: fish, p_feed_cost: feed, p_feed_hours: hours, p_max_hours: max })
   if (error) back(path, { error: friendlyError(error) })
   revalidatePath(path)
   revalidatePath('/aquarium')
-  back(path, { ok: `Saved: a fish costs ${fish} credits; one feed costs ${feed} credits and gives ${hours} hours (up to ${max} hours ahead).` })
+  back(path, { ok: t('aaq.ok', { fish, feed, hours, max }) })
 }
 
 // ---------------------------------------------------------------- growth levels

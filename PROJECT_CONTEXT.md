@@ -434,6 +434,10 @@ in the last 5 minutes). Challenge = `/fishing?battle=<name>#battle`. Test: `e2e_
 (tabs board / activity via search params) uses `admin_fishing_leaderboard(mode, period, sort, limit)` and
 `admin_fishing_activity(type, search, days, limit, offset)` (both in `READ_ONLY_RPCS`). Solo = `fishing_games`
 + catches with `game_id`; battles = finished `fishing_battles`. Test: `e2e_fishlb.mjs`.
+The Kanji Fishing admin pages are translated (keys `anav.*`, `adm.*`, `af.*`, `afp.*`, `afr.*`, `alb.*`,
+`aaq.*`, `asp.*`, `asev.*`). Client components get a translated label record from the server page
+(`adminLabels(t, prefixes)` in `app/admin/species/labels.ts`, `fill()` in `lib/fill-labels.ts`).
+The activity feed merges consecutive feeds of the same fish (`mergeFeeds`).
 
 **Aquarium guide** (Dec 2026, no migration): `components/guide-spot.tsx` (`GuideSpot` glowing frame +
 bubble that follows a `data-testid`, `guideOff`/`setGuideOff` in localStorage `gz-guide-aquarium`; CSS

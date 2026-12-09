@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache'
 import { requireAdmin } from '@/lib/auth'
 import { friendlyError } from '@/lib/errors'
 import { jstInputToIso } from '@/lib/events'
+import { getT } from '@/lib/i18n-server'
 import {
   MAX_SPECIES_IMAGE_BYTES, RARITIES, SPECIES_BUCKET, SPECIES_IMAGE_TYPES, SPECIES_KINDS, validSpeciesImage,
   type Rarity, type SpeciesKind,
@@ -20,6 +21,7 @@ function back(path: string, ok: string, error?: { message?: string } | null): ne
 export async function saveSpeciesAction(fd: FormData) {
   const { supabase } = await requireAdmin()
   const path = '/admin/species'
+  const t = getT()
   const idRaw = String(fd.get('id') ?? '')
   const id = /^\d+$/.test(idRaw) ? Number(idRaw) : null
   const nameEn = String(fd.get('name_en') ?? '').trim().slice(0, 60)
@@ -28,25 +30,25 @@ export async function saveSpeciesAction(fd: FormData) {
   const rarity = String(fd.get('rarity') ?? '') as Rarity
   const hidden = fd.get('hidden') === 'on'
   let image = String(fd.get('image') ?? '').trim()
-  if (!nameEn) back(path, '', { message: 'A name is needed.' })
+  if (!nameEn) back(path, '', { message: t('asp.err.name') })
   if (!SPECIES_KINDS.includes(kind) || !RARITIES.includes(rarity)) back(path, '', { message: 'invalid_request' })
 
   const file = fd.get('file')
   if (file instanceof File && file.size > 0) {
-    if (!SPECIES_IMAGE_TYPES.includes(file.type)) back(path, '', { message: 'The picture must be a PNG or WebP file (with a see-through background).' })
-    if (file.size > MAX_SPECIES_IMAGE_BYTES) back(path, '', { message: 'The picture is too large (1 MB maximum).' })
+    if (!SPECIES_IMAGE_TYPES.includes(file.type)) back(path, '', { message: t('asp.err.picType') })
+    if (file.size > MAX_SPECIES_IMAGE_BYTES) back(path, '', { message: t('asp.err.picBig') })
     const filePath = `${crypto.randomUUID()}.${file.type === 'image/webp' ? 'webp' : 'png'}`
     const { error } = await supabase.storage.from(SPECIES_BUCKET).upload(filePath, file, { contentType: file.type })
-    if (error) back(path, '', { message: `The picture could not be uploaded (${error.message}). Has 0034 been run in Supabase?` })
+    if (error) back(path, '', { message: t('asp.err.upload', { msg: error.message }) })
     const base = process.env.NEXT_PUBLIC_SUPABASE_URL ?? ''
     image = `${base}/storage/v1/object/public/${SPECIES_BUCKET}/${filePath}`
   }
-  if (!validSpeciesImage(image)) back(path, '', { message: 'A picture is needed.' })
+  if (!validSpeciesImage(image)) back(path, '', { message: t('asp.err.pic') })
 
   const { error } = await supabase.rpc('admin_save_species', {
     p_id: id, p_name_en: nameEn, p_name_ja: nameJa, p_kind: kind, p_rarity: rarity, p_image: image, p_hidden: hidden,
   })
-  back(path, id ? `“${nameEn}” saved.` : `“${nameEn}” added to the library.`, error)
+  back(path, t(id ? 'asp.ok.saved' : 'asp.ok.added', { name: nameEn }), error)
 }
 
 /** Save an event: the form sends its species and rules as JSON (built by the editor). */
@@ -72,13 +74,14 @@ export async function saveSpeciesEventAction(fd: FormData) {
     p_id: /^[0-9a-f-]{36}$/.test(id) ? id : null,
     p_title: title, p_message: message, p_starts: starts, p_ends: ends, p_mode: mode, p_items: items,
   })
-  const word = mode === 'live' ? 'live for everyone' : mode === 'test' ? 'in test mode (only admins see it)' : 'switched off'
-  back(path, `“${title}” saved — ${word}.`, error)
+  const t = getT()
+  const state = t(mode === 'live' ? 'asev.ok.live' : mode === 'test' ? 'asev.ok.test' : 'asev.ok.off')
+  back(path, t('asev.ok.saved', { title, state }), error)
 }
 
 export async function deleteSpeciesEventAction(fd: FormData) {
   const { supabase } = await requireAdmin()
   const id = String(fd.get('id') ?? '')
   const { error } = await supabase.rpc('admin_delete_species_event', { p_id: id })
-  back('/admin/species/events', 'Event deleted.', error)
+  back('/admin/species/events', getT()('asev.ok.deleted'), error)
 }
