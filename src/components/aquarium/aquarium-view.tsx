@@ -2,11 +2,11 @@
 
 import { useEffect, useState, useTransition } from 'react'
 import Link from 'next/link'
-import { addAquariumFishAction, feedAquariumFishAction } from '@/app/actions/aquarium'
-import { FISH_EMOJI, fishEnergy, type AquaFish, type MyAquarium } from '@/lib/aquarium'
+import { addAquariumFishAction, feedAquariumFishAction, sellAquariumAction } from '@/app/actions/aquarium'
+import { FISH_EMOJI, fishEnergy, fishSellPrice, type AquaFish, type MyAquarium } from '@/lib/aquarium'
 import { FishTank } from './fish-tank'
 import { SpeciesAquariumPanel } from '@/components/species/aquarium-species'
-import type { MySpeciesAquarium } from '@/lib/species'
+import type { AquaCreature, MySpeciesAquarium } from '@/lib/species'
 import type { Lang } from '@/lib/i18n'
 import { GuideSpot, guideOff, setGuideOff, type GuideLabels } from '@/components/guide-spot'
 
@@ -15,7 +15,8 @@ export type AquaGuideTexts = { labels: GuideLabels; add: string; pick: string; f
 
 export type AquaLabels = Record<
   | 'balance' | 'rule' | 'empty' | 'add' | 'addCost' | 'pickTitle' | 'pickEmpty' | 'goFish' | 'addThis' | 'close'
-  | 'feed' | 'full' | 'left' | 'hungry' | 'strength' | 'memorial' | 'died' | 'added' | 'd' | 'h' | 'm' | 'alive',
+  | 'feed' | 'full' | 'left' | 'hungry' | 'strength' | 'memorial' | 'died' | 'added' | 'd' | 'h' | 'm' | 'alive'
+  | 'sell' | 'sellTitle' | 'sellText' | 'sellLeft' | 'sellNone' | 'sellYes' | 'cancel' | 'sold',
   string
 >
 
@@ -48,6 +49,8 @@ export function AquariumView({
   const [notice, setNotice] = useState('')
   const [pops, setPops] = useState<{ key: number; fish: number; cost: number }[]>([])
   const [pending, start] = useTransition()
+  // selling (migration 0038): the fish or creature waiting for "Are you sure?"
+  const [selling, setSelling] = useState<{ kind: 'fish' | 'creature'; id: number; word: string; price: number } | null>(null)
   // the server clock can differ from the phone's clock
   const [skew] = useState(() => Date.parse(initial.now) - Date.now())
   // guided arrows: only for players who never added a fish (checked after load: it uses this phone's memory)
@@ -109,6 +112,30 @@ export function AquariumView({
       setPicking(false)
       setNotice(fill(L.added, { word: r.data.fish.word }))
       window.setTimeout(() => setNotice(''), 3000)
+    })
+  }
+
+  const sell = data.sell
+  const sellsLeft = sell ? Math.max(0, sell.per_day - sell.sold_today) : 0
+  const askSellCreature = sell && sell.per_day > 0
+    ? (c: AquaCreature, name: string) => {
+        setError('')
+        setSelling({ kind: 'creature', id: c.id, word: name, price: Math.max(0, sell.prices[c.species.rarity] ?? 0) })
+      }
+    : undefined
+
+  function confirmSell() {
+    if (!selling) return
+    const x = selling
+    setError('')
+    start(async () => {
+      const r = await sellAquariumAction(x.kind, x.id)
+      setSelling(null)
+      if (!r.ok) return setError(r.error)
+      setData((d) => ({ ...d, balance: r.data.balance, sell: r.data.sell, fish: x.kind === 'fish' ? d.fish.filter((f) => f.id !== x.id) : d.fish }))
+      if (x.kind === 'creature') setSp((p) => (p ? { ...p, tank: p.tank.filter((c) => c.id !== x.id) } : p))
+      setNotice(fill(L.sold, { word: x.word, n: r.data.price }))
+      window.setTimeout(() => setNotice(''), 4000)
     })
   }
 
@@ -200,16 +227,41 @@ export function AquariumView({
                   style={{ width: `${pct}%` }}
                 />
               </div>
-              <p className={`mt-1 text-xs ${hungry ? 'font-bold text-coral' : 'text-ink/60'}`} data-testid={`aq-left-${f.id}`}>
-                ⏳ {fill(L.left, { t: dur(ms) })}
-                {hungry && ` · ${L.hungry}`}
-              </p>
+              <div className="mt-1 flex items-center justify-between gap-2">
+                <p className={`text-xs ${hungry ? 'font-bold text-coral' : 'text-ink/60'}`} data-testid={`aq-left-${f.id}`}>
+                  ⏳ {fill(L.left, { t: dur(ms) })}
+                  {hungry && ` · ${L.hungry}`}
+                </p>
+                {sell && sell.per_day > 0 && (
+                  <button
+                    type="button"
+                    disabled={pending}
+                    onClick={() => {
+                      setError('')
+                      setSelling({ kind: 'fish', id: f.id, word: f.word, price: fishSellPrice(sell, f) })
+                    }}
+                    className="shrink-0 rounded-lg px-2 py-1 text-xs font-bold text-[#E67700] ring-1 ring-[#FFD43B] transition hover:bg-[#FFF3BF] active:scale-[0.95] disabled:opacity-50"
+                    data-testid={`aq-sell-${f.id}`}
+                  >
+                    {fill(L.sell, { n: fishSellPrice(sell, f) })}
+                  </button>
+                )}
+              </div>
             </li>
           )
         })}
       </ul>
 
-      {sp && <SpeciesAquariumPanel data={sp} onChange={setSp} onFed={() => setSpFeedKey(Date.now())} lang={lang} />}
+      {sp && (
+        <SpeciesAquariumPanel
+          data={sp}
+          onChange={setSp}
+          onFed={() => setSpFeedKey(Date.now())}
+          lang={lang}
+          sellPrices={sell && sell.per_day > 0 ? sell.prices : undefined}
+          onSell={askSellCreature}
+        />
+      )}
 
       <button
         type="button"
@@ -293,6 +345,33 @@ export function AquariumView({
                 ))}
               </ul>
             )}
+          </div>
+        </div>
+      )}
+
+      {selling && sell && (
+        <div className="fixed inset-0 z-[60] flex items-end justify-center bg-ink/50 p-3 sm:items-center" onClick={() => setSelling(null)} role="dialog" aria-modal="true">
+          <div className="w-full max-w-sm rounded-2xl bg-paper p-5 text-center shadow-2xl motion-safe:animate-fade-in" onClick={(e) => e.stopPropagation()} data-testid="aq-sell-confirm">
+            <p className="text-4xl" aria-hidden>💰</p>
+            <h2 className="mt-1 font-heading text-xl text-ink" lang="ja">{fill(L.sellTitle, { word: selling.word })}</h2>
+            <p className="mt-1 text-sm text-ink/70">{fill(L.sellText, { n: selling.price })}</p>
+            <p className={`mt-2 text-xs ${sellsLeft > 0 ? 'text-ink/50' : 'font-bold text-coral'}`} data-testid="aq-sell-left">
+              {sellsLeft > 0 ? fill(L.sellLeft, { n: sellsLeft, max: sell.per_day }) : L.sellNone}
+            </p>
+            <div className="mt-4 flex gap-2">
+              <button type="button" onClick={() => setSelling(null)} className="flex-1 rounded-xl border border-sand py-2.5 text-sm">
+                {L.cancel}
+              </button>
+              <button
+                type="button"
+                disabled={pending || sellsLeft === 0}
+                onClick={confirmSell}
+                className="flex-1 rounded-xl bg-gradient-to-b from-[#FFD43B] to-[#F59F00] py-2.5 text-sm font-bold text-ink shadow-sm transition active:scale-[0.97] disabled:opacity-50"
+                data-testid="aq-sell-yes"
+              >
+                {L.sellYes} +{selling.price}
+              </button>
+            </div>
           </div>
         </div>
       )}

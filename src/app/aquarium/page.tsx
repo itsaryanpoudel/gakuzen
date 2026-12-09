@@ -11,6 +11,7 @@ export const dynamic = 'force-dynamic'
 const KEYS: (keyof AquaLabels)[] = [
   'balance', 'rule', 'empty', 'add', 'addCost', 'pickTitle', 'pickEmpty', 'goFish', 'addThis', 'close',
   'feed', 'full', 'left', 'hungry', 'strength', 'memorial', 'died', 'added', 'd', 'h', 'm', 'alive',
+  'sell', 'sellTitle', 'sellText', 'sellLeft', 'sellNone', 'sellYes', 'cancel', 'sold',
 ]
 
 /** My Aquarium (migration 0030): keep the fish you caught alive by feeding them with credits. */

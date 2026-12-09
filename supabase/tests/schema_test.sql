@@ -4021,4 +4021,121 @@ begin
 end $$;
 reset role;
 
+-- ---------------------------------------------------------------------
+-- 0038: sell aquarium fish and creatures (3 a Japan day, prices by level / rarity)
+-- ---------------------------------------------------------------------
+reset role;
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-000000000381', 'sell-a@test.dev', '{"first_name":"Sell","last_name":"Alpha"}'),
+  ('00000000-0000-0000-0000-000000000382', 'sell-b@test.dev', '{"first_name":"Sell","last_name":"Bravo"}');
+create temp table sl_x (k text primary key, v bigint);
+grant select on sl_x to authenticated;
+with f as (
+  insert into public.aquarium_fish (user_id, word, reading, level, kg, golden, feeds, added_at, fed_until) values
+    ('00000000-0000-0000-0000-000000000381', '山', 'やま', 'N5', 3, false, 2, now() - interval '1 day', now() + interval '1 day'),
+    ('00000000-0000-0000-0000-000000000381', '鯨', 'くじら', 'N1', 9, true, 0, now() - interval '1 day', now() + interval '1 day'),
+    ('00000000-0000-0000-0000-000000000381', '川', 'かわ', 'N4', 2, false, 0, now() - interval '3 day', now() - interval '1 hour'),
+    ('00000000-0000-0000-0000-000000000381', '海', 'うみ', 'N4', 4, false, 0, now() - interval '1 day', now() + interval '1 day')
+  returning id, word)
+insert into sl_x select word, id from f;
+insert into sl_x select 'legend', min(id) from public.species where rarity = 'legendary';
+insert into public.species_catches (user_id, species_id, credits, caught_at)
+select '00000000-0000-0000-0000-000000000381', v, 0, now() - interval '1 hour' from sl_x where k = 'legend';
+select pg_temp.as_user('00000000-0000-0000-0000-000000000381');
+set role authenticated;
+do $$
+declare m jsonb := public.my_aquarium(); a jsonb; b numeric := (m ->> 'balance')::numeric; s jsonb;
+begin
+  assert m -> 'sell' -> 'prices' ->> 'N5' = '100' and (m -> 'sell' ->> 'per_day')::int = 3
+     and (m -> 'sell' ->> 'sold_today')::int = 0 and (m -> 'sell' ->> 'golden_x')::int = 2, m::text;
+  a := public.aquarium_sell_fish((select v from sl_x where k = '山'));
+  assert (a ->> 'price')::int = 100 and (a ->> 'balance')::numeric = b + 100 and (a -> 'sell' ->> 'sold_today')::int = 1, a::text;
+  a := public.aquarium_sell_fish((select v from sl_x where k = '鯨'));
+  assert (a ->> 'price')::int = 400, 'golden N1 = 200 x 2';
+  -- creature: put in the tank, then sell (legendary 500)
+  s := public.aquarium_add_species((select v from sl_x where k = 'legend')::int);
+  a := public.aquarium_sell_species((s -> 'creature' ->> 'id')::bigint);
+  assert (a ->> 'price')::int = 500 and (a -> 'sell' ->> 'sold_today')::int = 3, a::text;
+  -- sold ones leave the tank but are not counted as dead
+  m := public.my_aquarium();
+  assert jsonb_array_length(m -> 'fish') = 2 and not exists (select 1 from jsonb_array_elements(m -> 'fish') e
+         where e.value ->> 'word' in ('山', '鯨')), m::text;
+  assert jsonb_array_length(public.my_aquarium_species() -> 'tank') = 0, 'creature left the tank';
+  assert jsonb_array_length(public.my_aquarium_species() -> 'can_add') = 0, 'the one catch was sold: cannot add it again';
+  -- selling gives spendable credits only (no growth)
+  assert (select sum(lifetime_delta) from public.credit_transactions
+          where user_id = '00000000-0000-0000-0000-000000000381' and idempotency_key like 'aquarium-sell:%') = 0;
+  assert (select sum(spendable_delta) from public.credit_transactions
+          where user_id = '00000000-0000-0000-0000-000000000381' and idempotency_key like 'aquarium-sell:%') = 1000;
+end $$;
+-- the daily limit (3), a sold fish, a dead fish, a creature that can't be re-added
+select pg_temp.expect_error($q$select public.aquarium_sell_fish((select v from sl_x where k = '海'))$q$, 'aquarium_sell_limit');
+select pg_temp.expect_error($q$select public.aquarium_sell_fish((select v from sl_x where k = '山'))$q$, 'aquarium_fish_not_found');
+select pg_temp.expect_error($q$select public.aquarium_feed((select v from sl_x where k = '山'))$q$, 'aquarium_fish_not_found');
+select pg_temp.expect_error($q$select public.aquarium_add_species((select v from sl_x where k = 'legend')::int)$q$, 'species_sold_already');
+reset role;
+-- next Japan day: the limit is new again; a dead fish can't be sold; a 2nd catch of the species can be added
+update public.aquarium_fish set sold_at = sold_at - interval '1 day' where user_id = '00000000-0000-0000-0000-000000000381' and sold_at is not null;
+update public.aquarium_species set sold_at = sold_at - interval '1 day' where user_id = '00000000-0000-0000-0000-000000000381' and sold_at is not null;
+insert into public.species_catches (user_id, species_id, credits, caught_at)
+select '00000000-0000-0000-0000-000000000381', v, 0, now() from sl_x where k = 'legend';
+select pg_temp.as_user('00000000-0000-0000-0000-000000000381');
+set role authenticated;
+select pg_temp.expect_error($q$select public.aquarium_sell_fish((select v from sl_x where k = '川'))$q$, 'aquarium_fish_dead');
+do $$ begin
+  assert (public.my_aquarium() -> 'sell' ->> 'sold_today')::int = 0;
+  assert jsonb_array_length(public.my_aquarium_species() -> 'can_add') = 1, 'a new catch can go in';
+  assert public.aquarium_add_species((select v from sl_x where k = 'legend')::int) -> 'creature' ->> 'id' is not null;
+  assert (public.aquarium_sell_fish((select v from sl_x where k = '海')) ->> 'price')::int = 120;
+end $$;
+-- someone else can't sell my fish; profiles don't show sold fish
+reset role;
+insert into sl_x select 'u', 0 from public.profiles where id = '00000000-0000-0000-0000-000000000381';
+create temp table sl_u as select username from public.profiles where id = '00000000-0000-0000-0000-000000000381';
+grant select on sl_u to authenticated;
+insert into public.aquarium_fish (user_id, word, reading, level, kg, added_at, fed_until)
+values ('00000000-0000-0000-0000-000000000381', '空', 'そら', 'N5', 1, now(), now() + interval '1 day');
+insert into sl_x select 'sky', max(id) from public.aquarium_fish where user_id = '00000000-0000-0000-0000-000000000381' and word = '空';
+select pg_temp.as_user('00000000-0000-0000-0000-000000000382');
+set role authenticated;
+select pg_temp.expect_error($q$select public.aquarium_sell_fish((select v from sl_x where k = 'sky'))$q$, 'aquarium_fish_not_found');
+select pg_temp.expect_error($q$select public.admin_set_aquarium_sell('{}', 2, 3)$q$, 'admin_only');
+do $$
+declare g jsonb := public.get_aquarium((select username from sl_u));
+begin
+  assert jsonb_array_length(g -> 'fish') = 1 and (g ->> 'dead')::int = 1, g::text;
+end $$;
+-- admin: settings checked and logged; overview + activity show the sales
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f3');
+set role authenticated;
+select pg_temp.expect_error($q$select public.admin_set_aquarium_sell('{"N5":100}', 2, 3)$q$, 'invalid_request');
+select pg_temp.expect_error($q$select public.admin_set_aquarium_sell('{"N5":-1,"N4":1,"N3":1,"N2":1,"N1":1,"common":1,"rare":1,"epic":1,"legendary":1}', 2, 3)$q$, 'invalid_request');
+select pg_temp.expect_error($q$select public.admin_set_aquarium_sell('{"N5":1.5,"N4":1,"N3":1,"N2":1,"N1":1,"common":1,"rare":1,"epic":1,"legendary":1}', 2, 3)$q$, 'invalid_request');
+select pg_temp.expect_error($q$select public.admin_set_aquarium_sell('{"N5":1,"N4":1,"N3":1,"N2":1,"N1":1,"common":1,"rare":1,"epic":1,"legendary":1}', 0, 3)$q$, 'invalid_request');
+do $$
+declare o jsonb; f jsonb;
+begin
+  o := public.admin_aquarium_overview();
+  assert (o -> 'totals' ->> 'sold')::int >= 4 and (o -> 'totals' ->> 'sold_credits')::int >= 1120, o -> 'totals';
+  assert not exists (select 1 from jsonb_array_elements(o -> 'dead_fish') e where e.value ->> 'username' = (select username from sl_u) and e.value ->> 'word' in ('山', '鯨', '海')), 'sold is not dead';
+  f := public.admin_fishing_activity('aquarium', (select username from sl_u), 7);
+  assert (f -> 'counts' ->> 'aquarium_sold')::int = 4 and (f -> 'counts' ->> 'aquarium_died')::int = 1, f -> 'counts';
+  assert exists (select 1 from jsonb_array_elements(f -> 'list') e
+                 where e.value ->> 'type' = 'aquarium_sold' and e.value -> 'd' ->> 'word' = '鯨' and (e.value -> 'd' ->> 'credits')::int = 400), f::text;
+  perform public.admin_set_aquarium_sell('{"N5":10,"N4":20,"N3":30,"N2":40,"N1":50,"common":1,"rare":2,"epic":3,"legendary":4,"extra":9}', 3, 0);
+  o := public.admin_aquarium_overview();
+  assert o -> 'sell' -> 'prices' ->> 'N5' = '10' and not (o -> 'sell' -> 'prices' ? 'extra') and (o -> 'sell' ->> 'per_day')::int = 0, o -> 'sell';
+end $$;
+-- 0 a day = selling is off
+select pg_temp.as_user('00000000-0000-0000-0000-000000000381');
+set role authenticated;
+select pg_temp.expect_error($q$select public.aquarium_sell_fish((select v from sl_x where k = 'sky'))$q$, 'aquarium_sell_limit');
+reset role;
+do $$ begin
+  assert exists (select 1 from public.admin_logs where action = 'aquarium_sell_settings'), 'logged';
+  raise notice 'OK 0038: sell aquarium fish (level price, golden x2) and creatures (rarity price), 3 a Japan day, 0 = off, sold fish stay (not dead, not in the tank, not on the profile), a catch is sold once, spendable only, admin settings checked and logged, overview + activity';
+end $$;
+update public.platform_settings set aquarium_sell_per_day = 3, aquarium_sell_golden_x = 2,
+  aquarium_sell_prices = '{"N5":100,"N4":120,"N3":150,"N2":175,"N1":200,"common":200,"rare":250,"epic":350,"legendary":500}' where id;
+
 \echo 'ALL TESTS PASSED'

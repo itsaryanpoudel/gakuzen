@@ -2,6 +2,23 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-09 — Sell aquarium fish
+
+Database: migration `0038_aquarium_sell.sql` (run in Supabase before merging).
+
+- Every living fish and event creature in My Aquarium has a **💰 Sell**
+  button. After "Sell 山?" → Sell, the player gets credits and the fish
+  leaves the tank.
+- Prices: kanji fish by JLPT level (N5 100, N4 120, N3 150, N2 175, N1 200;
+  ✨ golden × 2); creatures by rarity (common 200, rare 250, epic 350,
+  legendary 500). At most 3 sales a day (Japan time).
+- Admin → Aquarium → "💰 Selling fish": change every price, the golden
+  multiplier and the sales a day (0 = selling off). New boxes: Sold and
+  Credits paid out. The activity feed shows "student1 sold 鯨 (+400 credits)".
+- Nothing is deleted: a sold fish keeps its row (marked sold). The same catch
+  can't be added or sold twice. Credits from selling are spendable only (no
+  growth level).
+
 ## 2026-12-09 — Admin: Kanji Fishing pages in Japanese and Nepali
 
 No database change. The six Kanji Fishing admin pages (Kanji Fishing, Match

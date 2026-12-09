@@ -254,6 +254,22 @@ function for this.)
   first, with players, fish, kg, wrong fish, credits paid and the result.
   `kind` is `all`, `round` or `battle`; `search` is part of a username.
 
+### Selling aquarium fish (migration 0038)
+
+- `platform_settings.aquarium_sell_prices` (jsonb: `N5`…`N1`, `common`…
+  `legendary`), `aquarium_sell_golden_x` (1–10), `aquarium_sell_per_day`
+  (0–100, 0 = off).
+- `aquarium_fish.sold_at`, `sold_price` and `aquarium_species.sold_at`,
+  `sold_price`: a sold row stays (history) and is left out of the tank, the
+  memorial, profiles and admin counts. A sold fish's `fed_until` is set to
+  the sale time. `aquarium_species` allows one unsold row per species
+  (partial unique index `aquarium_species_one_in_tank`); a species can be
+  added again only from another catch.
+- `aquarium_sell_fish(id)`, `aquarium_sell_species(id)` (owner only, 3 a
+  Japan day, credit transaction kind `aquarium`, key `aquarium-sell:…`,
+  spendable only), `admin_set_aquarium_sell(prices, golden_x, per_day)`
+  (logged as `aquarium_sell_settings`). Activity feed event `aquarium_sold`.
+
 ### Admin fishing leaderboard & activity (migration 0037)
 
 - No tables. Two read-only functions, admins only (`require_admin`).

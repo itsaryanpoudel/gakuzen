@@ -219,6 +219,25 @@ export async function saveAquariumSettingsAction(fd: FormData) {
   back(path, { ok: t('aaq.ok', { fish, feed, hours, max }) })
 }
 
+/** Admin → Aquarium → Selling fish (migration 0038): prices by level / rarity, golden ×, sales a day. */
+export async function saveAquariumSellAction(fd: FormData) {
+  const { supabase } = await requireAdmin()
+  const path = '/admin/aquarium'
+  const t = getT()
+  const keys = ['N5', 'N4', 'N3', 'N2', 'N1', 'common', 'rare', 'epic', 'legendary']
+  const prices = Object.fromEntries(keys.map((k) => [k, int(fd, `sell_${k}`)]))
+  const goldenX = int(fd, 'sell_golden_x')
+  const perDay = int(fd, 'sell_per_day')
+  if (Object.values(prices).some((n) => !(n >= 0 && n <= 100000)) || !(goldenX >= 1 && goldenX <= 10) || !(perDay >= 0 && perDay <= 100)) {
+    back(path, { error: t('aaq.sellErr') })
+  }
+  const { error } = await supabase.rpc('admin_set_aquarium_sell', { p_prices: prices, p_golden_x: goldenX, p_per_day: perDay })
+  if (error) back(path, { error: friendlyError(error) })
+  revalidatePath(path)
+  revalidatePath('/aquarium')
+  back(path, { ok: perDay > 0 ? t('aaq.sellOk', { n: perDay }) : t('aaq.sellOff') })
+}
+
 // ---------------------------------------------------------------- growth levels
 
 export interface GrowthLevelInput {

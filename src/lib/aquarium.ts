@@ -32,8 +32,22 @@ export interface AquaSettings {
   max_hours: number
 }
 
+/** Selling (migration 0038): prices by JLPT level and creature rarity, golden ×, sales a Japan day. */
+export interface AquaSell {
+  prices: Record<string, number>
+  golden_x: number
+  per_day: number
+  sold_today: number
+}
+
+/** What a kanji fish sells for. */
+export const fishSellPrice = (s: AquaSell, f: Pick<AquaFish, 'level' | 'golden'>) =>
+  Math.max(0, s.prices[f.level] ?? 0) * (f.golden ? s.golden_x : 1)
+
 export interface MyAquarium {
   settings: AquaSettings
+  /** missing until migration 0038 is run */
+  sell?: AquaSell
   balance: number
   now: string
   fish: AquaFish[]

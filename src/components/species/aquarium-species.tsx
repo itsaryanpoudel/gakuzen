@@ -6,7 +6,7 @@ import { addSpeciesToAquariumAction, feedSpeciesAction } from '@/app/actions/spe
 import { makeT, type Lang } from '@/lib/i18n'
 import {
   CREATURE_MAX_FEEDS, RARITY_STYLE, creatureScale, speciesName,
-  type MySpeciesAquarium, type Species, type SpeciesKind,
+  type AquaCreature, type MySpeciesAquarium, type Species, type SpeciesKind,
 } from '@/lib/species'
 import { SpeciesArt } from './species-art'
 
@@ -138,12 +138,15 @@ export function SpeciesSwimmers({ list, small }: { list: { id: number; species: 
  * never dies) and "Add from my collection" (free, one of each species).
  */
 export function SpeciesAquariumPanel({
-  data, onChange, onFed, lang,
+  data, onChange, onFed, lang, sellPrices, onSell,
 }: {
   data: MySpeciesAquarium
   onChange: (d: MySpeciesAquarium) => void
   onFed: () => void
   lang: Lang
+  /** selling (migration 0038): prices by rarity; no Sell button without them */
+  sellPrices?: Record<string, number>
+  onSell?: (c: AquaCreature, name: string) => void
 }) {
   const t = makeT(lang)
   const [picking, setPicking] = useState(false)
@@ -220,9 +223,22 @@ export function SpeciesAquariumPanel({
                     style={{ width: `${Math.max(3, (Math.min(c.feeds, c.max_feeds) / c.max_feeds) * 100)}%` }}
                   />
                 </div>
-                <p className="mt-1 text-xs text-ink/60" data-testid="aqs-size">
-                  📏 {t('aqs.size', { n: c.feeds, max: c.max_feeds })} · {t('aqs.never')}
-                </p>
+                <div className="mt-1 flex items-center justify-between gap-2">
+                  <p className="text-xs text-ink/60" data-testid="aqs-size">
+                    📏 {t('aqs.size', { n: c.feeds, max: c.max_feeds })} · {t('aqs.never')}
+                  </p>
+                  {sellPrices && onSell && (
+                    <button
+                      type="button"
+                      disabled={pending}
+                      onClick={() => onSell(c, speciesName(c.species, lang))}
+                      className="shrink-0 rounded-lg px-2 py-1 text-xs font-bold text-[#E67700] ring-1 ring-[#FFD43B] transition hover:bg-[#FFF3BF] active:scale-[0.95] disabled:opacity-50"
+                      data-testid="aqs-sell"
+                    >
+                      {t('aq.sell', { n: Math.max(0, sellPrices[c.species.rarity] ?? 0) })}
+                    </button>
+                  )}
+                </div>
               </li>
             )
           })}
