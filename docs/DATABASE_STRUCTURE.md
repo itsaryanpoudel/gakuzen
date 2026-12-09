@@ -254,6 +254,19 @@ function for this.)
   first, with players, fish, kg, wrong fish, credits paid and the result.
   `kind` is `all`, `round` or `battle`; `search` is part of a username.
 
+### Admin fishing leaderboard & activity (migration 0037)
+
+- No tables. Two read-only functions, admins only (`require_admin`).
+- `admin_fishing_leaderboard(mode, period, sort, limit)`: `solo` from
+  finished `fishing_games` (+ `fishing_catches` with a `game_id` for golden
+  and biggest fish) or `battle` from finished `fishing_battles` (+
+  `fishing_battle_catches`); `week` (Japan Monday), `month` (Japan) or `all`.
+- `admin_fishing_activity(type, search, days, limit, offset)`: events
+  `round`, `record`, `golden`, `battle`, `battle_off`, `species`,
+  `aquarium_add`, `aquarium_feed` (credit history), `aquarium_died`,
+  `pass_ask`, `pass_given`; groups all / solo / battle / golden / species /
+  aquarium / pass; returns `total`, `counts`, `list`.
+
 ### Kanji Fishing open days (migration 0036)
 
 - `platform_settings.fishing_days_on` (default on), `fishing_days` (ISO

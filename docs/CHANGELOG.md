@@ -2,6 +2,20 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-09 — Admin: fishing leaderboard & activity
+
+Database: migration `0037_admin_fishing_leaderboard.sql` (read-only, admins only).
+
+- Admin → Kanji Fishing → 🏆 Leaderboard & activity.
+- Leaderboard: Solo or Battles; this week / this month / all time (Japan
+  time); rank by total kg, fish, rounds, golden fish or biggest fish
+  (solo) or wins, played, kg, win % (battles). Everyone is listed, also
+  players hidden from the public ranking; names open the student page.
+- Activity: newest-first feed of rounds, records, golden fish, battles
+  and invites, special species, aquarium (added, fed, died) and passes;
+  filter by type, today / 7 / 30 days, search by username; refreshes
+  every 30 seconds.
+
 ## 2026-12-08 — Aquarium guide (guided arrows)
 
 No database change.
