@@ -110,6 +110,10 @@ that hasn't seen the earlier discussion.
   badges won together share one pop-up; shown on the quiz results screen,
   Home and the Flashcards page, after the daily bonus / level-up; badges
   students already had are not announced; nothing during View As.
+- **Admin fishing leaderboard & activity** (owner, Dec 2026): admins only,
+  both a leaderboard and an activity feed, each for solo rounds and battles.
+  Developer choices: everyone listed (also hidden players), week / month /
+  all time, the sorts and feed types listed in CHANGELOG, 30 s refresh.
 - **Aquarium guide** (owner, Dec 2026): "the game is a little confusing";
   guided arrows (chosen over a one-pop-up card) from the first catch to
   the first feed. Developer choices: shown while the player never added a

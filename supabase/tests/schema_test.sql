@@ -3908,4 +3908,117 @@ do $$ begin
 end $$;
 update public.platform_settings set fishing_days_on = false where true;
 
+-- ---------------------------------------------------------------------
+-- 0037: admin fishing leaderboard + activity feed (read-only, admins only)
+-- ---------------------------------------------------------------------
+reset role;
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-000000000371', 'lb-a@test.dev', '{"first_name":"Lbx","last_name":"Alpha"}'),
+  ('00000000-0000-0000-0000-000000000372', 'lb-b@test.dev', '{"first_name":"Lbx","last_name":"Bravo"}'),
+  ('00000000-0000-0000-0000-000000000373', 'lb-c@test.dev', '{"first_name":"Lbx","last_name":"Charlie"}');
+insert into public.credit_transactions (user_id, spendable_delta, lifetime_delta, kind, reason, idempotency_key)
+values ('00000000-0000-0000-0000-000000000371', 100, 100, 'admin_add', 'test', 'lb-test-1');
+create temp table lb_g (k text primary key, id uuid);
+insert into lb_g values ('a_old', gen_random_uuid()), ('a_new', gen_random_uuid()), ('b', gen_random_uuid());
+insert into public.fishing_games (id, user_id, level, words, started_at, finished_at, caught, missed, wrong, total_kg, cost) values
+  ((select id from lb_g where k = 'a_old'), '00000000-0000-0000-0000-000000000371', 'ALL', '[]', now() - interval '40 days', now() - interval '40 days', 5, 0, 2, 50, 10),
+  ((select id from lb_g where k = 'a_new'), '00000000-0000-0000-0000-000000000371', 'ALL', '[]', now() - interval '3 min', now() - interval '1 min', 3, 1, 0, 10, 10),
+  ((select id from lb_g where k = 'b'), '00000000-0000-0000-0000-000000000372', 'ALL', '[]', now() - interval '4 min', now() - interval '2 min', 2, 0, 2, 20, 10);
+insert into public.fishing_catches (user_id, game_id, word, reading, level, kg, golden, caught_at) values
+  ('00000000-0000-0000-0000-000000000371', (select id from lb_g where k = 'a_old'), '山', 'やま', 'N5', 4, false, now() - interval '40 days'),
+  ('00000000-0000-0000-0000-000000000371', (select id from lb_g where k = 'a_new'), '川', 'かわ', 'N5', 3, false, now() - interval '3 min'),
+  ('00000000-0000-0000-0000-000000000371', (select id from lb_g where k = 'a_new'), '鯨', 'くじら', 'N1', 6, true, now() - interval '2 min'),
+  ('00000000-0000-0000-0000-000000000372', (select id from lb_g where k = 'b'), '海', 'うみ', 'N4', 12, false, now() - interval '3 min'),
+  ('00000000-0000-0000-0000-000000000372', (select id from lb_g where k = 'b'), '空', 'そら', 'N5', 8, false, now() - interval '3 min');
+insert into public.fishing_battles (inviter, invitee, level, status, created_at, finished_at, inviter_kg, invitee_kg, inviter_fish, invitee_fish, result, winner) values
+  ('00000000-0000-0000-0000-000000000371', '00000000-0000-0000-0000-000000000373', 'ALL', 'finished', now() - interval '10 min', now() - interval '9 min', 7, 9, 2, 3, 'win', '00000000-0000-0000-0000-000000000373'),
+  ('00000000-0000-0000-0000-000000000373', '00000000-0000-0000-0000-000000000371', 'ALL', 'finished', now() - interval '8 min', now() - interval '7 min', 5, 5, 2, 2, 'draw', null),
+  ('00000000-0000-0000-0000-000000000371', '00000000-0000-0000-0000-000000000373', 'ALL', 'declined', now() - interval '6 min', null, 0, 0, 0, 0, null, null);
+insert into public.species_catches (user_id, species_id, credits, caught_at) values ('00000000-0000-0000-0000-000000000373', 1, 5, now() - interval '5 min');
+insert into public.aquarium_fish (user_id, word, reading, level, kg, feeds, added_at, last_fed_at, fed_until) values
+  ('00000000-0000-0000-0000-000000000371', '山', 'やま', 'N5', 4, 1, now() - interval '2 days', now() - interval '1 day', now() - interval '1 min');
+insert into public.credit_transactions (user_id, spendable_delta, lifetime_delta, kind, reason, source, idempotency_key)
+values ('00000000-0000-0000-0000-000000000371', -3, 0, 'aquarium', 'Aquarium: fed 山', 'aquarium:lb', 'aquarium-feed:lb:1');
+insert into public.fishing_pass_requests (user_id, status, requested_at) values ('00000000-0000-0000-0000-000000000372', 'given', now() - interval '20 min');
+insert into public.fishing_passes (user_id, until, given_by, given_at) values
+  ('00000000-0000-0000-0000-000000000372', now() + interval '7 days', '00000000-0000-0000-0000-0000000001f3', now() - interval '15 min');
+create temp table lb_u as select id, username from public.profiles where id in
+  ('00000000-0000-0000-0000-000000000371', '00000000-0000-0000-0000-000000000372', '00000000-0000-0000-0000-000000000373');
+grant select on lb_u to authenticated;
+-- students cannot see it
+select pg_temp.as_user('00000000-0000-0000-0000-000000000371');
+set role authenticated;
+select pg_temp.expect_error($q$select public.admin_fishing_leaderboard()$q$, 'admin_only');
+select pg_temp.expect_error($q$select public.admin_fishing_activity()$q$, 'admin_only');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f3');
+set role authenticated;
+do $$
+declare
+  ua text := (select username from lb_u where id = '00000000-0000-0000-0000-000000000371');
+  ub text := (select username from lb_u where id = '00000000-0000-0000-0000-000000000372');
+  uc text := (select username from lb_u where id = '00000000-0000-0000-0000-000000000373');
+  l jsonb; a jsonb; b jsonb; c jsonb; f jsonb; n jsonb;
+begin
+  -- solo, all time, by kg
+  l := public.admin_fishing_leaderboard('solo', 'all', 'kg');
+  select e.value into a from jsonb_array_elements(l -> 'list') e where e.value ->> 'username' = ua;
+  select e.value into b from jsonb_array_elements(l -> 'list') e where e.value ->> 'username' = ub;
+  assert l ->> 'mode' = 'solo' and l ->> 'sort' = 'kg' and l ->> 'since' is null, l::text;
+  assert (a ->> 'kg')::numeric = 60 and (a ->> 'rounds')::int = 2 and (a ->> 'fish')::int = 8 and (a ->> 'golden')::int = 1
+     and (a ->> 'best_kg')::numeric = 6 and a ->> 'best_word' = '鯨' and (a ->> 'game_overs')::int = 1 and a ? 'level' and a ? 'country', a::text;
+  assert (b ->> 'kg')::numeric = 20 and (b ->> 'best_kg')::numeric = 12, b::text;
+  assert (a ->> 'rank')::int < (b ->> 'rank')::int, 'more kg ranks higher';
+  -- this month: the 40-day-old round is left out
+  l := public.admin_fishing_leaderboard('solo', 'month', 'kg');
+  select e.value into a from jsonb_array_elements(l -> 'list') e where e.value ->> 'username' = ua;
+  assert (a ->> 'kg')::numeric = 10 and (a ->> 'rounds')::int = 1 and (a ->> 'fish')::int = 3, a::text;
+  -- biggest fish sort: Bravo (12 kg) before Alpha (6 kg)
+  l := public.admin_fishing_leaderboard('solo', 'all', 'best');
+  select e.value into a from jsonb_array_elements(l -> 'list') e where e.value ->> 'username' = ua;
+  select e.value into b from jsonb_array_elements(l -> 'list') e where e.value ->> 'username' = ub;
+  assert (b ->> 'rank')::int < (a ->> 'rank')::int and l ->> 'sort' = 'best', l::text;
+  -- unknown sort falls back
+  assert public.admin_fishing_leaderboard('solo', 'nope', 'nope') ->> 'sort' = 'kg';
+  assert public.admin_fishing_leaderboard('solo', 'nope', 'nope') ->> 'period' = 'week';
+  -- battles
+  l := public.admin_fishing_leaderboard('battle', 'all', 'wins');
+  select e.value into a from jsonb_array_elements(l -> 'list') e where e.value ->> 'username' = ua;
+  select e.value into c from jsonb_array_elements(l -> 'list') e where e.value ->> 'username' = uc;
+  assert (c ->> 'played')::int = 2 and (c ->> 'wins')::int = 1 and (c ->> 'draws')::int = 1 and (c ->> 'losses')::int = 0
+     and (c ->> 'kg')::numeric = 14 and (c ->> 'rate')::int = 50, c::text;
+  assert (a ->> 'played')::int = 2 and (a ->> 'wins')::int = 0 and (a ->> 'losses')::int = 1 and (a ->> 'kg')::numeric = 12, a::text;
+  assert (c ->> 'rank')::int < (a ->> 'rank')::int, 'more wins ranks higher';
+  assert (l -> 'totals' ->> 'battles')::int >= 2 and (l -> 'totals' ->> 'draws')::int >= 1, l::text;
+  assert not exists (select 1 from jsonb_array_elements(l -> 'list') e where e.value ->> 'username' = ub), 'no battles = not listed';
+  assert jsonb_array_length(public.admin_fishing_leaderboard('battle', 'all', 'wins', 1) -> 'list') = 1, 'limit';
+  -- activity feed for Alpha (last 7 days)
+  f := public.admin_fishing_activity('all', ua, 7);
+  n := f -> 'counts';
+  assert (n ->> 'round')::int = 1 and (n ->> 'record')::int = 1 and (n ->> 'golden')::int = 1 and (n ->> 'battle')::int = 2
+     and (n ->> 'battle_off')::int = 1 and (n ->> 'aquarium_add')::int = 1 and (n ->> 'aquarium_feed')::int = 1
+     and (n ->> 'aquarium_died')::int = 1 and not n ? 'species' and not n ? 'pass_ask', n::text;
+  assert (f -> 'list' -> 0 ->> 'at')::timestamptz >= (f -> 'list' -> 1 ->> 'at')::timestamptz, 'newest first';
+  select e.value into a from jsonb_array_elements(f -> 'list') e where e.value ->> 'type' = 'record';
+  assert a -> 'd' ->> 'word' = '鯨' and (a -> 'd' ->> 'before')::numeric = 4, a::text;
+  select e.value into a from jsonb_array_elements(f -> 'list') e where e.value ->> 'type' = 'battle' and e.value -> 'd' ->> 'result' = 'win';
+  assert a -> 'd' ->> 'winner' = uc and a ->> 'username' = ua and a ->> 'other' = uc, a::text;
+  -- groups
+  f := public.admin_fishing_activity('solo', ua, 7);
+  assert not exists (select 1 from jsonb_array_elements(f -> 'list') e where e.value ->> 'type' not in ('round', 'record', 'golden')), f::text;
+  assert (f ->> 'total')::int = 3, f::text;
+  f := public.admin_fishing_activity('battle', ua, 7);
+  assert (f ->> 'total')::int = 3 and not exists (select 1 from jsonb_array_elements(f -> 'list') e where e.value ->> 'group' <> 'battle'), f::text;
+  f := public.admin_fishing_activity('species', uc, 7);
+  assert (f ->> 'total')::int = 1 and f -> 'list' -> 0 -> 'd' ->> 'name' is not null, f::text;
+  f := public.admin_fishing_activity('pass', ub, 7);
+  assert (f -> 'counts' ->> 'pass_ask')::int = 1 and (f -> 'counts' ->> 'pass_given')::int = 1, f::text;
+  -- the other player of a battle finds it too; paging; 40-day-old round only with 60 days
+  assert (public.admin_fishing_activity('battle', uc, 7) ->> 'total')::int = 3;
+  assert jsonb_array_length(public.admin_fishing_activity('all', ua, 7, 2, 0) -> 'list') = 2;
+  assert (public.admin_fishing_activity('solo', ua, 60) -> 'counts' ->> 'round')::int = 2;
+  assert (public.admin_fishing_activity('all', 'nobody-like-this') ->> 'total')::int = 0;
+  raise notice 'OK 0037: admin fishing leaderboard (solo / battles, week / month / all time, sorts, everyone incl. hidden) and activity feed (rounds, records, golden, battles, invites, species, aquarium, passes; groups, search, days, paging)';
+end $$;
+reset role;
+
 \echo 'ALL TESTS PASSED'

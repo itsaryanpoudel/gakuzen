@@ -74,6 +74,14 @@ export default async function AdminFishingPage({ searchParams }: { searchParams:
     <div>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="font-heading text-2xl text-ink">Kanji Fishing</h1>
+        <div className="flex flex-wrap gap-2">
+        <Link
+          href="/admin/fishing/leaderboard"
+          className="rounded-lg bg-[#E67700] px-3 py-1.5 text-sm font-semibold text-white hover:bg-[#E67700]/90"
+          data-testid="fish-admin-leaderboard-link"
+        >
+          🏆 Leaderboard &amp; activity
+        </Link>
         <Link
           href="/admin/fishing/results"
           className="rounded-lg bg-indigo px-3 py-1.5 text-sm font-semibold text-white hover:bg-indigo/90"
@@ -81,6 +89,7 @@ export default async function AdminFishingPage({ searchParams }: { searchParams:
         >
           📋 Match results
         </Link>
+        </div>
       </div>
       <p className="mt-1 max-w-2xl text-sm text-ink/60">
         A round costs {o?.cost ?? 10} credits (fishing gives no credits back — fish go to the player&apos;s storage and the weekly
