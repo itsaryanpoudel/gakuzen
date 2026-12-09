@@ -254,6 +254,18 @@ function for this.)
   first, with players, fish, kg, wrong fish, credits paid and the result.
   `kind` is `all`, `round` or `battle`; `search` is part of a username.
 
+### Daily goals (migration 0039)
+
+- `daily_goals (user_id, day)`: one row per student per Japan day with
+  `popup_shown_at`, `hidden_at`, `claimed_at`. No direct access (RLS on).
+- `my_daily_goals()` (read only, allowed in View As): quiz answers today,
+  flashcards today, fishing round today (only when `_fishing_access` allows
+  and today is an open fishing day), the hungriest fish under 12 h, `left`,
+  `reward` (5), `claimed`, `hidden`, `popup_due`.
+- `daily_goals_mark_shown()` (true once a day), `daily_goals_hide()`,
+  `daily_goals_claim()` (+5 spendable and lifetime, credit kind
+  `daily_goals`, key `daily-goals:<user>:<day>`).
+
 ### Selling aquarium fish (migration 0038)
 
 - `platform_settings.aquarium_sell_prices` (jsonb: `N5`…`N1`, `common`…

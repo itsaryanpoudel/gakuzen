@@ -2,6 +2,24 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-10 — Daily goals reminder
+
+Database: migration `0039_daily_goals.sql` (run in Supabase before merging).
+
+- Students get a small **📋 button** (bottom right) with a red number: how
+  many of today's goals are left. Tapping it opens a closable popup.
+- Today's goals (Japan day): answer 10 quiz questions, study 10 flashcards,
+  and play 1 round of Kanji Fishing (only for people who can fish today).
+  A "🐠 空 is hungry — about 5 h left" line shows when an aquarium fish has
+  under 12 hours left.
+- When every goal is done: **Collect +5 credits** (once a day).
+- The popup opens by itself once a day while goals are left, after the
+  welcome animation, daily bonus and other popups. "Hide until tomorrow"
+  hides the button for the rest of the day.
+- The button is hidden during a quiz, a flashcard session and fishing.
+  Teachers and admins don't get it. English, Japanese and Nepali.
+- Fixed an old database test that failed on some weekdays.
+
 ## 2026-12-09 — Sell aquarium fish
 
 Database: migration `0038_aquarium_sell.sql` (run in Supabase before merging).
