@@ -1,4 +1,5 @@
 import { requireAdmin } from '@/lib/auth'
+import { getT } from '@/lib/i18n-server'
 import { AdminNav, type AdminNavGroup } from '@/components/admin/admin-nav'
 
 export const dynamic = 'force-dynamic'
@@ -50,7 +51,8 @@ function Envelope() {
   )
 }
 
-const GROUPS: AdminNavGroup[] = [
+function groups(t: ReturnType<typeof getT>): AdminNavGroup[] {
+  return [
   {
     title: '🏠 Overview',
     links: [
@@ -85,12 +87,12 @@ const GROUPS: AdminNavGroup[] = [
     ],
   },
   {
-    title: '🎣 Kanji Fishing',
+    title: t('anav.group'),
     links: [
-      { href: '/admin/fishing', label: 'Kanji Fishing' },
-      { href: '/admin/aquarium', label: 'Aquarium' },
-      { href: '/admin/species', label: 'Species Library' },
-      { href: '/admin/species/events', label: 'Special Events' },
+      { href: '/admin/fishing', label: t('anav.fishing') },
+      { href: '/admin/aquarium', label: t('anav.aquarium') },
+      { href: '/admin/species', label: t('anav.species') },
+      { href: '/admin/species/events', label: t('anav.events') },
     ],
   },
   {
@@ -102,7 +104,8 @@ const GROUPS: AdminNavGroup[] = [
       { href: '/admin/dashboard-settings', label: 'Dashboard Settings' },
     ],
   },
-]
+  ]
+}
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   await requireAdmin()
@@ -111,7 +114,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <p className="text-xs uppercase tracking-wide text-vermillion">Administrator</p>
       <div className="mt-3 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8">
         <aside className="lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto lg:border-r lg:border-sand/60 lg:pr-4">
-          <AdminNav groups={GROUPS} />
+          <AdminNav groups={groups(getT())} />
         </aside>
         <div className="min-w-0 pt-6 lg:pt-0">{children}</div>
       </div>

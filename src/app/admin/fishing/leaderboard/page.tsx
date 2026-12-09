@@ -4,6 +4,8 @@ import { Notice } from '@/components/admin/notice'
 import { Flag } from '@/components/flag'
 import { AutoRefresh } from '@/components/dashboard/auto-refresh'
 import { kg } from '@/lib/fishing'
+import { getLang, getT } from '@/lib/i18n-server'
+import { LOCALES, type DictKey, type Lang } from '@/lib/i18n'
 
 export const dynamic = 'force-dynamic'
 
@@ -18,41 +20,46 @@ type Row = {
 type Board = { mode: Mode; period: Period; sort: string; since: string | null; list: Row[]; totals: Record<string, number> }
 type Ev = { type: string; group: string; at: string; username: string; other: string | null; d: Record<string, unknown> }
 type Feed = { total: number; counts: Record<string, number>; list: Ev[] }
+type T = ReturnType<typeof getT>
+/** A feed line; repeated feeds of the same fish in a row are merged into one (times = how many). */
+type Line = Ev & { times: number }
 
-const PERIODS: { id: Period; label: string }[] = [
-  { id: 'week', label: 'This week' },
-  { id: 'month', label: 'This month' },
-  { id: 'all', label: 'All time' },
+// labels are dictionary keys (translated in the page)
+const PERIODS: { id: Period; label: DictKey }[] = [
+  { id: 'week', label: 'alb.week' },
+  { id: 'month', label: 'alb.month' },
+  { id: 'all', label: 'alb.allTime' },
 ]
-const SORTS: Record<Mode, { id: string; label: string }[]> = {
+const SORTS: Record<Mode, { id: string; label: DictKey }[]> = {
   solo: [
-    { id: 'kg', label: 'Total kg' },
-    { id: 'fish', label: 'Fish caught' },
-    { id: 'rounds', label: 'Rounds' },
-    { id: 'golden', label: '✨ Golden' },
-    { id: 'best', label: 'Biggest fish' },
+    { id: 'kg', label: 'alb.sKg' },
+    { id: 'fish', label: 'alb.sFish' },
+    { id: 'rounds', label: 'afr.kindRound' },
+    { id: 'golden', label: 'alb.sGolden' },
+    { id: 'best', label: 'alb.sBest' },
   ],
   battle: [
-    { id: 'wins', label: 'Wins' },
-    { id: 'played', label: 'Played' },
-    { id: 'kg', label: 'Total kg' },
-    { id: 'rate', label: 'Win %' },
+    { id: 'wins', label: 'alb.sWins' },
+    { id: 'played', label: 'alb.sPlayed' },
+    { id: 'kg', label: 'alb.sKg' },
+    { id: 'rate', label: 'alb.sRate' },
   ],
 }
-const TYPES = [
-  { id: 'all', label: 'All' },
-  { id: 'solo', label: '🎣 Solo' },
-  { id: 'battle', label: '⚔️ Battles' },
-  { id: 'golden', label: '✨ Golden' },
-  { id: 'species', label: '🐉 Special' },
-  { id: 'aquarium', label: '🐠 Aquarium' },
-  { id: 'pass', label: '🎫 Passes' },
+const TYPES: { id: string; label: DictKey }[] = [
+  { id: 'all', label: 'adm.all' },
+  { id: 'solo', label: 'alb.solo' },
+  { id: 'battle', label: 'afr.kindBattle' },
+  { id: 'golden', label: 'alb.sGolden' },
+  { id: 'species', label: 'alb.tSpecial' },
+  { id: 'aquarium', label: 'alb.tAquarium' },
+  { id: 'pass', label: 'alb.tPasses' },
 ]
+const tr = <I extends { label: DictKey }>(t: T, items: I[]) => items.map((i) => ({ ...i, label: t(i.label) }))
 const DAYS = [1, 7, 30]
 const PER_PAGE = 100
 
-const jst = (iso: string) =>
-  new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Tokyo' })
+const jst = (iso: string, lang: Lang) =>
+  new Date(iso).toLocaleString(LOCALES[lang], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Tokyo' })
 const n = (v: unknown) => Number(v ?? 0)
 const medal = (r: number) => (r === 1 ? '🥇' : r === 2 ? '🥈' : r === 3 ? '🥉' : `#${r}`)
 
@@ -76,36 +83,65 @@ function Chips<T extends string>({ items, active, href, label, testid }: {
   )
 }
 
-/** One line of the activity feed, in plain English. */
-function describe(e: Ev): { icon: string; text: string } {
+const STATUS: Record<string, DictKey> = {
+  declined: 'alb.e.st.declined', expired: 'alb.e.st.expired', cancelled: 'alb.e.st.cancelled',
+  pending: 'alb.e.st.pending', given: 'alb.e.st.given',
+}
+const RARITY: Record<string, DictKey> = {
+  common: 'adm.rar.common', rare: 'adm.rar.rare', epic: 'adm.rar.epic', legendary: 'adm.rar.legendary',
+}
+const status = (t: T, s: unknown) => (STATUS[String(s)] ? t(STATUS[String(s)]) : String(s ?? ''))
+
+/** Merge feeds of the same fish by the same person that follow each other into one line (credits added up). */
+function mergeFeeds(list: Ev[]): Line[] {
+  const out: Line[] = []
+  for (const e of list) {
+    const last = out[out.length - 1]
+    if (e.type === 'aquarium_feed' && last?.type === 'aquarium_feed' && last.username === e.username && last.d.word === e.d.word) {
+      last.times += 1
+      last.d = { ...last.d, credits: n(last.d.credits) + n(e.d.credits) }
+    } else out.push({ ...e, times: 1 })
+  }
+  return out
+}
+
+/** One line of the activity feed, in the page language. */
+function describe(e: Line, t: T, lang: Lang): { icon: string; text: string } {
   const d = e.d
   const u = e.username
+  const word = String(d.word ?? '')
   switch (e.type) {
     case 'round':
-      return { icon: d.game_over ? '💔' : '🎣', text: `${u} finished a round: ${n(d.fish)} fish, ${kg(n(d.kg))} kg${d.game_over ? ' (game over)' : ''}` }
+      return { icon: d.game_over ? '💔' : '🎣', text: t('alb.e.round', { u, fish: n(d.fish), kg: kg(n(d.kg)) }) + (d.game_over ? t('alb.e.gameOver') : '') }
     case 'record':
-      return { icon: '🏆', text: `${u} beat their record: ${d.word} ${kg(n(d.kg))} kg (was ${kg(n(d.before))} kg)` }
+      return { icon: '🏆', text: t('alb.e.record', { u, word, kg: kg(n(d.kg)), before: kg(n(d.before)) }) }
     case 'golden':
-      return { icon: '✨', text: `${u} caught a golden fish: ${d.word} (${d.level}, ${kg(n(d.kg))} kg)${d.battle ? ' in a battle' : ''}` }
+      return { icon: '✨', text: t('alb.e.golden', { u, word, level: String(d.level ?? ''), kg: kg(n(d.kg)) }) + (d.battle ? t('alb.e.inBattle') : '') }
     case 'battle': {
       const score = `${kg(n(d.kg1))} – ${kg(n(d.kg2))} kg`
-      if (d.result === 'draw') return { icon: '🤝', text: `${u} vs ${e.other}: draw (${score})` }
-      return { icon: '⚔️', text: `${u} vs ${e.other}: ${d.winner ?? '—'} won (${score})${d.result === 'forfeit' ? ', the other left' : ''}` }
+      const o = e.other ?? '—'
+      if (d.result === 'draw') return { icon: '🤝', text: t('alb.e.draw', { u, o, score }) }
+      return { icon: '⚔️', text: t('alb.e.won', { u, o, w: String(d.winner ?? '—'), score }) + (d.result === 'forfeit' ? t('alb.e.forfeit') : '') }
     }
     case 'battle_off':
-      return { icon: '✉️', text: `${u} invited ${e.other} to a battle: ${d.status}` }
-    case 'species':
-      return { icon: '🐉', text: `${u} caught a special ${d.rarity} creature: ${d.name}${n(d.credits) ? ` (+${n(d.credits)} credits)` : ''}` }
+      return { icon: '✉️', text: t('alb.e.invite', { u, o: e.other ?? '—', status: status(t, d.status) }) }
+    case 'species': {
+      const rarity = RARITY[String(d.rarity)] ? t(RARITY[String(d.rarity)]) : String(d.rarity ?? '')
+      return { icon: '🐉', text: t('alb.e.species', { u, rarity, name: String(d.name ?? '') }) + (n(d.credits) ? t('alb.e.bonus', { n: n(d.credits) }) : '') }
+    }
     case 'aquarium_add':
-      return { icon: '🐠', text: `${u} put ${d.creature ? 'the creature ' : ''}${d.word} in their aquarium` }
+      return { icon: '🐠', text: t(d.creature ? 'alb.e.aqAddCreature' : 'alb.e.aqAdd', { u, word }) }
     case 'aquarium_feed':
-      return { icon: '🍤', text: `${u} fed ${d.word} (−${n(d.credits)} credits)` }
+      return {
+        icon: '🍤',
+        text: e.times > 1 ? t('alb.e.aqFeedMany', { u, word, times: e.times, n: n(d.credits) }) : t('alb.e.aqFeed', { u, word, n: n(d.credits) }),
+      }
     case 'aquarium_died':
-      return { icon: '🪦', text: `${u}'s ${d.word} died (fed ${n(d.feeds)} times)` }
+      return { icon: '🪦', text: t('alb.e.aqDied', { u, word, n: n(d.feeds) }) }
     case 'pass_ask':
-      return { icon: '🙋', text: `${u} asked for a pass (${d.status})` }
+      return { icon: '🙋', text: t('alb.e.passAsk', { u, status: status(t, d.status) }) }
     case 'pass_given':
-      return { icon: '🎫', text: `${u} got a pass until ${jst(String(d.until))}${e.other ? ` (from ${e.other})` : ''}` }
+      return { icon: '🎫', text: t('alb.e.passGiven', { u, date: jst(String(d.until), lang) }) + (e.other ? t('alb.e.from', { o: e.other }) : '') }
     default:
       return { icon: '•', text: `${u}: ${e.type}` }
   }
@@ -118,11 +154,13 @@ export default async function AdminFishingLeaderboardPage({
   searchParams: { tab?: string; mode?: string; period?: string; sort?: string; type?: string; q?: string; days?: string; page?: string }
 }) {
   const { supabase } = await requireAdmin()
+  const t = getT()
+  const lang = getLang()
   const tab = searchParams.tab === 'activity' ? 'activity' : 'board'
   const mode: Mode = searchParams.mode === 'battle' ? 'battle' : 'solo'
   const period: Period = searchParams.period === 'month' || searchParams.period === 'all' ? searchParams.period : 'week'
   const sort = SORTS[mode].some((s) => s.id === searchParams.sort) ? searchParams.sort! : SORTS[mode][0].id
-  const type = TYPES.some((t) => t.id === searchParams.type) ? searchParams.type! : 'all'
+  const type = TYPES.some((x) => x.id === searchParams.type) ? searchParams.type! : 'all'
   const days = DAYS.includes(Number(searchParams.days)) ? Number(searchParams.days) : 7
   const q = (searchParams.q ?? '').trim().toLowerCase().slice(0, 40)
   const page = Math.max(1, Math.floor(Number(searchParams.page) || 1))
@@ -160,23 +198,22 @@ export default async function AdminFishingLeaderboardPage({
     failed = !!error
   }
   const pages = feed ? Math.max(1, Math.ceil(feed.total / PER_PAGE)) : 1
-  const t = board?.totals ?? {}
+  const tot = board?.totals ?? {}
 
   return (
     <div>
       <Link href="/admin/fishing" className="text-sm font-semibold text-indigo hover:underline">
-        ← Kanji Fishing
+        ← {t('anav.fishing')}
       </Link>
-      <h1 className="mt-1 font-heading text-2xl text-ink">🏆 Leaderboard &amp; activity</h1>
+      <h1 className="mt-1 font-heading text-2xl text-ink">{t('af.lbLink')}</h1>
       <p className="mt-1 max-w-2xl text-sm text-ink/60">
-        Only admins see this page. Everyone is listed, also players who hide from the public ranking. Times are Japan time; a
-        week starts on Monday.
+        {t('alb.intro')}
       </p>
 
       <div className="mt-4 flex gap-2 border-b border-sand" role="tablist">
         {[
-          { id: 'board', label: '🏆 Leaderboard' },
-          { id: 'activity', label: '📰 Activity' },
+          { id: 'board', label: t('alb.tabBoard') },
+          { id: 'activity', label: t('alb.tabActivity') },
         ].map((x) => (
           <Link
             key={x.id}
@@ -192,56 +229,56 @@ export default async function AdminFishingLeaderboardPage({
       </div>
 
       <div className="mt-4">
-        <Notice error={failed ? 'Could not load. Has migration 0037 been run in Supabase?' : undefined} />
+        <Notice error={failed ? t('alb.loadError') : undefined} />
       </div>
 
       {tab === 'board' && (
         <>
           <div className="flex flex-wrap items-center gap-2">
-            <Chips items={[{ id: 'solo' as Mode, label: '🎣 Solo' }, { id: 'battle' as Mode, label: '⚔️ Battles' }]} active={mode} href={(id) => href({ mode: id })} label="Game" testid="fish-lb-mode" />
-            <Chips items={PERIODS} active={period} href={(id) => href({ period: id })} label="Time" testid="fish-lb-period" />
+            <Chips items={[{ id: 'solo' as Mode, label: t('alb.solo') }, { id: 'battle' as Mode, label: t('afr.kindBattle') }]} active={mode} href={(id) => href({ mode: id })} label={t('alb.game')} testid="fish-lb-mode" />
+            <Chips items={tr(t, PERIODS)} active={period} href={(id) => href({ period: id })} label={t('alb.time')} testid="fish-lb-period" />
           </div>
           <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
-            <span className="text-ink/60">Rank by</span>
-            <Chips items={SORTS[mode]} active={sort} href={(id) => href({ sort: id })} label="Rank by" testid="fish-lb-sort" />
+            <span className="text-ink/60">{t('alb.rankBy')}</span>
+            <Chips items={tr(t, SORTS[mode])} active={sort} href={(id) => href({ sort: id })} label={t('alb.rankBy')} testid="fish-lb-sort" />
           </div>
 
           {board && (
             <>
               <p className="mt-3 text-sm text-ink/60" data-testid="fish-lb-totals">
                 {mode === 'solo'
-                  ? `${n(t.players)} players · ${n(t.rounds)} rounds · ${n(t.fish)} fish · ${kg(n(t.kg))} kg`
-                  : `${n(t.players)} players · ${n(t.battles)} battles · ${n(t.draws)} draws · ${n(t.forfeits)} left early · ${kg(n(t.kg))} kg`}
+                  ? t('alb.totalsSolo', { players: n(tot.players), rounds: n(tot.rounds), fish: n(tot.fish), kg: kg(n(tot.kg)) })
+                  : t('alb.totalsBattle', { players: n(tot.players), battles: n(tot.battles), draws: n(tot.draws), forfeits: n(tot.forfeits), kg: kg(n(tot.kg)) })}
               </p>
               {board.list.length === 0 ? (
                 <p className="mt-2 rounded-2xl bg-white px-4 py-4 text-sm text-ink/60 ring-1 ring-sand" data-testid="fish-lb-none">
-                  Nobody has played {mode === 'solo' ? 'a round' : 'a battle'} {period === 'week' ? 'this week' : period === 'month' ? 'this month' : 'yet'}.
+                  {t(mode === 'solo' ? 'alb.noneSolo' : 'alb.noneBattle')}
                 </p>
               ) : (
                 <div className="mt-2 overflow-x-auto rounded-2xl bg-white ring-1 ring-sand">
                   <table className="w-full min-w-[680px] text-left text-sm" data-testid="fish-lb">
                     <thead className="bg-sand/40 text-xs text-ink/60">
                       <tr>
-                        <th className="px-3 py-2">Rank</th>
-                        <th className="px-3 py-2">Player</th>
+                        <th className="px-3 py-2">{t('alb.thRank')}</th>
+                        <th className="px-3 py-2">{t('afr.thPlayer')}</th>
                         {mode === 'solo' ? (
                           <>
                             <th className="px-3 py-2 text-right">kg</th>
-                            <th className="px-3 py-2 text-right">Fish</th>
-                            <th className="px-3 py-2 text-right">Rounds</th>
+                            <th className="px-3 py-2 text-right">{t('afr.thFish')}</th>
+                            <th className="px-3 py-2 text-right">{t('afr.kindRound')}</th>
                             <th className="px-3 py-2 text-right">✨</th>
-                            <th className="px-3 py-2">Biggest fish</th>
+                            <th className="px-3 py-2">{t('alb.sBest')}</th>
                           </>
                         ) : (
                           <>
-                            <th className="px-3 py-2 text-right">Wins</th>
-                            <th className="px-3 py-2 text-right">Draws</th>
-                            <th className="px-3 py-2 text-right">Losses</th>
-                            <th className="px-3 py-2 text-right">Win %</th>
+                            <th className="px-3 py-2 text-right">{t('alb.sWins')}</th>
+                            <th className="px-3 py-2 text-right">{t('alb.thDraws')}</th>
+                            <th className="px-3 py-2 text-right">{t('alb.thLosses')}</th>
+                            <th className="px-3 py-2 text-right">{t('alb.sRate')}</th>
                             <th className="px-3 py-2 text-right">kg</th>
                           </>
                         )}
-                        <th className="px-3 py-2">Last played</th>
+                        <th className="px-3 py-2">{t('alb.thLast')}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -253,8 +290,8 @@ export default async function AdminFishingLeaderboardPage({
                               {r.country && <Flag code={r.country} />}
                               {r.username}({r.level ?? '?'})
                             </Link>
-                            {r.role !== 'student' && <span className="ml-1 rounded-full bg-sand px-1.5 text-[10px] font-bold uppercase text-ink/60">{r.role}</span>}
-                            {r.suspended && <span className="ml-1 rounded-full bg-incorrect/10 px-1.5 text-[10px] font-bold text-incorrect">suspended</span>}
+                            {r.role !== 'student' && <span className="ml-1 rounded-full bg-sand px-1.5 text-[10px] font-bold uppercase text-ink/60">{r.role === 'teacher' || r.role === 'admin' ? t(`adm.role.${r.role}`) : r.role}</span>}
+                            {r.suspended && <span className="ml-1 rounded-full bg-incorrect/10 px-1.5 text-[10px] font-bold text-incorrect">{t('alb.suspended')}</span>}
                           </td>
                           {mode === 'solo' ? (
                             <>
@@ -279,13 +316,13 @@ export default async function AdminFishingLeaderboardPage({
                               <td className="px-3 py-2 text-right">{n(r.draws)}</td>
                               <td className="px-3 py-2 text-right">
                                 {n(r.losses)}
-                                {n(r.forfeits) > 0 && <span className="text-xs text-ink/50"> ({n(r.forfeits)} left)</span>}
+                                {n(r.forfeits) > 0 && <span className="text-xs text-ink/50"> {t('alb.leftN', { n: n(r.forfeits) })}</span>}
                               </td>
                               <td className="px-3 py-2 text-right">{n(r.rate)}%</td>
                               <td className="px-3 py-2 text-right">{kg(n(r.kg))}</td>
                             </>
                           )}
-                          <td className="px-3 py-2 text-xs text-ink/60">{jst(r.last)}</td>
+                          <td className="px-3 py-2 text-xs text-ink/60">{jst(r.last, lang)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -301,12 +338,12 @@ export default async function AdminFishingLeaderboardPage({
         <>
           <AutoRefresh seconds={30} />
           <div className="flex flex-wrap items-center gap-2">
-            <Chips items={TYPES} active={type} href={(id) => href({ type: id })} label="Show" testid="fish-act-type" />
+            <Chips items={tr(t, TYPES)} active={type} href={(id) => href({ type: id })} label={t('adm.show')} testid="fish-act-type" />
             <Chips
-              items={DAYS.map((d) => ({ id: String(d), label: d === 1 ? 'Today' : `${d} days` }))}
+              items={DAYS.map((d) => ({ id: String(d), label: d === 1 ? t('alb.today') : t('adm.daysN', { n: d }) }))}
               active={String(days)}
               href={(id) => href({ days: id })}
-              label="Time"
+              label={t('alb.time')}
               testid="fish-act-days"
             />
           </div>
@@ -318,37 +355,39 @@ export default async function AdminFishingLeaderboardPage({
               type="search"
               name="q"
               defaultValue={q}
-              placeholder="Search username"
+              placeholder={t('adm.searchUser')}
               className="min-w-0 flex-1 rounded-lg border border-sand bg-white px-3 py-1.5 text-sm"
               data-testid="fish-act-search"
             />
             <button type="submit" className="rounded-lg bg-indigo px-3 py-1.5 text-sm font-semibold text-white hover:bg-indigo/90">
-              Search
+              {t('adm.search')}
             </button>
           </form>
 
           {feed && (
             <>
               <p className="mt-3 text-sm text-ink/60" data-testid="fish-act-total">
-                {feed.total} {feed.total === 1 ? 'thing' : 'things'} happened{q ? ` with “${q}”` : ''} · refreshes every 30 s
+                {t('alb.actTotal', { n: feed.total })}
+                {q ? t('alb.actWith', { q }) : ''}
+                {t('alb.refresh')}
               </p>
               {feed.list.length === 0 ? (
                 <p className="mt-2 rounded-2xl bg-white px-4 py-4 text-sm text-ink/60 ring-1 ring-sand" data-testid="fish-act-none">
-                  Nothing yet.
+                  {t('alb.nothing')}
                 </p>
               ) : (
                 <ul className="mt-2 divide-y divide-sand rounded-2xl bg-white ring-1 ring-sand" data-testid="fish-act">
-                  {feed.list.map((e, i) => {
-                    const x = describe(e)
+                  {mergeFeeds(feed.list).map((e, i) => {
+                    const x = describe(e, t, lang)
                     return (
-                      <li key={`${e.type}-${e.at}-${i}`} className="flex items-start gap-3 px-3 py-2.5 text-sm" data-testid="fish-act-row" data-type={e.type}>
+                      <li key={`${e.type}-${e.at}-${i}`} className="flex items-start gap-3 px-3 py-2.5 text-sm" data-testid="fish-act-row" data-type={e.type} data-times={e.times}>
                         <span className="w-6 shrink-0 text-center text-lg leading-5" aria-hidden>
                           {x.icon}
                         </span>
                         <span className="min-w-0 flex-1 text-ink" lang="mul">
                           {x.text}
                         </span>
-                        <span className="shrink-0 text-xs text-ink/50">{jst(e.at)}</span>
+                        <span className="shrink-0 text-xs text-ink/50">{jst(e.at, lang)}</span>
                       </li>
                     )
                   })}
@@ -356,9 +395,9 @@ export default async function AdminFishingLeaderboardPage({
               )}
               {pages > 1 && (
                 <div className="mt-3 flex items-center justify-between text-sm">
-                  {page > 1 ? <Link href={href({ page: String(page - 1) })} className="font-semibold text-indigo">← Newer</Link> : <span />}
-                  <span className="text-ink/60">Page {page} of {pages}</span>
-                  {page < pages ? <Link href={href({ page: String(page + 1) })} className="font-semibold text-indigo">Older →</Link> : <span />}
+                  {page > 1 ? <Link href={href({ page: String(page - 1) })} className="font-semibold text-indigo">{t('adm.newer')}</Link> : <span />}
+                  <span className="text-ink/60">{t('adm.page', { page, pages })}</span>
+                  {page < pages ? <Link href={href({ page: String(page + 1) })} className="font-semibold text-indigo">{t('adm.older')}</Link> : <span />}
                 </div>
               )}
             </>
