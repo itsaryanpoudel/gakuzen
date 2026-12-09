@@ -49,6 +49,7 @@ export const READ_ONLY_RPCS = new Set([
   'my_fish_storage',
   'my_aquarium',
   'get_aquarium',
+  'my_daily_goals',
   'my_notifications',
   'my_notification_count',
   'staff_dashboard',
