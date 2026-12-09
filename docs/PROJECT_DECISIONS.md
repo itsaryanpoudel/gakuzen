@@ -477,6 +477,20 @@ that hasn't seen the earlier discussion.
     The list shows pairs with 3+ battles in 30 days and at least one sign:
     80%+ wins, loser averages under 3 kg, half end by leaving, or 10+
     battles.
+- **Selling aquarium fish** (owner, Dec 2026, migration 0038): both kanji
+  fish and event creatures can be sold, only from the aquarium (not from
+  storage), at most 3 sales a Japan day. Prices the owner approved: N5 100,
+  N4 120, N3 150, N2 175, N1 200 (golden × 2); common 200, rare 250, epic
+  350, legendary 500. Developer choices: confirm before selling; a sold fish
+  is kept as "sold" (not deleted, not in the memorial); each catch can be
+  sold once (a creature can come back only from another catch); selling
+  credits are spendable only (lifetime/growth unchanged); admins can change
+  prices and the limit (0 = off). Kanji fish sell for less than the 200 it
+  costs to add one, so buying and selling never makes credits (golden N1 is
+  the one exception, +200 once per golden catch).
+- Tank decorations: owner wants them next (plan: shop of ~12 original
+  decorations bought with credits; placement question A fixed spots / B free
+  drag still open).
 - **Admin pages are translated too** (owner, Dec 2026): the Kanji Fishing
   admin pages follow the language picker in en/ja/ne like the rest of the
   site; new admin pages should do the same. Repeated feeds of the same fish

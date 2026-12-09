@@ -19,7 +19,7 @@ const CODES = [
   'meeting_needs_people', 'meeting_invalid_role', 'meeting_pdf_first', 'meeting_not_closed', 'meeting_room_limit',
   'meeting_description_too_long', 'meeting_too_many_people',
   'fishing_not_found', 'fishing_finished', 'fishing_too_early', 'fishing_locked', 'fishing_no_access', 'fishing_not_enough_credits',
-  'aquarium_fish_not_found', 'aquarium_already_added', 'aquarium_not_enough_credits', 'aquarium_fish_dead', 'aquarium_fish_full',
+  'aquarium_fish_not_found', 'aquarium_already_added', 'aquarium_not_enough_credits', 'aquarium_fish_dead', 'aquarium_fish_full', 'aquarium_sell_limit', 'species_sold_already',
   'fishing_pass_wait',
   'battle_not_friend', 'battle_friend_no_access', 'battle_friend_offline', 'battle_friend_busy', 'battle_busy',
   'battle_not_found', 'battle_expired', 'battle_friend_cannot',

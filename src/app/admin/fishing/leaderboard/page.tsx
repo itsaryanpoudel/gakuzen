@@ -136,6 +136,8 @@ function describe(e: Line, t: T, lang: Lang): { icon: string; text: string } {
         icon: '🍤',
         text: e.times > 1 ? t('alb.e.aqFeedMany', { u, word, times: e.times, n: n(d.credits) }) : t('alb.e.aqFeed', { u, word, n: n(d.credits) }),
       }
+    case 'aquarium_sold':
+      return { icon: '💰', text: t('alb.e.aqSold', { u, word, n: n(d.credits) }) }
     case 'aquarium_died':
       return { icon: '🪦', text: t('alb.e.aqDied', { u, word, n: n(d.feeds) }) }
     case 'pass_ask':

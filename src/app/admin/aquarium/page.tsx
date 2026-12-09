@@ -1,19 +1,21 @@
 import Link from 'next/link'
 import { requireAdmin } from '@/lib/auth'
 import { Notice, Warning } from '@/components/admin/notice'
-import { saveAquariumSettingsAction } from '@/app/admin/actions'
+import { saveAquariumSellAction, saveAquariumSettingsAction } from '@/app/admin/actions'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { getLang, getT } from '@/lib/i18n-server'
 import { LOCALES, type Lang } from '@/lib/i18n'
-import { FISH_EMOJI, type AquaSettings, type Level } from '@/lib/aquarium'
+import { FISH_EMOJI, type AquaSell, type AquaSettings, type Level } from '@/lib/aquarium'
 
 export const dynamic = 'force-dynamic'
 
 interface Overview {
   settings: AquaSettings
-  totals: { aquariums: number; alive: number; dead: number; dying: number; feeds: number; credits: number }
+  /** migration 0038; missing before it is run */
+  sell?: Omit<AquaSell, 'sold_today'>
+  totals: { aquariums: number; alive: number; dead: number; dying: number; feeds: number; credits: number; sold?: number; sold_credits?: number }
   aquariums: { username: string; name: string; alive: number; dead: number; feeds: number; last_fed_at: string | null; next_death: string | null }[]
-  strongest: { username: string; word: string; level: Level; kg: number; golden: boolean; feeds: number; added_at: string; alive: boolean }[]
+  strongest: { username: string; word: string; level: Level; kg: number; golden: boolean; feeds: number; added_at: string; alive: boolean; sold?: boolean }[]
   dead_fish: { username: string; word: string; level: Level; feeds: number; added_at: string; died_at: string }[]
 }
 
@@ -82,15 +84,55 @@ export default async function AdminAquariumPage({ searchParams }: { searchParams
         </SubmitButton>
       </form>
 
+      {o?.sell && (
+        <form action={saveAquariumSellAction} className="mt-6 rounded-2xl border border-sand bg-white p-5" data-testid="aquarium-sell-form">
+          <h2 className="font-heading text-lg text-ink">{t('aaq.sellTitle')}</h2>
+          <p className="mt-1 text-sm text-ink/60">{t('aaq.sellIntro')}</p>
+          <p className="mt-4 text-sm font-semibold text-ink">{t('aaq.sellFish')}</p>
+          <div className="mt-2 grid grid-cols-3 gap-3 sm:grid-cols-5">
+            {(['N5', 'N4', 'N3', 'N2', 'N1'] as const).map((k) => (
+              <label key={k} className="block">
+                <span className="mb-1 block text-sm text-ink/70">{k}</span>
+                <input name={`sell_${k}`} type="number" min={0} max={100000} step={1} required defaultValue={o.sell?.prices[k] ?? 0} className="input w-full" data-testid={`sell-${k}`} />
+              </label>
+            ))}
+          </div>
+          <p className="mt-4 text-sm font-semibold text-ink">{t('aaq.sellCreatures')}</p>
+          <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {(['common', 'rare', 'epic', 'legendary'] as const).map((k) => (
+              <label key={k} className="block">
+                <span className="mb-1 block text-sm text-ink/70">{t(`adm.rar.${k}`)}</span>
+                <input name={`sell_${k}`} type="number" min={0} max={100000} step={1} required defaultValue={o.sell?.prices[k] ?? 0} className="input w-full" data-testid={`sell-${k}`} />
+              </label>
+            ))}
+          </div>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <label className="block">
+              <span className="mb-1 block text-sm text-ink/70">{t('aaq.goldenX')}</span>
+              <input name="sell_golden_x" type="number" min={1} max={10} step={1} required defaultValue={o.sell.golden_x} className="input w-32" />
+            </label>
+            <label className="block">
+              <span className="mb-1 block text-sm text-ink/70">{t('aaq.perDay')}</span>
+              <input name="sell_per_day" type="number" min={0} max={100} step={1} required defaultValue={o.sell.per_day} className="input w-32" data-testid="sell-per-day" />
+            </label>
+          </div>
+          <SubmitButton className="mt-4 rounded-xl bg-indigo px-5 py-2.5 text-sm font-medium text-paper shadow-sm transition active:scale-[0.97]" data-testid="sell-save">
+            {t('aaq.sellSave')}
+          </SubmitButton>
+        </form>
+      )}
+
       {o && (
         <>
-          <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6" data-testid="aquarium-totals">
+          <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-4" data-testid="aquarium-totals">
             <Box label={t('aaq.bAquariums')} value={o.totals.aquariums} />
             <Box label={t('aaq.bAlive')} value={o.totals.alive} tone="text-[#0CA678]" />
             <Box label={t('aaq.bDying')} value={o.totals.dying} tone="text-[#E8590C]" />
             <Box label={t('aaq.bDead')} value={o.totals.dead} tone="text-coral" />
             <Box label={t('aaq.bFeeds')} value={o.totals.feeds} />
             <Box label={t('aaq.bCredits')} value={o.totals.credits} />
+            {o.totals.sold !== undefined && <Box label={t('aaq.bSold')} value={o.totals.sold} tone="text-[#E67700]" />}
+            {o.totals.sold_credits !== undefined && <Box label={t('aaq.bSoldCredits')} value={o.totals.sold_credits} tone="text-[#E67700]" />}
           </div>
 
           <h2 className="mt-8 font-heading text-lg text-ink">{t('aaq.strongest')}</h2>
@@ -109,7 +151,7 @@ export default async function AdminAquariumPage({ searchParams }: { searchParams
                     <td className="p-2 font-semibold">{f.feeds}</td>
                     <td className="p-2">{f.kg} kg</td>
                     <td className="p-2 text-ink/60">{w(f.added_at)}</td>
-                    <td className="p-2">{f.alive ? <span className="text-[#0CA678]">{t('aaq.alive')}</span> : <span className="text-coral">{t('aaq.dead')}</span>}</td>
+                    <td className="p-2">{f.sold ? <span className="text-[#E67700]">💰 {t('aaq.sold')}</span> : f.alive ? <span className="text-[#0CA678]">{t('aaq.alive')}</span> : <span className="text-coral">{t('aaq.dead')}</span>}</td>
                   </tr>
                 ))}
               </tbody>
