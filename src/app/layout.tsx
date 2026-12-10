@@ -15,6 +15,7 @@ import { Suspense } from 'react'
 import { NavigationProgress } from '@/components/navigation-progress'
 import { SiteTabBar } from '@/components/site-tab-bar'
 import { LoginPopups } from '@/components/login-popups'
+import { DailyGoalsMount } from '@/components/daily-goals/mount'
 
 const notoSans = Noto_Sans({
   subsets: ['latin'],
@@ -81,6 +82,9 @@ export default function RootLayout({
         </Suspense>
         <Suspense fallback={null}>
           <LoginPopups />
+        </Suspense>
+        <Suspense fallback={null}>
+          <DailyGoalsMount />
         </Suspense>
         <Suspense fallback={null}>
           <PresenceTracker />

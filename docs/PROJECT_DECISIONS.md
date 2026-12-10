@@ -488,6 +488,15 @@ that hasn't seen the earlier discussion.
   prices and the limit (0 = off). Kanji fish sell for less than the 200 it
   costs to add one, so buying and selling never makes credits (golden N1 is
   the one exception, +200 once per golden catch).
+- **Daily goals reminder** (owner, Dec 2026, migration 0039): a 📋 floating
+  button with a red number (style B) and a closable popup. Goals: 10 quiz
+  questions answered (correct or wrong; skips and timeouts don't count), 10
+  flashcards (same as the streak), 1 Kanji Fishing round or battle (only for
+  people who can fish that day). A hungry-fish line under 12 h (not a goal).
+  +5 credits once a Japan day when all are done (counts for growth like the
+  daily bonus). The popup opens by itself once a day (option B) after the
+  other popups; ✕ closes it; "Hide until tomorrow"; hidden during quiz,
+  flashcard study and fishing; students only.
 - Tank decorations: owner wants them next (plan: shop of ~12 original
   decorations bought with credits; placement question A fixed spots / B free
   drag still open).

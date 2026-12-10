@@ -3237,7 +3237,7 @@ insert into auth.users (id, email, raw_user_meta_data) values
 insert into public.fishing_catches (user_id, word, reading, level, kg, golden, caught_at) values
   ('00000000-0000-0000-0000-000000000311', '一', 'いち', 'N5', 50.0, false, now()),
   ('00000000-0000-0000-0000-000000000311', '二', 'に', 'N5', 60.5, true, now()),
-  ('00000000-0000-0000-0000-000000000312', '三', 'さん', 'N5', 20.0, false, now()),
+  ('00000000-0000-0000-0000-000000000312', '三', 'さん', 'N5', 100.0, false, now()), -- big enough to beat other tests' fish on any weekday
   ('00000000-0000-0000-0000-000000000311', '四', 'よん', 'N5', 1.0, false, now() - interval '60 days'),
   ('00000000-0000-0000-0000-000000000312', '五', 'ご', 'N5', 9.0, false, now() - interval '60 days');
 -- aquarium: A lived 35 days (dead), B and C alive; at most 2 alive at the same time
@@ -4137,5 +4137,90 @@ do $$ begin
 end $$;
 update public.platform_settings set aquarium_sell_per_day = 3, aquarium_sell_golden_x = 2,
   aquarium_sell_prices = '{"N5":100,"N4":120,"N3":150,"N2":175,"N1":200,"common":200,"rare":250,"epic":350,"legendary":500}' where id;
+
+-- ---------------------------------------------------------------------
+-- 0039: daily goals (10 questions, 10 cards, 1 fishing round, +5 once a day)
+-- ---------------------------------------------------------------------
+reset role;
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-000000000391', 'goal-a@test.dev', '{"first_name":"Goal","last_name":"Alpha"}');
+create temp table dg_s as select fishing_days_on from public.platform_settings where id;
+update public.platform_settings set fishing_days_on = false where id;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000391');
+set role authenticated;
+do $$
+declare g jsonb := public.my_daily_goals();
+begin
+  assert (g -> 'quiz' ->> 'done')::int = 0 and (g -> 'cards' ->> 'need')::int = 10, g::text;
+  assert g -> 'fishing' = 'null'::jsonb or g -> 'fishing' is null, 'no fishing goal without access';
+  assert (g ->> 'left')::int = 2 and (g ->> 'popup_due')::boolean and (g ->> 'reward')::int = 5, g::text;
+  assert public.daily_goals_mark_shown(), 'first popup today';
+  assert not public.daily_goals_mark_shown(), 'only once a day';
+  assert not (public.my_daily_goals() ->> 'popup_due')::boolean, 'popup no longer due';
+  perform pg_temp.expect_error('select public.daily_goals_claim()', 'daily_goals_not_done');
+end $$;
+-- quiz: 9 correct today + 1 skipped + 1 yesterday = still 9; then one more
+reset role;
+insert into public.quiz_sessions (id, user_id, scope, category, question_count, seconds_per_question, status, started_at)
+values ('00000000-0000-0000-0000-0000000003a1', '00000000-0000-0000-0000-000000000391', 'N5', 'kanji', 12, 20, 'in_progress', now() - interval '1 minute');
+insert into public.quiz_answers (session_id, position, question_id, level, category, question_type, prompt, options, correct_index, outcome, answered_at)
+select '00000000-0000-0000-0000-0000000003a1', n, (select id from public.questions limit 1), 'N5', 'kanji', 'reading', 'p', '{a,b,c,d}', 0,
+       case when n = 10 then 'skipped' else 'correct' end, now()
+from generate_series(1, 10) n;
+insert into public.flashcard_days (user_id, day, cards) values ('00000000-0000-0000-0000-000000000391', public.tokyo_today(), 10);
+select pg_temp.as_user('00000000-0000-0000-0000-000000000391');
+set role authenticated;
+do $$
+declare g jsonb := public.my_daily_goals();
+begin
+  assert (g -> 'quiz' ->> 'done')::int = 9 and (g -> 'cards' ->> 'done')::int = 10 and (g ->> 'left')::int = 1, g::text;
+end $$;
+reset role;
+insert into public.quiz_answers (session_id, position, question_id, level, category, question_type, prompt, options, correct_index, outcome, answered_at)
+values ('00000000-0000-0000-0000-0000000003a1', 11, (select id from public.questions limit 1), 'N5', 'kanji', 'reading', 'p', '{a,b,c,d}', 0, 'wrong', now());
+-- a fishing pass: now the fishing goal shows too
+insert into public.fishing_passes (user_id, until) values ('00000000-0000-0000-0000-000000000391', now() + interval '1 day');
+-- a hungry fish (5 hours left) and a well-fed one
+insert into public.aquarium_fish (user_id, word, reading, level, kg, golden, feeds, added_at, fed_until) values
+  ('00000000-0000-0000-0000-000000000391', '空', 'そら', 'N5', 1, false, 0, now() - interval '1 day', now() + interval '5 hours'),
+  ('00000000-0000-0000-0000-000000000391', '雨', 'あめ', 'N5', 1, false, 0, now() - interval '1 day', now() + interval '40 hours');
+select pg_temp.as_user('00000000-0000-0000-0000-000000000391');
+set role authenticated;
+do $$
+declare g jsonb := public.my_daily_goals();
+begin
+  assert (g -> 'quiz' ->> 'done')::int = 10 and (g -> 'fishing' ->> 'done')::int = 0 and (g ->> 'left')::int = 1, g::text;
+  assert g -> 'hungry' ->> 'word' = '空' and (g -> 'hungry' ->> 'count')::int = 1, g::text;
+  perform pg_temp.expect_error('select public.daily_goals_claim()', 'daily_goals_not_done');
+end $$;
+reset role;
+insert into public.fishing_games (user_id, level, words, started_at, finished_at, score, caught, missed, wrong, credits)
+values ('00000000-0000-0000-0000-000000000391', 'N5', '[]', now() - interval '2 minute', now(), 0, 0, 0, 0, 0);
+select pg_temp.as_user('00000000-0000-0000-0000-000000000391');
+set role authenticated;
+do $$
+declare g jsonb := public.my_daily_goals(); b numeric := (public.my_aquarium() ->> 'balance')::numeric; c jsonb;
+begin
+  assert (g ->> 'left')::int = 0 and not (g ->> 'claimed')::boolean, g::text;
+  c := public.daily_goals_claim();
+  assert (c ->> 'claimed')::boolean and (c ->> 'balance')::numeric = b + 5, c::text;
+  perform pg_temp.expect_error('select public.daily_goals_claim()', 'daily_goals_claimed');
+  perform public.daily_goals_hide();
+  assert (public.my_daily_goals() ->> 'hidden')::boolean, 'hidden until tomorrow';
+end $$;
+reset role;
+do $$ begin
+  assert (select count(*) from public.credit_transactions
+          where user_id = '00000000-0000-0000-0000-000000000391' and kind = 'daily_goals' and lifetime_delta = 5) = 1, 'one reward';
+  assert (select popup_shown_at is not null and hidden_at is not null from public.daily_goals
+          where user_id = '00000000-0000-0000-0000-000000000391'), 'row kept';
+end $$;
+update public.platform_settings set fishing_days_on = (select fishing_days_on from dg_s) where id;
+set role anon;
+select pg_temp.expect_error('select public.my_daily_goals()', 'permission denied');
+reset role;
+do $$ begin
+  raise notice 'OK 0039: daily goals (10 answered questions today, 10 cards, 1 fishing round only with access, hungry fish under 12 h), popup once a day, hide until tomorrow, +5 once when all done';
+end $$;
 
 \echo 'ALL TESTS PASSED'
