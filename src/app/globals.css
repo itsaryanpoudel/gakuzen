@@ -267,6 +267,7 @@ ruby rt {
 @keyframes decor-fall { 0% { transform: translate(0, 0) rotate(0); opacity: 1; } 100% { transform: translate(-14px, 56px) rotate(160deg); opacity: 0; } }
 @keyframes decor-tip { 0%, 80%, 100% { transform: rotate(0); } 86%, 94% { transform: rotate(9deg); } }
 @keyframes decor-lid { 0%, 70%, 100% { transform: translateY(0); } 80%, 90% { transform: translateY(-5px) rotate(-4deg); } }
+@keyframes decor-flag { 0%, 100% { transform: perspective(200px) rotateY(0) skewY(0); } 50% { transform: perspective(200px) rotateY(-14deg) skewY(-3deg); } }
 @media (prefers-reduced-motion: no-preference) {
   .decor-sway { animation: decor-sway 4s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom; }
   .decor-bubble { animation: decor-rise 3s ease-in infinite; transform-box: fill-box; }
@@ -274,9 +275,36 @@ ruby rt {
   .decor-petal { animation: decor-fall 5s linear infinite; transform-box: fill-box; }
   .decor-tip { animation: decor-tip 7s ease-in-out infinite; }
   .decor-lid { animation: decor-lid 6s ease-in-out infinite; transform-box: fill-box; transform-origin: left bottom; }
+  .decor-flag { animation: decor-flag 2.4s ease-in-out infinite; transform-origin: left center; }
   .decor-delay { animation-delay: 1.3s; }
   .decor-delay2 { animation-delay: 2.6s; }
 }
 
 /* aquarium thermometer (migration 0040): hours left after the fish word */
 .tank-hours::after { content: ' ' attr(data-hours); color: #0b7285; font-weight: 600; }
+
+/* 🎨 Decorate button (Dec 2026): flowing rainbow, shine sweep, wiggling brush */
+.decor-btn {
+  position: relative; overflow: hidden; isolation: isolate;
+  background: linear-gradient(110deg, #ff6b9d, #ff922b, #fcc419, #51cf66, #4dabf7, #cc5de8, #ff6b9d);
+  background-size: 300% 100%;
+  box-shadow: 0 6px 18px -6px rgba(255, 107, 157, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+.decor-btn::after {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
+  transform: translateX(-120%);
+}
+.decor-btn-open { background: #fff; box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.25); }
+.decor-btn-open::after { display: none; }
+@keyframes decor-btn-flow { 0% { background-position: 0% 50%; } 100% { background-position: 300% 50%; } }
+@keyframes decor-btn-shine { 0%, 60% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+@keyframes decor-btn-brush { 0%, 70%, 100% { transform: rotate(0) scale(1); } 78% { transform: rotate(-18deg) scale(1.2); } 86% { transform: rotate(14deg) scale(1.2); } 94% { transform: rotate(-6deg) scale(1.1); } }
+@keyframes decor-btn-pop { 0%, 100% { box-shadow: 0 6px 18px -6px rgba(255, 107, 157, 0.7), 0 0 0 0 rgba(252, 196, 25, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.45); } 50% { box-shadow: 0 6px 22px -4px rgba(255, 107, 157, 0.85), 0 0 0 7px rgba(252, 196, 25, 0), inset 0 1px 0 rgba(255, 255, 255, 0.45); } }
+@keyframes decor-btn-spark { 0%, 100% { opacity: 0; transform: scale(0.4) rotate(0); } 50% { opacity: 1; transform: scale(1) rotate(90deg); } }
+@media (prefers-reduced-motion: no-preference) {
+  .decor-btn:not(.decor-btn-open) { animation: decor-btn-flow 6s linear infinite, decor-btn-pop 2.8s ease-in-out infinite; }
+  .decor-btn:not(.decor-btn-open)::after { animation: decor-btn-shine 3.2s ease-in-out infinite; }
+  .decor-btn:not(.decor-btn-open) .decor-btn-brush { display: inline-block; animation: decor-btn-brush 3.2s ease-in-out infinite; }
+  .decor-btn-spark { animation: decor-btn-spark 1.8s ease-in-out infinite; }
+}

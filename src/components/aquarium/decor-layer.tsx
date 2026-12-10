@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import type { TankDecor } from '@/lib/decor'
+import { flagUrl } from '@/lib/countries'
 import { DecorArt, Diver } from './decor-art'
 
 /** rock-like items stand further back (smaller, higher up) */
@@ -33,9 +34,9 @@ export function DecorLayer({ decor, onDiver, diverLabel, busy, markersOnly }: {
   if (markersOnly)
     return (
       <div className="sr-only" data-testid="decor-layer">
-        {(['corner', 'left', 'center', 'right', 'equipment'] as const).map((spot) =>
+        {(['corner', 'left', 'center', 'right', 'equipment', 'flag'] as const).map((spot) =>
           p[spot] ? (
-            <span key={spot} data-testid={`decor-${spot}`} data-item={p[spot]}>
+            <span key={spot} data-testid={`decor-${spot}`} data-item={p[spot]} data-country={spot === 'flag' ? decor.country ?? '' : undefined}>
               {p[spot] === 'kanji_stone' ? decor.best_word : null}
             </span>
           ) : null,
@@ -56,6 +57,16 @@ export function DecorLayer({ decor, onDiver, diverLabel, busy, markersOnly }: {
             <DecorArt k={p[spot]!} word={decor.best_word} />
           </div>
         ) : null,
+      )}
+      {p.flag && decor.country && (
+        <div className="absolute" style={{ right: '9%', bottom: '12%', width: '13%', maxWidth: 90 }} data-testid="decor-flag" data-item={p.flag} data-country={decor.country}>
+          <div className="relative" style={{ paddingBottom: '150%' }}>
+            <span className="absolute bottom-0 left-0 w-[4%] min-w-[2px] rounded-full bg-gradient-to-r from-[#adb5bd] via-[#f1f3f5] to-[#adb5bd]" style={{ height: '100%' }} />
+            <span className="absolute left-[-3%] top-[-3%] h-[7%] w-[10%] rounded-full bg-[#f2c94c]" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={flagUrl(decor.country)} alt="" className="decor-flag absolute left-[4%] top-[3%] h-[42%] w-[92%] object-contain object-left-top" />
+          </div>
+        </div>
       )}
       {p.diver && <DiverSwimmer onTap={onDiver} label={diverLabel} busy={busy} />}
     </div>

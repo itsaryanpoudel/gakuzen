@@ -692,6 +692,57 @@ function snail() {
   return g
 }
 
+/** The student's country flag on a pole (migration 0042), waving in the current. */
+function countryFlag(code: string | null) {
+  const g = new THREE.Group()
+  const metal = std('#d9dde3', { metalness: 0.7, roughness: 0.35 })
+  g.add(mesh(cyl(0.025, 0.03, 1.7, 10), metal, 0, 0.85, 0))
+  g.add(mesh(new THREE.SphereGeometry(0.05, 12, 8), std('#f2c94c', { metalness: 0.8, roughness: 0.3 }), 0, 1.72, 0))
+  g.add(mesh(cyl(0.12, 0.16, 0.08, 12), stoneMat('#7d7a72'), 0, 0.04, 0))
+  // the cloth: a canvas that gets the flag picture once it has loaded
+  const c = document.createElement('canvas')
+  c.width = 300
+  c.height = 200
+  const map = new THREE.CanvasTexture(c)
+  map.colorSpace = THREE.SRGBColorSpace
+  if (code && /^[A-Za-z]{2}$/.test(code)) {
+    const img = new Image()
+    img.onload = () => {
+      const x = c.getContext('2d')
+      if (!x) return
+      x.clearRect(0, 0, c.width, c.height)
+      // keep the flag's own shape (Nepal is not a rectangle)
+      const r = Math.min(c.width / (img.naturalWidth || 3), c.height / (img.naturalHeight || 2))
+      const w = (img.naturalWidth || 3) * r
+      const h = (img.naturalHeight || 2) * r
+      x.drawImage(img, 0, 0, w, h)
+      map.needsUpdate = true
+    }
+    img.src = `/flags/${code.toLowerCase()}.svg`
+  }
+  const W = 0.9
+  const H = 0.6
+  const geo = new THREE.PlaneGeometry(W, H, 14, 6)
+  geo.translate(W / 2 + 0.03, 0, 0)
+  const cloth = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map, side: THREE.DoubleSide, transparent: true, alphaTest: 0.4, roughness: 0.9 }))
+  cloth.position.set(0, 1.35, 0)
+  g.add(cloth)
+  const pos = geo.attributes.position as THREE.BufferAttribute
+  const base = Float32Array.from(pos.array as Float32Array)
+  g.userData.tick = ((t: number) => {
+    for (let i = 0; i < pos.count; i++) {
+      const x = base[i * 3]
+      const y = base[i * 3 + 1]
+      const k = x / W
+      pos.setZ(i, Math.sin(x * 7 - t * 2.4 + y * 1.5) * 0.07 * k)
+      pos.setY(i, y - k * k * 0.04 + Math.sin(t * 1.7 + x * 4) * 0.012 * k)
+    }
+    pos.needsUpdate = true
+    geo.computeVertexNormals()
+  }) as Tick
+  return g
+}
+
 const MAKERS: Record<string, (word: string | null) => THREE.Group> = {
   torii, lantern, bonsai, chest, bridge, bamboo, sakura, daruma, castle, seaweed, volcano,
   kanji_stone: kanjiStone,
@@ -701,7 +752,8 @@ const MAKERS: Record<string, (word: string | null) => THREE.Group> = {
 /** Items that look like rocks/stones: placed at the back of their side. */
 export const BACK_ITEMS = new Set(['kanji_stone', 'bonsai'])
 
-export function makeDecor(key: string, word: string | null): THREE.Group | null {
+export function makeDecor(key: string, word: string | null, country: string | null = null): THREE.Group | null {
+  if (key === 'country_flag') return countryFlag(country)
   const m = MAKERS[key]
   return m ? m(word) : null
 }

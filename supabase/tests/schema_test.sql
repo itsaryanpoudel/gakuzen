@@ -4249,7 +4249,7 @@ set role authenticated;
 do $$
 declare d jsonb := public.my_aquarium_decor(); b int := (d ->> 'balance')::int; r jsonb;
 begin
-  assert jsonb_array_length(d -> 'items') = 25 and d -> 'placed' = '{}'::jsonb and d ->> 'best_word' = '鯛', d::text;
+  assert jsonb_array_length(d -> 'items') >= 25 and d -> 'placed' = '{}'::jsonb and d ->> 'best_word' = '鯛', d::text;
   perform pg_temp.expect_error('select public.aquarium_feed_all()', 'decor_not_owned');
   d := public.aquarium_buy_decor('lantern');
   assert d -> 'placed' ->> 'left' = 'lantern' and (d ->> 'balance')::int = b - 250, d::text;
@@ -4390,5 +4390,49 @@ do $$ begin
   raise notice 'OK 0041: 5 announcements + popup are drafts with a site picture; students do not see them until published';
 end $$;
 reset role;
+
+-- ---------------------------------------------------------------------
+-- 0042: free country flag in the aquarium (own spot, needs a country)
+-- ---------------------------------------------------------------------
+reset role;
+update public.profiles set country_code = null where id = '00000000-0000-0000-0000-000000000401';
+select pg_temp.as_user('00000000-0000-0000-0000-000000000401');
+set role authenticated;
+do $$
+declare d jsonb := public.my_aquarium_decor();
+begin
+  assert d ->> 'my_country' is null, d::text;
+  assert exists (select 1 from jsonb_array_elements(d -> 'items') i where i ->> 'key' = 'country_flag' and (i ->> 'price')::int = 0 and i ->> 'kind' = 'flag'), 'free flag in the shop';
+  perform pg_temp.expect_error($q$select public.aquarium_buy_decor('country_flag')$q$, 'decor_no_country');
+end $$;
+reset role;
+update public.profiles set country_code = 'NP' where id = '00000000-0000-0000-0000-000000000401';
+select pg_temp.as_user('00000000-0000-0000-0000-000000000401');
+set role authenticated;
+do $$
+declare b int := (public.my_aquarium_decor() ->> 'balance')::int; before jsonb := public.my_aquarium_decor() -> 'placed'; d jsonb;
+begin
+  d := public.aquarium_buy_decor('country_flag');
+  assert d -> 'placed' ->> 'flag' = 'country_flag' and d ->> 'country' = 'NP' and (d ->> 'balance')::int = b, d::text;
+  assert (d -> 'placed') - 'flag' = before, 'other spots untouched';
+  perform pg_temp.expect_error($q$select public.aquarium_place_decor('center', 'country_flag')$q$, 'invalid_request');
+  perform pg_temp.expect_error($q$select public.aquarium_place_decor('flag', 'lantern')$q$, 'invalid_request');
+  d := public.aquarium_place_decor('flag', null);
+  assert d -> 'placed' ->> 'flag' is null and d ->> 'country' is null, 'taken out: no country shown';
+  d := public.aquarium_place_decor('flag', 'country_flag');
+  assert d ->> 'country' = 'NP';
+end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000402');
+do $$ begin
+  assert public.get_aquarium_decor('decor_alpha') ->> 'country' = 'NP', 'friends see the flag';
+  assert public.get_aquarium_decor('decor_bravo') ->> 'country' is null, 'no flag placed: no country';
+  raise notice 'OK 0042: free country flag (own spot, needs a country, friends see it)';
+end $$;
+reset role;
+\ir ../migrations/0042_aquarium_flag.sql
+do $$ begin
+  assert (select status from public.events where id = '0e5a0042-0000-4000-8000-000000000001') = 'draft', 'flag announcement is a draft';
+  assert (select count(*) from public.aquarium_decor_items where key = 'country_flag') = 1, 'run twice: one flag item';
+end $$;
 
 \echo 'ALL TESTS PASSED'

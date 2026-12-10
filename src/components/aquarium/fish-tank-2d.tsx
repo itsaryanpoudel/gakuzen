@@ -27,12 +27,14 @@ function reducedMotion() {
  * eat it. Positions are in % of the tank. With "reduce motion" on the fish
  * stay still and the food is not shown moving.
  */
-export function FishTank2D({ fish, small, feedKey, children, theme }: {
+export function FishTank2D({ fish, small, feedKey, children, theme, full }: {
   fish: TankFish[]; small?: boolean; feedKey?: number; children?: ReactNode
+  /** full-screen view: fill the box */
+  full?: boolean
   /** decorations (migration 0040): background colours and sand colour */
   theme?: { bg?: { top: string; mid: string; bottom: string }; sand?: string }
 }) {
-  const h = small ? 'h-40' : 'h-56 sm:h-72'
+  const h = full ? 'h-full !rounded-none' : small ? 'h-40' : 'h-56 sm:h-72'
   const fishEls = useRef(new Map<number, HTMLDivElement>())
   const faceEls = useRef(new Map<number, HTMLSpanElement>())
   const foodEls = useRef(new Map<number, HTMLSpanElement>())

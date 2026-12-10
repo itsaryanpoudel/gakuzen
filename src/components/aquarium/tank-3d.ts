@@ -50,7 +50,7 @@ const FISH = 0.45
 const WATER = { top: '#2f8c99', mid: '#0f5865', bottom: '#03161c', fog: 0x0a3842 }
 const SAND_COLOR = '#ddd6c6'
 // where each decoration spot stands on the sand: [x, z, size]
-const SPOTS: Record<'corner' | 'center' | 'left' | 'right' | 'leftBack' | 'rightBack' | 'equipment', [number, number, number]> = {
+const SPOTS: Record<'corner' | 'center' | 'left' | 'right' | 'leftBack' | 'rightBack' | 'equipment' | 'flag', [number, number, number]> = {
   corner: [-0.3, -3.3, 1.35],
   center: [0.15, -1.0, 1],
   left: [-3.0, 0.35, 1],
@@ -59,11 +59,15 @@ const SPOTS: Record<'corner' | 'center' | 'left' | 'right' | 'leftBack' | 'right
   rightBack: [2.05, -0.85, 1],
   // helpful equipment stands at the back-left glass
   equipment: [-4.2, -1.7, 1],
+  // the country flag (0042) stands at the back right
+  flag: [1.75, -1.75, 1.5],
 }
 
 export interface Tank3DDecor {
   placed: Partial<Record<string, string>>
   word: string | null
+  /** country code for the flag (0042) */
+  country?: string | null
   /** tap the diver (my own tank only) */
   onDiver?: (() => void) | null
   diverLabel?: string
@@ -638,7 +642,7 @@ export class Tank3D {
       }
     }
     const p = d?.placed ?? {}
-    const id = JSON.stringify([p.corner, p.center, p.left, p.right, p.diver, p.equipment, d?.word])
+    const id = JSON.stringify([p.corner, p.center, p.left, p.right, p.diver, p.equipment, p.flag, d?.word, d?.country])
     if (id === this.decorId) return
     this.decorId = id
     // clear the old ones
@@ -660,7 +664,7 @@ export class Tank3D {
     }
     const put = (key: string | undefined, spot: keyof typeof SPOTS, face: number) => {
       if (!key) return
-      const g = makeDecor(key, d?.word ?? null)
+      const g = makeDecor(key, d?.word ?? null, d?.country ?? null)
       if (!g) return
       const [x, z, k] = SPOTS[spot]
       g.position.set(x, g.userData.y ?? SAND - 0.08, z)
@@ -678,6 +682,7 @@ export class Tank3D {
     }
     put(p.corner, 'corner', 0.2)
     put(p.equipment, 'equipment', 0)
+    put(p.flag, 'flag', -0.5)
     put(p.center, 'center', 0)
     put(p.left, p.left && BACK_ITEMS.has(p.left) ? 'leftBack' : 'left', 0.35)
     put(p.right, p.right && BACK_ITEMS.has(p.right) ? 'rightBack' : 'right', -0.35)

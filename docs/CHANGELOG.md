@@ -2,6 +2,16 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-10 — Country flag, rainbow Decorate button, full-screen aquarium
+
+Database: migration `0042_aquarium_flag.sql` (run in Supabase before merging).
+
+- Free "My country's flag" for the aquarium (own spot, waves; friends see it).
+- 🎨 Decorate button: animated rainbow with shine and sparkle.
+- Tap any aquarium (own or a friend's) to watch it full screen; turned
+  sideways on an upright phone; ← Back closes.
+- Draft announcement + "Show me how" tour.
+
 ## 2026-12-10 — "What's new" announcements with guided tours
 
 Database: migration `0041_announce_whats_new.sql` (run in Supabase before merging; inserts drafts only).
