@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { drainPush } from '@/lib/push-server'
 
 export const dynamic = 'force-dynamic'
+export const fetchCache = 'force-no-store'
 
 /**
  * Daily job (vercel.json "crons"): today's "your fish is hungry" reminders,

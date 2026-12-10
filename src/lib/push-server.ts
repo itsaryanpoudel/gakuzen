@@ -54,6 +54,8 @@ export async function drainPush(hungry = false): Promise<{ sent: number; gone: n
     webpush.setVapidDetails(SITE_URL, process.env.VAPID_PUBLIC_KEY!, process.env.VAPID_PRIVATE_KEY!)
     const db = createPlainClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
       auth: { persistSession: false, autoRefreshToken: false },
+      // never let Next.js keep a copy: every call must take fresh pushes
+      global: { fetch: (input, init) => fetch(input, { ...init, cache: 'no-store' }) },
     })
     const secret = process.env.PUSH_SECRET!
     const { data, error } = await db.rpc('push_claim', { p_secret: secret, p_hungry: hungry, p_limit: 500 })
