@@ -16,6 +16,7 @@ import { NavigationProgress } from '@/components/navigation-progress'
 import { SiteTabBar } from '@/components/site-tab-bar'
 import { LoginPopups } from '@/components/login-popups'
 import { DailyGoalsMount } from '@/components/daily-goals/mount'
+import { FeatureTour } from '@/components/tour/feature-tour'
 
 const notoSans = Noto_Sans({
   subsets: ['latin'],
@@ -91,6 +92,9 @@ export default function RootLayout({
         </Suspense>
         <Suspense fallback={null}>
           <BattleInviteTracker />
+        </Suspense>
+        <Suspense fallback={null}>
+          <FeatureTour lang={getLang()} />
         </Suspense>
         <PwaSetup />
         <PullToRefresh />

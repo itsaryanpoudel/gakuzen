@@ -6,6 +6,7 @@ import { LOCALES, type DictKey } from '@/lib/i18n'
 import { Notice } from '@/components/admin/notice'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { confirmEventAction } from '@/app/actions/events'
+import { EVENT_TOURS, tourHref } from '@/lib/tours'
 import { CATEGORY_ICON, CATEGORY_TINT, eventImageUrl, formatJst, type EventRow } from '@/lib/events'
 
 export const dynamic = 'force-dynamic'
@@ -89,6 +90,16 @@ export default async function EventPage({
                 </span>
               ) : null}
             </div>
+          )}
+
+          {EVENT_TOURS[e.id] && (
+            <Link
+              href={tourHref(EVENT_TOURS[e.id])}
+              className="mt-5 flex items-center justify-center gap-2 rounded-2xl bg-[#FAB005] px-6 py-4 text-lg font-bold text-[#3D2600] shadow-md transition hover:bg-[#FAB005]/90 active:scale-[0.97]"
+              data-testid="event-tour"
+            >
+              ▶ {t('tour.show')}
+            </Link>
           )}
 
           {e.description && <div className="mt-5 whitespace-pre-line break-words text-[15px] leading-relaxed text-ink/90">{e.description}</div>}
