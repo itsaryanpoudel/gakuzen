@@ -44,12 +44,15 @@ export function JlptPicker({
   settings,
   exams,
   stats = {},
+  locked = [],
 }: {
   lang: Lang
   settings: { scope: QuizScope; question_count: number; seconds_per_question: number; grammar_seconds?: number }[]
   exams: ExamDate[]
   /** The student's best score (%) and number of finished quizzes per level. */
   stats?: Partial<Record<QuizScope, { best: number; count: number }>>
+  /** Levels an admin blocked for me (🔒, can't be picked). */
+  locked?: QuizScope[]
 }) {
   const t = useMemo(() => makeT(lang), [lang])
   const [scope, setScope] = useState<QuizScope | null>(null)
@@ -84,12 +87,19 @@ export function JlptPicker({
             const st = byScope.get(s)
             const mine = stats[s]
             const picked = scope === s
+            const isLocked = locked.includes(s)
             return (
-              <label key={s} className="h-full cursor-pointer" data-testid={`level-${s}`}>
+              <label key={s} className={`relative h-full ${isLocked ? 'cursor-not-allowed' : 'cursor-pointer'}`} data-testid={`level-${s}`} data-locked={isLocked ? '1' : '0'}>
+                {isLocked && (
+                  <span className="absolute inset-0 z-10 flex items-center justify-center rounded-2xl bg-ink/55 text-3xl" title={t('lock.title')} aria-label={t('lock.title')}>
+                    🔒
+                  </span>
+                )}
                 <input
                   type="radio"
                   name="scope"
                   value={s}
+                  disabled={isLocked}
                   checked={picked}
                   onChange={() => {
                     setScope(s)

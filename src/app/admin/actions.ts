@@ -391,11 +391,11 @@ export async function setRoleAction(fd: FormData) {
   const id = str(fd, 'id')
   const role = str(fd, 'role')
   const path = `/admin/students/${id}`
-  if (!UUID.test(id) || !['student', 'teacher'].includes(role)) back(path, { error: 'Invalid request.' })
+  if (!UUID.test(id) || !/^[a-z][a-z0-9_]{1,29}$/.test(role) || role === 'admin') back(path, { error: 'Invalid request.' })
   const { error } = await supabase.rpc('admin_set_role', { p_user: id, p_role: role })
   if (error) back(path, { error: error.message.includes('cannot_change_admin') ? 'Admin accounts can only be changed in the SQL Editor.' : friendlyError(error) })
   revalidatePath(path)
-  back(path, { ok: role === 'teacher' ? 'This account is now a teacher.' : 'This account is now a student.' })
+  back(path, { ok: `This account is now: ${role}.` })
 }
 
 export async function adminCreateClassAction(fd: FormData) {
@@ -533,4 +533,34 @@ export async function setCouponActiveAction(fd: FormData) {
   if (error) back('/admin/coupons', { error: friendlyError(error) })
   revalidatePath('/admin/coupons')
   back('/admin/coupons', {})
+}
+
+// ------------------------------------------------- roles & permissions (0046)
+
+/** Admin → Roles & Permissions: save every role's ticks (admin only in the database). */
+export async function saveRolePermissionsAction(fd: FormData) {
+  const { supabase } = await requireAdmin()
+  const t = getT()
+  const roles = fd.getAll('role').map(String).filter((r) => /^[a-z][a-z0-9_]{1,29}$/.test(r) && r !== 'admin')
+  for (const role of roles) {
+    const perms = fd.getAll(`t:${role}`).map(String)
+    const { error } = await supabase.rpc('admin_set_role_permissions', { p_role: role, p_perms: perms })
+    if (error) back('/admin/permissions', { error: friendlyError(error) })
+  }
+  revalidatePath('/admin', 'layout')
+  back('/admin/permissions', { ok: t('aperm.saved') })
+}
+
+/** Student page → Block features: exactly the ticked study features are blocked. */
+export async function setUserBlocksAction(fd: FormData) {
+  const { supabase } = await requireAdmin()
+  const t = getT()
+  const id = str(fd, 'id')
+  const path = `/admin/students/${id}`
+  if (!UUID.test(id)) back('/admin/students', { error: 'Invalid request.' })
+  const perms = fd.getAll('perm').map(String).filter((p) => /^use_[a-z0-9]+$/.test(p))
+  const { error } = await supabase.rpc('admin_set_user_blocks', { p_user: id, p_perms: perms, p_reason: str(fd, 'reason').slice(0, 200) })
+  if (error) back(path, { error: friendlyError(error) })
+  revalidatePath(path)
+  back(path, { ok: t('block.saved') })
 }

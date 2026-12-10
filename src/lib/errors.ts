@@ -16,6 +16,7 @@ const CODES = [
   'user_not_found', 'cannot_add_self', 'not_accepting_requests', 'friend_request_limit', 'friend_limit',
   'request_not_found', 'friend_not_found', 'invalid_request',
   'meeting_not_found', 'meeting_closed', 'meeting_full', 'meeting_slow_down', 'message_too_long', 'message_not_found',
+  'feature_blocked', 'not_allowed_on_staff', 'cannot_change_admin',
   'meeting_needs_people', 'meeting_invalid_role', 'meeting_pdf_first', 'meeting_not_closed', 'meeting_room_limit',
   'meeting_description_too_long', 'meeting_too_many_people',
   'fishing_not_found', 'fishing_finished', 'fishing_too_early', 'fishing_locked', 'fishing_no_access', 'fishing_not_enough_credits',
@@ -27,6 +28,7 @@ const CODES = [
   'battle_not_found', 'battle_expired', 'battle_friend_cannot',
   'fishing_closed', 'fishing_no_days', 'fishing_bad_hours', 'species_gone', 'species_not_caught', 'species_fed_today', 'species_full_grown', 'round_not_found', 'species_name_taken', 'species_not_found', 'event_has_catches', 'invalid_items',
   'contact_invalid_name', 'contact_invalid_email', 'contact_message_length', 'contact_too_many',
+  'invalid_role',
 ] as const
 
 /** Turns a database error into a plain message in the visitor's language. */
