@@ -14,6 +14,8 @@ const PROTECTED = ['/dashboard', '/jlpt', '/quiz', '/history', '/notebook', '/u'
 const GUEST_ONLY = ['/', '/login', '/register']
 
 export async function middleware(request: NextRequest) {
+  // Admin pages check which area they are (lib/admin-areas.ts) from this header.
+  request.headers.set('x-gz-path', request.nextUrl.pathname)
   let response = NextResponse.next({ request })
 
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {

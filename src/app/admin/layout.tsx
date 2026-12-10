@@ -1,4 +1,5 @@
-import { requireAdmin } from '@/lib/auth'
+import { requireAdmin, myManagePerms } from '@/lib/auth'
+import { canOpen } from '@/lib/admin-areas'
 import { getT } from '@/lib/i18n-server'
 import { AdminNav, type AdminNavGroup } from '@/components/admin/admin-nav'
 
@@ -104,6 +105,7 @@ function groups(t: ReturnType<typeof getT>): AdminNavGroup[] {
       { href: '/admin/growth', label: 'Growth Levels' },
       { href: '/admin/settings/welcome', label: 'Welcome Animation' },
       { href: '/admin/dashboard-settings', label: 'Dashboard Settings' },
+      { href: '/admin/permissions', label: t('anav.permissions') },
     ],
   },
   ]
@@ -111,12 +113,17 @@ function groups(t: ReturnType<typeof getT>): AdminNavGroup[] {
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   await requireAdmin()
+  // Sub-admins / seniors / teachers: only the pages ticked for their role
+  const perms = await myManagePerms()
+  const nav = groups(getT())
+    .map((g) => ({ ...g, links: perms ? g.links.filter((l) => canOpen(l.href, perms)) : g.links }))
+    .filter((g) => g.links.length > 0)
   return (
     <div className="mx-auto max-w-7xl px-5 py-8">
       <p className="text-xs uppercase tracking-wide text-vermillion">Administrator</p>
       <div className="mt-3 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8">
         <aside className="lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto lg:border-r lg:border-sand/60 lg:pr-4">
-          <AdminNav groups={groups(getT())} />
+          <AdminNav groups={nav} />
         </aside>
         <div className="min-w-0 pt-6 lg:pt-0">{children}</div>
       </div>

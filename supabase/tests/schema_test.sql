@@ -4669,6 +4669,7 @@ select pg_temp.as_user('00000000-0000-0000-0000-000000000382');
 set role authenticated;
 do $$ begin
   perform pg_temp.expect_error('select public.start_quiz(''N5'', ''kanji'')', 'feature_blocked');
+  perform pg_temp.expect_error('select public.start_quiz(''ALL'', ''kanji'')', 'feature_blocked');
   perform public.start_quiz('N4', 'kanji');
   assert public.my_permissions() -> 'blocked' @> '[{"perm": "use_n5", "reason": "Please rest"}]'::jsonb, public.my_permissions()::text;
   assert not (public.my_permissions() -> 'perms' ? 'use_aquarium');

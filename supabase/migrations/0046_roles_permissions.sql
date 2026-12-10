@@ -206,6 +206,11 @@ begin
   if tg_table_name = 'quiz_sessions' then
     v_perm := case when new.mode = 'notebook' then 'use_notebook'
                    when new.scope in ('N1', 'N2', 'N3', 'N4', 'N5') then 'use_' || lower(new.scope) end;
+    -- "All levels" mixes every level, so it needs all five
+    if v_perm is null and new.scope = 'ALL' and (not public.has_perm('use_n1') or not public.has_perm('use_n2')
+        or not public.has_perm('use_n3') or not public.has_perm('use_n4') or not public.has_perm('use_n5')) then
+      raise exception 'feature_blocked';
+    end if;
   elsif tg_table_name = 'fishing_battles' and tg_op = 'UPDATE' then
     -- only accepting an invitation counts (other changes are time-outs etc.)
     if not (new.status = 'playing' and old.status = 'invited') then
