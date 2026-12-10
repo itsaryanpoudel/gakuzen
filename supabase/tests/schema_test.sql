@@ -4223,4 +4223,83 @@ do $$ begin
   raise notice 'OK 0039: daily goals (10 answered questions today, 10 cards, 1 fishing round only with access, hungry fish under 12 h), popup once a day, hide until tomorrow, +5 once when all done';
 end $$;
 
+-- ---------------------------------------------------------------------
+-- 0040: aquarium decorations (buy once, fixed spots) + diver (feed all hungry fish)
+-- ---------------------------------------------------------------------
+reset role;
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-000000000401', 'decor-a@test.dev', '{"first_name":"Decor","last_name":"Alpha"}'),
+  ('00000000-0000-0000-0000-000000000402', 'decor-b@test.dev', '{"first_name":"Decor","last_name":"Bravo"}');
+insert into public.credit_transactions (user_id, spendable_delta, lifetime_delta, kind, reason, source, idempotency_key)
+values ('00000000-0000-0000-0000-000000000401', 2000, 0, 'admin_add', 'test', 'test', 'decor-test-1');
+insert into public.fishing_catches (user_id, word, reading, level, kg, golden, caught_at) values
+  ('00000000-0000-0000-0000-000000000401', '鯛', 'たい', 'N3', 12.5, false, now()),
+  ('00000000-0000-0000-0000-000000000401', '貝', 'かい', 'N5', 1.0, false, now());
+insert into public.aquarium_fish (user_id, word, reading, level, kg, golden, feeds, added_at, fed_until) values
+  ('00000000-0000-0000-0000-000000000401', '雲', 'くも', 'N5', 1, false, 0, now() - interval '1 day', now() + interval '3 hours'),
+  ('00000000-0000-0000-0000-000000000401', '星', 'ほし', 'N5', 1, false, 0, now() - interval '1 day', now() + interval '8 hours'),
+  ('00000000-0000-0000-0000-000000000401', '月', 'つき', 'N5', 1, false, 0, now() - interval '1 day', now() + interval '40 hours');
+select pg_temp.as_user('00000000-0000-0000-0000-000000000401');
+set role authenticated;
+do $$
+declare d jsonb := public.my_aquarium_decor(); b int := (d ->> 'balance')::int; r jsonb;
+begin
+  assert jsonb_array_length(d -> 'items') = 19 and d -> 'placed' = '{}'::jsonb and d ->> 'best_word' = '鯛', d::text;
+  perform pg_temp.expect_error('select public.aquarium_feed_all()', 'decor_not_owned');
+  d := public.aquarium_buy_decor('lantern');
+  assert d -> 'placed' ->> 'left' = 'lantern' and (d ->> 'balance')::int = b - 250, d::text;
+  d := public.aquarium_buy_decor('daruma');
+  assert d -> 'placed' ->> 'right' = 'daruma', 'second side item goes right';
+  perform pg_temp.expect_error($q$select public.aquarium_buy_decor('lantern')$q$, 'decor_owned');
+  perform pg_temp.expect_error($q$select public.aquarium_buy_decor('nope')$q$, 'decor_not_found');
+  -- move: lantern to the right replaces daruma there; left is now empty
+  d := public.aquarium_place_decor('right', 'lantern');
+  assert d -> 'placed' ->> 'right' = 'lantern' and d -> 'placed' ->> 'left' is null, d::text;
+  perform pg_temp.expect_error($q$select public.aquarium_place_decor('center', 'daruma')$q$, 'invalid_request');
+  perform pg_temp.expect_error($q$select public.aquarium_place_decor('center', 'torii')$q$, 'decor_not_owned');
+  d := public.aquarium_place_decor('right', null);
+  assert d -> 'placed' ->> 'right' is null and exists (select 1 from jsonb_array_elements(d -> 'items') x where x ->> 'key' = 'lantern' and (x ->> 'owned')::boolean), 'kept after taking out';
+  d := public.aquarium_buy_decor('bg_fuji');
+  assert d -> 'placed' ->> 'background' = 'bg_fuji', d::text;
+  -- diver feeds the 2 hungry fish (3 h, 8 h), not the full one
+  d := public.aquarium_buy_decor('diver');
+  b := (d ->> 'balance')::int;
+  r := public.aquarium_feed_all();
+  assert (r ->> 'fed')::int = 2 and (r ->> 'balance')::int = b - (r ->> 'cost')::int and not (r ->> 'short')::boolean, r::text;
+  r := public.aquarium_feed_all();
+  assert (r ->> 'fed')::int = 0, 'nobody hungry any more';
+  -- others see my tank
+  assert (public.get_aquarium_decor('decor_alpha') -> 'placed' ->> 'diver') = 'diver';
+end $$;
+-- not enough credits
+select pg_temp.as_user('00000000-0000-0000-0000-000000000402');
+select pg_temp.expect_error($q$select public.aquarium_buy_decor('castle')$q$, 'aquarium_not_enough_credits');
+select pg_temp.expect_error($q$select public.admin_set_decor('castle', 1, true)$q$, 'admin_only');
+do $$ begin
+  assert public.get_aquarium_decor('decor_alpha') -> 'placed' ->> 'background' = 'bg_fuji', 'friends see it';
+  assert public.my_aquarium_decor() -> 'placed' = '{}'::jsonb;
+end $$;
+-- admin: price + off
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f3');
+do $$
+declare a jsonb;
+begin
+  perform public.admin_set_decor('castle', 650, false);
+  perform pg_temp.expect_error($q$select public.admin_set_decor('castle', -1, true)$q$, 'invalid_request');
+  a := public.admin_aquarium_decor();
+  assert exists (select 1 from jsonb_array_elements(a) x where x ->> 'key' = 'castle' and (x ->> 'price')::int = 650 and not (x ->> 'active')::boolean), a::text;
+  assert exists (select 1 from jsonb_array_elements(a) x where x ->> 'key' = 'lantern' and (x ->> 'bought')::int >= 1 and (x ->> 'credits')::int >= 250), a::text;
+end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000402');
+do $$ begin
+  assert not exists (select 1 from jsonb_array_elements(public.my_aquarium_decor() -> 'items') x where x ->> 'key' = 'castle'), 'off items are not sold';
+end $$;
+reset role;
+update public.aquarium_decor_items set price = 600, active = true where key = 'castle';
+do $$ begin
+  assert (select count(*) from public.credit_transactions where idempotency_key like 'aquarium-decor:00000000-0000-0000-0000-000000000401:%' and lifetime_delta = 0) = 4, 'spendable only';
+  assert exists (select 1 from public.admin_logs where action = 'aquarium_decor_item'), 'logged';
+  raise notice 'OK 0040: aquarium decorations — buy once (credits, spendable only), auto-placed in a free spot, move between left/right, only fitting spots, kept when taken out, friends see them, kanji stone word; diver feeds hungry fish; admin price + on/off (logged)';
+end $$;
+
 \echo 'ALL TESTS PASSED'

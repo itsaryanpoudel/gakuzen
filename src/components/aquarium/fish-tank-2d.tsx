@@ -27,7 +27,11 @@ function reducedMotion() {
  * eat it. Positions are in % of the tank. With "reduce motion" on the fish
  * stay still and the food is not shown moving.
  */
-export function FishTank2D({ fish, small, feedKey, children }: { fish: TankFish[]; small?: boolean; feedKey?: number; children?: ReactNode }) {
+export function FishTank2D({ fish, small, feedKey, children, theme }: {
+  fish: TankFish[]; small?: boolean; feedKey?: number; children?: ReactNode
+  /** decorations (migration 0040): background colours and sand colour */
+  theme?: { bg?: { top: string; mid: string; bottom: string }; sand?: string }
+}) {
   const h = small ? 'h-40' : 'h-56 sm:h-72'
   const fishEls = useRef(new Map<number, HTMLDivElement>())
   const faceEls = useRef(new Map<number, HTMLSpanElement>())
@@ -161,12 +165,17 @@ export function FishTank2D({ fish, small, feedKey, children }: { fish: TankFish[
   return (
     <div
       className={`relative ${h} overflow-hidden rounded-2xl bg-gradient-to-b from-[#99E9F2] via-[#3BC9DB] to-[#0B7285] shadow-inner ring-1 ring-[#0B7285]/30`}
+      style={theme?.bg ? { backgroundImage: `linear-gradient(to bottom, ${theme.bg.top}, ${theme.bg.mid}, ${theme.bg.bottom})` } : undefined}
       data-testid="fish-tank"
     >
       {/* light rays + sand + plants */}
       <span className="pointer-events-none absolute -top-10 left-1/4 h-64 w-16 rotate-12 bg-white/15 blur-md" aria-hidden />
       <span className="pointer-events-none absolute -top-10 left-2/3 h-64 w-10 -rotate-12 bg-white/10 blur-md" aria-hidden />
-      <span className="pointer-events-none absolute inset-x-0 bottom-0 h-6 rounded-b-2xl bg-gradient-to-t from-[#E9C46A] to-[#F4E1A6]/0" aria-hidden />
+      <span
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-6 rounded-b-2xl bg-gradient-to-t from-[#E9C46A] to-[#F4E1A6]/0"
+        style={theme?.sand ? { backgroundImage: `linear-gradient(to top, ${theme.sand}, transparent)` } : undefined}
+        aria-hidden
+      />
       <span className="pointer-events-none absolute bottom-1 left-3 text-2xl motion-safe:animate-bob" aria-hidden>🌿</span>
       <span className="pointer-events-none absolute bottom-1 right-6 text-xl" aria-hidden>🪸</span>
       <span className="pointer-events-none absolute bottom-0 left-1/2 text-lg" aria-hidden>🐚</span>

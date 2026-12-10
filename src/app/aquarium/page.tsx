@@ -4,6 +4,7 @@ import { getLang, getT } from '@/lib/i18n-server'
 import { LOCALES } from '@/lib/i18n'
 import type { MyAquarium } from '@/lib/aquarium'
 import type { MySpeciesAquarium } from '@/lib/species'
+import type { MyDecor } from '@/lib/decor'
 import { AquariumView, type AquaLabels } from '@/components/aquarium/aquarium-view'
 
 export const dynamic = 'force-dynamic'
@@ -19,9 +20,10 @@ export default async function AquariumPage() {
   const { supabase, profile } = await requireStudent()
   const t = getT()
   const tt = t as unknown as (key: string, values?: Record<string, string | number>) => string
-  const [{ data }, { data: special }] = await Promise.all([
+  const [{ data }, { data: special }, { data: decor }] = await Promise.all([
     supabase.rpc('my_aquarium'),
     supabase.rpc('my_aquarium_species'), // migration 0035; no creatures without it
+    supabase.rpc('my_aquarium_decor'), // migration 0040; no decorations without it
   ])
   const keep = { n: '{n}', t: '{t}', cost: '{cost}', time: '{time}', max: '{max}', word: '{word}', date: '{date}' }
   const labels = Object.fromEntries(KEYS.map((k) => [k, tt(`aq.${k}`, keep)])) as AquaLabels
@@ -42,6 +44,7 @@ export default async function AquariumPage() {
           labels={labels}
           locale={LOCALES[getLang()]}
           special={(special as MySpeciesAquarium | null) ?? null}
+          decor={(decor as MyDecor | null) ?? null}
           lang={getLang()}
           guide={{
             labels: { skip: t('guide.skip'), done: t('guide.done'), stepOf: tt('guide.stepOf', { n: '{n}', t: '{t}' }) },

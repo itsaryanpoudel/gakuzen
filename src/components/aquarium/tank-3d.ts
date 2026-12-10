@@ -72,6 +72,8 @@ export class Tank3D {
     weeds: [], caustics: [], shafts: [], bubbles: [], specks: null,
   }
   private shadowTex: THREE.Texture
+  private sandMat: THREE.MeshStandardMaterial | null = null
+  private theme = ''
 
   constructor(private host: HTMLElement, opts: { small?: boolean } = {}) {
     const w = host.clientWidth || 360
@@ -171,7 +173,8 @@ export class Tank3D {
       p.setY(i, Math.sin(x * 1.1 + z * 0.6) * 0.1 + Math.sin(x * 3.1) * 0.03 + Math.cos(z * 2.3) * 0.05)
     }
     sandGeo.computeVertexNormals()
-    const sand = new THREE.Mesh(sandGeo, new THREE.MeshStandardMaterial({ map: sandTex, roughness: 1 }))
+    this.sandMat = new THREE.MeshStandardMaterial({ map: sandTex, roughness: 1 })
+    const sand = new THREE.Mesh(sandGeo, this.sandMat)
     sand.position.y = SAND - 0.15
     s.add(sand)
 
@@ -467,6 +470,79 @@ export class Tank3D {
     else if (this.time === 0) this.step(0.0001)
     this.renderer.render(this.scene, this.camera)
     this.labels.render(this.scene, this.camera)
+  }
+
+  /**
+   * Decorations (migration 0040): a background picture and a sand colour.
+   * bg = { top, mid, bottom, fog, key } or null for the normal water; sand = '#rrggbb' or null.
+   */
+  setTheme(bg: { top: string; mid: string; bottom: string; fog: number; key: string } | null, sand: string | null) {
+    const id = `${bg?.key ?? ''}|${sand ?? ''}`
+    if (id === this.theme) return
+    this.theme = id
+    const s = this.scene
+    const old = s.background as THREE.Texture | null
+    s.background = tex(512, 256, (g, w, h) => {
+      const gr = g.createLinearGradient(0, 0, 0, h)
+      gr.addColorStop(0, bg?.top ?? '#7fd3e0')
+      gr.addColorStop(0.35, bg?.mid ?? '#1f9bb3')
+      gr.addColorStop(1, bg?.bottom ?? '#073f52')
+      g.fillStyle = gr
+      g.fillRect(0, 0, w, h)
+      if (bg?.key === 'bg_fuji') {
+        // a far mountain with snow, seen through the water
+        g.globalAlpha = 0.55
+        g.fillStyle = '#3d6f99'
+        g.beginPath(); g.moveTo(w * 0.12, h * 0.78); g.lineTo(w * 0.44, h * 0.26); g.lineTo(w * 0.56, h * 0.26); g.lineTo(w * 0.88, h * 0.78); g.fill()
+        g.fillStyle = '#f8f9fa'
+        g.beginPath(); g.moveTo(w * 0.36, h * 0.39); g.lineTo(w * 0.44, h * 0.26); g.lineTo(w * 0.56, h * 0.26); g.lineTo(w * 0.64, h * 0.39)
+        g.lineTo(w * 0.57, h * 0.35); g.lineTo(w * 0.5, h * 0.4); g.lineTo(w * 0.43, h * 0.35); g.fill()
+        g.globalAlpha = 1
+      } else if (bg?.key === 'bg_festival') {
+        // fireworks and a line of paper lanterns
+        const fw = [[0.2, 0.2, '#ff8787'], [0.55, 0.12, '#ffd43b'], [0.82, 0.24, '#74c0fc']] as const
+        for (const [x, y, c] of fw) {
+          g.strokeStyle = c; g.globalAlpha = 0.7; g.lineWidth = 2
+          for (let a = 0; a < 12; a++) {
+            const an = (a / 12) * Math.PI * 2
+            g.beginPath(); g.moveTo(w * x + Math.cos(an) * 6, h * y + Math.sin(an) * 6)
+            g.lineTo(w * x + Math.cos(an) * 22, h * y + Math.sin(an) * 22); g.stroke()
+          }
+        }
+        g.globalAlpha = 0.85
+        g.strokeStyle = '#2b2b2b'; g.lineWidth = 1
+        g.beginPath(); g.moveTo(0, h * 0.42); g.quadraticCurveTo(w / 2, h * 0.52, w, h * 0.42); g.stroke()
+        for (let i = 1; i < 10; i++) {
+          const x = (i / 10) * w, y = h * 0.42 + Math.sin((i / 10) * Math.PI) * h * 0.1
+          g.fillStyle = i % 2 ? '#ff6b6b' : '#ffa94d'
+          g.beginPath(); g.ellipse(x, y + 8, 6, 8, 0, 0, Math.PI * 2); g.fill()
+        }
+        g.globalAlpha = 1
+      } else if (bg?.key === 'bg_deep') {
+        for (let i = 0; i < 60; i++) {
+          g.fillStyle = `rgba(180,220,255,${Math.random() * 0.35})`
+          g.fillRect(Math.random() * w, Math.random() * h, 1.5, 1.5)
+        }
+      }
+    })
+    old?.dispose()
+    if (s.fog) (s.fog as THREE.Fog).color.setHex(bg?.fog ?? 0x0f6f86)
+    if (this.sandMat) {
+      const m = this.sandMat.map
+      this.sandMat.map = tex(256, 256, (g, w, h) => {
+        g.fillStyle = sand ?? '#d9c08a'
+        g.fillRect(0, 0, w, h)
+        for (let i = 0; i < 7000; i++) {
+          const v = Math.random() * 60 - 30
+          g.fillStyle = v > 0 ? `rgba(255,255,255,${Math.random() * 0.25})` : `rgba(0,0,0,${Math.random() * 0.2})`
+          g.fillRect(Math.random() * w, Math.random() * h, 1.5, 1.5)
+        }
+      })
+      this.sandMat.map.wrapS = this.sandMat.map.wrapT = THREE.RepeatWrapping
+      this.sandMat.map.repeat.set(8, 4)
+      this.sandMat.needsUpdate = true
+      m?.dispose()
+    }
   }
 
   dispose() {

@@ -7,6 +7,9 @@ import type { Tank3D } from './tank-3d'
 import { FishTank2D } from './fish-tank-2d'
 import { SpeciesSwimmers } from '@/components/species/aquarium-species'
 import type { Species } from '@/lib/species'
+import type { TankDecor } from '@/lib/decor'
+import { DecorLayer } from './decor-layer'
+import { BG_THEMES, SAND_COLORS } from './decor-art'
 
 export interface TankFish {
   id: number
@@ -27,7 +30,7 @@ const DESIGN: Record<Level, DesignKey> = { N5: 'mackerel', N4: 'trout', N3: 'sun
  * tank is shown instead. Food (feedKey) and genki speeds work in both.
  */
 export function FishTank({
-  fish, small, feedKey, children, species,
+  fish, small, feedKey, children, species, decor, onDiver, diverLabel, diverBusy,
 }: {
   fish: TankFish[]
   small?: boolean
@@ -35,10 +38,17 @@ export function FishTank({
   children?: ReactNode
   /** event creatures (migration 0035), drawn on top of the water */
   species?: { id: number; species: Species; feeds: number }[]
+  /** decorations (migration 0040) */
+  decor?: TankDecor | null
+  /** tap the diver: feed every hungry fish (my own tank only) */
+  onDiver?: () => void
+  diverLabel?: string
+  diverBusy?: boolean
 }) {
   const host = useRef<HTMLDivElement>(null)
   const tank = useRef<Tank3D | null>(null)
   const [mode, setMode] = useState<'loading' | '3d' | '2d'>('loading')
+  const [ready, setReady] = useState(0)
   const fishRef = useRef(fish)
   fishRef.current = fish
 
@@ -54,6 +64,7 @@ export function FishTank({
           tank.current = new Tank3D(host.current, { small })
           tank.current.setFish(list(fishRef.current))
           setMode('3d')
+          setReady((n) => n + 1)
         } catch {
           setMode('2d')
         }
@@ -75,10 +86,25 @@ export function FishTank({
     if (feedKey) tank.current?.drop(feedKey)
   }, [feedKey])
 
+  // background picture + sand colour (decorations)
+  const bgKey = decor?.placed.background ?? null
+  const sandKey = decor?.placed.sand ?? null
+  useEffect(() => {
+    const bg = bgKey && BG_THEMES[bgKey] ? { ...BG_THEMES[bgKey], key: bgKey } : null
+    tank.current?.setTheme(bg, (sandKey && SAND_COLORS[sandKey]) || null)
+  }, [bgKey, sandKey, ready])
+
+  const decorLayer = decor ? <DecorLayer decor={decor} onDiver={onDiver} diverLabel={diverLabel} busy={diverBusy} /> : null
   const creatures = species?.length ? <SpeciesSwimmers list={species} small={small} /> : null
   if (mode === '2d')
     return (
-      <FishTank2D fish={fish} small={small} feedKey={feedKey}>
+      <FishTank2D
+        fish={fish}
+        small={small}
+        feedKey={feedKey}
+        theme={{ bg: bgKey ? BG_THEMES[bgKey] : undefined, sand: sandKey ? SAND_COLORS[sandKey] : undefined }}
+      >
+        {decorLayer}
         {creatures}
         {children}
       </FishTank2D>
@@ -91,6 +117,7 @@ export function FishTank({
       data-mode={mode}
     >
       <div ref={host} className="absolute inset-0" />
+      {decorLayer}
       {creatures}
       {children && <div className="pointer-events-none absolute inset-0 [&>*]:pointer-events-auto">{children}</div>}
     </div>

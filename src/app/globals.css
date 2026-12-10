@@ -259,3 +259,21 @@ ruby rt {
 .gzd-guide { animation: gzd-guide 1.6s ease-in-out infinite; }
 .gzd-guide-arrow { animation: gzd-guide-arrow 1s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .gzd-guide, .gzd-guide-arrow { animation: none; } }
+
+/* Aquarium decorations (migration 0040) */
+@keyframes decor-sway { 0%, 100% { transform: skewX(-4deg); } 50% { transform: skewX(4deg); } }
+@keyframes decor-rise { 0% { transform: translateY(0); opacity: 0.85; } 100% { transform: translateY(-40px); opacity: 0; } }
+@keyframes decor-glow { 0%, 100% { opacity: 0.75; } 50% { opacity: 1; } }
+@keyframes decor-fall { 0% { transform: translate(0, 0) rotate(0); opacity: 1; } 100% { transform: translate(-14px, 56px) rotate(160deg); opacity: 0; } }
+@keyframes decor-tip { 0%, 80%, 100% { transform: rotate(0); } 86%, 94% { transform: rotate(9deg); } }
+@keyframes decor-lid { 0%, 70%, 100% { transform: translateY(0); } 80%, 90% { transform: translateY(-5px) rotate(-4deg); } }
+@media (prefers-reduced-motion: no-preference) {
+  .decor-sway { animation: decor-sway 4s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom; }
+  .decor-bubble { animation: decor-rise 3s ease-in infinite; transform-box: fill-box; }
+  .decor-glow { animation: decor-glow 2.4s ease-in-out infinite; }
+  .decor-petal { animation: decor-fall 5s linear infinite; transform-box: fill-box; }
+  .decor-tip { animation: decor-tip 7s ease-in-out infinite; }
+  .decor-lid { animation: decor-lid 6s ease-in-out infinite; transform-box: fill-box; transform-origin: left bottom; }
+  .decor-delay { animation-delay: 1.3s; }
+  .decor-delay2 { animation-delay: 2.6s; }
+}
