@@ -1134,7 +1134,7 @@ begin
 end $$;
 grant execute on all functions in schema pg_temp to authenticated, anon;
 do $$ begin
-  assert (select string_agg(key, ',' order by sort) from public.roles) = 'student,teacher,admin';
+  assert (select string_agg(key, ',' order by sort) from public.roles) = 'student,senior,teacher,subadmin,admin';
   begin
     update public.profiles set role = 'wizard' where id = '00000000-0000-0000-0000-0000000000c1';
     raise exception 'should fail';
@@ -4596,6 +4596,99 @@ do $$ begin
   assert (select count(*) from public.admin_logs where action in ('coupon_create', 'coupon_off')) = 2, 'logged';
   assert (select sum(spendable_delta) from public.credit_transactions where kind = 'coupon') = 100;
   raise notice 'OK 0045: coupons (8 characters, credits, max people, once each, 10 wrong tries/hour, off switch, logged)';
+end $$;
+
+-- ---------------------------------------------------------------------
+-- 0046: roles, tick table, feature blocks
+-- ---------------------------------------------------------------------
+\ir ../migrations/0046_roles_permissions.sql
+\ir ../migrations/0046_roles_permissions.sql
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-000000000461', 'sub-a@test.dev', '{"first_name":"Sub","last_name":"Admin"}'),
+  ('00000000-0000-0000-0000-000000000462', 'senior-a@test.dev', '{"first_name":"Sen","last_name":"Ior"}');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f3');
+set role authenticated;
+do $$ begin
+  perform pg_temp.expect_error('select public.admin_set_role(''00000000-0000-0000-0000-000000000461'', ''admin'')', 'invalid_role');
+  perform public.admin_set_role('00000000-0000-0000-0000-000000000461', 'subadmin');
+  perform public.admin_set_role('00000000-0000-0000-0000-000000000462', 'senior');
+  assert jsonb_array_length(public.admin_role_permissions() -> 'roles') >= 5, 'five roles';
+end $$;
+reset role;
+-- Sub-admin: managing students and credits works; roles, deleting, staff and self do not
+select pg_temp.as_user('00000000-0000-0000-0000-000000000461');
+set role authenticated;
+do $$ declare n int; begin
+  select count(*) into n from public.profiles;
+  assert n > 3, 'sub-admin reads profiles';
+  perform public.admin_adjust_credits('00000000-0000-0000-0000-000000000382', 'add', 5, 'gift');
+  perform pg_temp.expect_error('select public.admin_adjust_credits(''00000000-0000-0000-0000-000000000461'', ''add'', 5, ''me'')', 'not_allowed_on_staff');
+  perform pg_temp.expect_error('select public.admin_adjust_credits(''00000000-0000-0000-0000-0000000001f3'', ''add'', 5, ''x'')', 'not_allowed_on_staff');
+  perform pg_temp.expect_error('select public.admin_set_role(''00000000-0000-0000-0000-000000000382'', ''teacher'')', 'admin_only');
+  perform pg_temp.expect_error('select public.admin_role_permissions()', 'admin_only');
+  perform pg_temp.expect_error('select public.admin_update_credit_rules(''[]''::jsonb, 5, false)', 'admin_only');
+  assert (select count(*) from public.admin_coupons()) = 1, 'coupons with tick';
+end $$;
+reset role;
+-- untick: refused
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f3');
+set role authenticated;
+do $$ begin
+  perform public.admin_set_role_permissions('subadmin', array['use_n5', 'm_students']);
+  perform pg_temp.expect_error('select public.admin_set_role_permissions(''admin'', ''{}'')', 'invalid_role');
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000461');
+set role authenticated;
+do $$ begin
+  perform pg_temp.expect_error('select public.admin_adjust_credits(''00000000-0000-0000-0000-000000000382'', ''add'', 5, ''gift'')', 'admin_only');
+  perform pg_temp.expect_error('select public.admin_coupons()', 'admin_only');
+  perform pg_temp.expect_error('select public.start_quiz(''N4'', ''kanji'')', 'feature_blocked');
+  assert public.my_permissions() -> 'perms' = '["use_n5", "m_students"]'::jsonb, public.my_permissions()::text;
+end $$;
+reset role;
+-- Senior: meeting rooms only
+select pg_temp.as_user('00000000-0000-0000-0000-000000000462');
+set role authenticated;
+do $$ begin
+  perform public.admin_meeting_rooms();
+  perform pg_temp.expect_error('select public.admin_coupons()', 'admin_only');
+end $$;
+reset role;
+-- Block N5 + aquarium for one student
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f3');
+set role authenticated;
+do $$ declare r jsonb; begin
+  perform pg_temp.expect_error('select public.admin_set_user_blocks(''00000000-0000-0000-0000-000000000382'', array[''m_students''], null)', 'invalid_request');
+  r := public.admin_set_user_blocks('00000000-0000-0000-0000-000000000382', array['use_n5', 'use_aquarium'], 'Please rest');
+  assert jsonb_array_length(r) = 2, r::text;
+  assert jsonb_array_length(public.admin_blocked_people()) = 1;
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000382');
+set role authenticated;
+do $$ begin
+  perform pg_temp.expect_error('select public.start_quiz(''N5'', ''kanji'')', 'feature_blocked');
+  perform public.start_quiz('N4', 'kanji');
+  assert public.my_permissions() -> 'blocked' @> '[{"perm": "use_n5", "reason": "Please rest"}]'::jsonb, public.my_permissions()::text;
+  assert not (public.my_permissions() -> 'perms' ? 'use_aquarium');
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f3');
+set role authenticated;
+do $$ begin
+  perform public.admin_set_user_blocks('00000000-0000-0000-0000-000000000382', '{}', null);
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000382');
+set role authenticated;
+do $$ begin
+  perform public.start_quiz('N5', 'kanji');
+end $$;
+reset role;
+do $$ begin
+  assert (select count(*) from public.admin_logs where action = 'set_feature_blocks') = 2, 'blocks logged';
+  raise notice 'OK 0046: 5 roles, tick table, sub-admin limited to ticks (not on staff/self), senior meetings, feature blocks stop quizzes';
 end $$;
 
 \echo 'ALL TESTS PASSED'
