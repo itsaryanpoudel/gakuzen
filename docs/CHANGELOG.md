@@ -2,6 +2,15 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-10 — Calm fish, small pearls, unlimited selling
+
+Database: migration `0043_aquarium_sell_unlimited.sql` (run in Supabase before merging).
+
+- Fish swim slowly and calmly and use the whole tank (also full screen).
+- Event creatures move slower and spread over more of the tank; pearls and
+  shells are half size.
+- Selling fish/creatures: unlimited (admin can set a daily limit again).
+
 ## 2026-12-10 — Country flag, rainbow Decorate button, full-screen aquarium
 
 Database: migration `0042_aquarium_flag.sql` (run in Supabase before merging).

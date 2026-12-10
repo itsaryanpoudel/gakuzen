@@ -548,6 +548,14 @@ that hasn't seen the earlier discussion.
   the screen; "← Back" or Esc closes it; a ⛶ button in the corner does the
   same. Comes with a draft announcement + "flag" tour.
 
+- **Calm fish + unlimited selling** (owner, Dec 2026, migration 0043): fish
+  swim slowly and calmly (about a third of the old speed, longer hovering,
+  slower turns and tail beats) and use the whole visible tank edge to edge
+  (the swim area grows with the screen, also in full screen); event
+  creatures move slower and use more of the height; shells and pearls are
+  half size. "Sales a day" may be -1 = unlimited (0 = off, 1-100 = limit);
+  set to unlimited now. Admin → Aquarium can change it.
+
 ## Provisional — chosen during the overnight build (Nov 2026), please review
 
 These were needed to make the platform work end-to-end. Each is easy to
