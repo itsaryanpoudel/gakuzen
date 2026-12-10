@@ -208,7 +208,7 @@ export function FishTank2D({ fish, small, feedKey, children, theme }: {
 
       {fish.map((f) => {
         const s = swimmer(f)
-        const size = (small ? 1.6 : 2.1) * fishScale(f.feeds)
+        const size = (small ? 0.8 : 1.05) * fishScale(f.feeds)
         const e = f.energy ?? 0.6
         return (
           <div

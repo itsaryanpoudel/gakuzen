@@ -44,8 +44,8 @@ const KANA = 'あいうえおかきくけこさしすせそたちつてとなに
 // where the fish may swim
 const BOX = { x: 3.4, yMin: -1.4, yMax: 1.6, zMin: -2.2, zMax: 1.2 }
 const SAND = -2.45
-// fish size in the tank (× growth from feeding)
-const FISH = 0.9
+// kanji fish size in the tank (× growth from feeding); event creatures are bigger (separate layer)
+const FISH = 0.45
 // the standard water (deep teal, like a real planted tank) and sand
 const WATER = { top: '#2f8c99', mid: '#0f5865', bottom: '#03161c', fog: 0x0a3842 }
 const SAND_COLOR = '#ddd6c6'
@@ -520,6 +520,20 @@ export class Tank3D {
       const want = dv.dir > 0 ? 0 : Math.PI
       dv.group.rotation.y += (want - dv.group.rotation.y) * Math.min(1, dt * 1.5)
       dv.group.rotation.z = Math.sin(t * 0.5 + 1) * 0.08
+      // turned a little toward the viewer so the back, tank and face show
+      dv.group.rotation.x = -0.45
+      // breathing: a few bubbles rise from the regulator
+      const bub = dv.group.userData.bubbles as THREE.Mesh[] | undefined
+      if (bub) {
+        const mouth = dv.group.localToWorld(new THREE.Vector3(0.62, -0.05, 0))
+        bub.forEach((b, i) => {
+          const k = (t * 0.35 + i / bub.length) % 1
+          if (k < 0.02 || !b.userData.from) b.userData.from = mouth.clone()
+          const f = b.userData.from as THREE.Vector3
+          b.position.set(f.x + Math.sin(k * 12 + i) * 0.08, f.y + k * 3, f.z)
+          b.scale.setScalar(0.6 + k)
+        })
+      }
       dv.group.userData.kick?.(t)
       dv.tap.position.copy(dv.group.position)
     }
@@ -669,7 +683,15 @@ export class Tank3D {
     put(p.right, p.right && BACK_ITEMS.has(p.right) ? 'rightBack' : 'right', -0.35)
     if (p.diver) {
       const group = makeDiver()
-      group.scale.setScalar(0.9)
+      group.scale.setScalar(1.2)
+      const bm = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.45, roughness: 0, clearcoat: 1 })
+      const bubbles: THREE.Mesh[] = []
+      for (let i = 0; i < 7; i++) {
+        const b = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 6), bm)
+        this.decor.add(b)
+        bubbles.push(b)
+      }
+      group.userData.bubbles = bubbles
       this.decor.add(group)
       // a see-through button that follows the diver (tap = feed every hungry fish)
       const wrap = document.createElement('div')

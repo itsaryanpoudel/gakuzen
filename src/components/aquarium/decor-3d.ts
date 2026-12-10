@@ -403,49 +403,142 @@ function volcano() {
   return g
 }
 
-/** A scuba diver (wetsuit, yellow tank, mask, fins). Faces +x. */
+/**
+ * A scuba diver with human proportions: head with face, hair and mask,
+ * regulator, wetsuit torso with a vest (BCD), weight belt, jointed arms with
+ * hands, legs with knees and long fins, and an air tank with a valve.
+ * Lies horizontal, head toward +x. userData.kick(t) animates the swim.
+ */
 export function makeDiver() {
   const g = new THREE.Group()
-  const suit = std('#1d2a3a', { roughness: 0.5 }), stripe = std('#1c7ed6', { roughness: 0.5 }), skin = std('#e0b38a'), tank = std('#fab005', { metalness: 0.4, roughness: 0.35 }), fin = std('#f76707', { roughness: 0.5 })
-  const glass = new THREE.MeshPhysicalMaterial({ color: '#a5d8ff', roughness: 0.05, metalness: 0.2, transparent: true, opacity: 0.7, clearcoat: 1 })
-  // body lies horizontal along x (head at +x)
-  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.55, 6, 12), suit)
-  body.rotation.z = Math.PI / 2
-  g.add(body)
-  const band = mesh(cyl(0.165, 0.165, 0.06, 16), stripe, 0.05, 0, 0)
-  band.rotation.z = Math.PI / 2
-  g.add(band)
-  const head = mesh(new THREE.SphereGeometry(0.13, 16, 12), suit, 0.5, 0.05, 0)
-  g.add(head)
-  g.add(mesh(new THREE.SphereGeometry(0.08, 12, 8), skin, 0.58, 0.02, 0))
-  const mask = mesh(box(0.05, 0.08, 0.16), glass, 0.63, 0.06, 0)
-  g.add(mask)
-  const t1 = mesh(cyl(0.08, 0.08, 0.5, 14), tank, 0.05, 0.2, 0)
-  t1.rotation.z = Math.PI / 2
-  g.add(t1)
-  g.add(mesh(cyl(0.012, 0.012, 0.25, 6), suit, 0.42, 0.18, 0.05))
-  // arms forward
-  for (const z of [-0.14, 0.14]) {
-    const a = mesh(new THREE.CapsuleGeometry(0.045, 0.3, 4, 8), suit, 0.45, -0.08, z)
-    a.rotation.z = Math.PI / 2 + 0.3
-    g.add(a)
+  const suit = std('#1b1f26', { roughness: 0.55 }), panel = std('#2f6fb3', { roughness: 0.5 })
+  const skin = std('#d9a577', { roughness: 0.6 }), hair = std('#2b1d14', { roughness: 0.9 })
+  const vest = std('#30343b', { roughness: 0.6 }), strap = std('#111317', { roughness: 0.7 })
+  const steel = std('#c9ced6', { metalness: 0.8, roughness: 0.3 }), tankM = std('#e8b21a', { metalness: 0.35, roughness: 0.35 })
+  const finM = std('#ef6c1a', { roughness: 0.45 }), lead = std('#55595f', { metalness: 0.4, roughness: 0.5 })
+  const glass = new THREE.MeshPhysicalMaterial({ color: '#bfe3ff', roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.55, clearcoat: 1 })
+  const capsX = (r: number, len: number, m: THREE.Material, x: number, y: number, z: number) => {
+    const c = mesh(new THREE.CapsuleGeometry(r, len, 6, 12), m, x, y, z)
+    c.rotation.z = Math.PI / 2
+    return c
   }
-  // legs + fins kick
-  const legs: THREE.Group[] = []
-  for (const z of [-0.07, 0.07]) {
-    const leg = new THREE.Group()
-    leg.position.set(-0.38, 0, z)
-    const l = mesh(new THREE.CapsuleGeometry(0.06, 0.35, 4, 8), suit, -0.22, 0, 0)
-    l.rotation.z = Math.PI / 2
-    leg.add(l)
-    const f = mesh(box(0.32, 0.015, 0.14), fin, -0.55, 0, 0)
-    leg.add(f)
-    legs.push(leg)
-    g.add(leg)
+
+  // torso: wider at the chest, narrower at the waist
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.15, 0.42, 8, 16), suit)
+  torso.rotation.z = Math.PI / 2
+  torso.scale.set(1, 1, 1.25)
+  torso.position.x = 0.05
+  g.add(torso)
+  g.add(capsX(0.13, 0.12, suit, -0.27, -0.01, 0)) // hips
+  for (const z of [-0.19, 0.19]) g.add(capsX(0.02, 0.4, panel, 0.06, -0.03, z)) // side stripes
+  // vest (BCD) with shoulder straps and a weight belt
+  const bcd = mesh(box(0.42, 0.08, 0.36), vest, 0.08, 0.14, 0)
+  g.add(bcd)
+  for (const z of [-0.1, 0.1]) g.add(mesh(box(0.42, 0.3, 0.035), strap, 0.1, 0.02, z * 1.65))
+  const belt = mesh(cyl(0.16, 0.16, 0.06, 16), strap, -0.18, 0, 0)
+  belt.rotation.z = Math.PI / 2
+  belt.scale.set(1, 1, 1.2)
+  g.add(belt)
+  for (const z of [-0.12, 0.12]) g.add(mesh(box(0.07, 0.05, 0.05), lead, -0.18, -0.15, z))
+  g.add(mesh(box(0.05, 0.04, 0.05), steel, -0.18, -0.17, 0)) // buckle
+
+  // air tank with valve and hose
+  const tank = mesh(cyl(0.085, 0.085, 0.56, 18), tankM, 0.02, 0.27, 0)
+  tank.rotation.z = Math.PI / 2
+  g.add(tank)
+  const dome = mesh(new THREE.SphereGeometry(0.085, 14, 10), tankM, 0.3, 0.27, 0)
+  g.add(dome)
+  g.add(mesh(cyl(0.025, 0.025, 0.08, 8), steel, 0.37, 0.27, 0))
+  const hose = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0.39, 0.27, 0.03), new THREE.Vector3(0.5, 0.22, 0.1), new THREE.Vector3(0.6, 0.06, 0.09), new THREE.Vector3(0.66, -0.04, 0.03),
+  ]), 16, 0.014, 6, false)
+  g.add(new THREE.Mesh(hose, strap))
+
+  // neck + head (face looks down/forward like a swimming diver)
+  g.add(capsX(0.055, 0.05, skin, 0.38, 0.02, 0))
+  const head = new THREE.Group()
+  head.position.set(0.52, 0.02, 0)
+  const skull = new THREE.Mesh(new THREE.SphereGeometry(0.105, 20, 16), skin)
+  skull.scale.set(1.05, 1.1, 0.92)
+  head.add(skull)
+  // hair on the back/top of the head
+  const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.11, 20, 16, 0, Math.PI * 2, 0, Math.PI / 2), hair)
+  hairCap.rotation.z = Math.PI / 2 + 0.5
+  hairCap.position.set(-0.01, 0.01, 0)
+  hairCap.scale.set(1.04, 1.1, 0.96)
+  head.add(hairCap)
+  for (const z of [-0.095, 0.095]) head.add(mesh(new THREE.SphereGeometry(0.025, 8, 6), skin, -0.005, 0, z)) // ears
+  // nose
+  const nose = mesh(new THREE.ConeGeometry(0.018, 0.04, 8), skin, 0.1, -0.055, 0)
+  nose.rotation.z = -Math.PI / 2
+  head.add(nose)
+  // mask: dark rubber frame + glass + strap round the head
+  const frame = mesh(box(0.04, 0.085, 0.17), strap, 0.095, 0.0, 0)
+  frame.rotation.z = -0.5
+  head.add(frame)
+  const lens = mesh(box(0.012, 0.07, 0.15), glass, 0.118, 0.012, 0)
+  lens.rotation.z = -0.5
+  head.add(lens)
+  for (const z of [-0.035, 0.035]) head.add(mesh(new THREE.SphereGeometry(0.012, 6, 5), std('#2a2a2a'), 0.1, 0.0, z)) // eyes behind glass
+  const band = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.01, 6, 24), strap)
+  band.rotation.set(0, Math.PI / 2, 0.5)
+  head.add(band)
+  // regulator in the mouth
+  head.add(mesh(cyl(0.03, 0.03, 0.05, 10), std('#2a2d33'), 0.1, -0.1, 0.02))
+  g.add(head)
+
+  // arms: upper arm + forearm + hand, reaching slightly forward
+  const arms: THREE.Group[] = []
+  for (const z of [-0.2, 0.2]) {
+    const sh = new THREE.Group()
+    sh.position.set(0.25, 0.04, z)
+    const upper = capsX(0.042, 0.2, suit, 0.12, 0, 0)
+    sh.add(upper)
+    const elbow = new THREE.Group()
+    elbow.position.set(0.24, 0, 0)
+    elbow.add(capsX(0.036, 0.18, suit, 0.11, 0, 0))
+    const hand = mesh(new THREE.SphereGeometry(0.04, 10, 8), skin, 0.25, 0, 0)
+    hand.scale.set(1.3, 0.6, 1)
+    elbow.add(hand)
+    elbow.rotation.y = z > 0 ? 0.5 : -0.5
+    sh.add(elbow)
+    sh.rotation.z = -0.35
+    sh.rotation.y = z > 0 ? -0.35 : 0.35
+    arms.push(sh)
+    g.add(sh)
+  }
+
+  // legs: thigh + shin (bent at the knee) + long fin, kicking in turns
+  const legs: { hip: THREE.Group; knee: THREE.Group }[] = []
+  for (const z of [-0.085, 0.085]) {
+    const hip = new THREE.Group()
+    hip.position.set(-0.33, -0.02, z)
+    hip.add(capsX(0.062, 0.26, suit, -0.17, 0, 0))
+    const knee = new THREE.Group()
+    knee.position.set(-0.34, 0, 0)
+    knee.add(capsX(0.05, 0.26, suit, -0.16, 0, 0))
+    const foot = mesh(box(0.12, 0.05, 0.08), strap, -0.33, -0.01, 0)
+    knee.add(foot)
+    // fin: thin tapering blade
+    const fs = new THREE.Shape()
+    fs.moveTo(0, -0.06); fs.lineTo(-0.42, -0.1); fs.quadraticCurveTo(-0.46, 0, -0.42, 0.1); fs.lineTo(0, 0.06); fs.closePath()
+    const fg = new THREE.ExtrudeGeometry(fs, { depth: 0.012, bevelEnabled: false })
+    fg.rotateX(Math.PI / 2)
+    const fin = new THREE.Mesh(fg, finM)
+    fin.position.set(-0.36, -0.02, 0)
+    knee.add(fin)
+    hip.add(knee)
+    legs.push({ hip, knee })
+    g.add(hip)
   }
   g.userData.kick = (t: number) => {
-    legs[0].rotation.z = Math.sin(t * 5) * 0.25
-    legs[1].rotation.z = -Math.sin(t * 5) * 0.25
+    const k = Math.sin(t * 4)
+    legs[0].hip.rotation.z = k * 0.22
+    legs[1].hip.rotation.z = -k * 0.22
+    legs[0].knee.rotation.z = 0.15 + Math.max(0, -k) * 0.35
+    legs[1].knee.rotation.z = 0.15 + Math.max(0, k) * 0.35
+    arms[0].rotation.z = -0.35 + Math.sin(t * 0.8) * 0.05
+    arms[1].rotation.z = -0.35 + Math.sin(t * 0.8 + 1) * 0.05
   }
   return g
 }
