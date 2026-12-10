@@ -94,7 +94,20 @@ export function FishTank({
     tank.current?.setTheme(bg, (sandKey && SAND_COLORS[sandKey]) || null)
   }, [bgKey, sandKey, ready])
 
-  const decorLayer = decor ? <DecorLayer decor={decor} onDiver={onDiver} diverLabel={diverLabel} busy={diverBusy} /> : null
+  // floor decorations + diver as 3D objects (the tap is read from a ref so it is always current)
+  const diverRef = useRef(onDiver)
+  diverRef.current = onDiver
+  const placedKey = JSON.stringify(decor?.placed ?? {})
+  useEffect(() => {
+    tank.current?.setDecor(
+      decor ? { placed: decor.placed, word: decor.best_word, onDiver: onDiver ? () => diverRef.current?.() : null, diverLabel, busy: diverBusy } : null,
+    )
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [placedKey, decor?.best_word, !!onDiver, diverLabel, diverBusy, ready])
+
+  const decorLayer = decor ? (
+    <DecorLayer decor={decor} onDiver={onDiver} diverLabel={diverLabel} busy={diverBusy} markersOnly={mode !== '2d'} />
+  ) : null
   const creatures = species?.length ? <SpeciesSwimmers list={species} small={small} /> : null
   if (mode === '2d')
     return (
@@ -112,7 +125,7 @@ export function FishTank({
   const h = small ? 'h-44' : 'h-60 sm:h-80'
   return (
     <div
-      className={`relative ${h} overflow-hidden rounded-2xl bg-gradient-to-b from-[#7fd3e0] via-[#1f9bb3] to-[#073f52] shadow-inner ring-1 ring-[#0B7285]/30`}
+      className={`relative ${h} overflow-hidden rounded-2xl bg-gradient-to-b from-[#2f8c99] via-[#0f5865] to-[#03161c] shadow-inner ring-1 ring-[#0B7285]/30`}
       data-testid="fish-tank"
       data-mode={mode}
     >

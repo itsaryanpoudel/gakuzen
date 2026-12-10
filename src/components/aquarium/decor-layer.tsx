@@ -4,11 +4,14 @@ import { useEffect, useRef } from 'react'
 import type { TankDecor } from '@/lib/decor'
 import { DecorArt, Diver } from './decor-art'
 
+/** rock-like items stand further back (smaller, higher up) */
+const BACK_ITEMS = new Set(['kanji_stone', 'bonsai'])
+
 /** Where each floor spot sits in the tank (% of the tank). The back corner is smaller (farther away). */
 const SPOT_STYLE: Record<'left' | 'center' | 'right' | 'corner', React.CSSProperties> = {
   corner: { left: '24%', bottom: '10%', width: '17%', maxWidth: 110, opacity: 0.9 },
   left: { left: '3%', bottom: '1%', width: '22%', maxWidth: 150 },
-  center: { left: '50%', bottom: '1%', width: '28%', maxWidth: 190, transform: 'translateX(-50%)' },
+  center: { left: '50%', bottom: '6%', width: '19%', maxWidth: 130, transform: 'translateX(-50%)' },
   right: { right: '3%', bottom: '1%', width: '22%', maxWidth: 150 },
 }
 
@@ -17,18 +20,38 @@ const SPOT_STYLE: Record<'left' | 'center' | 'right' | 'corner', React.CSSProper
  * fixed spots and the diver, who swims slowly from side to side. When
  * onDiver is given the diver can be tapped (feed every hungry fish).
  */
-export function DecorLayer({ decor, onDiver, diverLabel, busy }: {
+export function DecorLayer({ decor, onDiver, diverLabel, busy, markersOnly }: {
   decor: TankDecor
   onDiver?: () => void
   diverLabel?: string
   busy?: boolean
+  /** the 3D tank draws the decorations itself: keep only invisible markers (for screen readers and tests) */
+  markersOnly?: boolean
 }) {
   const p = decor.placed
+  if (markersOnly)
+    return (
+      <div className="sr-only" data-testid="decor-layer">
+        {(['corner', 'left', 'center', 'right'] as const).map((spot) =>
+          p[spot] ? (
+            <span key={spot} data-testid={`decor-${spot}`} data-item={p[spot]}>
+              {p[spot] === 'kanji_stone' ? decor.best_word : null}
+            </span>
+          ) : null,
+        )}
+      </div>
+    )
   return (
     <div className="pointer-events-none absolute inset-0" data-testid="decor-layer">
       {(['corner', 'left', 'center', 'right'] as const).map((spot) =>
         p[spot] ? (
-          <div key={spot} className="absolute" style={SPOT_STYLE[spot]} data-testid={`decor-${spot}`} data-item={p[spot]}>
+          <div
+            key={spot}
+            className="absolute"
+            style={BACK_ITEMS.has(p[spot]!) && spot !== 'center' ? { ...SPOT_STYLE[spot], bottom: '11%', width: '15%', opacity: 0.92 } : SPOT_STYLE[spot]}
+            data-testid={`decor-${spot}`}
+            data-item={p[spot]}
+          >
             <DecorArt k={p[spot]!} word={decor.best_word} />
           </div>
         ) : null,

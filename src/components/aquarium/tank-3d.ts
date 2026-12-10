@@ -10,6 +10,8 @@
 import * as THREE from 'three'
 import { CSS2DObject, CSS2DRenderer } from 'three/examples/jsm/renderers/CSS2DRenderer.js'
 import { makeFish, animateFish, type DesignKey } from './fish-model'
+import { buildScenery } from './scenery-3d'
+import { makeDecor, makeDiver, BACK_ITEMS } from './decor-3d'
 
 export interface Tank3DFish {
   id: number
@@ -42,6 +44,27 @@ const BOX = { x: 3.4, yMin: -1.4, yMax: 1.6, zMin: -2.2, zMax: 1.2 }
 const SAND = -2.45
 // fish size in the tank (× growth from feeding)
 const FISH = 0.9
+// the standard water (deep teal, like a real planted tank) and sand
+const WATER = { top: '#2f8c99', mid: '#0f5865', bottom: '#03161c', fog: 0x0a3842 }
+const SAND_COLOR = '#ddd6c6'
+// where each decoration spot stands on the sand: [x, z, size]
+const SPOTS: Record<'corner' | 'center' | 'left' | 'right' | 'leftBack' | 'rightBack', [number, number, number]> = {
+  corner: [-0.3, -3.3, 1.35],
+  center: [0.15, -1.0, 1],
+  left: [-3.0, 0.35, 1],
+  right: [3.05, 0.35, 1],
+  leftBack: [-2.45, -2.0, 1.05],
+  rightBack: [2.05, -0.85, 1],
+}
+
+export interface Tank3DDecor {
+  placed: Partial<Record<string, string>>
+  word: string | null
+  /** tap the diver (my own tank only) */
+  onDiver?: (() => void) | null
+  diverLabel?: string
+  busy?: boolean
+}
 
 function tex(w: number, h: number, fn: (g: CanvasRenderingContext2D, w: number, h: number) => void, color = true) {
   const c = document.createElement('canvas')
@@ -72,8 +95,14 @@ export class Tank3D {
     weeds: [], caustics: [], shafts: [], bubbles: [], specks: null,
   }
   private shadowTex: THREE.Texture
+  private shadowMat: THREE.MeshBasicMaterial
   private sandMat: THREE.MeshStandardMaterial | null = null
   private theme = ''
+  private decor = new THREE.Group()
+  private decorId = ''
+  private decorTicks: ((t: number) => void)[] = []
+  private diver: { group: THREE.Group; tap: CSS2DObject; btn: HTMLButtonElement; x: number; dir: number } | null = null
+  private diverTap: (() => void) | null = null
 
   constructor(private host: HTMLElement, opts: { small?: boolean } = {}) {
     const w = host.clientWidth || 360
@@ -87,6 +116,10 @@ export class Tank3D {
     this.renderer.toneMappingExposure = 1.1
     Object.assign(this.renderer.domElement.style, { display: 'block', position: 'absolute', inset: '0' })
     host.appendChild(this.renderer.domElement)
+    // dark edges, like looking into a real tank
+    const vig = document.createElement('div')
+    Object.assign(vig.style, { position: 'absolute', inset: '0', pointerEvents: 'none', background: 'radial-gradient(ellipse at 50% 40%, rgba(0,0,0,0) 55%, rgba(0,12,16,.55) 100%)' })
+    host.appendChild(vig)
 
     this.labels = new CSS2DRenderer()
     this.labels.setSize(w, h)
@@ -102,6 +135,7 @@ export class Tank3D {
       g.fillStyle = gr
       g.fillRect(0, 0, cw, ch)
     })
+    this.shadowMat = new THREE.MeshBasicMaterial({ map: this.shadowTex, transparent: true, depthWrite: false })
     this.build()
 
     this.observer = new ResizeObserver(() => this.resize())
@@ -133,33 +167,38 @@ export class Tank3D {
   // ---------- water, sand, rocks, plants, light
   private build() {
     const s = this.scene
-    s.fog = new THREE.Fog(0x0f6f86, 7, 22)
+    s.fog = new THREE.Fog(WATER.fog, 6, 20)
     s.background = tex(2, 256, (g, w, h) => {
       const gr = g.createLinearGradient(0, 0, 0, h)
-      gr.addColorStop(0, '#7fd3e0')
-      gr.addColorStop(0.35, '#1f9bb3')
-      gr.addColorStop(1, '#073f52')
+      gr.addColorStop(0, WATER.top)
+      gr.addColorStop(0.35, WATER.mid)
+      gr.addColorStop(1, WATER.bottom)
       g.fillStyle = gr
       g.fillRect(0, 0, w, h)
     })
-    s.add(new THREE.HemisphereLight(0xcff4ff, 0x24413a, 1.1))
-    const sun = new THREE.DirectionalLight(0xfff6e0, 2.8)
-    sun.position.set(1.5, 10, 4)
+    s.add(new THREE.HemisphereLight(0xbfeaf2, 0x16302c, 0.9))
+    const sun = new THREE.DirectionalLight(0xf2fbff, 1.6)
+    sun.position.set(-1.5, 10, 3)
     s.add(sun)
-    const rim = new THREE.DirectionalLight(0x8ee8ff, 1.3)
+    // a soft pool of light from the tank lamp above
+    const lamp = new THREE.SpotLight(0xe9fbff, 4, 0, 0.62, 0.95, 0)
+    lamp.position.set(-0.5, 9, 0.5)
+    lamp.target.position.set(0, SAND, -0.8)
+    s.add(lamp, lamp.target)
+    const rim = new THREE.DirectionalLight(0x7fd8e8, 0.8)
     rim.position.set(-5, 1, -5)
     s.add(rim)
-    const warm = new THREE.DirectionalLight(0xffb060, 1.2)
-    warm.position.set(4, 4, -4)
-    s.add(warm)
+    const front = new THREE.DirectionalLight(0xfff1dc, 0.5)
+    front.position.set(0, 2, 9)
+    s.add(front)
 
     // sand
     const sandTex = tex(256, 256, (g, w, h) => {
-      g.fillStyle = '#d9c08a'
+      g.fillStyle = SAND_COLOR
       g.fillRect(0, 0, w, h)
       for (let i = 0; i < 7000; i++) {
-        const v = 150 + Math.random() * 90
-        g.fillStyle = `rgba(${v},${(v * 0.86) | 0},${(v * 0.62) | 0},${Math.random() * 0.5})`
+        const v = 150 + Math.random() * 100
+        g.fillStyle = `rgba(${v},${(v * 0.96) | 0},${(v * 0.88) | 0},${Math.random() * 0.5})`
         g.fillRect(Math.random() * w, Math.random() * h, 1.5, 1.5)
       }
     })
@@ -204,44 +243,29 @@ export class Tank3D {
     caus.repeat.set(5, 2.5)
     const caus2 = caus.clone()
     caus2.repeat.set(3.7, 1.9)
-    for (const [t, o] of [[caus, 0.35], [caus2, 0.25]] as [THREE.Texture, number][]) {
+    for (const [t, o] of [[caus, 0.4], [caus2, 0.3]] as [THREE.Texture, number][]) {
       const m = new THREE.Mesh(sandGeo, new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false }))
       m.position.y = SAND - 0.13
       s.add(m)
       this.animated.caustics.push(t)
     }
-
-    // rocks
-    const rockTex = tex(128, 128, (g, w, h) => {
-      g.fillStyle = '#6b6f66'
-      g.fillRect(0, 0, w, h)
-      for (let i = 0; i < 900; i++) {
-        const v = 70 + Math.random() * 80
-        g.fillStyle = `rgba(${v},${v},${v - 10},.5)`
-        g.beginPath()
-        g.arc(Math.random() * w, Math.random() * h, Math.random() * 3, 0, 7)
-        g.fill()
-      }
-    })
-    const rockM = new THREE.MeshStandardMaterial({ map: rockTex, roughness: 0.95 })
-    for (const [x, z, r] of [[-3.9, -1.2, 0.8], [3.3, -2.2, 1.1], [-2.7, 0.4, 0.45], [4.3, 0.6, 0.55], [0.8, -3.5, 0.7]]) {
-      const geo = new THREE.IcosahedronGeometry(r, 2)
-      const q = geo.attributes.position
-      for (let i = 0; i < q.count; i++) {
-        const k = 1 + (Math.sin(q.getX(i) * 5) + Math.cos(q.getY(i) * 4 + q.getZ(i) * 3)) * 0.08
-        q.setXYZ(i, q.getX(i) * k, q.getY(i) * k * 0.6, q.getZ(i) * k)
-      }
-      geo.computeVertexNormals()
-      const m = new THREE.Mesh(geo, rockM)
-      m.position.set(x, SAND - 0.05, z)
-      s.add(m)
-    }
+    // the water surface seen from below: a bright, rippling band at the top
+    const surf = caus.clone()
+    surf.repeat.set(4, 2)
+    const surfGeo = new THREE.PlaneGeometry(30, 12)
+    surfGeo.rotateX(Math.PI / 2)
+    const surface = new THREE.Mesh(surfGeo, new THREE.MeshBasicMaterial({ map: surf, color: 0x9fe6f0, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }))
+    surface.position.set(0, 3.3, -3)
+    s.add(surface)
+    this.animated.caustics.push(surf)
+    s.add(buildScenery(SAND - 0.05))
+    s.add(this.decor)
 
     // seaweed
     const weedTex = tex(64, 256, (g, w, h) => {
       const gr = g.createLinearGradient(0, h, 0, 0)
-      gr.addColorStop(0, '#1e5e2f')
-      gr.addColorStop(1, '#7bd389')
+      gr.addColorStop(0, '#1d4a22')
+      gr.addColorStop(1, '#6fae4f')
       g.fillStyle = gr
       g.beginPath()
       g.moveTo(w * 0.2, h)
@@ -256,8 +280,9 @@ export class Tank3D {
       g.stroke()
     })
     const weedM = new THREE.MeshStandardMaterial({ map: weedTex, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.6 })
-    for (let i = 0; i < 14; i++) {
-      const x = (i % 2 ? 1 : -1) * rand(3, 5.2) + (i > 11 ? rand(-2, 2) : 0), z = rand(-4, -0.5), h = rand(1.8, 4.2)
+    // tall plants: a thick group at the back left (behind the boulders) and a few on the far right
+    for (let i = 0; i < 16; i++) {
+      const x = i < 11 ? rand(-5.6, -1.2) : rand(4.4, 5.8), z = i < 11 ? rand(-4.6, -3.4) : rand(-2.6, -0.8), h = rand(1.8, 4.6)
       const geo = new THREE.PlaneGeometry(0.45, h, 1, 12)
       geo.translate(0, h / 2, 0)
       const m = new THREE.Mesh(geo, weedM)
@@ -283,7 +308,7 @@ export class Tank3D {
       g.fillStyle = v
       g.fillRect(0, 0, w, h)
     })
-    for (const [x, rz, o, wd] of [[-2, 0.22, 0.16, 1.4], [1.2, -0.15, 0.12, 0.9], [3, -0.3, 0.1, 1.2], [-0.4, 0.05, 0.08, 0.7]]) {
+    for (const [x, rz, o, wd] of [[-3.2, 0.32, 0.2, 1.6], [-1.6, 0.28, 0.16, 0.8], [-0.2, 0.25, 0.22, 1.3], [1.3, 0.22, 0.14, 0.9], [2.8, 0.2, 0.12, 1.4], [0.6, 0.27, 0.1, 0.5]]) {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(wd, 11), new THREE.MeshBasicMaterial({ map: shaftTex, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false }))
       m.position.set(x, 2.5, -2.5)
       m.rotation.z = rz
@@ -444,6 +469,7 @@ export class Tank3D {
     }
     this.animated.caustics[0]?.offset.set(t * 0.02, t * 0.013)
     this.animated.caustics[1]?.offset.set(-t * 0.015, t * 0.02)
+    this.animated.caustics[2]?.offset.set(t * 0.03, -t * 0.02)
     this.animated.shafts.forEach((m, i) => ((m.material as THREE.MeshBasicMaterial).opacity = m.userData.o * (0.75 + 0.25 * Math.sin(t * 0.7 + i * 2))))
     const sp = this.animated.specks?.geometry.attributes.position
     if (sp) {
@@ -457,6 +483,20 @@ export class Tank3D {
       b.position.y += b.userData.sp * dt
       b.position.x += Math.sin(t * 3 + b.position.y * 4) * 0.1 * dt
       if (b.position.y > 4) b.position.y = -2.3
+    }
+    for (const f of this.decorTicks) f(t)
+    const dv = this.diver
+    if (dv) {
+      dv.x += dv.dir * dt * 0.45
+      if (dv.x > 3.6) dv.dir = -1
+      if (dv.x < -3.6) dv.dir = 1
+      const y = 1.0 + Math.sin(t * 0.5) * 0.35
+      dv.group.position.set(dv.x, y, -0.6 + Math.sin(t * 0.3) * 0.4)
+      const want = dv.dir > 0 ? 0 : Math.PI
+      dv.group.rotation.y += (want - dv.group.rotation.y) * Math.min(1, dt * 1.5)
+      dv.group.rotation.z = Math.sin(t * 0.5 + 1) * 0.08
+      dv.group.userData.kick?.(t)
+      dv.tap.position.copy(dv.group.position)
     }
   }
 
@@ -484,9 +524,9 @@ export class Tank3D {
     const old = s.background as THREE.Texture | null
     s.background = tex(512, 256, (g, w, h) => {
       const gr = g.createLinearGradient(0, 0, 0, h)
-      gr.addColorStop(0, bg?.top ?? '#7fd3e0')
-      gr.addColorStop(0.35, bg?.mid ?? '#1f9bb3')
-      gr.addColorStop(1, bg?.bottom ?? '#073f52')
+      gr.addColorStop(0, bg?.top ?? WATER.top)
+      gr.addColorStop(0.35, bg?.mid ?? WATER.mid)
+      gr.addColorStop(1, bg?.bottom ?? WATER.bottom)
       g.fillStyle = gr
       g.fillRect(0, 0, w, h)
       if (bg?.key === 'bg_fuji') {
@@ -526,11 +566,11 @@ export class Tank3D {
       }
     })
     old?.dispose()
-    if (s.fog) (s.fog as THREE.Fog).color.setHex(bg?.fog ?? 0x0f6f86)
+    if (s.fog) (s.fog as THREE.Fog).color.setHex(bg?.fog ?? WATER.fog)
     if (this.sandMat) {
       const m = this.sandMat.map
       this.sandMat.map = tex(256, 256, (g, w, h) => {
-        g.fillStyle = sand ?? '#d9c08a'
+        g.fillStyle = sand ?? SAND_COLOR
         g.fillRect(0, 0, w, h)
         for (let i = 0; i < 7000; i++) {
           const v = Math.random() * 60 - 30
@@ -542,6 +582,85 @@ export class Tank3D {
       this.sandMat.map.repeat.set(8, 4)
       this.sandMat.needsUpdate = true
       m?.dispose()
+    }
+  }
+
+  /** Shop decorations as 3D objects in their fixed spots, plus the diver. */
+  setDecor(d: Tank3DDecor | null) {
+    this.diverTap = d?.onDiver ?? null
+    if (this.diver) {
+      this.diver.btn.disabled = !!d?.busy
+      // visitors get no button at all
+      if (this.diverTap) this.diver.tap.element.appendChild(this.diver.btn)
+      else this.diver.btn.remove()
+      if (d?.diverLabel) {
+        this.diver.btn.setAttribute('aria-label', d.diverLabel)
+        this.diver.btn.title = d.diverLabel
+      }
+    }
+    const p = d?.placed ?? {}
+    const id = JSON.stringify([p.corner, p.center, p.left, p.right, p.diver, d?.word])
+    if (id === this.decorId) return
+    this.decorId = id
+    // clear the old ones
+    for (const o of [...this.decor.children]) {
+      this.decor.remove(o)
+      o.traverse((x) => {
+        const m = x as THREE.Mesh
+        m.geometry?.dispose()
+        const mat = m.material as THREE.Material | THREE.Material[] | undefined
+        if (Array.isArray(mat)) mat.forEach((y) => y.dispose())
+        else if (mat && mat !== this.shadowMat) mat.dispose()
+      })
+    }
+    this.decorTicks = []
+    if (this.diver) {
+      this.diver.tap.element.remove()
+      this.diver.tap.removeFromParent()
+      this.diver = null
+    }
+    const put = (key: string | undefined, spot: keyof typeof SPOTS, face: number) => {
+      if (!key) return
+      const g = makeDecor(key, d?.word ?? null)
+      if (!g) return
+      const [x, z, k] = SPOTS[spot]
+      g.position.set(x, SAND - 0.08, z)
+      g.scale.setScalar(k)
+      g.rotation.y = face
+      g.userData.key = key
+      const sh = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.8), this.shadowMat)
+      sh.rotation.x = -Math.PI / 2
+      sh.position.y = 0.02
+      g.add(sh)
+      this.decor.add(g)
+      if (g.userData.tick) this.decorTicks.push(g.userData.tick)
+    }
+    put(p.corner, 'corner', 0.2)
+    put(p.center, 'center', 0)
+    put(p.left, p.left && BACK_ITEMS.has(p.left) ? 'leftBack' : 'left', 0.35)
+    put(p.right, p.right && BACK_ITEMS.has(p.right) ? 'rightBack' : 'right', -0.35)
+    if (p.diver) {
+      const group = makeDiver()
+      group.scale.setScalar(0.9)
+      this.decor.add(group)
+      // a see-through button that follows the diver (tap = feed every hungry fish)
+      const wrap = document.createElement('div')
+      wrap.dataset.testid = 'decor-diver'
+      const btn = document.createElement('button')
+      btn.type = 'button'
+      btn.dataset.testid = 'decor-diver-tap'
+      Object.assign(btn.style, { width: '84px', height: '48px', borderRadius: '999px', background: 'transparent', border: '0', pointerEvents: 'auto', cursor: 'pointer' })
+      btn.addEventListener('click', () => this.diverTap?.())
+      btn.disabled = !!d?.busy
+      if (d?.diverLabel) {
+        btn.setAttribute('aria-label', d.diverLabel)
+        btn.title = d.diverLabel
+      }
+      if (this.diverTap) wrap.appendChild(btn)
+      const tap = new CSS2DObject(wrap)
+      this.scene.add(tap)
+      this.diver = { group, tap, btn, x: -2.5, dir: 1 }
+      if (this.still) this.step(0.0001)
     }
   }
 
