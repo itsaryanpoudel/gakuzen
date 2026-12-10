@@ -18,11 +18,11 @@ function seed(id: number, salt: number) {
 
 /** How each kind moves: speed (px/s), whether it turns round, where it lives. */
 const MOVE: Record<SpeciesKind, { speed: number; turns: boolean; bottom: boolean }> = {
-  fish: { speed: 38, turns: true, bottom: false },
-  eel: { speed: 26, turns: true, bottom: false },
-  crab: { speed: 22, turns: false, bottom: true },
-  jelly: { speed: 8, turns: false, bottom: false },
-  glide: { speed: 18, turns: true, bottom: false },
+  fish: { speed: 16, turns: true, bottom: false },
+  eel: { speed: 12, turns: true, bottom: false },
+  crab: { speed: 10, turns: false, bottom: true },
+  jelly: { speed: 5, turns: false, bottom: false },
+  glide: { speed: 9, turns: true, bottom: false },
   shell: { speed: 0, turns: false, bottom: true },
   gadget: { speed: 5, turns: false, bottom: false },
 }
@@ -69,7 +69,7 @@ export function SpeciesSwimmers({ list, small }: { list: { id: number; species: 
         if (!reduce) st.x += st.dir * m.speed * (0.8 + r2 * 0.5) * go * dt
         if (st.x <= 0) { st.x = 0; st.dir = 1 }
         if (st.x >= maxX) { st.x = maxX; st.dir = -1 }
-        const lane = 0.12 + r2 * 0.5 // swimmers keep to their own depth
+        const lane = 0.06 + r2 * 0.72 // swimmers keep to their own depth (top to near the sand)
         let y: number
         let rot = 0
         switch (c.species.kind) {
@@ -111,7 +111,8 @@ export function SpeciesSwimmers({ list, small }: { list: { id: number; species: 
   return (
     <div ref={box} className="absolute inset-0 overflow-hidden" style={{ pointerEvents: 'none' }} data-testid="aq-creatures" aria-hidden>
       {list.map((c) => {
-        const size = Math.round(base * creatureScale(c.feeds))
+        // shells and pearls lie small on the sand
+        const size = Math.round(base * creatureScale(c.feeds) * (c.species.kind === 'shell' ? 0.5 : 1))
         return (
           <div
             key={c.id}

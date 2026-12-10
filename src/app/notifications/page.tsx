@@ -23,6 +23,9 @@ export default async function NotificationsPage() {
     <section className="mx-auto max-w-2xl px-4 py-5 sm:px-5 sm:py-10" data-testid="notif-page">
       <h1 className="font-heading text-2xl text-ink sm:text-3xl">🔔 {t('notif.title')}</h1>
       <p className="mt-1 text-sm text-ink/60">{t('notif.intro')}</p>
+      <Link href="/settings#push" data-testid="notif-push-link" className="mt-2 inline-block text-sm font-medium text-indigo hover:underline">
+        📲 {t('push.title')} →
+      </Link>
       <MarkNotificationsSeen any={newCount > 0} />
 
       {error ? (

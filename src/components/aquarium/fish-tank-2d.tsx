@@ -93,7 +93,7 @@ export function FishTank2D({ fish, small, feedKey, children, theme, full }: {
       for (const f of fishRef.current) {
         const s = swimmer(f)
         const e = f.energy ?? 0.6
-        let speed = 3 + e * 17 // % of the tank per second
+        let speed = 1.5 + e * 5 // % of the tank per second (calm, Dec 2026)
         // hunt the nearest food
         let target: Food | null = null
         let best = Infinity
@@ -119,9 +119,11 @@ export function FishTank2D({ fish, small, feedKey, children, theme, full }: {
           s.rest -= dt
           if (s.rest <= 0) {
             const r = Math.random()
-            s.tx = 10 + Math.random() * 80
-            s.ty = TOP + Math.random() * (BOTTOM - TOP)
-            s.rest = (1 - e) * 2.5 * r
+            // drift to a nearby spot, then hover a while (calm, Dec 2026)
+            const far = Math.random() < 0.6
+            s.tx = far ? 6 + Math.random() * 88 : Math.max(6, Math.min(94, s.x + (Math.random() - 0.5) * 40))
+            s.ty = far ? TOP + Math.random() * (BOTTOM - TOP) : Math.max(TOP, Math.min(BOTTOM, s.y + (Math.random() - 0.5) * 24))
+            s.rest = 1.2 + r * (2.5 + (1 - e) * 3)
           }
         }
         const dx = s.tx - s.x

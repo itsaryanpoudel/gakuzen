@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 import { getSessionUser } from '@/lib/auth'
 import { friendlyError } from '@/lib/errors'
+import { drainPush } from '@/lib/push-server'
 
 /** Where to go back to after a friend action: only the Friends page or someone's My Page. */
 function backUrl(formData: FormData, params: Record<string, string>): string {
@@ -24,6 +25,7 @@ async function run(
   const { error, data } = await call(username)
   revalidatePath('/', 'layout') // the red number on MENU → Friends
   if (error) redirect(backUrl(formData, { error: friendlyError(error) }))
+  await drainPush() // phone notification for a new or accepted request (0044)
   redirect(backUrl(formData, { ok: okCode(data), name: username }))
 }
 

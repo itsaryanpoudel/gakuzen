@@ -4030,6 +4030,8 @@ reset role;
 -- 0038: sell aquarium fish and creatures (3 a Japan day, prices by level / rarity)
 -- ---------------------------------------------------------------------
 reset role;
+-- (0043 makes selling unlimited; these checks test the 3-a-day limit)
+update public.platform_settings set aquarium_sell_per_day = 3 where id;
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-000000000381', 'sell-a@test.dev', '{"first_name":"Sell","last_name":"Alpha"}'),
   ('00000000-0000-0000-0000-000000000382', 'sell-b@test.dev', '{"first_name":"Sell","last_name":"Bravo"}');
@@ -4434,5 +4436,107 @@ do $$ begin
   assert (select status from public.events where id = '0e5a0042-0000-4000-8000-000000000001') = 'draft', 'flag announcement is a draft';
   assert (select count(*) from public.aquarium_decor_items where key = 'country_flag') = 1, 'run twice: one flag item';
 end $$;
+
+-- ---------------------------------------------------------------------
+-- 0043: unlimited selling (-1)
+-- ---------------------------------------------------------------------
+reset role;
+\ir ../migrations/0043_aquarium_sell_unlimited.sql
+do $$ begin
+  assert (select aquarium_sell_per_day from public.platform_settings where id) = -1, 'unlimited after 0043';
+end $$;
+insert into public.aquarium_fish (user_id, word, reading, level, kg, golden, fed_until)
+select '00000000-0000-0000-0000-000000000381', w, 'x', 'N5', 1, false, now() + interval '1 day'
+from unnest(array['一','二','三','四','五','六']) w;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000381');
+set role authenticated;
+do $$
+declare i bigint; n int := 0;
+begin
+  for i in select (f ->> 'id')::bigint from jsonb_array_elements(public.my_aquarium() -> 'fish') f where f ->> 'word' in ('一','二','三','四','五','六') loop
+    perform public.aquarium_sell_fish(i);
+    n := n + 1;
+  end loop;
+  assert n = 6, 'sold 6 more today (no limit)';
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f3');
+do $$ begin
+  perform pg_temp.expect_error('select public.admin_set_aquarium_sell(''{}''::jsonb, 2, -2)', 'invalid_request');
+  raise notice 'OK 0043: sales a day -1 = unlimited (6 more sold after the old limit); -2 refused';
+end $$;
+reset role;
+
+-- ---------------------------------------------------------------------
+-- 0044: phone notifications (web push)
+-- ---------------------------------------------------------------------
+\ir ../migrations/0044_push_notifications.sql
+\ir ../migrations/0044_push_notifications.sql
+-- students cannot read the tables
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000382');
+do $$ begin
+  perform pg_temp.expect_error('select * from public.push_subscriptions', 'permission denied');
+  perform pg_temp.expect_error('select * from public.push_queue', 'permission denied');
+  perform pg_temp.expect_error('select public.admin_push_send(''a'',''b'',null,''everyone'')', 'admin_only');
+  perform pg_temp.expect_error('select public.push_subscribe(''http://x'', repeat(''k'',30), repeat(''a'',10), ''en'')', 'invalid_request');
+  assert (public.push_subscribe('https://push.test/b1', repeat('k', 30), repeat('a', 10), 'ja') ->> 'phones')::int = 1;
+  assert (public.push_subscribe('https://push.test/b1', repeat('k', 30), repeat('a', 10), 'ne') ->> 'phones')::int = 1, 'same phone once';
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000381');
+set role authenticated;
+do $$ begin
+  perform public.push_subscribe('https://push.test/a1', repeat('k', 30), repeat('a', 10), 'en');
+end $$;
+reset role;
+-- a friend request makes a push for b; a fish with under 12 hours makes one for a
+select public._notify('00000000-0000-0000-0000-000000000382', 'friend_request', '00000000-0000-0000-0000-000000000381');
+update public.aquarium_fish set fed_until = now() + interval '3 hours'
+where user_id = '00000000-0000-0000-0000-000000000381' and sold_at is null and fed_until > now();
+-- without the secret nothing can be taken
+set role anon;
+do $$ begin
+  perform pg_temp.expect_error('select public.push_claim(''nope-nope-nope-nope-nope-nope-nope-nope'', true)', 'not_allowed');
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f3');
+set role authenticated;
+do $$ declare o jsonb; begin
+  perform pg_temp.expect_error('select public.admin_set_push_keys(''abc'', ''x'')', 'invalid_request');
+  o := public.admin_set_push_keys(encode(sha256(convert_to('test-secret-0123456789-abcdefghijkl', 'UTF8')), 'hex'), repeat('B', 87));
+  assert (o ->> 'ready')::boolean and (o ->> 'people')::int = 2, o::text;
+  perform pg_temp.expect_error('select public.admin_push_send('''',''b'',null,''everyone'')', 'invalid_request');
+  perform pg_temp.expect_error('select public.admin_push_send(''a'',''b'',''https://evil.test'',''everyone'')', 'invalid_request');
+  assert public.admin_push_send('Hello', 'Test message', '/events', 'everyone') = 2;
+  assert public.admin_push_send('Hi me', 'Only me', null, 'me') = 0, 'admin has no phone';
+end $$;
+reset role;
+set role anon;
+do $$ declare c jsonb; c2 jsonb; begin
+  c := public.push_claim('test-secret-0123456789-abcdefghijkl', true);
+  assert jsonb_array_length(c) = 4, c::text;
+  assert exists (select 1 from jsonb_array_elements(c) e where e.value ->> 'kind' = 'friend_request'
+                 and e.value ->> 'lang' = 'ne' and e.value -> 'data' ->> 'username' is not null), c::text;
+  assert exists (select 1 from jsonb_array_elements(c) e where e.value ->> 'kind' = 'fish_hungry'
+                 and e.value ->> 'endpoint' = 'https://push.test/a1'), c::text;
+  -- taken once only; the fish reminder comes once a day
+  c2 := public.push_claim('test-secret-0123456789-abcdefghijkl', true);
+  assert jsonb_array_length(c2) = 0, c2::text;
+  perform public.push_report('test-secret-0123456789-abcdefghijkl', array['https://push.test/b1'], array['https://push.test/a1']);
+end $$;
+reset role;
+do $$ begin
+  assert not exists (select 1 from public.push_subscriptions where endpoint = 'https://push.test/b1'), 'gone phone forgotten';
+  assert (select last_ok_at is not null from public.push_subscriptions where endpoint = 'https://push.test/a1');
+  assert (select status from public.events where id = '0e5a0044-0000-4000-8000-000000000001') = 'draft', 'announcement draft';
+end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000381');
+set role authenticated;
+do $$ begin
+  assert (public.push_unsubscribe('https://push.test/a1') ->> 'phones')::int = 0;
+  raise notice 'OK 0044: push subscribe/unsubscribe, friend + fish + admin pushes queued, secret needed, gone phones removed';
+end $$;
+reset role;
 
 \echo 'ALL TESTS PASSED'

@@ -20,6 +20,7 @@ import {
   type RowError,
 } from '@/lib/questions/sheet'
 import { BUILTIN_SOURCE } from '@/lib/questions/sources'
+import { drainPush } from '@/lib/push-server'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const str = (fd: FormData, key: string) => String(fd.get(key) ?? '').trim()
@@ -228,7 +229,7 @@ export async function saveAquariumSellAction(fd: FormData) {
   const prices = Object.fromEntries(keys.map((k) => [k, int(fd, `sell_${k}`)]))
   const goldenX = int(fd, 'sell_golden_x')
   const perDay = int(fd, 'sell_per_day')
-  if (Object.values(prices).some((n) => !(n >= 0 && n <= 100000)) || !(goldenX >= 1 && goldenX <= 10) || !(perDay >= 0 && perDay <= 100)) {
+  if (Object.values(prices).some((n) => !(n >= 0 && n <= 100000)) || !(goldenX >= 1 && goldenX <= 10) || !(perDay >= -1 && perDay <= 100)) {
     back(path, { error: t('aaq.sellErr') })
   }
   const { error } = await supabase.rpc('admin_set_aquarium_sell', { p_prices: prices, p_golden_x: goldenX, p_per_day: perDay })
@@ -479,4 +480,31 @@ export async function deleteJlptExamAction(fd: FormData) {
   revalidatePath(path)
   revalidatePath('/jlpt')
   back(path, { ok: 'Exam date deleted.' })
+}
+
+// ---------------------------------------------------------------- phone notifications (0044)
+
+/** Saves the fingerprint of the website secret and the public key (made in the admin's browser). */
+export async function savePushKeysAction(secretSha256: string, publicKey: string): Promise<{ ok: boolean; error?: string }> {
+  const { supabase } = await requireAdmin()
+  const { error } = await supabase.rpc('admin_set_push_keys', { p_secret_sha256: secretSha256, p_public_key: publicKey })
+  if (error) return { ok: false, error: friendlyError(error) }
+  revalidatePath('/admin/push')
+  return { ok: true }
+}
+
+export async function sendPushAction(fd: FormData) {
+  const { supabase } = await requireAdmin()
+  const path = '/admin/push'
+  const t = getT()
+  const title = str(fd, 'title')
+  const body = str(fd, 'body')
+  const url = str(fd, 'url')
+  const to = str(fd, 'to')
+  if (!title || title.length > 60 || !body || body.length > 200 || (url && !url.startsWith('/'))) back(path, { error: t('apush.sendErr') })
+  const { data, error } = await supabase.rpc('admin_push_send', { p_title: title, p_body: body, p_url: url || null, p_to: to })
+  if (error) back(path, { error: friendlyError(error) })
+  await drainPush()
+  revalidatePath(path)
+  back(path, { ok: t('apush.sentOk', { n: Number(data ?? 0) }) })
 }

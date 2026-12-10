@@ -45,6 +45,10 @@ export const TOURS = {
       { target: 'tank-full', text: 'tour.full1' },
     ],
   },
+  push: {
+    path: '/settings',
+    steps: [{ target: 'push-box', text: 'tour.push1' }],
+  },
   species: {
     path: '/fishing',
     steps: [
@@ -72,6 +76,7 @@ export const EVENT_TOURS: Record<string, TourName> = {
   '0e5a0041-0000-4000-8000-000000000005': 'home',
   '0e5a0041-0000-4000-8000-000000000006': 'species',
   '0e5a0042-0000-4000-8000-000000000001': 'flag',
+  '0e5a0044-0000-4000-8000-000000000001': 'push',
 }
 
 /** Finds a tour target on the page. */

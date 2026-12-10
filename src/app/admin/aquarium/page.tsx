@@ -118,7 +118,8 @@ export default async function AdminAquariumPage({ searchParams }: { searchParams
             </label>
             <label className="block">
               <span className="mb-1 block text-sm text-ink/70">{t('aaq.perDay')}</span>
-              <input name="sell_per_day" type="number" min={0} max={100} step={1} required defaultValue={o.sell.per_day} className="input w-32" data-testid="sell-per-day" />
+              <input name="sell_per_day" type="number" min={-1} max={100} step={1} required defaultValue={o.sell.per_day} className="input w-32" data-testid="sell-per-day" />
+              <span className="mt-1 block text-xs text-ink/50">{t('aaq.perDayHint')}</span>
             </label>
           </div>
           <SubmitButton className="mt-4 rounded-xl bg-indigo px-5 py-2.5 text-sm font-medium text-paper shadow-sm transition active:scale-[0.97]" data-testid="sell-save">

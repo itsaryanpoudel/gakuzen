@@ -8,6 +8,7 @@ import { LOCALES } from '@/lib/i18n'
 import { CountryField } from '@/components/country-field'
 import { PasswordForm } from '@/components/password-form'
 import { SubmitButton } from '@/components/ui/submit-button'
+import { PushToggle } from '@/components/push-toggle'
 
 export const dynamic = 'force-dynamic'
 
@@ -139,6 +140,8 @@ export default async function SettingsPage({
           {t('settings.save')}
         </SubmitButton>
       </form>
+
+      <PushToggle publicKey={process.env.VAPID_PUBLIC_KEY || null} preview={Boolean(viewAs)} lang={lang} />
 
       <div id="classes" className="mt-6 scroll-mt-24 rounded-2xl bg-white shadow-sm ring-1 ring-sand p-5">
         <h2 className="font-heading text-lg text-ink">{t('classes.title')}</h2>
