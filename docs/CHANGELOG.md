@@ -2,6 +2,24 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-10 — Aquarium decorations + diver
+
+Database: migration `0040_aquarium_decor.sql` (run in Supabase before merging).
+
+- My Aquarium has a **🎨 Decorate** button. Students choose a spot (background,
+  sand, left, center, right, back corner, diver) and buy an item for it with
+  credits. Each item is bought once and kept forever, even when taken out.
+- 18 decorations, all original drawings: red torii gate, stone lantern,
+  bonsai, treasure chest, red bridge, bamboo water spout, sakura branch, kanji
+  stone (shows your heaviest fish's kanji), daruma, small castle, seaweed,
+  bubble volcano; Mount Fuji / summer festival / deep ocean backgrounds;
+  white / black / pink sand.
+- **🤿 Diver** (700): swims around the tank; tap it to feed every hungry fish
+  (under 12 h left) at the normal price.
+- Friends and profile visitors see the decorations.
+- Admin → Aquarium → 🎨 Decorations: price and on/off per item, how many were
+  bought and placed, and credits spent.
+
 ## 2026-12-10 — Daily goals reminder
 
 Database: migration `0039_daily_goals.sql` (run in Supabase before merging).

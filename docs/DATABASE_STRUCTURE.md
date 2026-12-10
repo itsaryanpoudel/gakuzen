@@ -254,6 +254,21 @@ function for this.)
   first, with players, fish, kg, wrong fish, credits paid and the result.
   `kind` is `all`, `round` or `battle`; `search` is part of a username.
 
+### Aquarium decorations (migration 0040)
+
+- `aquarium_decor_items (key, kind, price, active, sort)`: the shop (19
+  items). `kind` is the spot it fits: background, sand, center, side (left
+  or right), corner, diver.
+- `aquarium_decor_owned (user_id, item_key, price, bought_at)` and
+  `aquarium_decor_placed (user_id, spot, item_key)` (one item per spot, an
+  item in one spot). No direct access (RLS on).
+- `my_aquarium_decor()`, `aquarium_buy_decor(key)` (credit kind `aquarium`,
+  key `aquarium-decor:<user>:<item>`, spendable only; auto-placed in a free
+  spot), `aquarium_place_decor(spot, key|null)`, `get_aquarium_decor(username)`,
+  `aquarium_feed_all()` (diver; uses `aquarium_feed` for each hungry fish),
+  `admin_aquarium_decor()`, `admin_set_decor(key, price, active)` (logged as
+  `aquarium_decor_item`).
+
 ### Daily goals (migration 0039)
 
 - `daily_goals (user_id, day)`: one row per student per Japan day with

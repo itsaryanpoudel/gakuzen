@@ -488,6 +488,13 @@ that hasn't seen the earlier discussion.
   prices and the limit (0 = off). Kanji fish sell for less than the 200 it
   costs to add one, so buying and selling never makes credits (golden N1 is
   the one exception, +200 once per golden catch).
+- **Aquarium decorations** (owner, Dec 2026, migration 0040): fixed spots
+  (A): background, sand, left / center / right floor, back corner, plus the
+  diver. Decorations only in the first version (plus the diver); the helpful
+  items (bubbler, auto-feeder, filter, thermometer, feeding ring, snail) are
+  for later. Bought once with credits (spendable only), kept forever; an
+  item is in one spot at a time; admins set price and on/off. The diver
+  feeds every fish with under 12 h left at the normal price.
 - **Daily goals reminder** (owner, Dec 2026, migration 0039): a 📋 floating
   button with a red number (style B) and a closable popup. Goals: 10 quiz
   questions answered (correct or wrong; skips and timeouts don't count), 10
