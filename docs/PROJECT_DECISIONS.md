@@ -495,6 +495,12 @@ that hasn't seen the earlier discussion.
   for later. Bought once with credits (spendable only), kept forever; an
   item is in one spot at a time; admins set price and on/off. The diver
   feeds every fish with under 12 h left at the normal price.
+  Look (owner chose B, real 3D, then said "decide yourself" with a
+  reference photo): the standard tank for everyone became a realistic
+  planted tank (deep teal water, light from above, pale sand, driftwood,
+  mossy boulders, corals). All decorations are real 3D objects; the torii is
+  small; rock-like items (kanji stone, bonsai) stand at the back. The old
+  2D pictures are only the fallback for phones without 3D.
 - **Daily goals reminder** (owner, Dec 2026, migration 0039): a 📋 floating
   button with a red number (style B) and a closable popup. Goals: 10 quiz
   questions answered (correct or wrong; skips and timeouts don't count), 10

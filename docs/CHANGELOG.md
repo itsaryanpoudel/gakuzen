@@ -6,10 +6,16 @@ Notable changes, newest first. Dates are when the change was made.
 
 Database: migration `0040_aquarium_decor.sql` (run in Supabase before merging).
 
+- **New realistic tank for everyone (free):** deep teal water, light rays
+  and a rippling surface, pale sand with moving light patterns, a big
+  driftwood log, mossy boulders, corals and plants, and dark edges.
+- Every decoration is a real 3D object in the water (lantern glows, chest
+  lid opens, cherry petals fall, bamboo and seaweed sway, volcano bubbles);
+  the diver is a 3D scuba diver who swims around and can be tapped.
 - My Aquarium has a **🎨 Decorate** button. Students choose a spot (background,
   sand, left, center, right, back corner, diver) and buy an item for it with
   credits. Each item is bought once and kept forever, even when taken out.
-- 18 decorations, all original drawings: red torii gate, stone lantern,
+- 18 decorations, all original designs: red torii gate, stone lantern,
   bonsai, treasure chest, red bridge, bamboo water spout, sakura branch, kanji
   stone (shows your heaviest fish's kanji), daruma, small castle, seaweed,
   bubble volcano; Mount Fuji / summer festival / deep ocean backgrounds;
