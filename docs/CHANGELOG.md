@@ -2,6 +2,13 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-10 — Coupon codes
+
+Database: migration `0045_coupons.sql` (run in Supabase before merging).
+
+- Admin → Coupons: make 8-character codes for free credits (credits, how many people, on/off, who used it).
+- Students: Settings → 🎟️ Redeem a code.
+
 ## 2026-12-10 — Phone notifications
 
 Database: migration `0044_push_notifications.sql` (run in Supabase before merging).

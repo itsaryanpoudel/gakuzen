@@ -508,3 +508,29 @@ export async function sendPushAction(fd: FormData) {
   revalidatePath(path)
   back(path, { ok: t('apush.sentOk', { n: Number(data ?? 0) }) })
 }
+
+// ---------------------------------------------------------------- coupons (0045)
+
+export async function createCouponAction(fd: FormData) {
+  const { supabase } = await requireAdmin()
+  const path = '/admin/coupons'
+  const t = getT()
+  const code = str(fd, 'code').toUpperCase()
+  const credits = int(fd, 'credits')
+  const maxUses = int(fd, 'max_uses')
+  if (!/^[A-Z0-9]{8}$/.test(code) || !(credits >= 1 && credits <= 100000) || !(maxUses >= 1 && maxUses <= 100000)) {
+    back(path, { error: t('acoupon.err') })
+  }
+  const { error } = await supabase.rpc('admin_create_coupon', { p_code: code, p_credits: credits, p_max_uses: maxUses, p_note: str(fd, 'note') })
+  if (error) back(path, { error: error.message.includes('coupon_exists') ? t('acoupon.exists') : friendlyError(error) })
+  revalidatePath(path)
+  back(path, { ok: t('acoupon.made', { code }) })
+}
+
+export async function setCouponActiveAction(fd: FormData) {
+  const { supabase } = await requireAdmin()
+  const { error } = await supabase.rpc('admin_set_coupon_active', { p_id: int(fd, 'id'), p_active: str(fd, 'active') === '1' })
+  if (error) back('/admin/coupons', { error: friendlyError(error) })
+  revalidatePath('/admin/coupons')
+  back('/admin/coupons', {})
+}
