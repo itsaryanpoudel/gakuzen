@@ -222,7 +222,7 @@ export class Tank3D {
       g.fillStyle = '#000'
       g.fillRect(0, 0, w, h)
       const pts: [number, number][] = []
-      for (let i = 0; i < 34; i++) pts.push([Math.random() * w, Math.random() * h])
+      for (let i = 0; i < 60; i++) pts.push([Math.random() * w, Math.random() * h])
       for (let y = 0; y < h; y += 2)
         for (let x = 0; x < w; x += 2) {
           let d1 = 1e9, d2 = 1e9
@@ -233,8 +233,8 @@ export class Tank3D {
                 if (d < d1) { d2 = d1; d1 = d } else if (d < d2) d2 = d
               }
           const e = d2 - d1
-          if (e < 3) {
-            g.fillStyle = `rgba(255,255,255,${(1 - e / 3) * 0.7})`
+          if (e < 2.2) {
+            g.fillStyle = `rgba(255,255,255,${(1 - e / 2.2) * 0.6})`
             g.fillRect(x, y, 2, 2)
           }
         }
@@ -243,7 +243,7 @@ export class Tank3D {
     caus.repeat.set(5, 2.5)
     const caus2 = caus.clone()
     caus2.repeat.set(3.7, 1.9)
-    for (const [t, o] of [[caus, 0.4], [caus2, 0.3]] as [THREE.Texture, number][]) {
+    for (const [t, o] of [[caus, 0.2], [caus2, 0.14]] as [THREE.Texture, number][]) {
       const m = new THREE.Mesh(sandGeo, new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false }))
       m.position.y = SAND - 0.13
       s.add(m)
@@ -251,10 +251,18 @@ export class Tank3D {
     }
     // the water surface seen from below: a bright, rippling band at the top
     const surf = caus.clone()
-    surf.repeat.set(4, 2)
+    surf.repeat.set(7, 3)
     const surfGeo = new THREE.PlaneGeometry(30, 12)
     surfGeo.rotateX(Math.PI / 2)
-    const surface = new THREE.Mesh(surfGeo, new THREE.MeshBasicMaterial({ map: surf, color: 0x9fe6f0, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }))
+    // fades out toward the back so there is no hard edge
+    const surfFade = tex(4, 64, (g, w, h) => {
+      const gr = g.createLinearGradient(0, 0, 0, h)
+      gr.addColorStop(0, '#fff')
+      gr.addColorStop(1, '#000')
+      g.fillStyle = gr
+      g.fillRect(0, 0, w, h)
+    }, false)
+    const surface = new THREE.Mesh(surfGeo, new THREE.MeshBasicMaterial({ map: surf, alphaMap: surfFade, color: 0x9fe6f0, transparent: true, opacity: 0.32, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }))
     surface.position.set(0, 3.3, -3)
     s.add(surface)
     this.animated.caustics.push(surf)

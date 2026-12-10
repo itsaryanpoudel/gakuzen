@@ -195,7 +195,7 @@ function sakura() {
   g.add(taperTube([V(0, 0, 0), V(0.05, 0.5, 0), V(-0.05, 1.0, 0), V(0.05, 1.4, 0)], 0.09, 0.04, bark, 20, 8))
   g.add(taperTube([V(0, 0.8, 0), V(-0.3, 1.1, 0.05), V(-0.55, 1.25, 0)], 0.05, 0.02, bark, 12, 6))
   g.add(taperTube([V(0.02, 1.0, 0), V(0.35, 1.25, -0.05), V(0.55, 1.35, 0)], 0.045, 0.02, bark, 12, 6))
-  const pink = std('#f7b6c8', { flatShading: true, roughness: 0.7 }), pink2 = std('#fcd5e0', { flatShading: true, roughness: 0.7 })
+  const pink = std('#e8668e', { flatShading: true, roughness: 0.7 }), pink2 = std('#f290ae', { flatShading: true, roughness: 0.7 })
   for (let i = 0; i < 14; i++) {
     const c = new THREE.Mesh(new THREE.IcosahedronGeometry(rand(0.14, 0.24), 1), i % 2 ? pink : pink2)
     c.position.set(rand(-0.65, 0.65), rand(1.15, 1.6), rand(-0.25, 0.25))

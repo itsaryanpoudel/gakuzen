@@ -69,11 +69,11 @@ function driftwood(sand: number) {
   const m = barkMaterial()
   const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z)
   // the main log lies on the sand, rising to the right-back
-  g.add(taperTube([V(0.9, sand + 0.15, -1.3), V(2.0, sand + 0.3, -1.9), V(3.1, sand + 0.55, -2.4), V(4.4, sand + 1.0, -2.9), V(5.4, sand + 1.6, -3.1)], 0.32, 0.22, m, 48, 12))
+  g.add(taperTube([V(0.9, sand + 0.15, -1.3), V(2.0, sand + 0.3, -1.9), V(3.1, sand + 0.55, -2.4), V(4.4, sand + 1.0, -2.9), V(5.4, sand + 1.6, -3.1)], 0.45, 0.3, m, 48, 14))
   // branches that rise up into the water
   const branches: [THREE.Vector3[], number, number][] = [
-    [[V(3.0, sand + 0.5, -2.4), V(2.8, sand + 1.6, -2.6), V(2.3, sand + 2.9, -2.9), V(1.6, sand + 4.0, -3.1), V(1.1, sand + 4.8, -3.2)], 0.18, 0.04],
-    [[V(3.9, sand + 0.8, -2.7), V(4.0, sand + 2.0, -2.9), V(3.6, sand + 3.3, -3.0), V(3.9, sand + 4.6, -3.3)], 0.16, 0.035],
+    [[V(3.0, sand + 0.5, -2.4), V(2.8, sand + 1.6, -2.6), V(2.3, sand + 2.9, -2.9), V(1.6, sand + 4.0, -3.1), V(1.1, sand + 4.8, -3.2)], 0.24, 0.05],
+    [[V(3.9, sand + 0.8, -2.7), V(4.0, sand + 2.0, -2.9), V(3.6, sand + 3.3, -3.0), V(3.9, sand + 4.6, -3.3)], 0.2, 0.04],
     [[V(2.8, sand + 1.9, -2.6), V(3.3, sand + 2.6, -2.5), V(3.4, sand + 3.4, -2.3)], 0.07, 0.02],
     [[V(2.2, sand + 3.0, -2.9), V(1.6, sand + 3.3, -2.7), V(1.2, sand + 3.2, -2.6)], 0.06, 0.015],
     [[V(1.6, sand + 0.25, -1.6), V(1.0, sand + 0.9, -1.9), V(0.7, sand + 1.5, -2.2)], 0.08, 0.02],
