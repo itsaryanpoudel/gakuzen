@@ -75,6 +75,7 @@ function groups(t: ReturnType<typeof getT>): AdminNavGroup[] {
     links: [
       { href: '/admin/events', label: 'Events & Announcements', icon: <Megaphone /> },
       { href: '/admin/popups', label: 'Popup Announcements', icon: <Bubble /> },
+      { href: '/admin/push', label: t('anav.push') },
       { href: '/admin/meetings', label: 'Meeting Rooms', icon: <Chats /> },
     ],
   },

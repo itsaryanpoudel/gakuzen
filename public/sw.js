@@ -32,3 +32,37 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(fetch(req).catch(() => caches.match('/brand/logo-mark.png')))
   }
 })
+
+// Phone notifications (migration 0044): show what the site sent, and open
+// the right page when it is tapped.
+self.addEventListener('push', (event) => {
+  let d = {}
+  try {
+    d = event.data ? event.data.json() : {}
+  } catch (e) {
+    d = { body: event.data ? event.data.text() : '' }
+  }
+  event.waitUntil(
+    self.registration.showNotification(d.title || 'Gakuzen', {
+      body: d.body || '',
+      icon: '/icons/icon-192.png',
+      badge: '/icons/icon-192.png',
+      tag: d.tag || undefined,
+      data: { url: d.url || '/dashboard' },
+    }),
+  )
+})
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  const url = new URL((event.notification.data && event.notification.data.url) || '/dashboard', self.location.origin)
+  if (url.origin !== self.location.origin) return
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+      for (const c of list) {
+        if ('focus' in c && 'navigate' in c) return c.navigate(url.href).then((w) => (w || c).focus())
+      }
+      return self.clients.openWindow(url.href)
+    }),
+  )
+})

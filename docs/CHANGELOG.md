@@ -2,6 +2,16 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-10 — Phone notifications
+
+Database: migration `0044_push_notifications.sql` (run in Supabase before merging).
+Vercel: 4 new settings made on Admin → Phone Notifications (see PR).
+
+- Students: Settings → Phone notifications → Turn on (iPhone: Add to Home Screen first).
+- Pushes: admin messages, friend requests/accepted, hungry fish (once a day, 18:00 JST).
+- Admin → Phone Notifications: one-time key setup and a send form.
+- What's-new draft with a "Show me how" tour.
+
 ## 2026-12-10 — Calm fish, small pearls, unlimited selling
 
 Database: migration `0043_aquarium_sell_unlimited.sql` (run in Supabase before merging).
