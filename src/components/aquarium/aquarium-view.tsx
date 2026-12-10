@@ -9,6 +9,10 @@ import { SpeciesAquariumPanel } from '@/components/species/aquarium-species'
 import type { AquaCreature, MySpeciesAquarium } from '@/lib/species'
 import type { Lang } from '@/lib/i18n'
 import { GuideSpot, guideOff, setGuideOff, type GuideLabels } from '@/components/guide-spot'
+import { diverFeedAction } from '@/app/actions/decor'
+import type { MyDecor } from '@/lib/decor'
+import { makeT } from '@/lib/i18n'
+import { DecorShop } from './decor-shop'
 
 /** Texts for the first-time guide (steps 2–4; step 1 is on the fishing results). */
 export type AquaGuideTexts = { labels: GuideLabels; add: string; pick: string; feed: string }
@@ -29,7 +33,7 @@ const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w
  * memorial for fish that died. The database decides prices and times.
  */
 export function AquariumView({
-  initial, labels: L, locale, special, lang, guide,
+  initial, labels: L, locale, special, lang, guide, decor: decorInitial, autoFed,
 }: {
   initial: MyAquarium
   labels: AquaLabels
@@ -39,14 +43,22 @@ export function AquariumView({
   lang: Lang
   /** first-time guided arrows (shown until the first fish is added) */
   guide?: AquaGuideTexts
+  /** decorations (migration 0040); null before it is run */
+  decor?: MyDecor | null
+  /** the auto-feeder fed this fish when the page opened (migration 0040) */
+  autoFed?: string | null
 }) {
+  const [decor, setDecor] = useState<MyDecor | null>(decorInitial ?? null)
+  const [shopOpen, setShopOpen] = useState(false)
+  const [diverKey, setDiverKey] = useState(0)
+  const dt = makeT(lang) as unknown as (k: string, v?: Record<string, string | number>) => string
   const [data, setData] = useState(initial)
   const [sp, setSp] = useState<MySpeciesAquarium | null>(special ?? null)
   const [spFeedKey, setSpFeedKey] = useState(0)
   const [now, setNow] = useState(() => Date.now())
   const [picking, setPicking] = useState(false)
   const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
+  const [notice, setNotice] = useState(() => (autoFed ? (makeT(lang) as unknown as (k: string, v?: Record<string, string | number>) => string)('dec.autoFed', { word: autoFed, h: 4 }) : ''))
   const [pops, setPops] = useState<{ key: number; fish: number; cost: number }[]>([])
   const [pending, start] = useTransition()
   // selling (migration 0038): the fish or creature waiting for "Are you sure?"
@@ -140,8 +152,31 @@ export function AquariumView({
   }
 
   const fullAt = (f: AquaFish) => leftMs(f) + s.feed_hours * 3600_000 > s.max_hours * 3600_000 + 60_000
-  const feedKey = Math.max(pops.length ? pops[pops.length - 1].key : 0, spFeedKey)
-  const tankFish = living.map((f) => ({ ...f, energy: fishEnergy(leftMs(f), s.feed_hours * 3600_000, f.feeds) }))
+  const feedKey = Math.max(pops.length ? pops[pops.length - 1].key : 0, spFeedKey, diverKey)
+
+  // the diver feeds every hungry fish (migration 0040)
+  function diverFeed() {
+    setError('')
+    start(async () => {
+      const r = await diverFeedAction()
+      if (!r.ok) return setError(r.error)
+      if (r.data.aquarium) setData(r.data.aquarium)
+      if (decor) setDecor({ ...decor, balance: r.data.aquarium?.balance ?? decor.balance })
+      if (r.data.fed > 0) setDiverKey(Date.now())
+      setNotice(
+        r.data.fed > 0
+          ? dt('dec.diverFed', { n: r.data.fed, c: r.data.cost }) + (r.data.short ? ' ' + dt('dec.diverShort') : '')
+          : r.data.short ? dt('dec.diverShort') : dt('dec.diverNone'),
+      )
+      window.setTimeout(() => setNotice(''), 3500)
+    })
+  }
+  const tankFish = living.map((f) => ({
+    ...f,
+    energy: fishEnergy(leftMs(f), s.feed_hours * 3600_000, f.feeds),
+    // thermometer (migration 0040): hours left shown above the fish
+    hoursLeft: s.thermometer ? Math.max(0, Math.floor(leftMs(f) / 3600_000)) : undefined,
+  }))
 
   return (
     <div className="mt-4">
@@ -153,7 +188,15 @@ export function AquariumView({
       </div>
 
       <div className="mt-3">
-        <FishTank fish={tankFish} feedKey={feedKey} species={sp?.tank}>
+        <FishTank
+          fish={tankFish}
+          feedKey={feedKey}
+          species={sp?.tank}
+          decor={decor}
+          onDiver={diverFeed}
+          diverLabel={dt('dec.diverTap')}
+          diverBusy={pending}
+        >
           {living.length === 0 && !sp?.tank.length && (
             <p className="absolute inset-x-4 top-1/2 -translate-y-1/2 rounded-xl bg-white/85 p-3 text-center text-sm text-ink" data-testid="aq-empty">
               {L.empty}
@@ -161,6 +204,33 @@ export function AquariumView({
           )}
         </FishTank>
       </div>
+
+      {decor && (
+        <>
+          <button
+            type="button"
+            onClick={() => setShopOpen((o) => !o)}
+            className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-sm font-semibold text-indigo shadow-sm ring-1 ring-sand"
+            aria-expanded={shopOpen}
+            data-testid="decor-open"
+          >
+            🎨 {dt(shopOpen ? 'dec.close' : 'dec.open')}
+          </button>
+          {decor.placed.diver && <span className="ml-2 text-xs text-ink/60">🤿 {dt('dec.diverTap')}</span>}
+          {shopOpen && (
+            <DecorShop
+              decor={decor}
+              lang={lang}
+              locale={locale}
+              onChange={(d) => {
+                setDecor(d)
+                if (d.aquarium) setData(d.aquarium)
+                else setData((x) => ({ ...x, balance: d.balance }))
+              }}
+            />
+          )}
+        </>
+      )}
 
       <p className="mt-2 text-xs text-ink/60" data-testid="aq-rule">
         {fill(L.rule, { cost: s.feed_cost, time: dur(s.feed_hours * 3600_000), max: dur(s.max_hours * 3600_000) })}

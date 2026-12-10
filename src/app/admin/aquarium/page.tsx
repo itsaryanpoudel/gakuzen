@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { requireAdmin } from '@/lib/auth'
 import { Notice, Warning } from '@/components/admin/notice'
-import { saveAquariumSellAction, saveAquariumSettingsAction } from '@/app/admin/actions'
+import { saveAquariumSellAction, saveAquariumSettingsAction, saveDecorItemAction } from '@/app/admin/actions'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { getLang, getT } from '@/lib/i18n-server'
 import { LOCALES, type Lang } from '@/lib/i18n'
@@ -37,7 +37,12 @@ export default async function AdminAquariumPage({ searchParams }: { searchParams
   const t = getT()
   const lang = getLang()
   const w = (iso: string | null) => when(iso, lang)
-  const { data, error } = await supabase.rpc('admin_aquarium_overview')
+  const [{ data, error }, { data: decorData }] = await Promise.all([
+    supabase.rpc('admin_aquarium_overview'),
+    supabase.rpc('admin_aquarium_decor'), // migration 0040; no table without it
+  ])
+  const decor = (decorData ?? null) as { key: string; kind: string; price: number; active: boolean; bought: number; placed: number; credits: number }[] | null
+  const tt = t as unknown as (k: string) => string
   const o = (data ?? null) as Overview | null
   const s: AquaSettings = o?.settings ?? { fish_cost: 200, feed_cost: 3, feed_hours: 24, max_hours: 168 }
 
@@ -120,6 +125,55 @@ export default async function AdminAquariumPage({ searchParams }: { searchParams
             {t('aaq.sellSave')}
           </SubmitButton>
         </form>
+      )}
+
+      {decor && decor.length > 0 && (
+        <div className="mt-6 rounded-2xl border border-sand bg-white p-5" data-testid="aquarium-decor-admin">
+          <h2 className="font-heading text-lg text-ink">{t('aaq.decTitle')}</h2>
+          <p className="mt-1 text-sm text-ink/60">{t('aaq.decIntro')}</p>
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full min-w-[560px] text-sm">
+              <thead>
+                <tr className="text-left text-xs text-ink/60">
+                  <th className="py-1.5 pr-2">{t('aaq.decItem')}</th>
+                  <th className="py-1.5 pr-2">{t('aaq.decPrice')}</th>
+                  <th className="py-1.5 pr-2">{t('aaq.decOn')}</th>
+                  <th className="py-1.5 pr-2 text-right">{t('aaq.decBought')}</th>
+                  <th className="py-1.5 pr-2 text-right">{t('aaq.decPlaced')}</th>
+                  <th className="py-1.5 pr-2 text-right">{t('aaq.decCredits')}</th>
+                  <th />
+                </tr>
+              </thead>
+              <tbody>
+                {decor.map((d) => {
+                  const form = `decor-form-${d.key}`
+                  return (
+                    <tr key={d.key} className="border-t border-sand/70" data-testid={`decor-row-${d.key}`}>
+                      <td className="py-1.5 pr-2 text-ink">{tt(`dec.item.${d.key}`)}</td>
+                      <td className="py-1.5 pr-2">
+                        <form id={form} action={saveDecorItemAction}>
+                          <input type="hidden" name="key" value={d.key} />
+                        </form>
+                        <input form={form} name="price" type="number" min={0} max={100000} step={1} required defaultValue={d.price} className="input w-24" data-testid={`decor-price-${d.key}`} />
+                      </td>
+                      <td className="py-1.5 pr-2">
+                        <input form={form} name="active" type="checkbox" defaultChecked={d.active} className="h-4 w-4" data-testid={`decor-active-${d.key}`} />
+                      </td>
+                      <td className="py-1.5 pr-2 text-right tabular-nums">{d.bought}</td>
+                      <td className="py-1.5 pr-2 text-right tabular-nums">{d.placed}</td>
+                      <td className="py-1.5 pr-2 text-right tabular-nums">{d.credits.toLocaleString()}</td>
+                      <td className="py-1.5">
+                        <SubmitButton form={form} className="rounded-lg bg-indigo px-3 py-1.5 text-xs font-medium text-paper" data-testid={`decor-save-${d.key}`}>
+                          {t('aaq.decSave')}
+                        </SubmitButton>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
       )}
 
       {o && (

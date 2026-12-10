@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import type { TankDecor } from '@/lib/decor'
 import { requireStudent } from '@/lib/auth'
 import { getLang, getT } from '@/lib/i18n-server'
 import { LOCALES, type DictKey } from '@/lib/i18n'
@@ -39,7 +40,7 @@ export default async function ProfilePage({ params }: { params: { username: stri
   const t = getT()
   const lang = getLang()
   const username = decodeURIComponent(params.username)
-  const [{ data }, { data: country }, { data: activityData }, { data: extrasData }, { data: friendData }, { data: aquaData }, { data: moreData }, { data: creaturesData }] = await Promise.all([
+  const [{ data }, { data: country }, { data: activityData }, { data: extrasData }, { data: friendData }, { data: aquaData }, { data: moreData }, { data: creaturesData }, { data: decorData }] = await Promise.all([
     supabase.rpc('get_public_profile', { p_username: username }),
     supabase.rpc('get_user_country', { p_username: username }),
     supabase.rpc('get_profile_activity', { p_username: username }),
@@ -48,7 +49,9 @@ export default async function ProfilePage({ params }: { params: { username: stri
     supabase.rpc('get_aquarium', { p_username: username }), // migration 0030; no box without it
     supabase.rpc('get_badge_extras', { p_username: username }), // migration 0031; zeros without it
     supabase.rpc('get_aquarium_species', { p_username: username }), // migration 0035; none without it
+    supabase.rpc('get_aquarium_decor', { p_username: username }), // migration 0040; none without it
   ])
+  const decor = (decorData ?? null) as TankDecor | null
   const aqua = (aquaData ?? null) as PublicAquarium | null
   const creatures = ((creaturesData ?? []) as PublicCreature[]) ?? []
   const friend = (friendData ?? null) as { relation: Relation; allow: boolean } | null
@@ -280,6 +283,7 @@ export default async function ProfilePage({ params }: { params: { username: stri
               fish={aqua.fish.map((f) => ({ ...f, energy: fishEnergy(f.left_hours * 3600_000, (aqua.feed_hours || 24) * 3600_000, f.feeds) }))}
               small
               species={creatures}
+              decor={decor}
             >
               {aqua.fish.length === 0 && creatures.length === 0 && (
                 <p className="absolute inset-x-4 top-1/2 -translate-y-1/2 rounded-xl bg-white/85 p-2 text-center text-sm text-ink">{t('aq.profileEmpty')}</p>

@@ -238,6 +238,21 @@ export async function saveAquariumSellAction(fd: FormData) {
   back(path, { ok: perDay > 0 ? t('aaq.sellOk', { n: perDay }) : t('aaq.sellOff') })
 }
 
+/** Admin → Aquarium → Decorations (migration 0040): one item's price and on/off. */
+export async function saveDecorItemAction(fd: FormData) {
+  const { supabase } = await requireAdmin()
+  const path = '/admin/aquarium'
+  const t = getT()
+  const key = String(fd.get('key') ?? '')
+  const price = int(fd, 'price')
+  if (!/^[a-z_]{2,30}$/.test(key) || !(price >= 0 && price <= 100000)) back(path, { error: friendlyError({ message: 'invalid_request' }) })
+  const { error } = await supabase.rpc('admin_set_decor', { p_key: key, p_price: price, p_active: fd.get('active') === 'on' })
+  if (error) back(path, { error: friendlyError(error) })
+  revalidatePath(path)
+  revalidatePath('/aquarium')
+  back(path, { ok: t('aaq.decOk') })
+}
+
 // ---------------------------------------------------------------- growth levels
 
 export interface GrowthLevelInput {

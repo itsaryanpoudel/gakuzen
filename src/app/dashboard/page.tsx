@@ -53,6 +53,8 @@ export default async function DashboardPage() {
 
   // Daily login bonus: awarded at most once per Tokyo calendar day.
   await supabase.rpc('claim_daily_bonus')
+  // aquarium auto-feeder (migration 0040): once a Japan day; does nothing without one
+  await supabase.rpc('aquarium_auto_feed')
   const builtInRole = ['student', 'teacher', 'admin'].includes(profile.role)
   const [{ data, error }, eventsRes, pendingRes, countryRes, exams, pubRes, activityRes, extrasRes, wonRes, roleRes, welcomeRes, moreRes, fcRes, fishRes, friendsRes] = await Promise.all([
     supabase.rpc('my_summary'),

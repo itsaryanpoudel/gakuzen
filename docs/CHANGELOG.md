@@ -2,6 +2,36 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-10 — Aquarium decorations + diver
+
+Database: migration `0040_aquarium_decor.sql` (run in Supabase before merging).
+
+- **New realistic tank for everyone (free):** deep teal water, light rays
+  and a rippling surface, pale sand with moving light patterns, a big
+  driftwood log, mossy boulders, corals and plants, and dark edges.
+- **6 helpful items** (work only while placed): air bubbler (each feed lasts
+  10% longer), auto-feeder (once a Japan day the hungriest fish gets +4 h
+  free, when the student opens the dashboard or My Aquarium), water filter
+  (feed 12 h further ahead), thermometer (hours left above each fish) — one
+  equipment at a time; feeding ring in the back corner (feeding −1 credit);
+  snail on a side floor (creatures: every 5th feed counts twice).
+- Every decoration is a real 3D object in the water (lantern glows, chest
+  lid opens, cherry petals fall, bamboo and seaweed sway, volcano bubbles);
+  the diver is a 3D scuba diver who swims around and can be tapped.
+- My Aquarium has a **🎨 Decorate** button. Students choose a spot (background,
+  sand, left, center, right, back corner, diver) and buy an item for it with
+  credits. Each item is bought once and kept forever, even when taken out.
+- 18 decorations, all original designs: red torii gate, stone lantern,
+  bonsai, treasure chest, red bridge, bamboo water spout, sakura branch, kanji
+  stone (shows your heaviest fish's kanji), daruma, small castle, seaweed,
+  bubble volcano; Mount Fuji / summer festival / deep ocean backgrounds;
+  white / black / pink sand.
+- **🤿 Diver** (700): swims around the tank; tap it to feed every hungry fish
+  (under 12 h left) at the normal price.
+- Friends and profile visitors see the decorations.
+- Admin → Aquarium → 🎨 Decorations: price and on/off per item, how many were
+  bought and placed, and credits spent.
+
 ## 2026-12-10 — Daily goals reminder
 
 Database: migration `0039_daily_goals.sql` (run in Supabase before merging).

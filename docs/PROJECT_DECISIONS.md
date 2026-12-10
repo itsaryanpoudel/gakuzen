@@ -488,6 +488,23 @@ that hasn't seen the earlier discussion.
   prices and the limit (0 = off). Kanji fish sell for less than the 200 it
   costs to add one, so buying and selling never makes credits (golden N1 is
   the one exception, +200 once per golden catch).
+- **Aquarium decorations** (owner, Dec 2026, migration 0040): fixed spots
+  (A): background, sand, left / center / right floor, back corner, plus the
+  diver. Decorations only in the first version (plus the diver); the helpful
+  items (bubbler, auto-feeder, filter, thermometer, feeding ring, snail) are
+  for later. Bought once with credits (spendable only), kept forever; an
+  item is in one spot at a time; admins set price and on/off. The diver
+  feeds every fish with under 12 h left at the normal price.
+  Look (owner chose B, real 3D, then said "decide yourself" with a
+  reference photo): the standard tank for everyone became a realistic
+  planted tank (deep teal water, light from above, pale sand, driftwood,
+  mossy boulders, corals). All decorations are real 3D objects; the torii is
+  small; rock-like items (kanji stone, bonsai) stand at the back. The old
+  2D pictures are only the fallback for phones without 3D.
+  Later the owner said "add all the items": the 6 helpful items were added
+  to the same migration with the effects proposed earlier (one equipment
+  spot; feeding ring = back corner; snail = side floor; effects only while
+  placed).
 - **Daily goals reminder** (owner, Dec 2026, migration 0039): a 📋 floating
   button with a red number (style B) and a closable popup. Goals: 10 quiz
   questions answered (correct or wrong; skips and timeouts don't count), 10

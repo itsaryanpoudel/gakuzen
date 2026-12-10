@@ -30,6 +30,8 @@ export interface AquaSettings {
   feed_cost: number
   feed_hours: number
   max_hours: number
+  /** thermometer placed (migration 0040): show hours left above each fish */
+  thermometer?: boolean
 }
 
 /** Selling (migration 0038): prices by JLPT level and creature rarity, golden ×, sales a Japan day. */

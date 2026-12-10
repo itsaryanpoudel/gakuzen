@@ -21,6 +21,7 @@ const CODES = [
   'fishing_not_found', 'fishing_finished', 'fishing_too_early', 'fishing_locked', 'fishing_no_access', 'fishing_not_enough_credits',
   'aquarium_fish_not_found', 'aquarium_already_added', 'aquarium_not_enough_credits', 'aquarium_fish_dead', 'aquarium_fish_full', 'aquarium_sell_limit', 'species_sold_already',
   'daily_goals_not_done', 'daily_goals_claimed',
+  'decor_not_found', 'decor_owned', 'decor_not_owned',
   'fishing_pass_wait',
   'battle_not_friend', 'battle_friend_no_access', 'battle_friend_offline', 'battle_friend_busy', 'battle_busy',
   'battle_not_found', 'battle_expired', 'battle_friend_cannot',
