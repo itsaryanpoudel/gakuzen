@@ -566,6 +566,13 @@ that hasn't seen the earlier discussion.
   browser and pasted into Vercel; the database keeps only the public key
   and a fingerprint of the website secret; no Supabase secret key used.
 
+- **Coupon codes** (owner, Dec 2026, migration 0045): Admin → Coupons makes
+  8-character codes (Generate or type), with credits and how many people
+  can use it; on/off switch. Students: Settings → Redeem a code; once per
+  person; 10 wrong tries an hour. Credits are spendable only.
+- **Roles/permissions/feature blocks**: designed (5 roles + tick table +
+  per-person blocks) but put on hold by the owner (Dec 2026).
+
 ## Provisional — chosen during the overnight build (Nov 2026), please review
 
 These were needed to make the platform work end-to-end. Each is easy to

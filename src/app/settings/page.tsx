@@ -9,6 +9,7 @@ import { CountryField } from '@/components/country-field'
 import { PasswordForm } from '@/components/password-form'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { PushToggle } from '@/components/push-toggle'
+import { RedeemCoupon } from '@/components/redeem-coupon'
 
 export const dynamic = 'force-dynamic'
 
@@ -140,6 +141,8 @@ export default async function SettingsPage({
           {t('settings.save')}
         </SubmitButton>
       </form>
+
+      <RedeemCoupon lang={lang} preview={Boolean(viewAs)} />
 
       <PushToggle publicKey={process.env.VAPID_PUBLIC_KEY || null} preview={Boolean(viewAs)} lang={lang} />
 

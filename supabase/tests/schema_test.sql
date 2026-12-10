@@ -4539,4 +4539,63 @@ do $$ begin
 end $$;
 reset role;
 
+-- ---------------------------------------------------------------------
+-- 0045: coupon codes
+-- ---------------------------------------------------------------------
+\ir ../migrations/0045_coupons.sql
+\ir ../migrations/0045_coupons.sql
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000382');
+do $$ begin
+  perform pg_temp.expect_error('select public.admin_create_coupon(''ABCD1234'', 50, 2, null)', 'admin_only');
+  perform pg_temp.expect_error('select * from public.coupons', 'permission denied');
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f3');
+set role authenticated;
+do $$ begin
+  perform pg_temp.expect_error('select public.admin_create_coupon(''abc'', 50, 2, null)', 'invalid_request');
+  perform public.admin_create_coupon('gift2026', 50, 2, 'New year');
+  perform pg_temp.expect_error('select public.admin_create_coupon(''GIFT2026'', 5, 1, null)', 'coupon_exists');
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000382');
+set role authenticated;
+do $$ declare r jsonb; b0 numeric := (public.my_aquarium() ->> 'balance')::numeric; i int; begin
+  r := public.redeem_coupon(' gift-2026 ');
+  assert (r ->> 'ok')::boolean and (r ->> 'credits')::int = 50, r::text;
+  assert (public.my_aquarium() ->> 'balance')::numeric = b0 + 50, 'credits added';
+  assert public.redeem_coupon('GIFT2026') ->> 'error' = 'coupon_used', 'once per person';
+  for i in 1..10 loop r := public.redeem_coupon('WRONG' || i); end loop;
+  assert r ->> 'error' = 'coupon_invalid', r::text;
+  assert public.redeem_coupon('GIFT2026') ->> 'error' = 'coupon_too_many', '10 wrong tries an hour';
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000381');
+set role authenticated;
+do $$ begin
+  assert (public.redeem_coupon('GIFT2026') ->> 'ok')::boolean, 'second person';
+end $$;
+reset role;
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-000000000451', 'coupon-c@test.dev', '{"first_name":"Cou","last_name":"Pon"}');
+select pg_temp.as_user('00000000-0000-0000-0000-000000000451');
+set role authenticated;
+do $$ begin
+  assert public.redeem_coupon('GIFT2026') ->> 'error' = 'coupon_full', 'max 2 people';
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f3');
+set role authenticated;
+do $$ declare c jsonb := public.admin_coupons() -> 0; begin
+  assert (c ->> 'uses')::int = 2 and jsonb_array_length(c -> 'people') = 2, c::text;
+  perform public.admin_set_coupon_active((c ->> 'id')::bigint, false);
+end $$;
+reset role;
+do $$ begin
+  assert (select count(*) from public.admin_logs where action in ('coupon_create', 'coupon_off')) = 2, 'logged';
+  assert (select sum(spendable_delta) from public.credit_transactions where kind = 'coupon') = 100;
+  raise notice 'OK 0045: coupons (8 characters, credits, max people, once each, 10 wrong tries/hour, off switch, logged)';
+end $$;
+
 \echo 'ALL TESTS PASSED'

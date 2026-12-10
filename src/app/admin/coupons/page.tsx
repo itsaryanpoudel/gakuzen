@@ -1,0 +1,106 @@
+import { requireAdmin } from '@/lib/auth'
+import { Notice, Warning } from '@/components/admin/notice'
+import { SubmitButton } from '@/components/ui/submit-button'
+import { CouponCodeField } from '@/components/admin/coupon-code-field'
+import { createCouponAction, setCouponActiveAction } from '@/app/admin/actions'
+import { getLang, getT } from '@/lib/i18n-server'
+import { LOCALES } from '@/lib/i18n'
+import { friendlyError } from '@/lib/errors'
+
+export const dynamic = 'force-dynamic'
+
+interface Coupon {
+  id: number
+  code: string
+  credits: number
+  max_uses: number
+  uses: number
+  active: boolean
+  note: string | null
+  created_at: string
+  people: string[]
+}
+
+/** Admin → Coupons (migration 0045): make codes that give free credits. */
+export default async function AdminCouponsPage({ searchParams }: { searchParams: { ok?: string; error?: string } }) {
+  const { supabase } = await requireAdmin()
+  const t = getT()
+  const lang = getLang()
+  const { data, error } = await supabase.rpc('admin_coupons')
+  const list = (data ?? []) as Coupon[]
+  const input = 'mt-1 w-full rounded-lg border border-sand bg-white px-3 py-2 text-ink'
+
+  return (
+    <div className="max-w-3xl" data-testid="admin-coupons">
+      <h1 className="font-heading text-2xl text-ink">🎟️ {t('anav.coupons')}</h1>
+      <p className="mt-1 text-sm text-ink/60">{t('acoupon.intro')}</p>
+      <div className="mt-4">
+        <Notice ok={searchParams.ok} error={searchParams.error} />
+        {error ? <Warning>{friendlyError(error)}</Warning> : null}
+      </div>
+
+      <form action={createCouponAction} className="space-y-3 rounded-2xl bg-white p-5 text-sm shadow-sm ring-1 ring-sand">
+        <h2 className="font-heading text-lg text-ink">{t('acoupon.new')}</h2>
+        <CouponCodeField label={t('acoupon.code')} generate={t('acoupon.generate')} />
+        <div className="grid grid-cols-2 gap-3">
+          <label className="block">
+            {t('acoupon.credits')}
+            <input name="credits" type="number" min={1} max={100000} required defaultValue={50} className={input} data-testid="coupon-credits" />
+          </label>
+          <label className="block">
+            {t('acoupon.maxUses')}
+            <input name="max_uses" type="number" min={1} max={100000} required defaultValue={1} className={input} data-testid="coupon-max" />
+          </label>
+        </div>
+        <label className="block">
+          {t('acoupon.note')}
+          <input name="note" maxLength={100} className={input} />
+        </label>
+        <SubmitButton className="rounded-full bg-indigo px-5 py-2 font-medium text-white" data-testid="coupon-create">
+          {t('acoupon.create')}
+        </SubmitButton>
+      </form>
+
+      <div className="mt-6 overflow-x-auto rounded-2xl bg-white shadow-sm ring-1 ring-sand">
+        <table className="w-full text-left text-sm" data-testid="coupon-list">
+          <thead className="bg-paper text-xs text-ink/60">
+            <tr>
+              <th className="px-3 py-2">{t('acoupon.code')}</th>
+              <th className="px-3 py-2">{t('acoupon.credits')}</th>
+              <th className="px-3 py-2">{t('acoupon.used')}</th>
+              <th className="px-3 py-2">{t('acoupon.who')}</th>
+              <th className="px-3 py-2"></th>
+            </tr>
+          </thead>
+          <tbody>
+            {list.length === 0 ? (
+              <tr>
+                <td colSpan={5} className="px-3 py-4 text-ink/50">{t('acoupon.none')}</td>
+              </tr>
+            ) : (
+              list.map((c) => (
+                <tr key={c.id} className={`border-t border-sand ${c.active ? '' : 'opacity-50'}`} data-code={c.code}>
+                  <td className="px-3 py-2">
+                    <span className="font-mono font-semibold tracking-widest text-ink">{c.code}</span>
+                    {c.note ? <span className="block text-xs text-ink/50">{c.note}</span> : null}
+                    <span className="block text-xs text-ink/40">{new Date(c.created_at).toLocaleDateString(LOCALES[lang], { timeZone: 'Asia/Tokyo' })}</span>
+                  </td>
+                  <td className="px-3 py-2">{c.credits.toLocaleString('en')}</td>
+                  <td className="px-3 py-2">{c.uses} / {c.max_uses}</td>
+                  <td className="px-3 py-2 text-xs text-ink/70">{c.people.slice(0, 8).join(', ')}{c.people.length > 8 ? ` +${c.people.length - 8}` : ''}</td>
+                  <td className="px-3 py-2">
+                    <form action={setCouponActiveAction}>
+                      <input type="hidden" name="id" value={c.id} />
+                      <input type="hidden" name="active" value={c.active ? '0' : '1'} />
+                      <SubmitButton className="rounded-full px-3 py-1 text-xs ring-1 ring-sand">{c.active ? t('acoupon.turnOff') : t('acoupon.turnOn')}</SubmitButton>
+                    </form>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  )
+}
