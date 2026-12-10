@@ -37,6 +37,14 @@ export const TOURS = {
       { target: 'dash-aquarium', text: 'tour.home3' },
     ],
   },
+  flag: {
+    path: '/aquarium',
+    steps: [
+      { target: 'decor-open', text: 'tour.flag1', tap: true },
+      { target: 'decor-tab-flag', text: 'tour.flag2' },
+      { target: 'tank-full', text: 'tour.full1' },
+    ],
+  },
   species: {
     path: '/fishing',
     steps: [
@@ -63,6 +71,7 @@ export const EVENT_TOURS: Record<string, TourName> = {
   '0e5a0041-0000-4000-8000-000000000004': 'goals',
   '0e5a0041-0000-4000-8000-000000000005': 'home',
   '0e5a0041-0000-4000-8000-000000000006': 'species',
+  '0e5a0042-0000-4000-8000-000000000001': 'flag',
 }
 
 /** Finds a tour target on the page. */

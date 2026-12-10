@@ -274,6 +274,12 @@ function for this.)
   `aquarium_auto_feed()` (once a Japan day; +4 h to the hungriest live fish),
   `aquarium_feed_species` redefined (snail: every 5th feed counts twice).
 
+**Country flag (migration 0042):** kind and spot `flag` (one item,
+`country_flag`, price 0, its own spot). Buying needs a country in
+Settings (`decor_no_country`). The tank data gets `country` (the owner's
+country code, only while the flag is in the tank) and the shop gets
+`my_country`.
+
 ### Daily goals (migration 0039)
 
 - `daily_goals (user_id, day)`: one row per student per Japan day with

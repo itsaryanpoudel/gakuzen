@@ -210,11 +210,19 @@ export function AquariumView({
           <button
             type="button"
             onClick={() => setShopOpen((o) => !o)}
-            className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-sm font-semibold text-indigo shadow-sm ring-1 ring-sand"
+            className={`decor-btn mt-3 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-base font-bold transition active:scale-95 ${
+              shopOpen ? 'decor-btn-open text-indigo ring-1 ring-sand' : 'text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.25)]'
+            }`}
             aria-expanded={shopOpen}
             data-testid="decor-open"
           >
-            🎨 {dt(shopOpen ? 'dec.close' : 'dec.open')}
+            <span className="decor-btn-brush text-xl" aria-hidden>🎨</span>
+            {dt(shopOpen ? 'dec.close' : 'dec.open')}
+            {!shopOpen && (
+              <span className="relative ml-0.5 inline-block h-3 w-3" aria-hidden>
+                <span className="decor-btn-spark absolute inset-0 text-[11px] leading-none">✨</span>
+              </span>
+            )}
           </button>
           {decor.placed.diver && <span className="ml-2 text-xs text-ink/60">🤿 {dt('dec.diverTap')}</span>}
           {shopOpen && (

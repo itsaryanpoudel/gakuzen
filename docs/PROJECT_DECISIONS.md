@@ -537,6 +537,17 @@ that hasn't seen the earlier discussion.
   page, e.g. no fish to sell yet). Tours live in `src/lib/tours.ts`
   (`TOURS`, `EVENT_TOURS` = event id → tour).
 
+- **Country flag, Decorate button, full-screen tank** (owner, Dec 2026,
+  migration 0042): a free "My country's flag" decoration in its own spot
+  ("🏳️ My flag" tab, first in the shop). It shows the country chosen in
+  Settings (no country = link to Settings) and waves in the tank; friends
+  see it on the profile tank. The 🎨 Decorate button is a flowing rainbow
+  pill with a shine, wiggling brush and sparkle (calm while the shop is
+  open; still with "reduce motion"). Tapping any tank (own or a friend's)
+  opens it full screen; on an upright phone it is turned sideways to fill
+  the screen; "← Back" or Esc closes it; a ⛶ button in the corner does the
+  same. Comes with a draft announcement + "flag" tour.
+
 ## Provisional — chosen during the overnight build (Nov 2026), please review
 
 These were needed to make the platform work end-to-end. Each is easy to

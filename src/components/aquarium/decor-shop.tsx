@@ -1,6 +1,8 @@
 'use client'
 
+import Link from 'next/link'
 import { useMemo, useState, useTransition } from 'react'
+import { Flag } from '@/components/flag'
 import { buyDecorAction, placeDecorAction } from '@/app/actions/decor'
 import { DECOR_SPOTS, HELPFUL, fits, type DecorItem, type DecorSpot, type MyDecor } from '@/lib/decor'
 import { makeT, type Lang } from '@/lib/i18n'
@@ -9,10 +11,16 @@ import { BG_THEMES, DecorArt, SAND_COLORS } from './decor-art'
 type T = ReturnType<typeof makeT>
 const tr = (t: T, key: string, v?: Record<string, string | number>) => (t as unknown as (k: string, v?: Record<string, string | number>) => string)(key, v)
 
-const SPOT_ICON: Record<DecorSpot, string> = { background: '🖼️', sand: '🏖️', left: '⬅️', center: '⏺️', right: '➡️', corner: '↖️', diver: '🤿', equipment: '⚙️' }
+const SPOT_ICON: Record<DecorSpot, string> = { background: '🖼️', sand: '🏖️', left: '⬅️', center: '⏺️', right: '➡️', corner: '↖️', diver: '🤿', equipment: '⚙️', flag: '🏳️' }
 
 /** A small picture of an item for the shop list. */
-function Preview({ item, word }: { item: DecorItem; word: string | null }) {
+function Preview({ item, word, country }: { item: DecorItem; word: string | null; country?: string | null }) {
+  if (item.kind === 'flag')
+    return (
+      <span className="flex h-full w-full items-center justify-center rounded-lg bg-gradient-to-b from-[#d0ebff] to-[#a5d8ff]">
+        {country ? <Flag code={country} className="decor-flag h-10 w-[3.75rem]" /> : <span className="text-3xl" aria-hidden>🏳️</span>}
+      </span>
+    )
   if (item.kind === 'background') {
     const b = BG_THEMES[item.key]
     return <span className="block h-full w-full rounded-lg" style={{ backgroundImage: `linear-gradient(${b.top}, ${b.mid}, ${b.bottom})` }} />
@@ -71,7 +79,7 @@ export function DecorShop({ decor, onChange, lang, locale }: {
           </button>
         ))}
       </div>
-      <p className="mt-2 text-xs text-ink/60">{tr(t, spot === 'diver' ? 'dec.diverHelp' : spot === 'equipment' ? 'dec.equipHelp' : 'dec.spotHelp')}</p>
+      <p className="mt-2 text-xs text-ink/60">{tr(t, spot === 'diver' ? 'dec.diverHelp' : spot === 'equipment' ? 'dec.equipHelp' : spot === 'flag' ? 'dec.flagHelp' : 'dec.spotHelp')}</p>
 
       <ul className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
         {items.map((i) => {
@@ -80,7 +88,7 @@ export function DecorShop({ decor, onChange, lang, locale }: {
           return (
             <li key={i.key} className={`flex flex-col rounded-xl p-2 ring-1 ${inHere ? 'bg-[#E6FCF5] ring-[#63E6BE]' : 'bg-white ring-sand'}`} data-testid={`decor-item-${i.key}`}>
               <div className="mx-auto h-16 w-20">
-                <Preview item={i} word={decor.best_word} />
+                <Preview item={i} word={decor.best_word} country={decor.my_country} />
               </div>
               <p className="mt-1 text-center text-xs font-semibold text-ink">{name(i.key)}</p>
               {HELPFUL.has(i.key) && (
@@ -100,6 +108,15 @@ export function DecorShop({ decor, onChange, lang, locale }: {
                     {tr(t, elsewhere ? 'dec.moveHere' : 'dec.place')}
                   </button>
                 )
+              ) : i.kind === 'flag' && !decor.my_country ? (
+                <Link href="/settings" className="mt-1.5 rounded-lg bg-indigo/10 px-2 py-1.5 text-center text-xs font-bold text-indigo" data-testid="decor-flag-settings">
+                  {tr(t, 'dec.flagNoCountry')}
+                </Link>
+              ) : i.price === 0 ? (
+                <button type="button" disabled={pending} onClick={() => run(() => buyDecorAction(i.key))}
+                  className="mt-1.5 rounded-lg bg-[#D3F9D8] px-2 py-1.5 text-xs font-bold text-[#2B8A3E] ring-1 ring-[#8CE99A]" data-testid={`decor-buy-${i.key}`}>
+                  🎁 {tr(t, 'dec.free')}
+                </button>
               ) : (
                 <button type="button" disabled={pending} onClick={() => setConfirm(i)}
                   className="mt-1.5 rounded-lg bg-[#FFF3BF] px-2 py-1.5 text-xs font-bold text-[#E67700] ring-1 ring-[#FFD43B]" data-testid={`decor-buy-${i.key}`}>
