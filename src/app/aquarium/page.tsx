@@ -20,6 +20,8 @@ export default async function AquariumPage() {
   const { supabase, profile } = await requireStudent()
   const t = getT()
   const tt = t as unknown as (key: string, values?: Record<string, string | number>) => string
+  // auto-feeder (migration 0040): once a Japan day, before the tank is loaded (refused in View As; that's fine)
+  const { data: auto } = await supabase.rpc('aquarium_auto_feed')
   const [{ data }, { data: special }, { data: decor }] = await Promise.all([
     supabase.rpc('my_aquarium'),
     supabase.rpc('my_aquarium_species'), // migration 0035; no creatures without it
@@ -45,6 +47,7 @@ export default async function AquariumPage() {
           locale={LOCALES[getLang()]}
           special={(special as MySpeciesAquarium | null) ?? null}
           decor={(decor as MyDecor | null) ?? null}
+          autoFed={(auto as { fed: string | null } | null)?.fed ?? null}
           lang={getLang()}
           guide={{
             labels: { skip: t('guide.skip'), done: t('guide.done'), stepOf: tt('guide.stepOf', { n: '{n}', t: '{t}' }) },

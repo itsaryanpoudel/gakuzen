@@ -2,14 +2,14 @@
 
 import { useMemo, useState, useTransition } from 'react'
 import { buyDecorAction, placeDecorAction } from '@/app/actions/decor'
-import { DECOR_SPOTS, fits, type DecorItem, type DecorSpot, type MyDecor } from '@/lib/decor'
+import { DECOR_SPOTS, HELPFUL, fits, type DecorItem, type DecorSpot, type MyDecor } from '@/lib/decor'
 import { makeT, type Lang } from '@/lib/i18n'
 import { BG_THEMES, DecorArt, SAND_COLORS } from './decor-art'
 
 type T = ReturnType<typeof makeT>
 const tr = (t: T, key: string, v?: Record<string, string | number>) => (t as unknown as (k: string, v?: Record<string, string | number>) => string)(key, v)
 
-const SPOT_ICON: Record<DecorSpot, string> = { background: '🖼️', sand: '🏖️', left: '⬅️', center: '⏺️', right: '➡️', corner: '↖️', diver: '🤿' }
+const SPOT_ICON: Record<DecorSpot, string> = { background: '🖼️', sand: '🏖️', left: '⬅️', center: '⏺️', right: '➡️', corner: '↖️', diver: '🤿', equipment: '⚙️' }
 
 /** A small picture of an item for the shop list. */
 function Preview({ item, word }: { item: DecorItem; word: string | null }) {
@@ -71,7 +71,7 @@ export function DecorShop({ decor, onChange, lang, locale }: {
           </button>
         ))}
       </div>
-      <p className="mt-2 text-xs text-ink/60">{tr(t, spot === 'diver' ? 'dec.diverHelp' : 'dec.spotHelp')}</p>
+      <p className="mt-2 text-xs text-ink/60">{tr(t, spot === 'diver' ? 'dec.diverHelp' : spot === 'equipment' ? 'dec.equipHelp' : 'dec.spotHelp')}</p>
 
       <ul className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
         {items.map((i) => {
@@ -83,6 +83,11 @@ export function DecorShop({ decor, onChange, lang, locale }: {
                 <Preview item={i} word={decor.best_word} />
               </div>
               <p className="mt-1 text-center text-xs font-semibold text-ink">{name(i.key)}</p>
+              {HELPFUL.has(i.key) && (
+                <p className="mt-0.5 text-center text-[11px] leading-tight text-[#0B7285]" data-testid={`decor-effect-${i.key}`}>
+                  ✨ {tr(t, `dec.effect.${i.key}`)}
+                </p>
+              )}
               {i.owned ? (
                 inHere ? (
                   <button type="button" disabled={pending} onClick={() => run(() => placeDecorAction(spot, null))}
@@ -119,6 +124,7 @@ export function DecorShop({ decor, onChange, lang, locale }: {
               <Preview item={confirm} word={decor.best_word} />
             </div>
             <p className="mt-2 font-heading text-lg text-ink">{tr(t, 'dec.buyTitle', { name: name(confirm.key) })}</p>
+            {HELPFUL.has(confirm.key) && <p className="mt-1 text-xs text-[#0B7285]">✨ {tr(t, `dec.effect.${confirm.key}`)}</p>}
             <p className="mt-1 text-sm text-ink/60">{tr(t, 'dec.buyText', { n: confirm.price.toLocaleString(locale), b: decor.balance.toLocaleString(locale) })}</p>
             <div className="mt-4 flex gap-2">
               <button type="button" onClick={() => setConfirm(null)} className="flex-1 rounded-xl px-3 py-2.5 text-sm font-semibold text-ink/70 ring-1 ring-sand">

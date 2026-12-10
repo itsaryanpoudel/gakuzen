@@ -6,17 +6,24 @@
 -- back corner. Items are bought once and kept forever (also when taken out).
 -- The diver swims around the tank; tapping it feeds every hungry fish
 -- (under 12 hours left) at the normal feeding price.
+-- Helpful items (small effects, only while placed in the tank):
+--   equipment spot (one of): bubbler (each feed lasts 10% longer),
+--   auto_feeder (once a Japan day, the hungriest live fish gets +4 h),
+--   filter (fish can be fed 12 h further ahead), thermometer (hours left
+--   shown above each fish); feeding_ring in the back corner (feeding costs
+--   1 credit less, never below 1); snail on a side floor (creatures grow
+--   one extra step every 5th feed).
 -- Friends and profile visitors see the decorations. Admin -> Aquarium can
 -- change each price and turn items on/off.
 --
--- Needs 0030, 0038. Safe to run more than once. Adds three tables; no
+-- Needs 0030, 0035, 0038. Safe to run more than once. Adds three tables; no
 -- existing data is changed.
 
 -- ---------- the shop list ----------
 create table if not exists public.aquarium_decor_items (
   key text primary key check (key ~ '^[a-z_]{2,30}$'),
   -- which spot it fits: side = left or right floor
-  kind text not null check (kind in ('background', 'sand', 'center', 'side', 'corner', 'diver')),
+  kind text not null check (kind in ('background', 'sand', 'center', 'side', 'corner', 'diver', 'equipment')),
   price int not null check (price between 0 and 100000),
   active boolean not null default true,
   sort int not null default 0
@@ -40,7 +47,13 @@ insert into public.aquarium_decor_items (key, kind, price, sort) values
   ('sand_white', 'sand', 100, 160),
   ('sand_black', 'sand', 100, 170),
   ('sand_pink', 'sand', 100, 180),
-  ('diver', 'diver', 700, 190)
+  ('diver', 'diver', 700, 190),
+  ('bubbler', 'equipment', 600, 200),
+  ('auto_feeder', 'equipment', 800, 210),
+  ('filter', 'equipment', 500, 220),
+  ('thermometer', 'equipment', 200, 230),
+  ('feeding_ring', 'corner', 400, 240),
+  ('snail', 'side', 300, 250)
 on conflict (key) do nothing;
 
 -- ---------- what each student owns / where it is ----------
@@ -49,11 +62,13 @@ create table if not exists public.aquarium_decor_owned (
   item_key text not null references public.aquarium_decor_items (key) on update cascade,
   price int not null,
   bought_at timestamptz not null default now(),
+  -- auto-feeder: the Japan day it last fed a fish
+  last_used_day date,
   primary key (user_id, item_key)
 );
 create table if not exists public.aquarium_decor_placed (
   user_id uuid not null references public.profiles (id) on delete cascade,
-  spot text not null check (spot in ('background', 'sand', 'left', 'center', 'right', 'corner', 'diver')),
+  spot text not null check (spot in ('background', 'sand', 'left', 'center', 'right', 'corner', 'diver', 'equipment')),
   item_key text not null references public.aquarium_decor_items (key) on update cascade,
   placed_at timestamptz not null default now(),
   primary key (user_id, spot),
@@ -140,7 +155,7 @@ begin
   end if;
   -- first free spot that fits (left before right)
   select s into v_spot
-  from unnest(array['background', 'sand', 'left', 'center', 'right', 'corner', 'diver']) s
+  from unnest(array['background', 'sand', 'left', 'center', 'right', 'corner', 'diver', 'equipment']) s
   where public._decor_fits(s, v_i.kind)
     and not exists (select 1 from public.aquarium_decor_placed where user_id = v_me and spot = s)
   limit 1;
@@ -162,7 +177,7 @@ declare
   v_me uuid := public.require_active_user();
   v_kind text;
 begin
-  if p_spot is null or p_spot not in ('background', 'sand', 'left', 'center', 'right', 'corner', 'diver') then
+  if p_spot is null or p_spot not in ('background', 'sand', 'left', 'center', 'right', 'corner', 'diver', 'equipment') then
     raise exception 'invalid_request';
   end if;
   if p_key is null then
@@ -286,10 +301,196 @@ begin
 end;
 $$;
 
-revoke all on function public._decor_fits(text, text), public._aquarium_decor_json(uuid) from public, anon, authenticated;
+-- ---------- helpful items ----------
+-- Is this item placed in the student's tank right now?
+create or replace function public._decor_on(p_user uuid, p_key text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (select 1 from public.aquarium_decor_placed where user_id = p_user and item_key = p_key);
+$$;
+
+-- The aquarium settings for one student, with their helpful items applied.
+create or replace function public._aquarium_settings_for(p_user uuid)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_s jsonb := public._aquarium_settings();
+  v_hours int := (v_s ->> 'feed_hours')::int;
+  v_cost int := (v_s ->> 'feed_cost')::int;
+begin
+  if public._decor_on(p_user, 'bubbler') then
+    v_s := v_s || jsonb_build_object('feed_hours', v_hours + greatest(1, round(v_hours * 0.1))::int);
+  end if;
+  if public._decor_on(p_user, 'filter') then
+    v_s := v_s || jsonb_build_object('max_hours', (v_s ->> 'max_hours')::int + 12);
+  end if;
+  if v_cost > 0 and public._decor_on(p_user, 'feeding_ring') then
+    v_s := v_s || jsonb_build_object('feed_cost', greatest(1, v_cost - 1));
+  end if;
+  if public._decor_on(p_user, 'thermometer') then
+    v_s := v_s || jsonb_build_object('thermometer', true);
+  end if;
+  return v_s;
+end;
+$$;
+
+-- Auto-feeder: once a Japan day, the hungriest live fish gets +4 hours
+-- (free; never past the feeding limit). Runs when the student opens
+-- My Aquarium or the dashboard. Returns the fish's word, or null.
+create or replace function public.aquarium_auto_feed()
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_me uuid := public.require_active_user();
+  v_today date := public._jst_day(now());
+  v_f public.aquarium_fish;
+  v_max timestamptz;
+begin
+  if not public._decor_on(v_me, 'auto_feeder') then
+    return jsonb_build_object('fed', null);
+  end if;
+  perform 1 from public.aquarium_decor_owned where user_id = v_me and item_key = 'auto_feeder' for update;
+  if exists (select 1 from public.aquarium_decor_owned
+             where user_id = v_me and item_key = 'auto_feeder' and last_used_day >= v_today) then
+    return jsonb_build_object('fed', null);
+  end if;
+  v_max := now() + make_interval(hours => (public._aquarium_settings_for(v_me) ->> 'max_hours')::int);
+  select * into v_f from public.aquarium_fish
+  where user_id = v_me and sold_at is null and fed_until > now() and fed_until < v_max
+  order by fed_until limit 1 for update;
+  if v_f.id is null then
+    return jsonb_build_object('fed', null);
+  end if;
+  update public.aquarium_fish set fed_until = least(fed_until + interval '4 hours', v_max) where id = v_f.id;
+  update public.aquarium_decor_owned set last_used_day = v_today where user_id = v_me and item_key = 'auto_feeder';
+  return jsonb_build_object('fed', v_f.word, 'hours', 4);
+end;
+$$;
+
+-- ---------- existing functions, now with the helpful items ----------
+create or replace function public.my_aquarium()
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_me uuid := public.require_active_user();
+begin
+  return jsonb_build_object(
+    'settings', public._aquarium_settings_for(v_me),
+    'sell', public._aquarium_sell_info(v_me),
+    'balance', (select spendable from public.credit_totals(v_me)),
+    'now', now(),
+    'fish', coalesce((
+      select jsonb_agg(public._aquarium_fish_json(f) order by (f.fed_until > now()) desc, f.added_at)
+      from public.aquarium_fish f where f.user_id = v_me and f.sold_at is null), '[]'::jsonb),
+    'catches', coalesce((
+      select jsonb_agg(jsonb_build_object('id', c.id, 'word', c.word, 'reading', c.reading, 'level', c.level,
+                                          'kg', c.kg, 'golden', c.golden, 'caught_at', c.caught_at)
+                       order by c.golden desc, c.kg desc, c.caught_at desc)
+      from (select * from public.fishing_catches c
+            where c.user_id = v_me and not exists (select 1 from public.aquarium_fish a where a.catch_id = c.id)
+            order by c.golden desc, c.kg desc, c.caught_at desc limit 60) c), '[]'::jsonb)
+  );
+end;
+$$;
+
+create or replace function public.aquarium_feed(p_fish bigint)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_me uuid := public.require_active_user();
+  v_s jsonb := public._aquarium_settings_for(v_me);
+  v_cost int := (v_s ->> 'feed_cost')::int;
+  v_add interval := make_interval(hours => (v_s ->> 'feed_hours')::int);
+  v_max timestamptz := now() + make_interval(hours => (v_s ->> 'max_hours')::int);
+  v_f public.aquarium_fish;
+begin
+  perform 1 from public.profiles where id = v_me for update;
+  select * into v_f from public.aquarium_fish where id = p_fish and user_id = v_me for update;
+  if v_f.id is null then
+    raise exception 'aquarium_fish_not_found';
+  end if;
+  if v_f.sold_at is not null then
+    raise exception 'aquarium_fish_not_found';
+  end if;
+  if v_f.fed_until <= now() then
+    raise exception 'aquarium_fish_dead';
+  end if;
+  -- already full: another feed would not add a whole feed's time
+  if v_f.fed_until + v_add > v_max + interval '1 minute' then
+    raise exception 'aquarium_fish_full';
+  end if;
+  if (select spendable from public.credit_totals(v_me)) < v_cost then
+    raise exception 'aquarium_not_enough_credits';
+  end if;
+  update public.aquarium_fish
+  set fed_until = least(fed_until + v_add, v_max), feeds = feeds + 1, last_fed_at = now()
+  where id = v_f.id
+  returning * into v_f;
+  if v_cost > 0 then
+    insert into public.credit_transactions (user_id, spendable_delta, lifetime_delta, kind, reason, source, idempotency_key)
+    values (v_me, -v_cost, 0, 'aquarium', 'Aquarium: fed ' || v_f.word, 'aquarium:' || v_f.id,
+            'aquarium-feed:' || v_f.id || ':' || v_f.feeds);
+  end if;
+  return jsonb_build_object('fish', public._aquarium_fish_json(v_f), 'cost', v_cost,
+                            'balance', (select spendable from public.credit_totals(v_me)));
+end;
+$$;
+
+create or replace function public.aquarium_feed_species(p_id bigint)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_me uuid := public.require_active_user();
+  v_a public.aquarium_species;
+  v_s public.species;
+begin
+  select * into v_a from public.aquarium_species where id = p_id and user_id = v_me and sold_at is null for update;
+  if v_a.id is null then
+    raise exception 'aquarium_fish_not_found';
+  end if;
+  if v_a.last_fed_at is not null and public._jst_day(v_a.last_fed_at) = public._jst_day(now()) then
+    raise exception 'species_fed_today';
+  end if;
+  if v_a.feeds >= 30 then
+    raise exception 'species_full_grown';
+  end if;
+  -- snail helper: every 5th feed counts twice (never past full grown)
+  update public.aquarium_species
+  set feeds = least(30, feeds + 1 + case when (feeds + 1) % 5 = 0 and public._decor_on(v_me, 'snail') then 1 else 0 end),
+      last_fed_at = now()
+  where id = v_a.id returning * into v_a;
+  select * into v_s from public.species where id = v_a.species_id;
+  return jsonb_build_object('creature', public._aq_species_json(v_a, v_s));
+end;
+$$;
+
+
+revoke all on function public._decor_fits(text, text), public._aquarium_decor_json(uuid), public._decor_on(uuid, text),
+  public._aquarium_settings_for(uuid) from public, anon, authenticated;
 revoke all on function public.my_aquarium_decor(), public.aquarium_buy_decor(text), public.aquarium_place_decor(text, text),
   public.get_aquarium_decor(text), public.aquarium_feed_all(), public.admin_aquarium_decor(),
-  public.admin_set_decor(text, int, boolean) from public, anon;
+  public.admin_set_decor(text, int, boolean), public.aquarium_auto_feed() from public, anon;
 grant execute on function public.my_aquarium_decor(), public.aquarium_buy_decor(text), public.aquarium_place_decor(text, text),
   public.get_aquarium_decor(text), public.aquarium_feed_all(), public.admin_aquarium_decor(),
-  public.admin_set_decor(text, int, boolean) to authenticated;
+  public.admin_set_decor(text, int, boolean), public.aquarium_auto_feed() to authenticated;

@@ -256,10 +256,10 @@ function for this.)
 
 ### Aquarium decorations (migration 0040)
 
-- `aquarium_decor_items (key, kind, price, active, sort)`: the shop (19
+- `aquarium_decor_items (key, kind, price, active, sort)`: the shop (25
   items). `kind` is the spot it fits: background, sand, center, side (left
-  or right), corner, diver.
-- `aquarium_decor_owned (user_id, item_key, price, bought_at)` and
+  or right), corner, diver, equipment.
+- `aquarium_decor_owned (user_id, item_key, price, bought_at, last_used_day)` and
   `aquarium_decor_placed (user_id, spot, item_key)` (one item per spot, an
   item in one spot). No direct access (RLS on).
 - `my_aquarium_decor()`, `aquarium_buy_decor(key)` (credit kind `aquarium`,
@@ -268,6 +268,11 @@ function for this.)
   `aquarium_feed_all()` (diver; uses `aquarium_feed` for each hungry fish),
   `admin_aquarium_decor()`, `admin_set_decor(key, price, active)` (logged as
   `aquarium_decor_item`).
+- Helpful items: `_decor_on(user, key)`, `_aquarium_settings_for(user)`
+  (settings with bubbler / filter / feeding ring / thermometer applied; used
+  by `my_aquarium` and `aquarium_feed`, both redefined here),
+  `aquarium_auto_feed()` (once a Japan day; +4 h to the hungriest live fish),
+  `aquarium_feed_species` redefined (snail: every 5th feed counts twice).
 
 ### Daily goals (migration 0039)
 

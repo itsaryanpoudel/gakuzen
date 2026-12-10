@@ -450,9 +450,159 @@ export function makeDiver() {
   return g
 }
 
+// ---------- helpful items (migration 0040) ----------
+/** y = absolute height in the tank for items that hang on the glass or float */
+function bubbler() {
+  const g = new THREE.Group()
+  const stone = new THREE.Mesh(cyl(0.16, 0.18, 0.1, 14), std('#5c6b73', { roughness: 1 }))
+  stone.position.y = 0.05
+  g.add(stone)
+  // a thin air hose up the back glass
+  g.add(mesh(cyl(0.015, 0.015, 5.6, 6), new THREE.MeshStandardMaterial({ color: '#cfe8ff', transparent: true, opacity: 0.5 }), -0.25, 2.8, -0.1))
+  const bm = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.45, roughness: 0, clearcoat: 1 })
+  const bubbles: THREE.Mesh[] = []
+  for (let i = 0; i < 26; i++) {
+    const b = mesh(new THREE.SphereGeometry(rand(0.02, 0.06), 8, 6), bm, rand(-0.12, 0.12), rand(0.1, 5.6), rand(-0.12, 0.12))
+    b.userData.sp = rand(0.8, 1.6)
+    bubbles.push(b)
+    g.add(b)
+  }
+  let last = 0
+  g.userData.tick = ((t: number) => {
+    const dt = Math.min(0.05, t - last)
+    last = t
+    for (const b of bubbles) {
+      b.position.y += b.userData.sp * dt
+      b.position.x += Math.sin(t * 4 + b.position.y * 3) * 0.08 * dt
+      if (b.position.y > 5.6) b.position.set(rand(-0.12, 0.12), 0.1, rand(-0.12, 0.12))
+    }
+  }) as Tick
+  return g
+}
+
+function autoFeeder() {
+  const g = new THREE.Group()
+  g.userData.y = 2.75
+  const body = std('#f1f3f5', { roughness: 0.4 }), dark = std('#343a40', { roughness: 0.5 })
+  g.add(mesh(box(0.5, 0.32, 0.36), body, 0, 0.16, 0))
+  const screen = std('#74c0fc', { emissive: new THREE.Color('#1c7ed6'), emissiveIntensity: 0.6 })
+  g.add(mesh(box(0.22, 0.1, 0.01), screen, 0, 0.2, 0.185))
+  // a clear hopper with food on top
+  g.add(mesh(cyl(0.12, 0.12, 0.25, 14), new THREE.MeshPhysicalMaterial({ color: '#e7f5ff', transparent: true, opacity: 0.45, roughness: 0.05 }), 0, 0.44, 0))
+  g.add(mesh(cyl(0.1, 0.1, 0.12, 14), std('#e67700'), 0, 0.38, 0))
+  g.add(mesh(box(0.08, 0.08, 0.08), dark, 0, -0.04, 0.1))
+  // a few pellets fall now and then
+  const pm = std('#c76b1c')
+  const pellets: THREE.Mesh[] = []
+  for (let i = 0; i < 5; i++) {
+    const p = mesh(new THREE.SphereGeometry(0.025, 6, 5), pm, rand(-0.05, 0.05), -0.1, 0.1)
+    p.userData.off = i * 0.25
+    pellets.push(p)
+    g.add(p)
+  }
+  g.userData.tick = ((t: number) => {
+    const c = t % 12
+    for (const p of pellets) {
+      const k = c - p.userData.off
+      p.visible = k > 0 && k < 6
+      p.position.y = -0.1 - Math.max(0, k) * 0.5
+      p.position.x = Math.sin(k * 2 + p.userData.off * 9) * 0.08
+    }
+  }) as Tick
+  return g
+}
+
+function filter() {
+  const g = new THREE.Group()
+  const black = std('#2b2f33', { roughness: 0.45 }), grey = std('#495057')
+  g.add(mesh(box(0.42, 1.6, 0.3), black, 0, 0.8, 0))
+  for (let i = 0; i < 9; i++) g.add(mesh(box(0.3, 0.035, 0.01), grey, 0, 0.3 + i * 0.13, 0.156))
+  g.add(mesh(cyl(0.05, 0.05, 1.4, 10), black, 0.3, 2.3, -0.05))
+  const out = mesh(cyl(0.04, 0.04, 0.3, 8), black, 0.42, 3.0, -0.05)
+  out.rotation.z = Math.PI / 2
+  g.add(out)
+  // water flow: a few small bubbles from the outlet
+  const bm = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.4, roughness: 0 })
+  const bubbles: THREE.Mesh[] = []
+  for (let i = 0; i < 8; i++) {
+    const b = mesh(new THREE.SphereGeometry(rand(0.02, 0.04), 6, 5), bm, 0.6, 3.0, -0.05)
+    b.userData.ph = i / 8
+    bubbles.push(b)
+    g.add(b)
+  }
+  g.userData.tick = ((t: number) => {
+    for (const b of bubbles) {
+      const k = (t * 0.5 + b.userData.ph) % 1
+      b.position.set(0.6 + k * 1.2, 3.0 - k * 0.4 + Math.sin(k * 9) * 0.05, -0.05)
+    }
+  }) as Tick
+  return g
+}
+
+function thermometer() {
+  const g = new THREE.Group()
+  g.userData.y = -0.2
+  const glass = new THREE.MeshPhysicalMaterial({ color: '#f8f9fa', transparent: true, opacity: 0.55, roughness: 0.05, clearcoat: 1 })
+  g.add(mesh(cyl(0.06, 0.06, 1.1, 14), glass, 0, 0.6, 0))
+  const red = std('#e03131', { emissive: new THREE.Color('#c92a2a'), emissiveIntensity: 0.4 })
+  g.add(mesh(cyl(0.025, 0.025, 0.7, 8), red, 0, 0.45, 0))
+  g.add(mesh(new THREE.SphereGeometry(0.08, 12, 10), red, 0, 0.08, 0))
+  for (let i = 0; i < 6; i++) g.add(mesh(box(0.05, 0.01, 0.01), std('#343a40'), 0.07, 0.35 + i * 0.12, 0.04))
+  for (const y of [0.25, 1.0]) g.add(mesh(new THREE.SphereGeometry(0.05, 8, 6), new THREE.MeshPhysicalMaterial({ color: '#dee2e6', transparent: true, opacity: 0.6 }), 0, y, -0.06))
+  return g
+}
+
+function feedingRing() {
+  const g = new THREE.Group()
+  g.userData.y = 3.05
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.05, 10, 32), std('#ff922b', { roughness: 0.4 }))
+  ring.rotation.x = Math.PI / 2
+  g.add(ring)
+  const pm = std('#a0522d')
+  for (let i = 0; i < 9; i++) {
+    const a = rand(0, Math.PI * 2), r = rand(0, 0.3)
+    g.add(mesh(new THREE.SphereGeometry(0.03, 6, 5), pm, Math.cos(a) * r, 0.01, Math.sin(a) * r))
+  }
+  g.userData.tick = ((t: number) => {
+    g.position.y = 3.05 + Math.sin(t * 0.9) * 0.03
+    g.rotation.y = Math.sin(t * 0.3) * 0.3
+  }) as Tick
+  return g
+}
+
+function snail() {
+  const g = new THREE.Group()
+  const s = new THREE.Group()
+  const foot = new THREE.Mesh(new THREE.CapsuleGeometry(0.07, 0.3, 4, 10), std('#e8c39e', { roughness: 0.6 }))
+  foot.rotation.z = Math.PI / 2
+  foot.position.y = 0.07
+  s.add(foot)
+  // a spiral shell
+  const pts: THREE.Vector3[] = []
+  for (let i = 0; i <= 40; i++) {
+    const a = (i / 40) * Math.PI * 4, r = 0.2 * (1 - i / 48)
+    pts.push(new THREE.Vector3(Math.cos(a) * r * 0.5, 0.22 + Math.sin(a) * r, i * 0.002))
+  }
+  s.add(taperTube(pts, 0.09, 0.02, std('#b5651d', { roughness: 0.4 }), 60, 10))
+  for (const z of [-0.035, 0.035]) {
+    const st = mesh(cyl(0.012, 0.012, 0.14, 6), std('#e8c39e'), 0.24, 0.17, z)
+    st.rotation.z = -0.4
+    s.add(st)
+    s.add(mesh(new THREE.SphereGeometry(0.02, 6, 5), std('#212529'), 0.27, 0.24, z))
+  }
+  g.add(s)
+  g.userData.tick = ((t: number) => {
+    const k = Math.sin(t * 0.08)
+    s.position.x = k * 0.35
+    s.rotation.y = Math.cos(t * 0.08) >= 0 ? 0 : Math.PI
+  }) as Tick
+  return g
+}
+
 const MAKERS: Record<string, (word: string | null) => THREE.Group> = {
   torii, lantern, bonsai, chest, bridge, bamboo, sakura, daruma, castle, seaweed, volcano,
   kanji_stone: kanjiStone,
+  bubbler, filter, thermometer, snail, auto_feeder: autoFeeder, feeding_ring: feedingRing,
 }
 
 /** Items that look like rocks/stones: placed at the back of their side. */

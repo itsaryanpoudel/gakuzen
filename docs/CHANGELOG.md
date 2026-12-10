@@ -9,6 +9,12 @@ Database: migration `0040_aquarium_decor.sql` (run in Supabase before merging).
 - **New realistic tank for everyone (free):** deep teal water, light rays
   and a rippling surface, pale sand with moving light patterns, a big
   driftwood log, mossy boulders, corals and plants, and dark edges.
+- **6 helpful items** (work only while placed): air bubbler (each feed lasts
+  10% longer), auto-feeder (once a Japan day the hungriest fish gets +4 h
+  free, when the student opens the dashboard or My Aquarium), water filter
+  (feed 12 h further ahead), thermometer (hours left above each fish) — one
+  equipment at a time; feeding ring in the back corner (feeding −1 credit);
+  snail on a side floor (creatures: every 5th feed counts twice).
 - Every decoration is a real 3D object in the water (lantern glows, chest
   lid opens, cherry petals fall, bamboo and seaweed sway, volcano bubbles);
   the diver is a 3D scuba diver who swims around and can be tapped.

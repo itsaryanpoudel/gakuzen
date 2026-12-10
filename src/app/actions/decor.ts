@@ -9,13 +9,19 @@ import type { MyAquarium } from '@/lib/aquarium'
 type R<T> = { ok: true; data: T } | { ok: false; error: string }
 const KEY = /^[a-z_]{2,30}$/
 
+/** Helpful items change feeding prices and times: send the fresh aquarium along. */
+async function withAquarium(supabase: Awaited<ReturnType<typeof getSessionUser>>['supabase'], d: MyDecor): Promise<MyDecor> {
+  const { data } = await supabase.rpc('my_aquarium')
+  return { ...d, aquarium: (data as MyAquarium | null) ?? null }
+}
+
 export async function buyDecorAction(key: string): Promise<R<MyDecor>> {
   if (!KEY.test(key)) return { ok: false, error: friendlyError({ message: 'decor_not_found' }) }
   const { supabase, user } = await getSessionUser()
   if (!user) return { ok: false, error: friendlyError({ message: 'not_authenticated' }) }
   const { data, error } = await supabase.rpc('aquarium_buy_decor', { p_key: key })
   if (error) return { ok: false, error: friendlyError(error) }
-  return { ok: true, data: data as MyDecor }
+  return { ok: true, data: await withAquarium(supabase, data as MyDecor) }
 }
 
 /** Put an owned item in a spot, or empty the spot (key null). */
@@ -25,7 +31,7 @@ export async function placeDecorAction(spot: DecorSpot, key: string | null): Pro
   if (!user) return { ok: false, error: friendlyError({ message: 'not_authenticated' }) }
   const { data, error } = await supabase.rpc('aquarium_place_decor', { p_spot: spot, p_key: key })
   if (error) return { ok: false, error: friendlyError(error) }
-  return { ok: true, data: data as MyDecor }
+  return { ok: true, data: await withAquarium(supabase, data as MyDecor) }
 }
 
 /** The diver: feed every hungry fish once. Returns the fresh aquarium too. */

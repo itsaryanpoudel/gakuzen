@@ -277,3 +277,6 @@ ruby rt {
   .decor-delay { animation-delay: 1.3s; }
   .decor-delay2 { animation-delay: 2.6s; }
 }
+
+/* aquarium thermometer (migration 0040): hours left after the fish word */
+.tank-hours::after { content: ' ' attr(data-hours); color: #0b7285; font-weight: 600; }

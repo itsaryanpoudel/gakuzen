@@ -160,6 +160,59 @@ export function DecorArt({ k, word }: { k: string; word?: string | null }) {
       )
     case 'diver':
       return <Diver />
+    case 'bubbler':
+      return (
+        <svg viewBox="0 0 100 100" aria-hidden>
+          <ellipse cx="50" cy="90" rx="22" ry="7" fill="#868e96" />
+          <rect x="47" y="20" width="6" height="68" rx="3" fill="#adb5bd" opacity=".7" />
+          {[70, 55, 40, 26, 14].map((y, i) => <circle key={y} cx={50 + (i % 2 ? 6 : -5)} cy={y} r={4 + (i % 3)} fill="#e7f5ff" opacity=".8" className="decor-bubble" />)}
+        </svg>
+      )
+    case 'auto_feeder':
+      return (
+        <svg viewBox="0 0 100 100" aria-hidden>
+          <rect x="22" y="14" width="56" height="34" rx="8" fill="#f1f3f5" stroke="#495057" strokeWidth="3" />
+          <rect x="30" y="22" width="40" height="12" rx="3" fill="#74c0fc" />
+          <text x="50" y="32" textAnchor="middle" fontSize="10" fill="#1c3d5a" fontWeight="bold">8:00</text>
+          <rect x="44" y="48" width="12" height="10" fill="#495057" />
+          {[64, 74, 86].map((y, i) => <circle key={y} cx={46 + i * 4} cy={y} r="3" fill="#e67700" />)}
+        </svg>
+      )
+    case 'filter':
+      return (
+        <svg viewBox="0 0 100 100" aria-hidden>
+          <rect x="30" y="10" width="40" height="80" rx="6" fill="#343a40" />
+          {[22, 34, 46, 58, 70].map((y) => <rect key={y} x="36" y={y} width="28" height="5" rx="2" fill="#495057" />)}
+          <rect x="44" y="86" width="12" height="10" fill="#495057" />
+        </svg>
+      )
+    case 'thermometer':
+      return (
+        <svg viewBox="0 0 100 100" aria-hidden>
+          <rect x="42" y="8" width="16" height="72" rx="8" fill="#f8f9fa" stroke="#868e96" strokeWidth="3" />
+          <rect x="47" y="36" width="6" height="46" rx="3" fill="#e03131" />
+          <circle cx="50" cy="84" r="11" fill="#e03131" stroke="#868e96" strokeWidth="3" />
+          {[20, 30, 40, 50, 60].map((y) => <rect key={y} x="58" y={y} width="8" height="2" fill="#495057" />)}
+        </svg>
+      )
+    case 'feeding_ring':
+      return (
+        <svg viewBox="0 0 100 100" aria-hidden>
+          <ellipse cx="50" cy="50" rx="36" ry="14" fill="none" stroke="#ff922b" strokeWidth="9" />
+          <ellipse cx="50" cy="50" rx="36" ry="14" fill="none" stroke="#ffd8a8" strokeWidth="3" />
+          {[42, 50, 58].map((x) => <circle key={x} cx={x} cy={50} r="3" fill="#a0522d" />)}
+        </svg>
+      )
+    case 'snail':
+      return (
+        <svg viewBox="0 0 100 100" aria-hidden>
+          <path d="M14 86 Q50 76 88 86 Q90 92 80 92 L20 92 Q12 92 14 86 Z" fill="#e8c39e" />
+          <circle cx="52" cy="66" r="22" fill="#b5651d" />
+          <path d="M52 66 m-14 0 a14 14 0 1 1 14 14 a9 9 0 1 1 -9 -9 a4 4 0 1 1 4 4" fill="none" stroke="#fcd9a8" strokeWidth="3" />
+          <path d="M80 84 L84 64 M86 84 L92 66" stroke="#e8c39e" strokeWidth="3" strokeLinecap="round" />
+          <circle cx="84" cy="63" r="2.5" fill="#212529" /><circle cx="92" cy="65" r="2.5" fill="#212529" />
+        </svg>
+      )
     default:
       return null
   }

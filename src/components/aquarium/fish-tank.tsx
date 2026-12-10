@@ -19,6 +19,8 @@ export interface TankFish {
   feeds: number
   /** how genki the fish is, 0 (very hungry) to 1 (full and strong); see fishEnergy */
   energy?: number
+  /** thermometer: hours left, shown above the fish */
+  hoursLeft?: number
 }
 
 /** A realistic design for each JLPT level; golden catches are always Golden. */
@@ -53,7 +55,7 @@ export function FishTank({
   fishRef.current = fish
 
   const list = (f: TankFish[]) =>
-    f.map((x) => ({ id: x.id, word: x.word, design: x.golden ? ('golden' as const) : DESIGN[x.level], golden: x.golden, scale: fishScale(x.feeds), energy: x.energy ?? 0.6 }))
+    f.map((x) => ({ id: x.id, word: x.word, design: x.golden ? ('golden' as const) : DESIGN[x.level], golden: x.golden, scale: fishScale(x.feeds), energy: x.energy ?? 0.6, hours: x.hoursLeft }))
 
   useEffect(() => {
     let cancelled = false

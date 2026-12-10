@@ -501,6 +501,10 @@ that hasn't seen the earlier discussion.
   mossy boulders, corals). All decorations are real 3D objects; the torii is
   small; rock-like items (kanji stone, bonsai) stand at the back. The old
   2D pictures are only the fallback for phones without 3D.
+  Later the owner said "add all the items": the 6 helpful items were added
+  to the same migration with the effects proposed earlier (one equipment
+  spot; feeding ring = back corner; snail = side floor; effects only while
+  placed).
 - **Daily goals reminder** (owner, Dec 2026, migration 0039): a 📋 floating
   button with a red number (style B) and a closable popup. Goals: 10 quiz
   questions answered (correct or wrong; skips and timeouts don't count), 10

@@ -8,7 +8,8 @@ import { DecorArt, Diver } from './decor-art'
 const BACK_ITEMS = new Set(['kanji_stone', 'bonsai'])
 
 /** Where each floor spot sits in the tank (% of the tank). The back corner is smaller (farther away). */
-const SPOT_STYLE: Record<'left' | 'center' | 'right' | 'corner', React.CSSProperties> = {
+const SPOT_STYLE: Record<'left' | 'center' | 'right' | 'corner' | 'equipment', React.CSSProperties> = {
+  equipment: { left: '1%', top: '18%', width: '11%', maxWidth: 70, opacity: 0.95 },
   corner: { left: '24%', bottom: '10%', width: '17%', maxWidth: 110, opacity: 0.9 },
   left: { left: '3%', bottom: '1%', width: '22%', maxWidth: 150 },
   center: { left: '50%', bottom: '6%', width: '19%', maxWidth: 130, transform: 'translateX(-50%)' },
@@ -32,7 +33,7 @@ export function DecorLayer({ decor, onDiver, diverLabel, busy, markersOnly }: {
   if (markersOnly)
     return (
       <div className="sr-only" data-testid="decor-layer">
-        {(['corner', 'left', 'center', 'right'] as const).map((spot) =>
+        {(['corner', 'left', 'center', 'right', 'equipment'] as const).map((spot) =>
           p[spot] ? (
             <span key={spot} data-testid={`decor-${spot}`} data-item={p[spot]}>
               {p[spot] === 'kanji_stone' ? decor.best_word : null}
@@ -43,7 +44,7 @@ export function DecorLayer({ decor, onDiver, diverLabel, busy, markersOnly }: {
     )
   return (
     <div className="pointer-events-none absolute inset-0" data-testid="decor-layer">
-      {(['corner', 'left', 'center', 'right'] as const).map((spot) =>
+      {(['corner', 'left', 'center', 'right', 'equipment'] as const).map((spot) =>
         p[spot] ? (
           <div
             key={spot}

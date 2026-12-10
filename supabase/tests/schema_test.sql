@@ -4244,7 +4244,7 @@ set role authenticated;
 do $$
 declare d jsonb := public.my_aquarium_decor(); b int := (d ->> 'balance')::int; r jsonb;
 begin
-  assert jsonb_array_length(d -> 'items') = 19 and d -> 'placed' = '{}'::jsonb and d ->> 'best_word' = '鯛', d::text;
+  assert jsonb_array_length(d -> 'items') = 25 and d -> 'placed' = '{}'::jsonb and d ->> 'best_word' = '鯛', d::text;
   perform pg_temp.expect_error('select public.aquarium_feed_all()', 'decor_not_owned');
   d := public.aquarium_buy_decor('lantern');
   assert d -> 'placed' ->> 'left' = 'lantern' and (d ->> 'balance')::int = b - 250, d::text;
@@ -4301,5 +4301,69 @@ do $$ begin
   assert exists (select 1 from public.admin_logs where action = 'aquarium_decor_item'), 'logged';
   raise notice 'OK 0040: aquarium decorations — buy once (credits, spendable only), auto-placed in a free spot, move between left/right, only fitting spots, kept when taken out, friends see them, kanji stone word; diver feeds hungry fish; admin price + on/off (logged)';
 end $$;
+
+-- 0040 helpful items: bubbler, filter, feeding ring, auto-feeder, thermometer, snail
+reset role;
+insert into public.credit_transactions (user_id, spendable_delta, lifetime_delta, kind, reason, source, idempotency_key)
+values ('00000000-0000-0000-0000-000000000402', 5000, 0, 'admin_add', 'test', 'test', 'decor-test-2');
+insert into public.aquarium_fish (user_id, word, reading, level, kg, golden, feeds, added_at, fed_until) values
+  ('00000000-0000-0000-0000-000000000402', '犬', 'いぬ', 'N5', 1, false, 0, now() - interval '1 day', now() + interval '5 hours'),
+  ('00000000-0000-0000-0000-000000000402', '猫', 'ねこ', 'N5', 1, false, 0, now() - interval '1 day', now() + interval '20 hours');
+insert into public.aquarium_species (user_id, species_id, feeds)
+values ('00000000-0000-0000-0000-000000000402', (select min(id) from public.species), 4);
+select pg_temp.as_user('00000000-0000-0000-0000-000000000402');
+set role authenticated;
+do $$
+declare d jsonb; r jsonb; st jsonb; f bigint := (select (x ->> 'id')::bigint from jsonb_array_elements(public.my_aquarium() -> 'fish') x where x ->> 'word' = '猫');
+  before timestamptz; after timestamptz; sp bigint := (select (x ->> 'id')::bigint from jsonb_array_elements(public.my_aquarium_species() -> 'tank') x limit 1);
+begin
+  st := public.my_aquarium() -> 'settings';
+  assert (st ->> 'feed_hours')::int = 24 and (st ->> 'feed_cost')::int = 3 and st -> 'thermometer' is null, st::text;
+  -- bubbler: each feed lasts 10% longer (24 h -> 26 h)
+  d := public.aquarium_buy_decor('bubbler');
+  assert d -> 'placed' ->> 'equipment' = 'bubbler', d::text;
+  assert (public.my_aquarium() -> 'settings' ->> 'feed_hours')::int = 26, 'bubbler';
+  before := (select (x ->> 'fed_until')::timestamptz from jsonb_array_elements(public.my_aquarium() -> 'fish') x where x ->> 'word' = '猫');
+  r := public.aquarium_feed(f);
+  after := (r -> 'fish' ->> 'fed_until')::timestamptz;
+  assert after - before = interval '26 hours', (after - before)::text;
+  -- only one equipment: the filter waits in the bag until placed (replaces the bubbler)
+  d := public.aquarium_buy_decor('filter');
+  assert d -> 'placed' ->> 'equipment' = 'bubbler', 'equipment spot is taken';
+  d := public.aquarium_place_decor('equipment', 'filter');
+  st := public.my_aquarium() -> 'settings';
+  assert (st ->> 'max_hours')::int = 180 and (st ->> 'feed_hours')::int = 24, st::text;
+  perform pg_temp.expect_error($q$select public.aquarium_place_decor('left', 'filter')$q$, 'invalid_request');
+  -- feeding ring (back corner): 1 credit less
+  d := public.aquarium_buy_decor('feeding_ring');
+  assert d -> 'placed' ->> 'corner' = 'feeding_ring', d::text;
+  r := public.aquarium_feed(f);
+  assert (r ->> 'cost')::int = 2, r::text;
+  -- auto-feeder: once a day, the hungriest live fish gets +4 h
+  d := public.aquarium_buy_decor('auto_feeder');
+  r := public.aquarium_auto_feed();
+  assert r ->> 'fed' is null, 'not placed yet';
+  d := public.aquarium_place_decor('equipment', 'auto_feeder');
+  r := public.aquarium_auto_feed();
+  assert r ->> 'fed' = '犬', r::text;
+  assert (select (x ->> 'fed_until')::timestamptz from jsonb_array_elements(public.my_aquarium() -> 'fish') x where x ->> 'word' = '犬') > now() + interval '8 hours 59 minutes', '+4 h';
+  r := public.aquarium_auto_feed();
+  assert r ->> 'fed' is null, 'once a day';
+  -- thermometer flag
+  d := public.aquarium_buy_decor('thermometer');
+  d := public.aquarium_place_decor('equipment', 'thermometer');
+  assert (public.my_aquarium() -> 'settings' ->> 'thermometer')::boolean, 'thermometer';
+  -- snail: the 5th feed counts twice
+  d := public.aquarium_buy_decor('snail');
+  assert d -> 'placed' ->> 'left' = 'snail', d::text;
+  r := public.aquarium_feed_species(sp);
+  assert (r -> 'creature' ->> 'feeds')::int = 6, r::text;
+end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000401');
+do $$ begin
+  assert public.aquarium_auto_feed() ->> 'fed' is null, 'no auto-feeder';
+  raise notice 'OK 0040 helpful items: bubbler +10%% per feed, filter +12 h limit, feeding ring −1 credit, auto-feeder +4 h once a day, thermometer flag, snail double 5th feed; one equipment at a time';
+end $$;
+reset role;
 
 \echo 'ALL TESTS PASSED'

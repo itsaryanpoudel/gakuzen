@@ -33,7 +33,7 @@ const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w
  * memorial for fish that died. The database decides prices and times.
  */
 export function AquariumView({
-  initial, labels: L, locale, special, lang, guide, decor: decorInitial,
+  initial, labels: L, locale, special, lang, guide, decor: decorInitial, autoFed,
 }: {
   initial: MyAquarium
   labels: AquaLabels
@@ -45,6 +45,8 @@ export function AquariumView({
   guide?: AquaGuideTexts
   /** decorations (migration 0040); null before it is run */
   decor?: MyDecor | null
+  /** the auto-feeder fed this fish when the page opened (migration 0040) */
+  autoFed?: string | null
 }) {
   const [decor, setDecor] = useState<MyDecor | null>(decorInitial ?? null)
   const [shopOpen, setShopOpen] = useState(false)
@@ -56,7 +58,7 @@ export function AquariumView({
   const [now, setNow] = useState(() => Date.now())
   const [picking, setPicking] = useState(false)
   const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
+  const [notice, setNotice] = useState(() => (autoFed ? (makeT(lang) as unknown as (k: string, v?: Record<string, string | number>) => string)('dec.autoFed', { word: autoFed, h: 4 }) : ''))
   const [pops, setPops] = useState<{ key: number; fish: number; cost: number }[]>([])
   const [pending, start] = useTransition()
   // selling (migration 0038): the fish or creature waiting for "Are you sure?"
@@ -169,7 +171,12 @@ export function AquariumView({
       window.setTimeout(() => setNotice(''), 3500)
     })
   }
-  const tankFish = living.map((f) => ({ ...f, energy: fishEnergy(leftMs(f), s.feed_hours * 3600_000, f.feeds) }))
+  const tankFish = living.map((f) => ({
+    ...f,
+    energy: fishEnergy(leftMs(f), s.feed_hours * 3600_000, f.feeds),
+    // thermometer (migration 0040): hours left shown above the fish
+    hoursLeft: s.thermometer ? Math.max(0, Math.floor(leftMs(f) / 3600_000)) : undefined,
+  }))
 
   return (
     <div className="mt-4">
@@ -217,7 +224,8 @@ export function AquariumView({
               locale={locale}
               onChange={(d) => {
                 setDecor(d)
-                setData((x) => ({ ...x, balance: d.balance }))
+                if (d.aquarium) setData(d.aquarium)
+                else setData((x) => ({ ...x, balance: d.balance }))
               }}
             />
           )}

@@ -22,6 +22,8 @@ export interface Tank3DFish {
   scale: number
   /** 0 (very hungry) … 1 (full and strong) */
   energy: number
+  /** thermometer: hours left shown after the word */
+  hours?: number
 }
 
 interface Swimmer {
@@ -48,13 +50,15 @@ const FISH = 0.9
 const WATER = { top: '#2f8c99', mid: '#0f5865', bottom: '#03161c', fog: 0x0a3842 }
 const SAND_COLOR = '#ddd6c6'
 // where each decoration spot stands on the sand: [x, z, size]
-const SPOTS: Record<'corner' | 'center' | 'left' | 'right' | 'leftBack' | 'rightBack', [number, number, number]> = {
+const SPOTS: Record<'corner' | 'center' | 'left' | 'right' | 'leftBack' | 'rightBack' | 'equipment', [number, number, number]> = {
   corner: [-0.3, -3.3, 1.35],
   center: [0.15, -1.0, 1],
   left: [-3.0, 0.35, 1],
   right: [3.05, 0.35, 1],
   leftBack: [-2.45, -2.0, 1.05],
   rightBack: [2.05, -0.85, 1],
+  // helpful equipment stands at the back-left glass
+  equipment: [-4.2, -1.7, 1],
 }
 
 export interface Tank3DDecor {
@@ -353,10 +357,22 @@ export class Tank3D {
         sw.spec = f
         sw.group.scale.setScalar(FISH * f.scale)
         sw.labelEl.dataset.energy = f.energy.toFixed(2)
+        this.setHours(sw.labelEl, f.hours)
         return
       }
       this.addFish(f, i, list.length)
     })
+  }
+
+  /** thermometer: '18h' after the word (CSS ::after, so the word itself stays the label text) */
+  private setHours(el: HTMLElement, h: number | undefined) {
+    if (h === undefined) {
+      el.classList.remove('tank-hours')
+      delete el.dataset.hours
+    } else {
+      el.classList.add('tank-hours')
+      el.dataset.hours = `🌡${h}h`
+    }
   }
 
   private addFish(f: Tank3DFish, i: number, n: number) {
@@ -375,6 +391,7 @@ export class Tank3D {
     el.dataset.testid = `tank-fish-${f.id}`
     el.setAttribute('data-testid', `tank-fish-${f.id}`)
     el.dataset.energy = f.energy.toFixed(2)
+    this.setHours(el, f.hours)
     const label = new CSS2DObject(el)
     this.scene.add(label)
     const shadow = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.9), new THREE.MeshBasicMaterial({ map: this.shadowTex, transparent: true, depthWrite: false }))
@@ -607,7 +624,7 @@ export class Tank3D {
       }
     }
     const p = d?.placed ?? {}
-    const id = JSON.stringify([p.corner, p.center, p.left, p.right, p.diver, d?.word])
+    const id = JSON.stringify([p.corner, p.center, p.left, p.right, p.diver, p.equipment, d?.word])
     if (id === this.decorId) return
     this.decorId = id
     // clear the old ones
@@ -632,18 +649,21 @@ export class Tank3D {
       const g = makeDecor(key, d?.word ?? null)
       if (!g) return
       const [x, z, k] = SPOTS[spot]
-      g.position.set(x, SAND - 0.08, z)
+      g.position.set(x, g.userData.y ?? SAND - 0.08, z)
       g.scale.setScalar(k)
       g.rotation.y = face
       g.userData.key = key
-      const sh = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.8), this.shadowMat)
-      sh.rotation.x = -Math.PI / 2
-      sh.position.y = 0.02
-      g.add(sh)
+      if (g.userData.y === undefined) {
+        const sh = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.8), this.shadowMat)
+        sh.rotation.x = -Math.PI / 2
+        sh.position.y = 0.02
+        g.add(sh)
+      }
       this.decor.add(g)
       if (g.userData.tick) this.decorTicks.push(g.userData.tick)
     }
     put(p.corner, 'corner', 0.2)
+    put(p.equipment, 'equipment', 0)
     put(p.center, 'center', 0)
     put(p.left, p.left && BACK_ITEMS.has(p.left) ? 'leftBack' : 'left', 0.35)
     put(p.right, p.right && BACK_ITEMS.has(p.right) ? 'rightBack' : 'right', -0.35)
