@@ -42,7 +42,8 @@ interface Food { obj: CSS2DObject; el: HTMLElement; pos: THREE.Vector3; landed: 
 
 const KANA = 'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん'
 // where the fish may swim
-const BOX = { x: 3.4, yMin: -1.4, yMax: 1.6, zMin: -2.2, zMax: 1.2 }
+// where fish swim; x and yMax grow to fill whatever the camera sees (wide / full-screen tanks)
+const BOX = { x: 3.4, yMin: -1.6, yMax: 1.6, zMin: -2.2, zMax: 1.2 }
 const SAND = -2.45
 // kanji fish size in the tank (× growth from feeding); event creatures are bigger (separate layer)
 const FISH = 0.45
@@ -162,6 +163,10 @@ export class Tank3D {
     this.camera.position.set(0, 0.2, Math.max(8, 12.5 / aspect))
     this.camera.lookAt(0, 0.15, 0)
     this.camera.updateProjectionMatrix()
+    // let the fish use the whole visible water, edge to edge
+    const halfH = Math.tan((this.camera.fov * Math.PI) / 360) * this.camera.position.z
+    BOX.x = Math.max(3.4, halfH * aspect * 0.9 - 0.35)
+    BOX.yMax = Math.max(1.6, 0.2 + halfH * 0.78)
   }
 
   private resize() {
@@ -423,7 +428,7 @@ export class Tank3D {
       el.setAttribute('data-testid', 'aq-food')
       el.textContent = KANA[Math.floor(Math.abs(Math.sin(seed * 7 + i * 13.1)) * KANA.length) % KANA.length]
       const obj = new CSS2DObject(el)
-      const pos = new THREE.Vector3(-2.6 + (i / 6) * 5.2 + rand(-0.3, 0.3), BOX.yMax + 0.6 + rand(0, 0.8), rand(-1, 1))
+      const pos = new THREE.Vector3((-1 + (i / 6) * 2) * BOX.x * 0.8 + rand(-0.3, 0.3), BOX.yMax + 0.6 + rand(0, 0.8), rand(-1, 1))
       obj.position.copy(pos)
       this.scene.add(obj)
       this.food.push({ obj, el, pos, landed: 0 })
@@ -451,7 +456,8 @@ export class Tank3D {
 
     for (const sw of this.swimmers.values()) {
       const e = sw.spec.energy
-      let speed = 0.35 + e * 1.65 // units per second
+      // calm, slow swimming like real aquarium fish (Dec 2026: was 0.35 + e * 1.65)
+      let speed = 0.16 + e * 0.42 // units per second
       // hunt the nearest food that is already in the water
       let best: Food | null = null, bd = Infinity
       for (const f of this.food) {
@@ -462,13 +468,20 @@ export class Tank3D {
       if (best) {
         sw.target.copy(best.pos)
         sw.target.y = Math.max(BOX.yMin - 0.4, best.pos.y)
-        speed *= 1.9
+        speed *= 1.7
         if (bd < 0.6 * FISH * sw.spec.scale + 0.15) this.removeFood(best)
       } else if (sw.pos.distanceTo(sw.target) < 0.25) {
         sw.rest -= dt
         if (sw.rest <= 0) {
-          sw.target.set(rand(-BOX.x, BOX.x), rand(BOX.yMin, BOX.yMax), rand(BOX.zMin, BOX.zMax))
-          sw.rest = (1 - e) * 2.5 * Math.random()
+          // cruise slowly anywhere in the tank (edge to edge), or drift a little, then hover a while
+          if (Math.random() < 0.6) sw.target.set(rand(-BOX.x, BOX.x), rand(BOX.yMin, BOX.yMax), rand(BOX.zMin, BOX.zMax))
+          else
+            sw.target.set(
+              Math.max(-BOX.x, Math.min(BOX.x, sw.pos.x + rand(-2.5, 2.5))),
+              Math.max(BOX.yMin, Math.min(BOX.yMax, sw.pos.y + rand(-0.8, 0.8))),
+              Math.max(BOX.zMin, Math.min(BOX.zMax, sw.pos.z + rand(-1, 1))),
+            )
+          sw.rest = 1.2 + Math.random() * (2.5 + (1 - e) * 3)
         }
       }
       const d = sw.target.clone().sub(sw.pos)
@@ -478,13 +491,13 @@ export class Tank3D {
         const want = Math.atan2(-d.z, d.x)
         let diff = want - sw.yaw
         diff = Math.atan2(Math.sin(diff), Math.cos(diff))
-        sw.yaw += diff * Math.min(1, dt * (2 + e * 4))
+        sw.yaw += diff * Math.min(1, dt * (1 + e * 1.4))
         const move = Math.min(dist, speed * dt) * (0.35 + 0.65 * Math.max(0, Math.cos(diff)))
         sw.pos.addScaledVector(d.normalize(), move)
       }
       sw.group.position.set(sw.pos.x, sw.pos.y + Math.sin(t * 1.1 + sw.phase) * 0.05, sw.pos.z)
       sw.group.rotation.set(0, sw.yaw, Math.sin(t * 1.1 + sw.phase + 1) * 0.04 + Math.max(-0.35, Math.min(0.35, (sw.target.y - sw.pos.y) * 0.25)))
-      animateFish(sw.group, t, sw.phase, best ? 1 : e)
+      animateFish(sw.group, t, sw.phase, best ? 0.7 : e * 0.45)
       sw.label.position.set(sw.pos.x, sw.pos.y - 0.4 * FISH * sw.spec.scale - 0.15, sw.pos.z)
       sw.shadow.position.set(sw.pos.x, SAND - 0.08, sw.pos.z)
       sw.shadow.scale.setScalar(sw.spec.scale * FISH * (1 - (sw.pos.y - SAND) / 9))
@@ -517,8 +530,8 @@ export class Tank3D {
     const dv = this.diver
     if (dv) {
       dv.x += dv.dir * dt * 0.45
-      if (dv.x > 3.6) dv.dir = -1
-      if (dv.x < -3.6) dv.dir = 1
+      if (dv.x > BOX.x) dv.dir = -1
+      if (dv.x < -BOX.x) dv.dir = 1
       const y = 1.0 + Math.sin(t * 0.5) * 0.35
       dv.group.position.set(dv.x, y, -0.6 + Math.sin(t * 0.3) * 0.4)
       const want = dv.dir > 0 ? 0 : Math.PI

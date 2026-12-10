@@ -4030,6 +4030,8 @@ reset role;
 -- 0038: sell aquarium fish and creatures (3 a Japan day, prices by level / rarity)
 -- ---------------------------------------------------------------------
 reset role;
+-- (0043 makes selling unlimited; these checks test the 3-a-day limit)
+update public.platform_settings set aquarium_sell_per_day = 3 where id;
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-000000000381', 'sell-a@test.dev', '{"first_name":"Sell","last_name":"Alpha"}'),
   ('00000000-0000-0000-0000-000000000382', 'sell-b@test.dev', '{"first_name":"Sell","last_name":"Bravo"}');
@@ -4434,5 +4436,35 @@ do $$ begin
   assert (select status from public.events where id = '0e5a0042-0000-4000-8000-000000000001') = 'draft', 'flag announcement is a draft';
   assert (select count(*) from public.aquarium_decor_items where key = 'country_flag') = 1, 'run twice: one flag item';
 end $$;
+
+-- ---------------------------------------------------------------------
+-- 0043: unlimited selling (-1)
+-- ---------------------------------------------------------------------
+reset role;
+\ir ../migrations/0043_aquarium_sell_unlimited.sql
+do $$ begin
+  assert (select aquarium_sell_per_day from public.platform_settings where id) = -1, 'unlimited after 0043';
+end $$;
+insert into public.aquarium_fish (user_id, word, reading, level, kg, golden, fed_until)
+select '00000000-0000-0000-0000-000000000381', w, 'x', 'N5', 1, false, now() + interval '1 day'
+from unnest(array['一','二','三','四','五','六']) w;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000381');
+set role authenticated;
+do $$
+declare i bigint; n int := 0;
+begin
+  for i in select (f ->> 'id')::bigint from jsonb_array_elements(public.my_aquarium() -> 'fish') f where f ->> 'word' in ('一','二','三','四','五','六') loop
+    perform public.aquarium_sell_fish(i);
+    n := n + 1;
+  end loop;
+  assert n = 6, 'sold 6 more today (no limit)';
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f3');
+do $$ begin
+  perform pg_temp.expect_error('select public.admin_set_aquarium_sell(''{}''::jsonb, 2, -2)', 'invalid_request');
+  raise notice 'OK 0043: sales a day -1 = unlimited (6 more sold after the old limit); -2 refused';
+end $$;
+reset role;
 
 \echo 'ALL TESTS PASSED'
