@@ -9,7 +9,7 @@ import { redirect } from 'next/navigation'
 import { requireAdmin, requireStudent, requireTeacher } from '@/lib/auth'
 import { friendlyError } from '@/lib/errors'
 import { getT } from '@/lib/i18n-server'
-import { IMAGE_BUCKET, IMAGE_TYPES, MAX_IMAGE_BYTES, jstInputToIso } from '@/lib/events'
+import { IMAGE_BUCKET, IMAGE_TYPES, MAX_IMAGE_BYTES, SITE_IMAGE_PREFIX, jstInputToIso } from '@/lib/events'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? '').trim()
@@ -35,7 +35,8 @@ function revalidateEverywhere(id?: string) {
 type Supabase = Awaited<ReturnType<typeof requireStudent>>['supabase']
 
 async function removeImage(supabase: Supabase, path: string | null | undefined) {
-  if (!path) return
+  // site pictures (public/announce) are part of the app, not uploads
+  if (!path || path.startsWith(SITE_IMAGE_PREFIX)) return
   // Best effort: a leftover image file does no harm.
   await supabase.storage.from(IMAGE_BUCKET).remove([path]).catch(() => undefined)
 }

@@ -2,6 +2,18 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-10 — "What's new" announcements with guided tours
+
+Database: migration `0041_announce_whats_new.sql` (run in Supabase before merging; inserts drafts only).
+
+- 5 ready-made announcement drafts (en/ja/ne, each with a picture) for the
+  last 3 days' features: aquarium decorations, selling fish, daily goals, the
+  new Home, special event creatures; plus one "What's new" popup draft.
+  Admin → Events & Announcements / Popup Announcements → Publish.
+- Students see "▶ Show me how" on these announcements: it opens a guided
+  tour with glowing arrows (Next / Got it / Skip) on the right page.
+- Event pictures can ship with the site (`site/…` → `public/announce/`).
+
 ## 2026-12-10 — Aquarium decorations + diver
 
 Database: migration `0040_aquarium_decor.sql` (run in Supabase before merging).

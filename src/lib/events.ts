@@ -38,9 +38,13 @@ export interface EventRow {
   is_current?: boolean
 }
 
-/** Public URL of an uploaded event image. */
+/** Pictures that ship with the site (public/announce), used by ready-made announcement drafts. */
+export const SITE_IMAGE_PREFIX = 'site/'
+
+/** Public URL of an uploaded event image (or a site picture: 'site/<file>' → /announce/<file>). */
 export function eventImageUrl(path: string | null | undefined): string | null {
   if (!path) return null
+  if (path.startsWith(SITE_IMAGE_PREFIX)) return `/announce/${path.slice(SITE_IMAGE_PREFIX.length)}`
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL
   return base ? `${base}/storage/v1/object/public/${IMAGE_BUCKET}/${path}` : null
 }

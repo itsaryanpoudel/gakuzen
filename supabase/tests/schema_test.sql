@@ -3,6 +3,11 @@
 \set ON_ERROR_STOP on
 \set QUIET on
 
+-- Ready-made announcement drafts (0041+) would change the event/popup counts
+-- in the older checks: take them out here; the 0041 checks load them again.
+delete from public.events where id::text like '0e5a00%';
+delete from public.popup_announcements where id::text like '0e5a00%';
+
 -- ---------- helpers ----------
 create function pg_temp.as_user(p_id uuid) returns void language plpgsql as $$
 begin
@@ -4363,6 +4368,26 @@ select pg_temp.as_user('00000000-0000-0000-0000-000000000401');
 do $$ begin
   assert public.aquarium_auto_feed() ->> 'fed' is null, 'no auto-feeder';
   raise notice 'OK 0040 helpful items: bubbler +10%% per feed, filter +12 h limit, feeding ring −1 credit, auto-feeder +4 h once a day, thermometer flag, snail double 5th feed; one equipment at a time';
+end $$;
+reset role;
+
+-- 0041: "What's new" announcement drafts (admin publishes them)
+reset role;
+\ir ../migrations/0041_announce_whats_new.sql
+\ir ../migrations/0041_announce_whats_new.sql
+do $$ begin
+  assert (select status from public.events where id = '0e5a0041-0000-4000-8000-000000000001') = 'draft', 'event draft';
+  assert (select image_path from public.events where id = '0e5a0041-0000-4000-8000-000000000001') = 'site/aquarium-decor.jpg', 'site picture';
+  assert (select status from public.popup_announcements where id = '0e5a0041-0000-4000-8000-000000000002') = 'draft', 'popup draft';
+  assert (select count(*) from public.events where id::text like '0e5a0041-%') = 5, 'five event drafts (run twice, still five)';
+  assert not exists (select 1 from public.events where id::text like '0e5a0041-%' and (status <> 'draft' or image_path not like 'site/%.jpg')), 'all drafts with a site picture';
+end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000402');
+set role authenticated;
+do $$ begin
+  assert not exists (select 1 from public.my_popups() p where p.id = '0e5a0041-0000-4000-8000-000000000002'), 'students do not see the draft popup';
+  assert not exists (select 1 from public.events where id::text like '0e5a0041-%'), 'students do not see the draft events';
+  raise notice 'OK 0041: 5 announcements + popup are drafts with a site picture; students do not see them until published';
 end $$;
 reset role;
 

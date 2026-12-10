@@ -522,6 +522,21 @@ that hasn't seen the earlier discussion.
   site; new admin pages should do the same. Repeated feeds of the same fish
   in a row show as one activity line with ×N.
 
+- **"What's new" announcements with tours** (owner, Dec 2026, migration
+  0041): every new feature ships with ready-made DRAFTS (owner chose "A:
+  draft, I publish"): an Event/Announcement in English, Japanese and Nepali
+  with a picture, plus a popup when useful. Nothing reaches students until an
+  admin presses Publish. The first batch covers the last 3 days: aquarium
+  decorations, selling fish, daily goals, the new Home and special event
+  creatures, plus one "What's new" popup linking to /events. Pictures ship
+  with the site in `public/announce/` and are stored as `site/<file>` in
+  `events.image_path` (no storage upload). Each of these announcements shows
+  students a big "▶ Show me how" button that opens a guided-arrow tour of the
+  feature (the same glowing frame + speech bubble as the aquarium guide, with
+  Next / Got it / Skip; a tip shows in the middle if the button is not on the
+  page, e.g. no fish to sell yet). Tours live in `src/lib/tours.ts`
+  (`TOURS`, `EVENT_TOURS` = event id → tour).
+
 ## Provisional — chosen during the overnight build (Nov 2026), please review
 
 These were needed to make the platform work end-to-end. Each is easy to
