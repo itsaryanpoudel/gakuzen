@@ -733,6 +733,60 @@ export function makeTextures(scene: Phaser.Scene) {
     ctx.fillStyle = g
     ctx.fillRect(0, 0, 28, 28)
   })
+  // effect pictures: dust, petal, leaf, coin, glow, water drop, bird (2 frames)
+  const blob = (key: string, r: number, inner: string, outer: string) =>
+    canvasTex(scene, key, r * 2, r * 2, (ctx) => {
+      const g = ctx.createRadialGradient(r, r, 0, r, r, r)
+      g.addColorStop(0, inner)
+      g.addColorStop(1, outer)
+      ctx.fillStyle = g
+      ctx.fillRect(0, 0, r * 2, r * 2)
+    })
+  blob('dust', 10, 'rgba(255,255,255,0.9)', 'rgba(255,255,255,0)')
+  blob('glow', 40, 'rgba(255,230,120,0.75)', 'rgba(255,212,59,0)')
+  blob('drop', 5, 'rgba(220,240,255,1)', 'rgba(120,190,255,0.2)')
+  canvasTex(scene, 'petal', 12, 10, (ctx) => {
+    ctx.fillStyle = '#ffb3cf'
+    ctx.beginPath()
+    ctx.ellipse(6, 5, 6, 3.5, 0.4, 0, Math.PI * 2)
+    ctx.fill()
+  })
+  canvasTex(scene, 'leaf', 14, 10, (ctx) => {
+    ctx.fillStyle = '#ffffff'
+    ctx.beginPath()
+    ctx.ellipse(7, 5, 7, 3.5, -0.3, 0, Math.PI * 2)
+    ctx.fill()
+  })
+  canvasTex(scene, 'coin', 14, 14, (ctx) => {
+    ctx.fillStyle = '#f59f00'
+    ctx.beginPath()
+    ctx.arc(7, 7, 7, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = '#ffd43b'
+    ctx.beginPath()
+    ctx.arc(7, 7, 5, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = '#fff3bf'
+    ctx.fillRect(5, 4, 2, 6)
+  })
+  canvasTex(scene, 'bird', 64, 20, (ctx) => {
+    ctx.strokeStyle = '#2b2b3a'
+    ctx.lineWidth = 3
+    ctx.lineCap = 'round'
+    for (const [x0, up] of [
+      [0, true],
+      [32, false],
+    ] as const) {
+      ctx.beginPath()
+      ctx.moveTo(x0 + 3, up ? 5 : 14)
+      ctx.quadraticCurveTo(x0 + 10, up ? 2 : 16, x0 + 16, 11)
+      ctx.quadraticCurveTo(x0 + 22, up ? 2 : 16, x0 + 29, up ? 5 : 14)
+      ctx.stroke()
+    }
+  })
+  const birdTex = scene.textures.get('bird')
+  birdTex.add(0, 0, 0, 0, 32, 20)
+  birdTex.add(1, 0, 32, 0, 32, 20)
   canvasTex(scene, 'spark', 8, 8, (ctx) => {
     ctx.fillStyle = '#ffffff'
     ctx.beginPath()

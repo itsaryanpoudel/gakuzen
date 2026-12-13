@@ -9,6 +9,7 @@ import { generateWorld, zoneAt, type Deco, type WorldData } from '../world/gener
 import { placeChests } from '../world/chests'
 import { N5_WORDS, type GameWord } from '../words'
 import type { Controls } from '../controls'
+import { Effects } from '../effects'
 import type { BackgroundScene } from './background-scene'
 
 export interface GameOptions {
@@ -28,6 +29,7 @@ export interface Chest {
   word: GameWord
   opened: boolean
   img: Phaser.Physics.Arcade.Image
+  glow: Phaser.GameObjects.Image
 }
 
 const MAGIC = { speed: 900, lifeMs: 650, cooldownMs: 350 }
@@ -35,6 +37,14 @@ const MAGIC = { speed: 900, lifeMs: 650, cooldownMs: 350 }
 export class WorldScene extends Phaser.Scene {
   world!: WorldData
   player!: Phaser.Physics.Arcade.Sprite
+  /** what you see: follows the physics body, squashes and stretches */
+  look!: Phaser.GameObjects.Sprite
+  private fx!: Effects
+  private wasGround = true
+  private lastVy = 0
+  private wasWater = false
+  private nextDust = 0
+  private nextBubble = 0
   private nameTag!: Phaser.GameObjects.Text
   private keys!: {
     left: Phaser.Input.Keyboard.Key[]
@@ -114,7 +124,15 @@ export class WorldScene extends Phaser.Scene {
     this.anims.create({ key: 'jump', frames: [{ key: 'hero-me', frame: 9 }] })
     this.anims.create({ key: 'fall', frames: [{ key: 'hero-me', frame: 10 }] })
     this.anims.create({ key: 'cast', frames: [{ key: 'hero-me', frame: 11 }] })
-    this.player = this.physics.add.sprite(this.world.spawn.x, this.world.spawn.y, 'hero-me', 0).setDepth(2)
+    if (!this.anims.exists('bird-flap')) this.anims.create({ key: 'bird-flap', frames: this.anims.generateFrameNumbers('bird', { frames: [0, 1] }), frameRate: 7, repeat: -1 })
+    this.fx = new Effects(this)
+    this.player = this.physics.add.sprite(this.world.spawn.x, this.world.spawn.y, 'hero-me', 0).setVisible(false)
+    this.look = this.add.sprite(this.player.x, this.player.y, 'hero-me', 0).setOrigin(0.5, 1).setDepth(2)
+    // after physics has moved the body: put the picture + name tag on it
+    this.events.on('postupdate', () => {
+      this.look.setPosition(this.player.x, this.player.y + HERO_H / 2).setFlipX(this.player.flipX)
+      this.nameTag.setPosition(this.player.x, this.player.y - HERO_H / 2 - 2)
+    })
     const body = this.player.body as Phaser.Physics.Arcade.Body
     body.setSize(24, 56).setOffset((HERO_W - 24) / 2, HERO_H - 58)
     body.setMaxVelocity(PLAYER.speed * 1.6, PLAYER.maxFall)
@@ -128,7 +146,8 @@ export class WorldScene extends Phaser.Scene {
     for (const spot of placeChests(this.world, opts.seed)) {
       const img = chestGroup.create(spot.x, spot.y - 21, 'chest') as Phaser.Physics.Arcade.Image
       img.setDepth(1).setData('id', spot.id)
-      this.chests.push({ id: spot.id, x: spot.x, y: spot.y, word: N5_WORDS[spot.word], opened: false, img })
+      const glow = this.fx.chestIdle(img)
+      this.chests.push({ id: spot.id, x: spot.x, y: spot.y, word: N5_WORDS[spot.word], opened: false, img, glow })
     }
     this.orbs = this.physics.add.group({ allowGravity: false })
     this.physics.add.overlap(this.player, chestGroup, (_p, c) => this.openChest((c as Phaser.GameObjects.Image).getData('id')))
@@ -187,6 +206,7 @@ export class WorldScene extends Phaser.Scene {
     orb.setDepth(4).setBlendMode(Phaser.BlendModes.ADD)
     ;(orb.body as Phaser.Physics.Arcade.Body).setCircle(10, 4, 4).setVelocityX(dir * MAGIC.speed)
     this.tweens.add({ targets: orb, scale: { from: 0.8, to: 1.25 }, yoyo: true, repeat: -1, duration: 120 })
+    this.fx.orbTrail(orb)
     this.time.delayedCall(MAGIC.lifeMs, () => this.popOrb(orb))
     this.events.emit('magic')
   }
@@ -217,6 +237,7 @@ export class WorldScene extends Phaser.Scene {
     if (!chest || chest.opened) return
     chest.opened = true
     chest.img.setTexture('chest-open')
+    this.fx.chestOpen(chest.img, chest.glow, chest.y - 21)
     this.backpack.push(chest.word)
     const word = this.add
       .text(chest.x, chest.y - 50, chest.word.jp, {
@@ -259,6 +280,13 @@ export class WorldScene extends Phaser.Scene {
     sparkle.explode(24)
     this.time.delayedCall(700, () => sparkle.destroy())
     this.events.emit('collect', chest.word, this.backpack.length)
+  }
+
+  /** Squash / stretch the picture (not the physics body), then spring back. */
+  private squash(sx: number, sy: number) {
+    this.tweens.killTweensOf(this.look)
+    this.look.setScale(sx, sy)
+    this.tweens.add({ targets: this.look, scaleX: 1, scaleY: 1, duration: 220, ease: 'Back.Out' })
   }
 
   private inWater(): boolean {
@@ -336,6 +364,7 @@ export class WorldScene extends Phaser.Scene {
       body.setGravityY(0)
       if (time - this.jumpPressedAt < PLAYER.bufferMs && time - this.lastGround < PLAYER.coyoteMs) {
         body.setVelocityY(-PLAYER.jump)
+        this.squash(0.82, 1.18)
         this.jumpPressedAt = -1e9
         this.lastGround = -1e9
       }
@@ -353,9 +382,30 @@ export class WorldScene extends Phaser.Scene {
     }
 
     // animation
+    // landing puff + squash, running dust, water splash + bubbles
+    const feetY = this.player.y + HERO_H / 2 - 2
+    if (onGround && !this.wasGround && this.lastVy > 300) {
+      this.fx.landPuff(this.player.x, feetY, Math.min(1, this.lastVy / PLAYER.maxFall))
+      this.squash(1.22, 0.8)
+    }
+    if (onGround && Math.abs(body.velocity.x) > 200 && time > this.nextDust) {
+      this.nextDust = time + 110
+      this.fx.runDust(this.player.x - Math.sign(body.velocity.x) * 10, feetY)
+    }
+    if (water && !this.wasWater && this.lastVy > 120) {
+      const r = this.waterRects.find((q) => q.contains(body.center.x, body.center.y))
+      if (r) this.fx.splash(this.player.x, r.y)
+    }
+    if (water && time > this.nextBubble) {
+      this.nextBubble = time + 650
+      this.fx.bubble(this.player.x + (this.player.flipX ? -12 : 12), this.player.y - 20)
+    }
+    this.wasGround = onGround
+    this.wasWater = water
+    this.lastVy = body.velocity.y
+
     const anim = time < this.castUntil ? 'cast' : !onGround ? (body.velocity.y < 0 ? 'jump' : 'fall') : Math.abs(body.velocity.x) > 20 ? 'run' : 'idle'
-    if (this.player.anims.currentAnim?.key !== anim) this.player.play(anim, true)
-    this.nameTag.setPosition(this.player.x, this.player.y - HERO_H / 2 - 4)
+    if (this.look.anims.currentAnim?.key !== anim) this.look.play(anim, true)
 
     // water + waterfall motion
     for (const w of this.waterSprites) w.tilePositionX += dtMs * 0.03
@@ -368,6 +418,7 @@ export class WorldScene extends Phaser.Scene {
     const zone = zoneAt(col)
     const under = this.player.y > (this.world.surface[col] + 3) * TILE
     const bg = this.scene.get('bg') as BackgroundScene
+    this.fx.update(time, zone.key, under)
     if (zone.key !== this.zoneKey || under !== this.wasUnder) {
       this.zoneKey = zone.key
       this.wasUnder = under
