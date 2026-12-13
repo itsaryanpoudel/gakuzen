@@ -61,4 +61,16 @@ export type GameLabels = Record<`zone_${ZoneKey}`, string> & {
   help: string
   backpack: string
   backpackEmpty: string
+  homeDoor: string
+  round: string // {n}
+  findWords: string
+  bagFull: string
+  tapToDrop: string
+  quest: string
+  fillTitle: string
+  fillHelp: string
+  close: string
+  roundDone: string
+  nextRound: string
+  goDoor: string
 }

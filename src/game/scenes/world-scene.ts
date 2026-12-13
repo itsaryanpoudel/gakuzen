@@ -1,13 +1,16 @@
 // The giant scrolling world: tilemap (50,000 × 4,000 px), water and
 // waterfall, decorations created per chunk near the camera, the player with
-// gravity / jumping, the following camera, treasure chests and the magic shot.
+// gravity / jumping, the following camera, the magic shot, and the sentence
+// puzzle: each round hides the 3 missing words (+ wrong words) in chests;
+// bring them in the bag to the Home Door.
 
 import Phaser from 'phaser'
 import { CHUNK_COLS, ONE_WAY, PLAYER, TILE, WORLD_H, WORLD_W, type GameLabels } from '../constants'
 import { DECO_SIZE, HERO_H, HERO_W, makeHero } from '../textures'
 import { generateWorld, zoneAt, type Deco, type WorldData } from '../world/generate'
-import { placeChests } from '../world/chests'
-import { N5_WORDS, type GameWord } from '../words'
+import { placeChests, type ChestSpot } from '../world/chests'
+import { BAG_SIZE, HINT_AFTER_MS, buildRound, starsFor, type GameWord, type Round } from '../puzzles'
+import { rng } from '../world/generate'
 import type { Controls } from '../controls'
 import { Effects } from '../effects'
 import type { BackgroundScene } from './background-scene'
@@ -17,11 +20,11 @@ export interface GameOptions {
   color: string
   labels: GameLabels
   seed: number
-  /** interface language: which meaning to show for chest words */
+  /** interface language: which meaning to show for words / sentences */
   lang: 'en' | 'ja' | 'ne'
 }
 
-/** A chest in the world (tests read x / y / opened). */
+/** A chest in this round (tests read x / y / opened / word). */
 export interface Chest {
   id: number
   x: number
@@ -30,6 +33,8 @@ export interface Chest {
   opened: boolean
   img: Phaser.Physics.Arcade.Image
   glow: Phaser.GameObjects.Image
+  /** just dropped back: don't reopen until the player steps away */
+  hold?: boolean
 }
 
 const MAGIC = { speed: 900, lifeMs: 650, cooldownMs: 350 }
@@ -53,8 +58,19 @@ export class WorldScene extends Phaser.Scene {
     magic: Phaser.Input.Keyboard.Key[]
   }
   chests: Chest[] = []
-  /** words collected this visit, newest last */
+  /** the bag: up to BAG_SIZE words, newest last */
   backpack: GameWord[] = []
+  round!: Round
+  roundIndex = 0
+  filled = [false, false, false]
+  mistakes = 0
+  roundStart = 0
+  door!: Phaser.Geom.Rectangle
+  private atDoor = false
+  private spots: ChestSpot[] = []
+  private chestGroup!: Phaser.Physics.Arcade.StaticGroup
+  private arrow!: Phaser.GameObjects.Image
+  private lastFullMsg = 0
   private orbs!: Phaser.Physics.Arcade.Group
   private lastMagic = -1e9
   private castUntil = 0
@@ -142,15 +158,13 @@ export class WorldScene extends Phaser.Scene {
     this.physics.world.setBounds(0, 0, WORLD_W, WORLD_H)
 
     // ---- treasure chests: open by walking into them or hitting them with magic ----
-    const chestGroup = this.physics.add.staticGroup()
-    for (const spot of placeChests(this.world, opts.seed)) {
-      const img = chestGroup.create(spot.x, spot.y - 21, 'chest') as Phaser.Physics.Arcade.Image
-      img.setDepth(1).setData('id', spot.id)
-      const glow = this.fx.chestIdle(img)
-      this.chests.push({ id: spot.id, x: spot.x, y: spot.y, word: N5_WORDS[spot.word], opened: false, img, glow })
-    }
+    const chestGroup = (this.chestGroup = this.physics.add.staticGroup())
+    this.spots = placeChests(this.world, opts.seed)
     this.orbs = this.physics.add.group({ allowGravity: false })
-    this.physics.add.overlap(this.player, chestGroup, (_p, c) => this.openChest((c as Phaser.GameObjects.Image).getData('id')))
+    this.physics.add.overlap(this.player, chestGroup, (_p, c) => {
+      const chest = this.chests[(c as Phaser.GameObjects.Image).getData('id')]
+      if (chest && !chest.hold) this.openChest(chest.id)
+    })
     this.physics.add.overlap(this.orbs, chestGroup, (o, c) => {
       const id = (c as Phaser.GameObjects.Image).getData('id') as number
       if (this.chests[id].opened) return
@@ -158,6 +172,20 @@ export class WorldScene extends Phaser.Scene {
       this.openChest(id)
     })
     this.physics.add.collider(this.orbs, layer, (o) => this.popOrb(o as Phaser.GameObjects.Image))
+
+    // ---- the Home Door (village, left of the start): bring words here ----
+    const doorX = 3 * TILE + 25
+    const doorY = this.world.surface[3] * TILE
+    const dglow = this.add.image(doorX, doorY - 60, 'glow').setScale(1.8).setDepth(-1.5).setBlendMode(Phaser.BlendModes.ADD)
+    this.tweens.add({ targets: dglow, alpha: { from: 0.4, to: 0.9 }, yoyo: true, repeat: -1, duration: 1200, ease: 'Sine.InOut' })
+    this.add.image(doorX, doorY, 'door').setOrigin(0.5, 1).setDepth(-1)
+    this.add
+      .text(doorX, doorY - 140, opts.labels.homeDoor, { fontFamily: 'sans-serif', fontSize: '16px', fontStyle: 'bold', color: '#ffffff', stroke: '#5a3416', strokeThickness: 5 })
+      .setOrigin(0.5, 1)
+      .setDepth(3)
+    this.door = new Phaser.Geom.Rectangle(doorX - 50, doorY - 132, 100, 132)
+    this.arrow = this.add.image(0, 0, 'arrow').setDepth(7).setVisible(false)
+    this.tweens.add({ targets: this.arrow, scale: { from: 0.9, to: 1.15 }, yoyo: true, repeat: -1, duration: 400 })
     this.nameTag = this.add
       .text(0, 0, opts.name, { fontFamily: 'sans-serif', fontSize: '14px', color: '#ffffff', stroke: '#1b1b1b', strokeThickness: 4 })
       .setOrigin(0.5, 1)
@@ -184,6 +212,7 @@ export class WorldScene extends Phaser.Scene {
     for (const k of this.keys.magic) k.on('down', () => this.controls.magicTaps++)
 
     this.updateChunks()
+    this.startRound(0)
   }
 
   /** Show about 800 world pixels of height (more on big screens), never the whole world. */
@@ -231,10 +260,88 @@ export class WorldScene extends Phaser.Scene {
     orb.destroy()
   }
 
-  /** Open a chest: lid opens, its word floats up and flies into the backpack. */
+  /** New round: 3 sentences; their words + wrong words go into chests. */
+  startRound(n: number) {
+    for (const c of this.chests) {
+      this.tweens.killTweensOf(c.img)
+      this.tweens.killTweensOf(c.glow)
+      c.glow.destroy()
+      c.img.destroy()
+    }
+    this.chests = []
+    this.backpack = []
+    this.roundIndex = n
+    this.round = buildRound(n, (this.registry.get('opts') as GameOptions).seed)
+    this.filled = [false, false, false]
+    this.mistakes = 0
+    this.roundStart = this.time.now
+    // later rounds hide words farther away (each spot = one 1,000 px stretch)
+    const R = rng(n * 7919 + 3)
+    const far = Math.min(this.spots.length - 1, 10 + n * 4)
+    const pick = (from: number, to: number, ok: (s: ChestSpot) => boolean) =>
+      this.spots.slice(from, to + 1).filter(ok).sort(() => R() - 0.5)
+    const taken = new Set<number>()
+    const answers = pick(1, far, (s) => s.open).slice(0, 3)
+    answers.forEach((s) => taken.add(s.id))
+    const decoys = pick(1, Math.min(this.spots.length - 1, far + 6), (s) => !taken.has(s.id)).slice(0, 6)
+    const words: [ChestSpot, GameWord][] = [
+      ...answers.map((s, i) => [s, this.round.sentences[i].answer] as [ChestSpot, GameWord]),
+      ...decoys.map((s, i) => [s, this.round.decoys[i]] as [ChestSpot, GameWord]),
+    ]
+    words.forEach(([spot, word], id) => {
+      const img = this.chestGroup.create(spot.x, spot.y - 21, 'chest') as Phaser.Physics.Arcade.Image
+      img.setDepth(1).setData('id', id)
+      const glow = this.fx.chestIdle(img)
+      this.chests.push({ id, x: spot.x, y: spot.y, word, opened: false, img, glow })
+    })
+    this.events.emit('round', this.round)
+    this.events.emit('bag')
+  }
+
+  /** Put the selected bag word into a blank. */
+  placeWord(bagIndex: number, slot: number): 'ok' | 'wrong' | 'filled' {
+    if (this.filled[slot]) return 'filled'
+    const word = this.backpack[bagIndex]
+    if (!word) return 'wrong'
+    if (word.jp !== this.round.sentences[slot].answer.jp) {
+      this.mistakes++
+      return 'wrong'
+    }
+    this.filled[slot] = true
+    this.backpack.splice(bagIndex, 1)
+    this.events.emit('bag')
+    if (this.filled.every(Boolean)) {
+      const ms = this.time.now - this.roundStart
+      this.events.emit('roundDone', { stars: starsFor(this.mistakes, ms), ms, mistakes: this.mistakes })
+    }
+    return 'ok'
+  }
+
+  /** Take a word out of the bag: it goes back into its chest. */
+  dropWord(bagIndex: number) {
+    const [word] = this.backpack.splice(bagIndex, 1)
+    const chest = this.chests.find((c) => c.opened && c.word === word)
+    if (chest) {
+      chest.opened = false
+      chest.hold = true
+      chest.img.setTexture('chest').setScale(1)
+      chest.glow = this.fx.chestIdle(chest.img)
+    }
+    this.events.emit('bag')
+  }
+
+  /** Open a chest: lid opens, its word floats up and flies into the bag. */
   openChest(id: number) {
     const chest = this.chests[id]
     if (!chest || chest.opened) return
+    if (this.backpack.length >= BAG_SIZE) {
+      if (this.time.now - this.lastFullMsg > 2000) {
+        this.lastFullMsg = this.time.now
+        this.events.emit('bagFull')
+        this.tweens.add({ targets: chest.img, angle: { from: -8, to: 8 }, yoyo: true, repeat: 2, duration: 60, onComplete: () => chest.img.setAngle(0) })
+      }
+      return
+    }
     chest.opened = true
     chest.img.setTexture('chest-open')
     this.fx.chestOpen(chest.img, chest.glow, chest.y - 21)
@@ -280,6 +387,35 @@ export class WorldScene extends Phaser.Scene {
     sparkle.explode(24)
     this.time.delayedCall(700, () => sparkle.destroy())
     this.events.emit('collect', chest.word, this.backpack.length)
+    this.events.emit('bag')
+  }
+
+  /** After 2 minutes: an arrow points to the nearest needed word (or the door). */
+  private updateHint(time: number) {
+    if (time - this.roundStart < HINT_AFTER_MS || this.filled.every(Boolean)) {
+      this.arrow.setVisible(false)
+      return
+    }
+    const need = this.round.sentences
+      .filter((s, i) => !this.filled[i] && !this.backpack.some((w) => w.jp === s.answer.jp))
+      .map((s) => s.answer.jp)
+    let tx = this.door.centerX
+    let ty = this.door.centerY
+    let best = Infinity
+    for (const c of this.chests) {
+      if (c.opened || !need.includes(c.word.jp)) continue
+      const d = Phaser.Math.Distance.Between(this.player.x, this.player.y, c.x, c.y)
+      if (d < best) {
+        best = d
+        tx = c.x
+        ty = c.y - 20
+      }
+    }
+    const a = Phaser.Math.Angle.Between(this.player.x, this.player.y, tx, ty)
+    this.arrow
+      .setVisible(Phaser.Math.Distance.Between(this.player.x, this.player.y, tx, ty) > 120)
+      .setPosition(this.player.x + Math.cos(a) * 80, this.player.y - 10 + Math.sin(a) * 80)
+      .setRotation(a)
   }
 
   /** Squash / stretch the picture (not the physics body), then spring back. */
@@ -341,9 +477,11 @@ export class WorldScene extends Phaser.Scene {
     const body = this.player.body as Phaser.Physics.Arcade.Body
     const opts = this.registry.get('opts') as GameOptions
     const down = (ks: Phaser.Input.Keyboard.Key[]) => ks.some((k) => k.isDown)
-    let dir = (down(this.keys.right) ? 1 : 0) - (down(this.keys.left) ? 1 : 0)
-    if (dir === 0 && Math.abs(this.controls.touchX) > 0.2) dir = this.controls.touchX
-    const jumpDown = down(this.keys.jump) || this.controls.touchJump
+    const locked = this.controls.locked
+    let dir = locked ? 0 : (down(this.keys.right) ? 1 : 0) - (down(this.keys.left) ? 1 : 0)
+    if (!locked && dir === 0 && Math.abs(this.controls.touchX) > 0.2) dir = this.controls.touchX
+    const jumpDown = !locked && (down(this.keys.jump) || this.controls.touchJump)
+    if (locked) this.controls.magicTaps = 0
     const water = this.inWater()
 
     // run (accelerate, then drag stops you)
@@ -419,6 +557,13 @@ export class WorldScene extends Phaser.Scene {
     const under = this.player.y > (this.world.surface[col] + 3) * TILE
     const bg = this.scene.get('bg') as BackgroundScene
     this.fx.update(time, zone.key, under)
+
+    // Home Door: walking in opens the fill-in screen (once per visit)
+    const inDoor = this.door.contains(this.player.x, this.player.y)
+    if (inDoor && !this.atDoor) this.events.emit('door')
+    this.atDoor = inDoor
+    this.updateHint(time)
+    for (const c of this.chests) if (c.hold && Phaser.Math.Distance.Between(this.player.x, this.player.y, c.x, c.y - 21) > 80) c.hold = false
     if (zone.key !== this.zoneKey || under !== this.wasUnder) {
       this.zoneKey = zone.key
       this.wasUnder = under

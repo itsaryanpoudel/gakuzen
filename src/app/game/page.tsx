@@ -19,6 +19,18 @@ export default async function GamePage() {
     help: t('game.help'),
     backpack: t('game.backpack'),
     backpackEmpty: t('game.backpackEmpty'),
+    homeDoor: t('game.homeDoor'),
+    round: t('game.round'),
+    findWords: t('game.findWords'),
+    bagFull: t('game.bagFull'),
+    tapToDrop: t('game.tapToDrop'),
+    quest: t('game.quest'),
+    fillTitle: t('game.fillTitle'),
+    fillHelp: t('game.fillHelp'),
+    close: t('game.close'),
+    roundDone: t('game.roundDone'),
+    nextRound: t('game.nextRound'),
+    goDoor: t('game.goDoor'),
   } as GameLabels
   let h = 0
   for (const ch of user.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0

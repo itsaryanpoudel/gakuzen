@@ -787,6 +787,71 @@ export function makeTextures(scene: Phaser.Scene) {
   const birdTex = scene.textures.get('bird')
   birdTex.add(0, 0, 0, 0, 32, 20)
   birdTex.add(1, 0, 32, 0, 32, 20)
+  // the Home Door (stone arch, wooden door, glowing window) and hint arrow
+  canvasTex(scene, 'door', 96, 132, (ctx) => {
+    ctx.fillStyle = '#8d8f99'
+    ctx.beginPath()
+    ctx.moveTo(4, 132)
+    ctx.lineTo(4, 48)
+    ctx.arc(48, 48, 44, Math.PI, 0)
+    ctx.lineTo(92, 132)
+    ctx.closePath()
+    ctx.fill()
+    ctx.strokeStyle = '#6b6d77'
+    ctx.lineWidth = 2
+    for (let y = 60; y < 132; y += 16) {
+      ctx.beginPath()
+      ctx.moveTo(4, y)
+      ctx.lineTo(16, y)
+      ctx.moveTo(80, y)
+      ctx.lineTo(92, y)
+      ctx.stroke()
+    }
+    ctx.fillStyle = '#7a4a22'
+    ctx.beginPath()
+    ctx.moveTo(16, 132)
+    ctx.lineTo(16, 52)
+    ctx.arc(48, 52, 32, Math.PI, 0)
+    ctx.lineTo(80, 132)
+    ctx.closePath()
+    ctx.fill()
+    ctx.strokeStyle = '#5a3416'
+    ctx.lineWidth = 3
+    for (const x of [32, 48, 64]) {
+      ctx.beginPath()
+      ctx.moveTo(x, 30)
+      ctx.lineTo(x, 132)
+      ctx.stroke()
+    }
+    ctx.fillStyle = '#ffe066'
+    ctx.beginPath()
+    ctx.arc(48, 46, 11, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.strokeStyle = '#7a4a22'
+    ctx.beginPath()
+    ctx.moveTo(48, 35)
+    ctx.lineTo(48, 57)
+    ctx.moveTo(37, 46)
+    ctx.lineTo(59, 46)
+    ctx.stroke()
+    ctx.fillStyle = '#ffd43b'
+    ctx.beginPath()
+    ctx.arc(66, 92, 4, 0, Math.PI * 2)
+    ctx.fill()
+  })
+  canvasTex(scene, 'arrow', 40, 40, (ctx) => {
+    ctx.fillStyle = '#ffd43b'
+    ctx.strokeStyle = '#7a4a00'
+    ctx.lineWidth = 3
+    ctx.beginPath()
+    ctx.moveTo(38, 20)
+    ctx.lineTo(14, 4)
+    ctx.lineTo(18, 20)
+    ctx.lineTo(14, 36)
+    ctx.closePath()
+    ctx.fill()
+    ctx.stroke()
+  })
   canvasTex(scene, 'spark', 8, 8, (ctx) => {
     ctx.fillStyle = '#ffffff'
     ctx.beginPath()

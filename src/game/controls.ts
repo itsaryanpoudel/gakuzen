@@ -10,8 +10,10 @@ export interface Controls {
   touchMagic: boolean
   /** Magic presses not handled yet (a quick tap is never lost between frames). */
   magicTaps: number
+  /** a screen (Home Door, round done) is open: the player stands still */
+  locked: boolean
 }
 
 export function newControls(): Controls {
-  return { touchX: 0, touchJump: false, touchMagic: false, magicTaps: 0 }
+  return { touchX: 0, touchJump: false, touchMagic: false, magicTaps: 0, locked: false }
 }
