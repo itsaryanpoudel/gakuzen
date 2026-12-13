@@ -28,8 +28,11 @@ export const T = {
   CAVE_WALL: 9, // background only (behind caves)
   BRICK_WALL: 10, // background only (inside the castle)
   ROOF: 11, // one-way (house roofs)
+  ROCK: 12, // cliff rock with moss (layered areas)
+  RUIN: 13, // old mossy stone bricks
+  ROCK2: 14, // darker cliff rock (mixed in so walls don't repeat)
 } as const
-export const TILE_COUNT = 12
+export const TILE_COUNT = 15
 export const ONE_WAY = new Set<number>([T.PLANK, T.CLOUD, T.ROOF])
 
 /** Player movement (pixels / second). */

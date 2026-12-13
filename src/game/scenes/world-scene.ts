@@ -99,6 +99,12 @@ export class WorldScene extends Phaser.Scene {
   private waterSprites: Phaser.GameObjects.TileSprite[] = []
   private falls: Phaser.GameObjects.TileSprite[] = []
   private chunks = new Map<number, Phaser.GameObjects.Image[]>()
+  /** windmill sails that are on screen (turned every frame) */
+  private spinning = new Set<Phaser.GameObjects.Image>()
+  /** gold coins per chunk (collected ones are removed) */
+  private coinChunks = new Map<number, Phaser.GameObjects.Image[]>()
+  /** gold coins picked up this visit */
+  coinCount = 0
   private pool = new Map<string, Phaser.GameObjects.Image[]>()
 
   constructor() {
@@ -123,6 +129,12 @@ export class WorldScene extends Phaser.Scene {
       if (ONE_WAY.has(t.index)) t.setCollision(false, false, true, false)
     })
 
+    // ---- gold coins ----
+    for (const c of this.world.coins) {
+      const i = Math.floor(c.x / (CHUNK_COLS * TILE))
+      if (!this.coinChunks.has(i)) this.coinChunks.set(i, [])
+      this.coinChunks.get(i)!.push(this.add.image(c.x, c.y, 'gold').setDepth(2))
+    }
     // ---- water + waterfalls ----
     for (const w of this.world.water) {
       const r = new Phaser.Geom.Rectangle(w.col * TILE, w.row * TILE, w.cols * TILE, w.rows * TILE)
@@ -478,6 +490,31 @@ export class WorldScene extends Phaser.Scene {
     return this.waterRects.some((r) => r.contains(b.center.x, b.center.y))
   }
 
+  // ---- gold coins: spin the ones nearby, collect on touch ----
+  private updateCoins(time: number) {
+    const ci = Math.floor(this.player.x / (CHUNK_COLS * TILE))
+    const spin = Math.cos(time / 260)
+    for (let i = ci - 2; i <= ci + 2; i++) {
+      const list = this.coinChunks.get(i)
+      if (!list) continue
+      for (let j = list.length - 1; j >= 0; j--) {
+        const c = list[j]
+        c.scaleX = 0.25 + 0.75 * Math.abs(spin)
+        if (Math.abs(c.x - this.player.x) < 34 && Math.abs(c.y - this.player.y) < 60) {
+          list.splice(j, 1)
+          this.collectCoin(c)
+        }
+      }
+    }
+  }
+
+  private collectCoin(c: Phaser.GameObjects.Image) {
+    this.coinCount++
+    this.sfx.play('coin')
+    this.events.emit('coins', this.coinCount)
+    this.tweens.add({ targets: c, y: c.y - 50, alpha: 0, scale: 1.4, duration: 380, ease: 'Quad.Out', onComplete: () => c.destroy() })
+  }
+
   // ---- decorations: only the chunks near the camera exist ----
   private takeImage(key: string): Phaser.GameObjects.Image {
     const list = this.pool.get(key)
@@ -494,6 +531,7 @@ export class WorldScene extends Phaser.Scene {
     for (const [i, imgs] of this.chunks) {
       if (i < first || i > last) {
         for (const img of imgs) {
+          this.spinning.delete(img)
           img.setActive(false).setVisible(false)
           const key = img.texture.key
           if (!this.pool.has(key)) this.pool.set(key, [])
@@ -512,11 +550,23 @@ export class WorldScene extends Phaser.Scene {
           .setPosition(d.x, d.y + (d.kind === 'boat' ? 6 : 2))
           .setScale(d.scale)
           .setFlipX(d.flip)
-          .setDepth(d.kind === 'house' || d.kind === 'torii' ? -2 : d.kind === 'flower' || d.kind === 'crop' ? 1 : -1)
+          .setDepth(d.kind === 'house' || d.kind === 'torii' || d.kind === 'windmill' || d.kind === 'watchtower' ? -2 : d.kind === 'flower' || d.kind === 'crop' || d.kind === 'vine' ? 1 : -1)
           .setTint(d.tint ?? 0xffffff)
         if (d.kind === 'house') img.setDisplaySize(DECO_SIZE.house[0] * d.scale, h)
         return img
       })
+      for (const d of this.world.decos[i]) {
+        if (d.kind !== 'windmill') continue
+        const blades = this.takeImage('windmill-blades')
+          .setOrigin(0.5)
+          .setPosition(d.x, d.y + 2 - (DECO_SIZE.windmill[1] - 52) * d.scale)
+          .setScale(0.95 * d.scale)
+          .setFlipX(false)
+          .setTint(0xffffff)
+          .setDepth(-1.5)
+        this.spinning.add(blades)
+        imgs.push(blades)
+      }
       this.chunks.set(i, imgs)
     }
   }
@@ -633,6 +683,8 @@ export class WorldScene extends Phaser.Scene {
     for (const f of this.falls) f.tilePositionY -= dtMs * 0.45
 
     this.updateChunks()
+    for (const b of this.spinning) b.rotation += dtMs * 0.0012
+    this.updateCoins(time)
 
     // zone + underground → HUD banner and sky colour
     const col = Phaser.Math.Clamp(Math.floor(this.player.x / TILE), 0, this.world.surface.length - 1)

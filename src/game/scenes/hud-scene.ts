@@ -42,6 +42,7 @@ export class HudScene extends Phaser.Scene {
 
   private btnScale = 1
   private soundBtn!: Phaser.GameObjects.Text
+  private coinText!: Phaser.GameObjects.Text
 
   /** 🔊 / 🔇: sound on or off, remembered like the menu setting */
   toggleSound() {
@@ -74,6 +75,9 @@ export class HudScene extends Phaser.Scene {
       .setOrigin(0, 1)
     const btn = { fontFamily: FONT, fontSize: '20px', fontStyle: 'bold', color: '#3b1f0b', backgroundColor: 'rgba(255,255,255,0.92)', padding: { x: 12, y: 6 } }
     this.bag = this.add.text(0, 0, '', btn).setOrigin(1, 0).setInteractive({ useHandCursor: true }).on('pointerdown', () => this.toggle('bag'))
+    this.coinText = this.add
+      .text(12, 58, '🪙 0', { fontFamily: FONT, fontSize: '20px', fontStyle: 'bold', color: '#ffe066', stroke: '#3b1f0b', strokeThickness: 5 })
+      .setOrigin(0, 0)
     this.soundBtn = this.add.text(0, 0, '', btn).setOrigin(1, 0).setInteractive({ useHandCursor: true }).on('pointerdown', () => this.toggleSound())
     this.updateSoundBtn()
     this.questBtn = this.add.text(0, 0, '📜', btn).setOrigin(1, 0).setInteractive({ useHandCursor: true }).on('pointerdown', () => this.toggle('quest'))
@@ -102,6 +106,13 @@ export class HudScene extends Phaser.Scene {
       ['collect', this.onCollect],
       ['bag', this.updateBag],
       ['bagFull', () => this.say(`🎒 ${opts.labels.bagFull}`)],
+      [
+        'coins',
+        (n: number) => {
+          this.coinText.setText(`🪙 ${n}`)
+          this.tweens.add({ targets: this.coinText, scale: { from: 1.3, to: 1 }, duration: 200 })
+        },
+      ],
       ['round', this.onRound],
       ['door', () => !this.modal && this.open('fill')],
       [

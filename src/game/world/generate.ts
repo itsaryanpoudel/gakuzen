@@ -3,6 +3,7 @@
 // player in a room sees exactly the same map. No Phaser here.
 
 import { BASE_ROW, CHUNK_COLS, T, WORLD_COLS, WORLD_ROWS, type ZoneKey } from '../constants'
+import { LAYERED, buildLayered } from './layered'
 
 export interface Zone {
   key: ZoneKey
@@ -45,6 +46,10 @@ export type DecoKind =
   | 'snowpine'
   | 'torch'
   | 'well'
+  | 'windmill'
+  | 'watchtower'
+  | 'vine'
+  | 'rail'
 
 export interface Deco {
   kind: DecoKind
@@ -63,6 +68,8 @@ export interface WorldData {
   water: Water[]
   waterfalls: Waterfall[]
   decos: Deco[][] // per chunk
+  /** gold coins: centre positions, world px */
+  coins: { x: number; y: number }[]
   spawn: { x: number; y: number }
 }
 
@@ -111,9 +118,12 @@ export function generateWorld(seed = 7): WorldData {
   const wave = (c: number, amp: number) =>
     amp * (0.55 * Math.sin(c / 23 + ph[0]) + 0.3 * Math.sin(c / 9.5 + ph[1]) + 0.15 * Math.sin(c / 4.1 + ph[2]))
   const target = (c: number): number => {
-    if (c < 80) return BASE_ROW // village: flat
-    if (c < 170) return BASE_ROW - 1 + wave(c, 2) // farm: gentle hills
-    if (c < 300) return BASE_ROW - 2 + wave(c, 5) - Math.max(0, (c - 280) * 0.3) // forest, rising to a cliff
+    if (c < 300) {
+      // layered first areas: village, Sakura Cliff, terraced farm, forest mesas
+      const seg = LAYERED.find(([a, b]) => c >= a && c < b)
+      if (seg) return seg[2]
+      return BASE_ROW - 1 + wave(c, 2) - Math.max(0, (c - 280) * 0.45)
+    }
     if (c < 318) return BASE_ROW - 8 // plateau before the river gorge
     if (c < 342) return BASE_ROW + 6 // river gorge (bed)
     if (c < 360) return BASE_ROW - 8 // plateau after the gorge
@@ -132,8 +142,8 @@ export function generateWorld(seed = 7): WorldData {
   for (let c = 0; c < WORLD_COLS; c++) {
     let h = Math.round(target(c))
     // every step must be climbable (≤ 2 tiles), except the river gorge walls
-    const gorge = c >= 318 && c < 342
-    const gorgeEdge = c === 318 || c === 342
+    const gorge = (c >= 318 && c < 342) || c < 300 // layered areas: cliffs on purpose
+    const gorgeEdge = c === 318 || c === 342 || c === 300
     if (c > 0 && !gorge && !gorgeEdge) h = Math.max(surface[c - 1] - 2, Math.min(surface[c - 1] + 2, h))
     surface.push(Math.max(8, Math.min(WORLD_ROWS - 6, h)))
   }
@@ -145,6 +155,7 @@ export function generateWorld(seed = 7): WorldData {
     for (let r = s; r < WORLD_ROWS; r++) {
       let v: number = T.DIRT
       if (r === s) v = zone === 'mountains' && s < BASE_ROW - 26 ? T.SNOW : zone === 'harbor' && c > 680 ? T.SAND : T.GRASS
+      else if (c < 300 && r > s + 1) v = (r * 7919 + c * 104729) % 100 < 32 ? T.ROCK2 : T.ROCK
       else if (r > s + 4) v = T.STONE
       if (r >= WORLD_ROWS - 2) v = T.BEDROCK
       set(r, c, v)
@@ -266,9 +277,8 @@ export function generateWorld(seed = 7): WorldData {
   const floating = (c: number, r: number, len: number, v: number) => {
     for (let i = 0; i < len; i++) set(r, c + i, v)
   }
-  // forest: tree-top planks
-  for (let c = 178; c < 296; c += 9 + Math.floor(R() * 4)) floating(c, surface[c] - 4 - Math.floor(R() * 3), 3 + Math.floor(R() * 2), T.PLANK)
-  for (let c = 185; c < 290; c += 17) floating(c, surface[c] - 8 - Math.floor(R() * 2), 3, T.PLANK)
+  const coins: { x: number; y: number }[] = []
+  buildLayered({ set, setBack, tiles, back, surface, water, waterfalls, coins, addDeco, R })
   // mountains: helper ledges
   for (let c = 362; c < 498; c += 6) if (R() < 0.6) floating(c, surface[c] - 4, 3, T.PLANK)
   // sky islands: a staircase of clouds up to high islands and back down
@@ -307,7 +317,8 @@ export function generateWorld(seed = 7): WorldData {
     const r = R()
     const inCastle = c >= castleFrom - 6 && c < castleTo
     const inRiver = c >= 314 && c < 346
-    if (inCastle || inRiver) continue
+    const inPool = water.some((q) => c >= q.col - 1 && c <= q.col + q.cols)
+    if (inCastle || inRiver || inPool) continue
     switch (zone) {
       case 'village':
         if (r < 0.06) addDeco('sakura', c)
@@ -371,6 +382,7 @@ export function generateWorld(seed = 7): WorldData {
     water,
     waterfalls,
     decos,
+    coins,
     spawn: { x: 6 * 50, y: (surface[6] - 2) * 50 },
   }
 }

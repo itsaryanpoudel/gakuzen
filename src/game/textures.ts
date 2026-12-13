@@ -48,15 +48,33 @@ function drawTile(ctx: Ctx, i: number, x: number) {
     speckle(ctx, x, 0, S, S, '#b37e4c', 8, i * 17 + 3)
   }
   switch (i) {
-    case T.GRASS:
+    case T.GRASS: {
       dirt()
-      ctx.fillStyle = '#5cc24a'
-      ctx.fillRect(x, 0, S, 16)
-      ctx.fillStyle = '#7fdc5e'
-      ctx.fillRect(x, 0, S, 6)
-      ctx.fillStyle = '#5cc24a'
-      for (let k = 0; k < S; k += 10) ctx.fillRect(x + k, 16, 6, 5)
+      // thick grass with a light top, darker underside and tongues hanging down
+      const g = ctx.createLinearGradient(0, 0, 0, 22)
+      g.addColorStop(0, '#8ee05f')
+      g.addColorStop(1, '#4fae3c')
+      ctx.fillStyle = g
+      ctx.fillRect(x, 0, S, 18)
+      ctx.fillStyle = '#4fae3c'
+      for (const [k, len] of [
+        [2, 9],
+        [13, 5],
+        [21, 11],
+        [33, 6],
+        [41, 9],
+      ])
+        roundRect(ctx, x + k, 14, 7, len, 3), ctx.fill()
+      ctx.fillStyle = '#3d8f30'
+      ctx.fillRect(x, 17, S, 2)
+      ctx.fillStyle = '#a8ef74'
+      for (let k = 1; k < S; k += 6) ctx.fillRect(x + k, 1 + (k % 3), 2, 4)
+      ctx.fillStyle = '#ffe066'
+      ctx.fillRect(x + 17, 6, 3, 3)
+      ctx.fillStyle = '#ff8fab'
+      ctx.fillRect(x + 37, 8, 3, 3)
       break
+    }
     case T.DIRT:
       dirt()
       break
@@ -133,6 +151,75 @@ function drawTile(ctx: Ctx, i: number, x: number) {
       ctx.fillRect(x, 24, S, 2)
       ctx.fillRect(x + 25, 0, 2, 24)
       ctx.fillRect(x + 12, 26, 2, 24)
+      break
+    case T.ROCK: {
+      // cliff rock: warm grey-brown strata, cracks, pebbles, moss
+      ctx.fillStyle = '#8a7a66'
+      ctx.fillRect(x, 0, S, S)
+      ctx.fillStyle = '#7a6a57'
+      ctx.fillRect(x, 15, S, 4)
+      ctx.fillRect(x, 36, S, 3)
+      ctx.fillStyle = '#9d8d77'
+      ctx.fillRect(x, 19, S, 3)
+      ctx.fillRect(x + 4, 4, 14, 6)
+      ctx.fillRect(x + 28, 26, 16, 6)
+      ctx.strokeStyle = '#5e5143'
+      ctx.lineWidth = 2
+      ctx.beginPath()
+      ctx.moveTo(x + 30, 0)
+      ctx.lineTo(x + 26, 9)
+      ctx.lineTo(x + 31, 15)
+      ctx.moveTo(x + 12, 22)
+      ctx.lineTo(x + 8, 31)
+      ctx.lineTo(x + 13, 36)
+      ctx.stroke()
+      speckle(ctx, x, 0, S, S, '#6b5c4b', 10, 41)
+      ctx.fillStyle = '#5f9e3f'
+      roundRect(ctx, x + 36, 40, 12, 7, 3)
+      ctx.fill()
+      ctx.fillStyle = '#76b84f'
+      roundRect(ctx, x + 2, 27, 8, 5, 2)
+      ctx.fill()
+      break
+    }
+    case T.ROCK2: {
+      ctx.fillStyle = '#76685a'
+      ctx.fillRect(x, 0, S, S)
+      ctx.fillStyle = '#86786a'
+      roundRect(ctx, x + 3, 3, 20, 14, 5)
+      ctx.fill()
+      roundRect(ctx, x + 26, 20, 21, 15, 5)
+      ctx.fill()
+      roundRect(ctx, x + 5, 31, 17, 15, 5)
+      ctx.fill()
+      ctx.fillStyle = '#655849'
+      ctx.fillRect(x + 3, 15, 20, 3)
+      ctx.fillRect(x + 26, 33, 21, 3)
+      ctx.fillRect(x + 5, 44, 17, 3)
+      speckle(ctx, x, 0, S, S, '#5c5042', 8, 77)
+      ctx.fillStyle = '#5f9e3f'
+      roundRect(ctx, x + 24, 2, 10, 5, 2)
+      ctx.fill()
+      break
+    }
+    case T.RUIN:
+      ctx.fillStyle = '#9aa3a8'
+      ctx.fillRect(x, 0, S, S)
+      ctx.fillStyle = '#5f676c'
+      ctx.fillRect(x, 0, S, 2)
+      ctx.fillRect(x, 24, S, 3)
+      ctx.fillRect(x + 24, 0, 3, 24)
+      ctx.fillRect(x + 10, 27, 3, 23)
+      ctx.fillRect(x + 38, 27, 3, 23)
+      ctx.fillStyle = '#b4bcc0'
+      ctx.fillRect(x + 3, 4, 18, 3)
+      ctx.fillRect(x + 15, 30, 20, 3)
+      ctx.fillStyle = '#6fae48'
+      roundRect(ctx, x, 0, 20, 6, 3)
+      ctx.fill()
+      roundRect(ctx, x + 30, 0, 14, 5, 2)
+      ctx.fill()
+      ctx.fillRect(x + 4, 6, 4, 8)
       break
     case T.ROOF:
       ctx.fillStyle = '#c0392b'
@@ -656,6 +743,115 @@ function drawDeco(ctx: Ctx, kind: DecoKind, w: number, h: number) {
       g('#ffd43b')
       circle(cx, 16, 5)
       break
+    case 'windmill': {
+      // tapered white-plaster tower, wooden roof, door + window (blades are separate)
+      g('#e9e1d2')
+      ctx.beginPath()
+      ctx.moveTo(cx - 52, h)
+      ctx.lineTo(cx - 30, 58)
+      ctx.lineTo(cx + 30, 58)
+      ctx.lineTo(cx + 52, h)
+      ctx.fill()
+      g('#cfc4b0')
+      ctx.beginPath()
+      ctx.moveTo(cx + 10, h)
+      ctx.lineTo(cx + 8, 58)
+      ctx.lineTo(cx + 30, 58)
+      ctx.lineTo(cx + 52, h)
+      ctx.fill()
+      g('#8a5a32')
+      ctx.beginPath()
+      ctx.moveTo(cx - 40, 62)
+      ctx.lineTo(cx, 14)
+      ctx.lineTo(cx + 40, 62)
+      ctx.fill()
+      g('#6e4524')
+      ctx.fillRect(cx - 40, 58, 80, 6)
+      g('#6b4423')
+      roundRect(ctx, cx - 14, h - 44, 28, 44, 12)
+      ctx.fill()
+      g('#7fb8e6')
+      roundRect(ctx, cx - 10, 92, 20, 22, 8)
+      ctx.fill()
+      g('#5b3a1f')
+      ctx.fillRect(cx - 1, 92, 2, 22)
+      break
+    }
+    case 'watchtower': {
+      // round stone tower, wooden lookout, red cone roof + flag
+      const tw = 64
+      g('#a7a39a')
+      ctx.fillRect(cx - tw / 2, 96, tw, h - 96)
+      g('#8f8b82')
+      for (let y = 104; y < h; y += 16) for (let x = (y / 16) % 2 ? 0 : 10; x < tw; x += 20) ctx.fillRect(cx - tw / 2 + x, y, 2, 14)
+      for (let y = 102; y < h; y += 16) ctx.fillRect(cx - tw / 2, y, tw, 2)
+      g('#7e7a71')
+      ctx.fillRect(cx + tw / 2 - 14, 96, 14, h - 96)
+      g('#3b2f2a')
+      roundRect(ctx, cx - 9, 140, 18, 28, 9)
+      ctx.fill()
+      g('#8a5a32')
+      ctx.fillRect(cx - 44, 80, 88, 18)
+      g('#6e4524')
+      for (let x = -40; x <= 40; x += 16) ctx.fillRect(cx + x - 2, 62, 4, 20)
+      ctx.fillRect(cx - 44, 60, 88, 5)
+      g('#d64534')
+      ctx.beginPath()
+      ctx.moveTo(cx - 50, 62)
+      ctx.lineTo(cx, 12)
+      ctx.lineTo(cx + 50, 62)
+      ctx.fill()
+      g('#b3392b')
+      ctx.beginPath()
+      ctx.moveTo(cx, 12)
+      ctx.lineTo(cx + 50, 62)
+      ctx.lineTo(cx + 14, 62)
+      ctx.fill()
+      g('#5b3a1f')
+      ctx.fillRect(cx - 1, 0, 3, 14)
+      g('#e03131')
+      ctx.beginPath()
+      ctx.moveTo(cx + 2, 1)
+      ctx.lineTo(cx + 22, 5)
+      ctx.lineTo(cx + 2, 10)
+      ctx.fill()
+      break
+    }
+    case 'vine': {
+      // hangs from the top edge down
+      ctx.strokeStyle = '#3f8f35'
+      ctx.lineWidth = 3
+      ctx.beginPath()
+      ctx.moveTo(cx, 0)
+      for (let y = 0; y <= h - 6; y += 8) ctx.lineTo(cx + Math.sin(y / 14) * 6, y)
+      ctx.stroke()
+      for (let y = 10; y < h - 6; y += 14) {
+        const x = cx + Math.sin(y / 14) * 6
+        g(y % 28 ? '#5cb84a' : '#4aa33d')
+        ctx.beginPath()
+        ctx.ellipse(x + (y % 28 ? 6 : -6), y, 6, 3.5, y % 28 ? 0.5 : -0.5, 0, Math.PI * 2)
+        ctx.fill()
+      }
+      g('#ff8fab')
+      circle(cx + 3, h - 30, 3)
+      break
+    }
+    case 'rail': {
+      // rope bridge: a post on the left and two sagging ropes to the next post
+      g('#6e4524')
+      ctx.fillRect(2, 8, 6, h - 8)
+      g('#8a5a32')
+      ctx.fillRect(2, 8, 3, h - 8)
+      ctx.strokeStyle = '#c9a26b'
+      ctx.lineWidth = 2.5
+      for (const y0 of [10, 24]) {
+        ctx.beginPath()
+        ctx.moveTo(5, y0)
+        ctx.quadraticCurveTo(30, y0 + 10, 55, y0)
+        ctx.stroke()
+      }
+      break
+    }
     case 'well':
       g('#868e96')
       roundRect(ctx, 6, h - 34, w - 12, 34, 6)
@@ -690,6 +886,10 @@ export const DECO_SIZE: Record<DecoKind, [number, number]> = {
   tower: [10, 10],
   torch: [24, 60],
   well: [70, 100],
+  windmill: [150, 230],
+  watchtower: [120, 260],
+  vine: [36, 160],
+  rail: [50, 44],
 }
 
 export function makeTextures(scene: Phaser.Scene) {
@@ -717,28 +917,102 @@ export function makeTextures(scene: Phaser.Scene) {
     const [w, h] = DECO_SIZE[kind]
     canvasTex(scene, `deco-${kind}`, w, h, (ctx) => drawDeco(ctx, kind, w, h))
   }
+  // windmill sails (turned by the world scene)
+  canvasTex(scene, 'windmill-blades', 200, 200, (ctx) => {
+    ctx.translate(100, 100)
+    for (let i = 0; i < 4; i++) {
+      ctx.rotate(Math.PI / 2)
+      ctx.fillStyle = '#6e4524'
+      ctx.fillRect(-3, 0, 6, 96)
+      ctx.fillStyle = 'rgba(245,238,222,0.95)'
+      ctx.fillRect(4, 22, 22, 72)
+      ctx.strokeStyle = '#8a5a32'
+      ctx.lineWidth = 1.5
+      for (let y = 30; y < 94; y += 12) {
+        ctx.beginPath()
+        ctx.moveTo(4, y)
+        ctx.lineTo(26, y)
+        ctx.stroke()
+      }
+    }
+    ctx.fillStyle = '#5b3a1f'
+    ctx.beginPath()
+    ctx.arc(0, 0, 9, 0, Math.PI * 2)
+    ctx.fill()
+  })
   // parallax layers (tiled horizontally)
   canvasTex(scene, 'bg-mountains', 1024, 360, (ctx) => {
-    ctx.fillStyle = '#9db7d8'
-    ctx.beginPath()
-    ctx.moveTo(0, 360)
-    const peaks = [0, 160, 300, 470, 620, 800, 940, 1024]
-    const hs = [220, 90, 200, 60, 180, 110, 210, 220]
-    peaks.forEach((px, i) => ctx.lineTo(px, hs[i]))
-    ctx.lineTo(1024, 360)
-    ctx.fill()
-    ctx.fillStyle = '#eef4fb'
-    for (const [px, py] of [
-      [160, 90],
-      [470, 60],
-      [800, 110],
-    ]) {
+    // two ranges of snowy peaks: far (pale) and near (blue), shaded sides
+    const range = (base: string, shadeC: string, peaks: [number, number][], snow: boolean) => {
+      ctx.fillStyle = base
       ctx.beginPath()
-      ctx.moveTo(px, py)
-      ctx.lineTo(px - 34, py + 40)
-      ctx.lineTo(px + 34, py + 40)
+      ctx.moveTo(0, 360)
+      for (const [px, py] of peaks) ctx.lineTo(px, py)
+      ctx.lineTo(1024, 360)
+      ctx.fill()
+      for (let i = 1; i < peaks.length - 1; i++) {
+        const [px, py] = peaks[i]
+        const [nx, ny] = peaks[i + 1]
+        if (py > peaks[i - 1][1] || py > ny) continue
+        ctx.fillStyle = shadeC
+        ctx.beginPath()
+        ctx.moveTo(px, py)
+        ctx.lineTo(nx, ny)
+        ctx.lineTo(nx, 360)
+        ctx.lineTo(px + 12, 360)
+        ctx.fill()
+        if (snow) {
+          ctx.fillStyle = '#f4f8fc'
+          ctx.beginPath()
+          ctx.moveTo(px, py)
+          ctx.lineTo(px - 38, py + 46)
+          ctx.lineTo(px - 18, py + 38)
+          ctx.lineTo(px - 4, py + 52)
+          ctx.lineTo(px + 14, py + 36)
+          ctx.lineTo(px + 34, py + 44)
+          ctx.fill()
+        }
+      }
+    }
+    range('#c3d4ea', '#b1c4de', [[0, 230], [110, 130], [230, 210], [340, 100], [470, 200], [590, 120], [720, 220], [850, 90], [960, 200], [1024, 230]], true)
+    range('#8fa9cf', '#7b96bf', [[0, 300], [70, 210], [190, 290], [300, 180], [420, 280], [520, 200], [640, 300], [760, 170], [880, 280], [1024, 300]], true)
+    ctx.clearRect(0, 357, 1024, 3) // hidden by the next layer; stops a wrap line at the top
+  })
+  canvasTex(scene, 'bg-forest', 1024, 240, (ctx) => {
+    // misty pine forest silhouettes, two rows
+    const pines = (y0: number, color: string, step: number, size: number, seed: number) => {
+      ctx.fillStyle = color
+      for (let x = -20, i = 0; x < 1044; x += step, i++) {
+        const h = size * (0.7 + (((i * 37 + seed) % 11) / 11) * 0.6)
+        ctx.beginPath()
+        ctx.moveTo(x, y0 - h)
+        ctx.lineTo(x - h * 0.32, y0)
+        ctx.lineTo(x + h * 0.32, y0)
+        ctx.fill()
+      }
+      ctx.fillRect(0, y0 - 2, 1024, 240 - y0 + 2)
+    }
+    pines(150, '#6f9ab0', 26, 90, 3)
+    pines(200, '#4f7f8f', 34, 110, 7)
+    ctx.clearRect(0, 237, 1024, 3)
+  })
+  canvasTex(scene, 'balloon', 70, 100, (ctx) => {
+    ctx.strokeStyle = '#6b4423'
+    ctx.lineWidth = 1.5
+    ctx.beginPath()
+    ctx.moveTo(22, 62)
+    ctx.lineTo(28, 84)
+    ctx.moveTo(48, 62)
+    ctx.lineTo(42, 84)
+    ctx.stroke()
+    for (let i = 0; i < 6; i++) {
+      ctx.fillStyle = i % 2 ? '#ffffff' : '#e03131'
+      ctx.beginPath()
+      ctx.ellipse(35, 34, 32 - i * 5.5, 32, 0, 0, Math.PI * 2)
       ctx.fill()
     }
+    ctx.fillStyle = '#8a5a32'
+    ctx.fillRect(26, 84, 18, 13)
   })
   canvasTex(scene, 'bg-hills', 1024, 260, (ctx) => {
     ctx.fillStyle = '#7fbf7a'
@@ -854,6 +1128,27 @@ export function makeTextures(scene: Phaser.Scene) {
     ctx.fill()
     ctx.fillStyle = '#fff3bf'
     ctx.fillRect(5, 4, 2, 6)
+  })
+  // collectable gold coin (bigger, with a rim and a star)
+  canvasTex(scene, 'gold', 34, 34, (ctx) => {
+    ctx.fillStyle = '#c77c02'
+    ctx.beginPath()
+    ctx.arc(17, 17, 16, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = '#fcc419'
+    ctx.beginPath()
+    ctx.arc(17, 17, 13, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = '#ffe066'
+    ctx.beginPath()
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + (i * Math.PI) / 5
+      const r = i % 2 ? 3.5 : 8
+      ctx.lineTo(17 + Math.cos(a) * r, 17 + Math.sin(a) * r)
+    }
+    ctx.fill()
+    ctx.fillStyle = 'rgba(255,255,255,0.8)'
+    ctx.fillRect(9, 8, 3, 8)
   })
   canvasTex(scene, 'bird', 64, 20, (ctx) => {
     ctx.strokeStyle = '#2b2b3a'
