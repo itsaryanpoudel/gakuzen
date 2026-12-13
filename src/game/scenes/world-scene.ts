@@ -12,6 +12,7 @@ import { placeChests, type ChestSpot } from '../world/chests'
 import { BAG_SIZE, HINT_AFTER_MS, buildRound, starsFor, type GameWord, type Round } from '../puzzles'
 import { rng } from '../world/generate'
 import type { Controls } from '../controls'
+import type { GameSettings } from '../settings'
 import { Effects } from '../effects'
 import type { BackgroundScene } from './background-scene'
 
@@ -22,6 +23,8 @@ export interface GameOptions {
   seed: number
   /** interface language: which meaning to show for words / sentences */
   lang: 'en' | 'ja' | 'ne'
+  /** leave the game (← Back to Gakuzen in the start menu) */
+  exit?: () => void
 }
 
 /** A chest in this round (tests read x / y / opened / word). */
@@ -74,6 +77,8 @@ export class WorldScene extends Phaser.Scene {
   private orbs!: Phaser.Physics.Arcade.Group
   private lastMagic = -1e9
   private castUntil = 0
+  /** true while the start menu is open */
+  attract = false
   private landUntil = 0
   private pantUntil = 0
   private runSince = 0
@@ -228,6 +233,21 @@ export class WorldScene extends Phaser.Scene {
 
     this.updateChunks()
     this.startRound(0)
+    // start menu first: the player waits while the camera drifts over the world
+    this.attract = true
+    this.controls.locked = true
+    this.cameras.main.stopFollow()
+    this.scene.launch('menu')
+  }
+
+  /** Start Game (from the menu): follow the player, fresh round timer, HUD on. */
+  begin() {
+    if (!this.attract) return
+    this.attract = false
+    this.controls.locked = false
+    this.cameras.main.startFollow(this.player, true, 0.08, 0.08)
+    this.roundStart = this.time.now
+    this.scene.launch('hud')
   }
 
   /** Show about 800 world pixels of height (more on big screens), never the whole world. */
@@ -407,7 +427,8 @@ export class WorldScene extends Phaser.Scene {
 
   /** After 2 minutes: an arrow points to the nearest needed word (or the door). */
   private updateHint(time: number) {
-    if (time - this.roundStart < HINT_AFTER_MS || this.filled.every(Boolean)) {
+    const easy = (this.registry.get('settings') as GameSettings).controls === 'easy'
+    if (this.attract || time - this.roundStart < (easy ? HINT_AFTER_MS / 4 : HINT_AFTER_MS) || this.filled.every(Boolean)) {
       this.arrow.setVisible(false)
       return
     }
@@ -490,6 +511,11 @@ export class WorldScene extends Phaser.Scene {
 
   update(time: number, dtMs: number) {
     const body = this.player.body as Phaser.Physics.Arcade.Body
+    if (this.attract) {
+      const cam = this.cameras.main
+      cam.scrollX += dtMs * 0.04
+      cam.scrollY += ((this.player.y - cam.height * 0.62) - cam.scrollY) * 0.05
+    }
     const opts = this.registry.get('opts') as GameOptions
     const down = (ks: Phaser.Input.Keyboard.Key[]) => ks.some((k) => k.isDown)
     const locked = this.controls.locked

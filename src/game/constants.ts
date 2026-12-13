@@ -73,4 +73,22 @@ export type GameLabels = Record<`zone_${ZoneKey}`, string> & {
   roundDone: string
   nextRound: string
   goDoor: string
+  menuTitle: string
+  start: string
+  multiplayer: string
+  comingSoon: string
+  settings: string
+  howTo: string
+  backGakuzen: string
+  sound: string
+  on: string
+  off: string
+  music: string
+  controls: string
+  easy: string
+  normal: string
+  easyHelp: string
+  how1: string
+  how2: string
+  how3: string
 }

@@ -6,6 +6,7 @@
 import Phaser from 'phaser'
 import { TILE, WORLD_COLS } from '../constants'
 import type { Controls } from '../controls'
+import type { GameSettings } from '../settings'
 import { BAG_SIZE, splitBlank, type GameWord, type Round } from '../puzzles'
 import type { GameOptions, WorldScene } from './world-scene'
 
@@ -37,6 +38,8 @@ export class HudScene extends Phaser.Scene {
   constructor() {
     super('hud')
   }
+
+  private btnScale = 1
 
   private get world() {
     return this.scene.get('world') as WorldScene
@@ -318,6 +321,8 @@ export class HudScene extends Phaser.Scene {
   // ---------- touch controls ----------
   private makeTouchControls() {
     this.input.addPointer(2)
+    const big = (this.registry.get('settings') as GameSettings).controls === 'easy' ? 1.3 : 1
+    this.btnScale = big
     this.stickBase = this.add.circle(0, 0, 64, 0xffffff, 0.18).setStrokeStyle(3, 0xffffff, 0.5)
     this.stickKnob = this.add.circle(0, 0, 30, 0xffffff, 0.55)
     const circle = this.add.circle(0, 0, 46, 0xff7a1a, 0.85).setStrokeStyle(4, 0xffffff, 0.9)
@@ -325,17 +330,19 @@ export class HudScene extends Phaser.Scene {
     this.jumpBtn = this.add.container(0, 0, [circle, label])
     const mc = this.add.circle(0, 0, 40, 0xf08c00, 0.88).setStrokeStyle(4, 0xffffff, 0.9)
     const ml = this.add.text(0, 0, '✨', { fontSize: '30px' }).setOrigin(0.5)
-    this.magicBtn = this.add.container(0, 0, [mc, ml])
+    this.magicBtn = this.add.container(0, 0, [mc, ml]).setScale(big)
+    this.jumpBtn.setScale(big)
+    this.stickBase.setScale(big)
 
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
       const { width } = this.scale
       if (this.modal || this.bag.getBounds().contains(p.x, p.y) || this.questBtn.getBounds().contains(p.x, p.y)) return
       const m = this.magicBtn!
-      if (Phaser.Math.Distance.Between(p.x, p.y, m.x, m.y) < 58 && this.magicPointer === null) {
+      if (Phaser.Math.Distance.Between(p.x, p.y, m.x, m.y) < 58 * this.btnScale && this.magicPointer === null) {
         this.magicPointer = p.id
         this.controls.touchMagic = true
         this.controls.magicTaps++
-        m.setScale(0.9)
+        m.setScale(0.9 * this.btnScale)
       } else if (p.x < width / 2 && this.stickPointer === null) {
         this.stickPointer = p.id
         this.stickBase!.setPosition(p.x, p.y)
@@ -343,7 +350,7 @@ export class HudScene extends Phaser.Scene {
       } else if (p.x >= width / 2 && this.jumpPointer === null) {
         this.jumpPointer = p.id
         this.controls.touchJump = true
-        this.jumpBtn!.setScale(0.9)
+        this.jumpBtn!.setScale(0.9 * this.btnScale)
       }
     })
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
@@ -362,12 +369,12 @@ export class HudScene extends Phaser.Scene {
       if (p.id === this.magicPointer) {
         this.magicPointer = null
         this.controls.touchMagic = false
-        this.magicBtn!.setScale(1)
+        this.magicBtn!.setScale(this.btnScale)
       }
       if (p.id === this.jumpPointer) {
         this.jumpPointer = null
         this.controls.touchJump = false
-        this.jumpBtn!.setScale(1)
+        this.jumpBtn!.setScale(this.btnScale)
       }
     }
     this.input.on('pointerup', up)
@@ -384,7 +391,7 @@ export class HudScene extends Phaser.Scene {
       this.stickKnob?.setPosition(110, height - 110)
     }
     this.jumpBtn?.setPosition(width - 100, height - 100)
-    this.magicBtn?.setPosition(width - 215, height - 70)
+    this.magicBtn?.setPosition(width - 100 - 115 * this.btnScale, height - 70)
     this.bag?.setPosition(width - 12, 10)
     this.questBtn?.setPosition(width - 24 - (this.bag?.width ?? 80), 10)
     this.toast?.setPosition(width / 2, 120)

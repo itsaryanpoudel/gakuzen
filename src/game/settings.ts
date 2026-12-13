@@ -1,0 +1,35 @@
+// Game settings chosen in the start menu, remembered on this device only
+// (localStorage). Nothing here is sent anywhere.
+
+export interface GameSettings {
+  /** sound effects + zone sounds on/off */
+  sound: boolean
+  /** background sounds volume 0–1 */
+  music: number
+  /** easy = bigger touch buttons and the compass arrow helps sooner */
+  controls: 'normal' | 'easy'
+}
+
+const KEY = 'gakuzen-game-settings'
+export const DEFAULT_SETTINGS: GameSettings = { sound: true, music: 0.4, controls: 'normal' }
+
+export function loadSettings(): GameSettings {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY) || '{}') as Partial<GameSettings>
+    return {
+      sound: typeof s.sound === 'boolean' ? s.sound : DEFAULT_SETTINGS.sound,
+      music: typeof s.music === 'number' ? Math.min(1, Math.max(0, s.music)) : DEFAULT_SETTINGS.music,
+      controls: s.controls === 'easy' ? 'easy' : 'normal',
+    }
+  } catch {
+    return { ...DEFAULT_SETTINGS }
+  }
+}
+
+export function saveSettings(s: GameSettings) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(s))
+  } catch {
+    // private mode / storage blocked: settings just last for this visit
+  }
+}
