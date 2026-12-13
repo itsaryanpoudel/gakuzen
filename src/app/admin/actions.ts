@@ -395,7 +395,8 @@ export async function setRoleAction(fd: FormData) {
   const { error } = await supabase.rpc('admin_set_role', { p_user: id, p_role: role })
   if (error) back(path, { error: error.message.includes('cannot_change_admin') ? 'Admin accounts can only be changed in the SQL Editor.' : friendlyError(error) })
   revalidatePath(path)
-  back(path, { ok: `This account is now: ${role}.` })
+  const names: Record<string, string> = { student: 'a student', senior: 'a senior', teacher: 'a teacher', subadmin: 'a sub-admin' }
+  back(path, { ok: `This account is now ${names[role] ?? role}.` })
 }
 
 export async function adminCreateClassAction(fd: FormData) {

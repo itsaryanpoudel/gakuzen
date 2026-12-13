@@ -1,3 +1,5 @@
+import { featureLock } from '@/lib/auth'
+import { FeatureLock } from '@/components/feature-lock'
 import Link from 'next/link'
 import { requireStudent } from '@/lib/auth'
 import { getLang, getT } from '@/lib/i18n-server'
@@ -9,6 +11,8 @@ export const dynamic = 'force-dynamic'
 
 /** One meeting room: the chat (migration 0020). */
 export default async function MeetingRoomPage({ params }: { params: { id: string } }) {
+  // Locked 🔒 when an admin blocked this feature for me (migration 0046)
+  { const lock = await featureLock('use_meetings'); if (lock) return <FeatureLock reason={lock.reason} /> }
   const { supabase } = await requireStudent()
   const t = getT()
   const lang = getLang()

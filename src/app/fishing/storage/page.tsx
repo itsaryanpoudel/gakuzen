@@ -1,3 +1,5 @@
+import { featureLock } from '@/lib/auth'
+import { FeatureLock } from '@/components/feature-lock'
 import Link from 'next/link'
 import { requireStudent } from '@/lib/auth'
 import { getT } from '@/lib/i18n-server'
@@ -10,6 +12,8 @@ const SHOW = 120
 
 /** My fish storage (migration 0023): every fish I caught, with its kanji, reading and weight. */
 export default async function FishStoragePage() {
+  // Locked 🔒 when an admin blocked this feature for me (migration 0046)
+  { const lock = await featureLock('use_fishing'); if (lock) return <FeatureLock reason={lock.reason} /> }
   const { supabase } = await requireStudent()
   const t = getT()
   const { data } = await supabase.rpc('my_fish_storage', { p_limit: SHOW, p_offset: 0 })

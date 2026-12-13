@@ -1,3 +1,5 @@
+import { featureLock } from '@/lib/auth'
+import { FeatureLock } from '@/components/feature-lock'
 import Link from 'next/link'
 import { requireStudent } from '@/lib/auth'
 import { getLang, getT } from '@/lib/i18n-server'
@@ -42,6 +44,8 @@ export default async function FriendsPage({
 }: {
   searchParams: { tab?: string; q?: string; ok?: string; name?: string; error?: string }
 }) {
+  // Locked 🔒 when an admin blocked this feature for me (migration 0046)
+  { const lock = await featureLock('use_friends'); if (lock) return <FeatureLock reason={lock.reason} /> }
   const { supabase } = await requireStudent()
   const t = getT()
   const tt = t as unknown as (key: string, values?: Record<string, string | number>) => string
