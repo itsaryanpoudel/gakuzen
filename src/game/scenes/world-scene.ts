@@ -74,6 +74,11 @@ export class WorldScene extends Phaser.Scene {
   private orbs!: Phaser.Physics.Arcade.Group
   private lastMagic = -1e9
   private castUntil = 0
+  private landUntil = 0
+  private pantUntil = 0
+  private runSince = 0
+  private stillSince = 0
+  private fidget = 0
   private controls!: Controls
   private lastGround = 0
   private jumpPressedAt = -1e9
@@ -135,11 +140,21 @@ export class WorldScene extends Phaser.Scene {
 
     // ---- player ----
     // idle = breathing with a blink now and then
-    this.anims.create({ key: 'idle', frames: this.anims.generateFrameNumbers('hero-me', { frames: [0, 0, 1, 1, 0, 0, 1, 1, 0, 2, 0, 1] }), frameRate: 3, repeat: -1 })
-    this.anims.create({ key: 'run', frames: this.anims.generateFrameNumbers('hero-me', { start: 3, end: 8 }), frameRate: 14, repeat: -1 })
-    this.anims.create({ key: 'jump', frames: [{ key: 'hero-me', frame: 9 }] })
-    this.anims.create({ key: 'fall', frames: [{ key: 'hero-me', frame: 10 }] })
-    this.anims.create({ key: 'cast', frames: [{ key: 'hero-me', frame: 11 }] })
+    const A = (key: string, frames: number[], frameRate: number, repeat = -1) => {
+      if (this.anims.exists(key)) this.anims.remove(key)
+      this.anims.create({ key, frames: this.anims.generateFrameNumbers('hero-me', { frames }), frameRate, repeat })
+    }
+    A('idle', [0, 1, 2, 3, 2, 1, 0, 1, 2, 3, 2, 1, 0, 8, 0], 5)
+    A('pant', [4, 5, 6, 7, 6, 5], 7)
+    A('look', [9, 9, 9, 0, 10, 10, 10, 0], 3, 0)
+    A('hat', [11, 12, 12, 11, 0], 4, 0)
+    A('compass', [13, 13, 14, 14, 13, 14, 14, 0], 3, 0)
+    A('run', [15, 16, 17, 18, 19, 20, 21, 22], 16)
+    A('jump', [23, 24], 10, 0)
+    A('fall', [25], 1)
+    A('land', [26], 1)
+    A('swim', [27, 28], 4)
+    A('cast', [29], 1)
     if (!this.anims.exists('bird-flap')) this.anims.create({ key: 'bird-flap', frames: this.anims.generateFrameNumbers('bird', { frames: [0, 1] }), frameRate: 7, repeat: -1 })
     this.fx = new Effects(this)
     this.player = this.physics.add.sprite(this.world.spawn.x, this.world.spawn.y, 'hero-me', 0).setVisible(false)
@@ -150,7 +165,7 @@ export class WorldScene extends Phaser.Scene {
       this.nameTag.setPosition(this.player.x, this.player.y - HERO_H / 2 - 2)
     })
     const body = this.player.body as Phaser.Physics.Arcade.Body
-    body.setSize(24, 56).setOffset((HERO_W - 24) / 2, HERO_H - 58)
+    body.setSize(26, 86).setOffset((HERO_W - 26) / 2, HERO_H - 88)
     body.setMaxVelocity(PLAYER.speed * 1.6, PLAYER.maxFall)
     body.setDragX(PLAYER.accel)
     this.player.setCollideWorldBounds(true)
@@ -231,7 +246,7 @@ export class WorldScene extends Phaser.Scene {
     this.lastMagic = time
     this.castUntil = time + 220
     const dir = this.player.flipX ? -1 : 1
-    const orb = this.orbs.create(this.player.x + dir * 34, this.player.y - 4, 'orb') as Phaser.Physics.Arcade.Image
+    const orb = this.orbs.create(this.player.x + dir * 34, this.player.y + 18, 'orb') as Phaser.Physics.Arcade.Image
     orb.setDepth(4).setBlendMode(Phaser.BlendModes.ADD)
     ;(orb.body as Phaser.Physics.Arcade.Body).setCircle(10, 4, 4).setVelocityX(dir * MAGIC.speed)
     this.tweens.add({ targets: orb, scale: { from: 0.8, to: 1.25 }, yoyo: true, repeat: -1, duration: 120 })
@@ -246,7 +261,7 @@ export class WorldScene extends Phaser.Scene {
       speed: { min: 60, max: 200 },
       lifespan: 350,
       scale: { start: 0.9, end: 0 },
-      tint: 0xb197fc,
+      tint: 0xffd43b,
       quantity: 10,
       emitting: false,
     }).setDepth(4)
@@ -525,6 +540,8 @@ export class WorldScene extends Phaser.Scene {
     if (onGround && !this.wasGround && this.lastVy > 300) {
       this.fx.landPuff(this.player.x, feetY, Math.min(1, this.lastVy / PLAYER.maxFall))
       this.squash(1.22, 0.8)
+      this.landUntil = time + 130
+      if (this.lastVy > PLAYER.maxFall * 0.8) this.pantUntil = time + 2500
     }
     if (onGround && Math.abs(body.velocity.x) > 200 && time > this.nextDust) {
       this.nextDust = time + 110
@@ -542,7 +559,28 @@ export class WorldScene extends Phaser.Scene {
     this.wasWater = water
     this.lastVy = body.velocity.y
 
-    const anim = time < this.castUntil ? 'cast' : !onGround ? (body.velocity.y < 0 ? 'jump' : 'fall') : Math.abs(body.velocity.x) > 20 ? 'run' : 'idle'
+    const running = onGround && Math.abs(body.velocity.x) > 20
+    if (!running) this.runSince = 0
+    else if (!this.runSince) this.runSince = time
+    else if (time - this.runSince > 2000) this.pantUntil = time + 3000
+    if (running || !onGround) this.stillSince = time
+    let anim = 'idle'
+    if (time < this.castUntil) anim = 'cast'
+    else if (water && !onGround) anim = 'swim'
+    else if (!onGround) anim = body.velocity.y < 0 ? 'jump' : 'fall'
+    else if (time < this.landUntil) anim = 'land'
+    else if (running) anim = 'run'
+    else if (time < this.pantUntil) anim = 'pant'
+    else {
+      // standing still: now and then look around, fix the hat or check the compass
+      const cur = this.look.anims.currentAnim?.key
+      const fidgeting = (cur === 'look' || cur === 'hat' || cur === 'compass') && this.look.anims.isPlaying
+      if (fidgeting) anim = cur
+      else if (time - this.stillSince > 4500) {
+        anim = ['look', 'hat', 'compass'][this.fidget++ % 3]
+        this.stillSince = time
+      }
+    }
     if (this.look.anims.currentAnim?.key !== anim) this.look.play(anim, true)
 
     // water + waterfall motion

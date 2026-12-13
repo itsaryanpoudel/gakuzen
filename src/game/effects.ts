@@ -105,7 +105,7 @@ export class Effects {
     this.scene.tweens.add({ targets: b, y: y - 70, x: x + Phaser.Math.Between(-10, 10), alpha: 0, duration: 1100, onComplete: () => b.destroy() })
   }
 
-  /** Purple sparkle trail that follows a magic orb until it is gone. */
+  /** Golden lantern-light trail that follows a light orb until it is gone. */
   orbTrail(orb: Phaser.GameObjects.Image) {
     const trail = this.scene.add
       .particles(0, 0, 'spark', {
@@ -114,7 +114,7 @@ export class Effects {
         speed: { min: 5, max: 40 },
         scale: { start: 0.9, end: 0 },
         alpha: { start: 0.9, end: 0 },
-        tint: [0xd0bfff, 0xffffff, 0x845ef7],
+        tint: [0xffe8a3, 0xffffff, 0xfab005],
         blendMode: 'ADD',
         frequency: 16,
       })

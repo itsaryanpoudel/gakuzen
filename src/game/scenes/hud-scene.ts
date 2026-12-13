@@ -323,7 +323,7 @@ export class HudScene extends Phaser.Scene {
     const circle = this.add.circle(0, 0, 46, 0xff7a1a, 0.85).setStrokeStyle(4, 0xffffff, 0.9)
     const label = this.add.text(0, 0, '⤒', { fontSize: '34px', color: '#ffffff', fontStyle: 'bold' }).setOrigin(0.5)
     this.jumpBtn = this.add.container(0, 0, [circle, label])
-    const mc = this.add.circle(0, 0, 40, 0x845ef7, 0.88).setStrokeStyle(4, 0xffffff, 0.9)
+    const mc = this.add.circle(0, 0, 40, 0xf08c00, 0.88).setStrokeStyle(4, 0xffffff, 0.9)
     const ml = this.add.text(0, 0, '✨', { fontSize: '30px' }).setOrigin(0.5)
     this.magicBtn = this.add.container(0, 0, [mc, ml])
 
