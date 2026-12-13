@@ -33,7 +33,16 @@ Route: `/game` (login required; MENU → 🗺️ Game World). Phaser **3.90.0**
     of height are visible (never the whole world).
   - `scenes/hud-scene.ts` — fixed interface: zone banner, position,
     keyboard help; on touch screens a joystick (left half) + Jump button.
-  - `controls.ts` — shared touch input.
+  - `controls.ts` — shared touch input (joystick, Jump, Magic; quick taps
+    are queued so none is lost between frames).
+  - `words.ts` — the N5 words in chests (Japanese, reading, English,
+    Nepali). `world/chests.ts` — chest places (one per 1,000 px chunk on a
+    random standable spot; same for every player).
+  - Chests + magic (world-scene): static chest bodies; walking into one or
+    hitting it with a magic orb (F / X / purple button, 900 px/s, 0.65 s,
+    0.35 s cooldown, stops at walls) opens it; the word flies into the
+    backpack (HUD 🎒, list on tap or B). Collected words last for this visit
+    only (saved per player once multiplayer/database arrives).
 
 ## Zones (left → right)
 Sakura Village · Rice Farm · Great Forest · River & Waterfall · Snow
@@ -44,7 +53,7 @@ Treasure Valley (lake, hidden high ledge).
 ## Stages
 1. Inspect ✅ 2. Phaser 3 ✅ 3. Giant world ✅ 4. Camera ✅ 5. Movement ✅
 6. Environments ✅ (first version; more art later)
-7. Treasure chests · 8. Backpack + goal · 9. Supabase multiplayer (Presence
+7. Treasure chests + magic shot ✅ (N5 words, backpack list) · 8. Goal · 9. Supabase multiplayer (Presence
 for rooms, Broadcast for movement ~10/s, database + checked functions for
 chests, scores, rounds) · 10. Japanese questions + scoring · 11. Mini-map ·
 12. Full tests + deploy. Stages 7–10 need a database migration (rooms,
@@ -54,4 +63,6 @@ Permissions.
 ## Tests
 `e2e_game.mjs` (scratchpad suite): world is 50,000 × 4,000, camera shows
 only part, run + camera follow, jump + land, stands in 8 zones, phone
-joystick + Jump button, Phaser destroyed when leaving.
+joystick + Jump button, Phaser destroyed when leaving; 50 chests, magic
+shot opens a chest from 260 px, walking into a chest opens it, backpack
+count + list, phone Magic button shoots.

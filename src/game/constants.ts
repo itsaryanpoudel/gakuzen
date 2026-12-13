@@ -59,4 +59,6 @@ export type ZoneKey =
 export type GameLabels = Record<`zone_${ZoneKey}`, string> & {
   underground: string
   help: string
+  backpack: string
+  backpackEmpty: string
 }

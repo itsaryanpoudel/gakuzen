@@ -942,6 +942,8 @@ No known functional bugs at the time of writing.
 ## Game World (Dec 2026)
 2D multiplayer Japanese treasure hunt inside Gakuzen at `/game`, built with
 Phaser 3.90.0 (pinned; never Phaser 4). Stage 1–6 done (giant 50,000 ×
-4,000 px world, camera, movement, environments, phone controls). Plan,
+4,000 px world, camera, movement, environments, phone controls); stage 7:
+50 treasure chests with N5 words (`src/game/words.ts`), magic shot (F/X,
+purple phone button) and backpack. Plan,
 architecture and remaining stages: `docs/GAME_WORLD.md`.
 

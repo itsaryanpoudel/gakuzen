@@ -12,6 +12,7 @@ export function GameWorld({
   name,
   color,
   labels,
+  lang,
   back,
   loading,
   rotate,
@@ -19,6 +20,7 @@ export function GameWorld({
   name: string
   color: string
   labels: GameLabels
+  lang: 'en' | 'ja' | 'ne'
   back: string
   loading: string
   rotate: string
@@ -31,7 +33,7 @@ export function GameWorld({
     let cancelled = false
     import('@/game/start').then(({ startGame }) => {
       if (cancelled || !box.current) return
-      stop = startGame(box.current, { name, color, labels, seed: 7 })
+      stop = startGame(box.current, { name, color, labels, lang, seed: 7 })
       setReady(true)
     })
     // no page scrolling / pull-to-refresh while playing
@@ -43,7 +45,7 @@ export function GameWorld({
       stop?.()
       html.style.overflow = prev
     }
-  }, [name, color, labels])
+  }, [name, color, labels, lang])
 
   return (
     <div className="fixed inset-0 z-[70] select-none bg-[#8fd3ff]" style={{ touchAction: 'none' }} data-testid="game-world">
