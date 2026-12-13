@@ -1817,7 +1817,7 @@ export const en = {
   'game.back': "Home",
   'game.loading': "Loading the world…",
   'game.rotate': "Turn your phone sideways to play",
-  'game.help': "A / D or ← → move · Space jump · F magic · B bag · Q quest",
+  'game.help': "A / D or ← → move · Space jump · F lantern · B bag · Q quest · M sound",
   'game.homeDoor': "🏠 Home Door",
   'game.round': "Round {n}",
   'game.findWords': "Find the missing words!",

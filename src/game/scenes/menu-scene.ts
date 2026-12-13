@@ -4,6 +4,7 @@
 
 import Phaser from 'phaser'
 import { saveSettings, type GameSettings } from '../settings'
+import type { GameSound } from '../sound'
 import { HERO_H } from '../textures'
 import type { GameOptions, WorldScene } from './world-scene'
 
@@ -105,6 +106,7 @@ export class MenuScene extends Phaser.Scene {
     c.on('pointerout', () => this.tweens.add({ targets: c, scale: c.getData('s'), duration: 120 }))
     c.on('pointerdown', () => {
       if (this.panel || this.leaving) return
+      this.tick()
       this.tweens.add({ targets: c, scale: c.getData('s') * 0.92, yoyo: true, duration: 80, onComplete: fn })
     })
     c.setData('s', 1)
@@ -129,6 +131,13 @@ export class MenuScene extends Phaser.Scene {
     this.hero.setVisible(wide).setScale(2.3 * s).setX(width * 0.27)
     this.toast.setPosition(width / 2, height - 40)
     if (this.panelKind) this.openPanel(this.panelKind)
+  }
+
+  private tick() {
+    // after the first tap the browser allows sound: start it, then click
+    const snd = this.registry.get('sound') as GameSound
+    snd.start()
+    snd.play('tick')
   }
 
   update() {
@@ -221,6 +230,8 @@ export class MenuScene extends Phaser.Scene {
     this.settings[k] = v
     saveSettings(this.settings)
     this.registry.set('settings', this.settings)
+    ;(this.registry.get('sound') as GameSound).apply(this.settings)
+    this.tick()
     this.events.emit('settings', this.settings)
     this.openPanel('settings')
   }

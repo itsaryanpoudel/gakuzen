@@ -1789,7 +1789,7 @@ export const ja: Partial<Dict> = {
   'game.back': "ホーム",
   'game.loading': "ワールドを読み込み中…",
   'game.rotate': "スマホを横にして遊んでください",
-  'game.help': "A / D・← → 移動・スペース ジャンプ・F 魔法・B リュック・Q クエスト",
+  'game.help': "A / D・← → 移動・スペース ジャンプ・F ランタン・B かばん・Q クエスト・M 音",
   'game.homeDoor': "🏠 おうちのドア",
   'game.round': "ラウンド {n}",
   'game.findWords': "足りない言葉を探そう！",

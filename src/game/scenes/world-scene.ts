@@ -13,6 +13,7 @@ import { BAG_SIZE, HINT_AFTER_MS, buildRound, starsFor, type GameWord, type Roun
 import { rng } from '../world/generate'
 import type { Controls } from '../controls'
 import type { GameSettings } from '../settings'
+import type { GameSound } from '../sound'
 import { Effects } from '../effects'
 import type { BackgroundScene } from './background-scene'
 
@@ -77,6 +78,10 @@ export class WorldScene extends Phaser.Scene {
   private orbs!: Phaser.Physics.Arcade.Group
   private lastMagic = -1e9
   private castUntil = 0
+  private nextStep = 0
+  get sfx() {
+    return this.registry.get('sound') as GameSound
+  }
   /** true while the start menu is open */
   attract = false
   private landUntil = 0
@@ -262,6 +267,7 @@ export class WorldScene extends Phaser.Scene {
 
   /** Shoot a magic orb the way the player is facing. */
   private fireMagic(time: number) {
+    this.sfx.play('whoosh')
     if (time - this.lastMagic < MAGIC.cooldownMs) return
     this.lastMagic = time
     this.castUntil = time + 220
@@ -340,14 +346,17 @@ export class WorldScene extends Phaser.Scene {
     if (!word) return 'wrong'
     if (word.jp !== this.round.sentences[slot].answer.jp) {
       this.mistakes++
+      this.sfx.play('wrong')
       return 'wrong'
     }
     this.filled[slot] = true
+    this.sfx.play('ok')
     this.backpack.splice(bagIndex, 1)
     this.events.emit('bag')
     if (this.filled.every(Boolean)) {
       const ms = this.time.now - this.roundStart
       this.events.emit('roundDone', { stars: starsFor(this.mistakes, ms), ms, mistakes: this.mistakes })
+      this.time.delayedCall(650, () => this.sfx.play('fanfare'))
     }
     return 'ok'
   }
@@ -373,6 +382,7 @@ export class WorldScene extends Phaser.Scene {
       if (this.time.now - this.lastFullMsg > 2000) {
         this.lastFullMsg = this.time.now
         this.events.emit('bagFull')
+        this.sfx.play('thud')
         this.tweens.add({ targets: chest.img, angle: { from: -8, to: 8 }, yoyo: true, repeat: 2, duration: 60, onComplete: () => chest.img.setAngle(0) })
       }
       return
@@ -380,6 +390,8 @@ export class WorldScene extends Phaser.Scene {
     chest.opened = true
     chest.img.setTexture('chest-open')
     this.fx.chestOpen(chest.img, chest.glow, chest.y - 21)
+    this.sfx.play('creak')
+    this.time.delayedCall(260, () => this.sfx.play('chime'))
     this.backpack.push(chest.word)
     const word = this.add
       .text(chest.x, chest.y - 50, chest.word.jp, {
@@ -544,6 +556,7 @@ export class WorldScene extends Phaser.Scene {
       if (time - this.jumpPressedAt < PLAYER.bufferMs && time - this.lastGround < PLAYER.coyoteMs) {
         body.setVelocityY(-PLAYER.jump)
         this.squash(0.82, 1.18)
+        this.sfx.play('jump')
         this.jumpPressedAt = -1e9
         this.lastGround = -1e9
       }
@@ -565,6 +578,7 @@ export class WorldScene extends Phaser.Scene {
     const feetY = this.player.y + HERO_H / 2 - 2
     if (onGround && !this.wasGround && this.lastVy > 300) {
       this.fx.landPuff(this.player.x, feetY, Math.min(1, this.lastVy / PLAYER.maxFall))
+      this.sfx.play('land')
       this.squash(1.22, 0.8)
       this.landUntil = time + 130
       if (this.lastVy > PLAYER.maxFall * 0.8) this.pantUntil = time + 2500
@@ -573,9 +587,14 @@ export class WorldScene extends Phaser.Scene {
       this.nextDust = time + 110
       this.fx.runDust(this.player.x - Math.sign(body.velocity.x) * 10, feetY)
     }
+    if (onGround && !water && Math.abs(body.velocity.x) > 60 && time > this.nextStep) {
+      this.nextStep = time + (Math.abs(body.velocity.x) > 250 ? 250 : 340)
+      this.sfx.play('step')
+    }
     if (water && !this.wasWater && this.lastVy > 120) {
       const r = this.waterRects.find((q) => q.contains(body.center.x, body.center.y))
       if (r) this.fx.splash(this.player.x, r.y)
+      this.sfx.play('splash')
     }
     if (water && time > this.nextBubble) {
       this.nextBubble = time + 650
@@ -621,6 +640,7 @@ export class WorldScene extends Phaser.Scene {
     const under = this.player.y > (this.world.surface[col] + 3) * TILE
     const bg = this.scene.get('bg') as BackgroundScene
     this.fx.update(time, zone.key, under)
+    this.sfx.setZone(zone.key, under)
 
     // Home Door: walking in opens the fill-in screen (once per visit)
     const inDoor = this.door.contains(this.player.x, this.player.y)

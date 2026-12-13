@@ -6,7 +6,8 @@
 import Phaser from 'phaser'
 import { TILE, WORLD_COLS } from '../constants'
 import type { Controls } from '../controls'
-import type { GameSettings } from '../settings'
+import { saveSettings, type GameSettings } from '../settings'
+import type { GameSound } from '../sound'
 import { BAG_SIZE, splitBlank, type GameWord, type Round } from '../puzzles'
 import type { GameOptions, WorldScene } from './world-scene'
 
@@ -40,6 +41,22 @@ export class HudScene extends Phaser.Scene {
   }
 
   private btnScale = 1
+  private soundBtn!: Phaser.GameObjects.Text
+
+  /** 🔊 / 🔇: sound on or off, remembered like the menu setting */
+  toggleSound() {
+    const st = this.registry.get('settings') as GameSettings
+    st.sound = !st.sound
+    saveSettings(st)
+    const snd = this.registry.get('sound') as GameSound
+    snd.start()
+    snd.apply(st)
+    snd.play('tick')
+    this.updateSoundBtn()
+  }
+  private updateSoundBtn() {
+    this.soundBtn.setText((this.registry.get('settings') as GameSettings).sound ? '🔊' : '🔇')
+  }
 
   private get world() {
     return this.scene.get('world') as WorldScene
@@ -57,6 +74,8 @@ export class HudScene extends Phaser.Scene {
       .setOrigin(0, 1)
     const btn = { fontFamily: FONT, fontSize: '20px', fontStyle: 'bold', color: '#3b1f0b', backgroundColor: 'rgba(255,255,255,0.92)', padding: { x: 12, y: 6 } }
     this.bag = this.add.text(0, 0, '', btn).setOrigin(1, 0).setInteractive({ useHandCursor: true }).on('pointerdown', () => this.toggle('bag'))
+    this.soundBtn = this.add.text(0, 0, '', btn).setOrigin(1, 0).setInteractive({ useHandCursor: true }).on('pointerdown', () => this.toggleSound())
+    this.updateSoundBtn()
     this.questBtn = this.add.text(0, 0, '📜', btn).setOrigin(1, 0).setInteractive({ useHandCursor: true }).on('pointerdown', () => this.toggle('quest'))
     this.toast = this.add
       .text(0, 0, '', { fontFamily: FONT, fontSize: '20px', fontStyle: 'bold', color: '#fff3bf', backgroundColor: 'rgba(95,61,196,0.9)', padding: { x: 14, y: 8 }, align: 'center' })
@@ -66,6 +85,7 @@ export class HudScene extends Phaser.Scene {
     const kb = this.input.keyboard
     kb?.on('keydown-B', () => this.toggle('bag'))
     kb?.on('keydown-Q', () => this.toggle('quest'))
+    kb?.on('keydown-M', () => this.toggleSound())
     kb?.on('keydown-ESC', () => this.modalKind !== 'done' && this.close())
 
     if (!this.sys.game.device.input.touch) {
@@ -336,7 +356,7 @@ export class HudScene extends Phaser.Scene {
 
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
       const { width } = this.scale
-      if (this.modal || this.bag.getBounds().contains(p.x, p.y) || this.questBtn.getBounds().contains(p.x, p.y)) return
+      if (this.modal || this.bag.getBounds().contains(p.x, p.y) || this.questBtn.getBounds().contains(p.x, p.y) || this.soundBtn.getBounds().contains(p.x, p.y)) return
       const m = this.magicBtn!
       if (Phaser.Math.Distance.Between(p.x, p.y, m.x, m.y) < 58 * this.btnScale && this.magicPointer === null) {
         this.magicPointer = p.id
@@ -394,6 +414,7 @@ export class HudScene extends Phaser.Scene {
     this.magicBtn?.setPosition(width - 100 - 115 * this.btnScale, height - 70)
     this.bag?.setPosition(width - 12, 10)
     this.questBtn?.setPosition(width - 24 - (this.bag?.width ?? 80), 10)
+    this.soundBtn?.setPosition(width - 38 - (this.bag?.width ?? 80) - (this.questBtn?.width ?? 40), 10)
     this.toast?.setPosition(width / 2, 120)
   }
 

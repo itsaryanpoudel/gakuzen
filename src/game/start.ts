@@ -6,6 +6,7 @@ import Phaser from 'phaser'
 import { PLAYER } from './constants'
 import { newControls } from './controls'
 import { loadSettings } from './settings'
+import { GameSound } from './sound'
 import { BackgroundScene } from './scenes/background-scene'
 import { BootScene } from './scenes/boot-scene'
 import { HudScene } from './scenes/hud-scene'
@@ -13,6 +14,8 @@ import { MenuScene } from './scenes/menu-scene'
 import { WorldScene, type GameOptions } from './scenes/world-scene'
 
 export function startGame(parent: HTMLElement, opts: GameOptions): () => void {
+  const settings = loadSettings()
+  const sound = new GameSound(settings)
   const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent,
@@ -28,7 +31,8 @@ export function startGame(parent: HTMLElement, opts: GameOptions): () => void {
       preBoot: (g) => {
         g.registry.set('opts', opts)
         g.registry.set('controls', newControls())
-        g.registry.set('settings', loadSettings())
+        g.registry.set('settings', settings)
+        g.registry.set('sound', sound)
       },
     },
     scene: [BootScene, BackgroundScene, WorldScene, HudScene, MenuScene],
@@ -38,5 +42,6 @@ export function startGame(parent: HTMLElement, opts: GameOptions): () => void {
   return () => {
     delete (window as unknown as { __gakuzenGame?: Phaser.Game }).__gakuzenGame
     game.destroy(true)
+    sound.destroy()
   }
 }

@@ -1543,7 +1543,7 @@ export const ne: Partial<Dict> = {
   'game.back': "होम",
   'game.loading': "संसार लोड हुँदैछ…",
   'game.rotate': "खेल्न फोन तेर्सो पार्नुहोस्",
-  'game.help': "A / D वा ← → हिँड्ने · Space उफ्रने · F जादु · B झोला · Q खोज",
+  'game.help': "A / D वा ← → हिँड्ने · Space उफ्रने · F लालटिन · B झोला · Q खोज · M आवाज",
   'game.homeDoor': "🏠 घरको ढोका",
   'game.round': "राउन्ड {n}",
   'game.findWords': "छुटेका शब्दहरू खोज्नुहोस्!",
