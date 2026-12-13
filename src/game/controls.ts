@@ -1,0 +1,13 @@
+// One shared "what is the player pressing" object. The keyboard (WorldScene)
+// and the touch joystick / Jump button (HudScene) both write into it.
+
+export interface Controls {
+  /** −1 … 1 from the joystick (0 = not touching). */
+  touchX: number
+  /** Jump button held. */
+  touchJump: boolean
+}
+
+export function newControls(): Controls {
+  return { touchX: 0, touchJump: false }
+}

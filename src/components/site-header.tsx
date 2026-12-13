@@ -91,13 +91,14 @@ export async function SiteHeader() {
       if (profile?.role === 'teacher' || profile?.role === 'admin') links.push({ href: '/teacher', label: dict['nav.teacher'] })
       if (adminLink) links.push({ href: '/admin', label: dict['nav.admin'] })
 
-      // Students: 13 tiles; teachers 15 and admins 16 (3 per row); +1 "Meetings" while in a meeting room.
+      // Students: 14 tiles; teachers 16 and admins 17 (3 per row); +1 "Meetings" while in a meeting room.
       menu = [
         { href: '/dashboard', label: dict['nav.dashboard'], icon: 'home' },
         { href: '/notifications', label: dict['nav.notifications'], icon: 'notifications', badge: unread },
         { href: '/jlpt', label: dict['nav.jlpt'], icon: 'quiz' },
         { href: '/fishing', label: dict['nav.fishing'], icon: 'fishing' },
         { href: '/aquarium', label: dict['nav.aquarium'], icon: 'aquarium' },
+        { href: '/game', label: dict['nav.game'], icon: 'game' },
         { href: '/notebook', label: dict['nav.notebook'], icon: 'notebook' },
         { href: '/history', label: dict['nav.history'], icon: 'history' },
         { href: '/events', label: dict['nav.events'], icon: 'events' },

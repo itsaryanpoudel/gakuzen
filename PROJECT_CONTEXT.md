@@ -938,3 +938,10 @@ No known functional bugs at the time of writing.
    / ADMIN_GUIDE when relevant) in the same PR.
 10. **Explain** results to the owner in short, plain English: what changed,
     what they need to do (SQL / settings), what to test.
+
+## Game World (Dec 2026)
+2D multiplayer Japanese treasure hunt inside Gakuzen at `/game`, built with
+Phaser 3.90.0 (pinned; never Phaser 4). Stage 1–6 done (giant 50,000 ×
+4,000 px world, camera, movement, environments, phone controls). Plan,
+architecture and remaining stages: `docs/GAME_WORLD.md`.
+

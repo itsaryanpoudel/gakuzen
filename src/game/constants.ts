@@ -1,0 +1,62 @@
+// Game World: shared sizes and numbers. Pure data — safe to import anywhere
+// (no Phaser here, so the server can read it too).
+
+/** One tile is 50 × 50 world pixels. */
+export const TILE = 50
+/** The world is 50,000 × 4,000 pixels = 1,000 × 80 tiles. */
+export const WORLD_COLS = 1000
+export const WORLD_ROWS = 80
+export const WORLD_W = WORLD_COLS * TILE
+export const WORLD_H = WORLD_ROWS * TILE
+/** Decorations are created/destroyed per chunk of 20 columns (1,000 px). */
+export const CHUNK_COLS = 20
+/** Ground level (row of the surface) in flat places. */
+export const BASE_ROW = 56
+
+/** Tile numbers in the tileset (0 = nothing). */
+export const T = {
+  EMPTY: -1,
+  GRASS: 0,
+  DIRT: 1,
+  STONE: 2,
+  SNOW: 3,
+  PLANK: 4, // one-way (stand on top, jump through from below)
+  BRICK: 5,
+  CLOUD: 6, // one-way
+  SAND: 7,
+  BEDROCK: 8,
+  CAVE_WALL: 9, // background only (behind caves)
+  BRICK_WALL: 10, // background only (inside the castle)
+  ROOF: 11, // one-way (house roofs)
+} as const
+export const TILE_COUNT = 12
+export const ONE_WAY = new Set<number>([T.PLANK, T.CLOUD, T.ROOF])
+
+/** Player movement (pixels / second). */
+export const PLAYER = {
+  speed: 340,
+  accel: 2600,
+  jump: 760, // ≈ 4 tiles high
+  gravity: 1500,
+  maxFall: 1100,
+  coyoteMs: 110,
+  bufferMs: 130,
+}
+
+export type ZoneKey =
+  | 'village'
+  | 'farm'
+  | 'forest'
+  | 'river'
+  | 'mountains'
+  | 'caves'
+  | 'harbor'
+  | 'castle'
+  | 'sky'
+  | 'treasure'
+
+/** Labels the page passes in (translated). */
+export type GameLabels = Record<`zone_${ZoneKey}`, string> & {
+  underground: string
+  help: string
+}

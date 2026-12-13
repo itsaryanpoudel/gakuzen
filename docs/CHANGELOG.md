@@ -2,6 +2,18 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-13 — Game World, first playable part (Phaser 3)
+
+- New page **Game World** (MENU → 🗺️, `/game`, login required): a giant
+  side-view world, 50,000 × 4,000 pixels, with 10 areas (village, farm,
+  forest, river + waterfall, snow mountains, caves + underground passage,
+  harbor, castle + secret tunnel, sky islands, treasure valley).
+- Run, jump, land on platforms, swim; the camera follows you and the world
+  scrolls left/right and up/down. Keyboard (A/D or arrows, Space) or, on
+  phones/tablets, a joystick and Jump button. Turn phones sideways.
+- No database change yet. Treasure chests, Japanese questions and
+  multiplayer come in the next stages (see docs/GAME_WORLD.md).
+
 ## 2026-12-10 — Roles, permissions and blocking
 
 Database: migration `0046_roles_permissions.sql` (run in Supabase before merging).

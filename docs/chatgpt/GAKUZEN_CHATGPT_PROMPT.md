@@ -164,5 +164,20 @@ Add to what you know about Gakuzen:
 
 <!-- New updates go below this line, oldest first. Do not edit PART 1. -->
 
-_No updates yet — PART 1 is current as of 2026-12-13 (roles & permissions
-release)._
+```
+Gakuzen Update 1 (2026-12-13) — Game World (first playable part)
+Add to what you know about Gakuzen:
+- What students see: MENU → 🗺️ Game World (/game). A giant side-view 2D
+  world (50,000 × 4,000 pixels) to explore: Sakura Village, Rice Farm,
+  Great Forest, River & Waterfall, Snow Mountains, Rocky Caves with a long
+  underground passage, Lantern Harbor, a Castle with a secret tunnel, Sky
+  Islands and Treasure Valley. Run, jump, swim, land on platforms; the
+  camera follows the player. Keyboard (A/D or arrows + Space) or a phone
+  joystick + Jump button (phone held sideways).
+- What the admin sees: nothing new yet.
+- Rules / limits: no credits, scores or multiplayer yet. Planned next:
+  treasure chests with Japanese words, a shared question for all players,
+  carry the right chest in your backpack to the goal, 2–3 player online
+  rooms, scores, mini-map.
+- Changes to anything described earlier: the MENU has one more tile.
+```
