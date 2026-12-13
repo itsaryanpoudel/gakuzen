@@ -1,0 +1,33 @@
+import { requireStudent } from '@/lib/auth'
+import { getT } from '@/lib/i18n-server'
+import { GameWorld } from '@/components/game/game-world'
+import type { GameLabels, ZoneKey } from '@/game/constants'
+
+export const dynamic = 'force-dynamic'
+
+const ZONES: ZoneKey[] = ['village', 'farm', 'forest', 'river', 'mountains', 'caves', 'harbor', 'castle', 'sky', 'treasure']
+// a colour per player, picked from the user id so it stays the same
+const COLORS = ['#e8590c', '#1c7ed6', '#2f9e44', '#ae3ec9', '#f08c00', '#d6336c', '#0c8599', '#5f3dc4']
+
+/** Game World: the giant 2D treasure-hunt world (Phaser 3). Login required. */
+export default async function GamePage() {
+  const { user, profile } = await requireStudent()
+  const t = getT()
+  const labels = {
+    ...Object.fromEntries(ZONES.map((z) => [`zone_${z}`, t(`game.zone.${z}`)])),
+    underground: t('game.underground'),
+    help: t('game.help'),
+  } as GameLabels
+  let h = 0
+  for (const ch of user.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0
+  return (
+    <GameWorld
+      name={profile.username}
+      color={COLORS[h % COLORS.length]}
+      labels={labels}
+      back={t('game.back')}
+      loading={t('game.loading')}
+      rotate={t('game.rotate')}
+    />
+  )
+}

@@ -1,0 +1,38 @@
+// Starts the Phaser game inside a page element; returns a function that
+// destroys it (called when the player leaves the page). Only ever imported
+// with import() from a client component, so Phaser never runs on the server.
+
+import Phaser from 'phaser'
+import { PLAYER } from './constants'
+import { newControls } from './controls'
+import { BackgroundScene } from './scenes/background-scene'
+import { BootScene } from './scenes/boot-scene'
+import { HudScene } from './scenes/hud-scene'
+import { WorldScene, type GameOptions } from './scenes/world-scene'
+
+export function startGame(parent: HTMLElement, opts: GameOptions): () => void {
+  const game = new Phaser.Game({
+    type: Phaser.AUTO,
+    parent,
+    backgroundColor: '#8fd3ff',
+    scale: { mode: Phaser.Scale.RESIZE, width: parent.clientWidth || 800, height: parent.clientHeight || 600 },
+    physics: { default: 'arcade', arcade: { gravity: { x: 0, y: PLAYER.gravity }, tileBias: 40 } },
+    input: { activePointers: 3 },
+    render: { antialias: true, powerPreference: 'high-performance' },
+    fps: { target: 60 },
+    banner: false,
+    callbacks: {
+      preBoot: (g) => {
+        g.registry.set('opts', opts)
+        g.registry.set('controls', newControls())
+      },
+    },
+    scene: [BootScene, BackgroundScene, WorldScene, HudScene],
+  })
+  // read-only handle for automated tests (position, camera); no secrets
+  ;(window as unknown as { __gakuzenGame?: Phaser.Game }).__gakuzenGame = game
+  return () => {
+    delete (window as unknown as { __gakuzenGame?: Phaser.Game }).__gakuzenGame
+    game.destroy(true)
+  }
+}
