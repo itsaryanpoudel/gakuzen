@@ -33,8 +33,10 @@ export default async function GamePage() {
       />
     )
   // the hero's own name (0047); null = not chosen yet (or the SQL is not run yet)
-  const { data: hero } = await supabase.rpc('my_game_hero')
+  // (if the 0047 SQL is not run yet, play on without the name box)
+  const { data: hero, error: heroErr } = await supabase.rpc('my_game_hero')
   const heroName = ((hero as { name?: string | null } | null)?.name ?? null) || null
+  const namesReady = !heroErr
   const labels = {
     ...Object.fromEntries(ZONES.map((z) => [`zone_${z}`, t(`game.zone.${z}`)])),
     underground: t('game.underground'),
@@ -98,6 +100,7 @@ export default async function GamePage() {
       loading={t('game.loading')}
       rotate={t('game.rotate')}
       heroName={heroName}
+      namesReady={namesReady}
       nameText={{
         title: t('game.nameTitle'),
         help: t('game.nameHelp'),

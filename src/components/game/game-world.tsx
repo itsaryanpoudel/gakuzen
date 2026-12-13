@@ -21,6 +21,7 @@ export function GameWorld({
   loading,
   rotate,
   heroName,
+  namesReady,
   nameText,
 }: {
   name: string
@@ -31,6 +32,7 @@ export function GameWorld({
   loading: string
   rotate: string
   heroName: string | null
+  namesReady: boolean
   nameText: NameText
 }) {
   const box = useRef<HTMLDivElement>(null)
@@ -51,11 +53,13 @@ export function GameWorld({
       stop = startGame(box.current, {
         name,
         heroName: current.current,
-        askName: (done) => {
-          setDraft(current.current ?? '')
-          setErr('')
-          setAsk({ done })
-        },
+        askName: namesReady
+          ? (done) => {
+              setDraft(current.current ?? '')
+              setErr('')
+              setAsk({ done })
+            }
+          : undefined,
         color,
         labels,
         lang,
@@ -73,7 +77,7 @@ export function GameWorld({
       stop?.()
       html.style.overflow = prev
     }
-  }, [name, color, labels, lang])
+  }, [name, color, labels, lang, namesReady])
 
   async function save(e: React.FormEvent) {
     e.preventDefault()
