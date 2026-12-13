@@ -49,6 +49,8 @@ export default async function GamePage() {
     how1: t('game.how1'),
     how2: t('game.how2'),
     how3: t('game.how3'),
+    map: t('game.map'),
+    youAreHere: t('game.youAreHere'),
   } as GameLabels
   let h = 0
   for (const ch of user.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0

@@ -94,4 +94,6 @@ export type GameLabels = Record<`zone_${ZoneKey}`, string> & {
   how1: string
   how2: string
   how3: string
+  map: string
+  youAreHere: string
 }
