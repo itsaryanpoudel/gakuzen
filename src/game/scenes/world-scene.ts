@@ -1,11 +1,13 @@
 // The giant scrolling world: tilemap (50,000 × 4,000 px), water and
 // waterfall, decorations created per chunk near the camera, the player with
-// gravity / jumping, and the following camera.
+// gravity / jumping, the following camera, treasure chests and the magic shot.
 
 import Phaser from 'phaser'
 import { CHUNK_COLS, ONE_WAY, PLAYER, TILE, WORLD_H, WORLD_W, type GameLabels } from '../constants'
 import { DECO_SIZE, HERO_H, HERO_W, makeHero } from '../textures'
 import { generateWorld, zoneAt, type Deco, type WorldData } from '../world/generate'
+import { placeChests } from '../world/chests'
+import { N5_WORDS, type GameWord } from '../words'
 import type { Controls } from '../controls'
 import type { BackgroundScene } from './background-scene'
 
@@ -14,7 +16,21 @@ export interface GameOptions {
   color: string
   labels: GameLabels
   seed: number
+  /** interface language: which meaning to show for chest words */
+  lang: 'en' | 'ja' | 'ne'
 }
+
+/** A chest in the world (tests read x / y / opened). */
+export interface Chest {
+  id: number
+  x: number
+  y: number
+  word: GameWord
+  opened: boolean
+  img: Phaser.Physics.Arcade.Image
+}
+
+const MAGIC = { speed: 900, lifeMs: 650, cooldownMs: 350 }
 
 export class WorldScene extends Phaser.Scene {
   world!: WorldData
@@ -24,7 +40,13 @@ export class WorldScene extends Phaser.Scene {
     left: Phaser.Input.Keyboard.Key[]
     right: Phaser.Input.Keyboard.Key[]
     jump: Phaser.Input.Keyboard.Key[]
+    magic: Phaser.Input.Keyboard.Key[]
   }
+  chests: Chest[] = []
+  /** words collected this visit, newest last */
+  backpack: GameWord[] = []
+  private orbs!: Phaser.Physics.Arcade.Group
+  private lastMagic = -1e9
   private controls!: Controls
   private lastGround = 0
   private jumpPressedAt = -1e9
@@ -97,6 +119,23 @@ export class WorldScene extends Phaser.Scene {
     this.player.setCollideWorldBounds(true)
     this.physics.add.collider(this.player, layer)
     this.physics.world.setBounds(0, 0, WORLD_W, WORLD_H)
+
+    // ---- treasure chests: open by walking into them or hitting them with magic ----
+    const chestGroup = this.physics.add.staticGroup()
+    for (const spot of placeChests(this.world, opts.seed)) {
+      const img = chestGroup.create(spot.x, spot.y - 21, 'chest') as Phaser.Physics.Arcade.Image
+      img.setDepth(1).setData('id', spot.id)
+      this.chests.push({ id: spot.id, x: spot.x, y: spot.y, word: N5_WORDS[spot.word], opened: false, img })
+    }
+    this.orbs = this.physics.add.group({ allowGravity: false })
+    this.physics.add.overlap(this.player, chestGroup, (_p, c) => this.openChest((c as Phaser.GameObjects.Image).getData('id')))
+    this.physics.add.overlap(this.orbs, chestGroup, (o, c) => {
+      const id = (c as Phaser.GameObjects.Image).getData('id') as number
+      if (this.chests[id].opened) return
+      this.removeOrb(o as Phaser.GameObjects.Image)
+      this.openChest(id)
+    })
+    this.physics.add.collider(this.orbs, layer, (o) => this.popOrb(o as Phaser.GameObjects.Image))
     this.nameTag = this.add
       .text(0, 0, opts.name, { fontFamily: 'sans-serif', fontSize: '14px', color: '#ffffff', stroke: '#1b1b1b', strokeThickness: 4 })
       .setOrigin(0.5, 1)
@@ -118,7 +157,9 @@ export class WorldScene extends Phaser.Scene {
       left: [kb.addKey(K.A), kb.addKey(K.LEFT)],
       right: [kb.addKey(K.D), kb.addKey(K.RIGHT)],
       jump: [kb.addKey(K.SPACE), kb.addKey(K.W), kb.addKey(K.UP)],
+      magic: [kb.addKey(K.F), kb.addKey(K.X)],
     }
+    for (const k of this.keys.magic) k.on('down', () => this.controls.magicTaps++)
 
     this.updateChunks()
   }
@@ -131,6 +172,89 @@ export class WorldScene extends Phaser.Scene {
     const zoom = Phaser.Math.Clamp(height / 800, 0.6, 1.4)
     cam.setZoom(zoom)
     cam.setDeadzone(width * 0.12 / zoom, height * 0.18 / zoom)
+  }
+
+  /** Shoot a magic orb the way the player is facing. */
+  private fireMagic(time: number) {
+    if (time - this.lastMagic < MAGIC.cooldownMs) return
+    this.lastMagic = time
+    const dir = this.player.flipX ? -1 : 1
+    const orb = this.orbs.create(this.player.x + dir * 22, this.player.y - 6, 'orb') as Phaser.Physics.Arcade.Image
+    orb.setDepth(4).setBlendMode(Phaser.BlendModes.ADD)
+    ;(orb.body as Phaser.Physics.Arcade.Body).setCircle(10, 4, 4).setVelocityX(dir * MAGIC.speed)
+    this.tweens.add({ targets: orb, scale: { from: 0.8, to: 1.25 }, yoyo: true, repeat: -1, duration: 120 })
+    this.time.delayedCall(MAGIC.lifeMs, () => this.popOrb(orb))
+    this.events.emit('magic')
+  }
+
+  private popOrb(orb: Phaser.GameObjects.Image) {
+    if (!orb.active) return
+    const burst = this.add.particles(orb.x, orb.y, 'spark', {
+      speed: { min: 60, max: 200 },
+      lifespan: 350,
+      scale: { start: 0.9, end: 0 },
+      tint: 0xb197fc,
+      quantity: 10,
+      emitting: false,
+    }).setDepth(4)
+    burst.explode(10)
+    this.time.delayedCall(400, () => burst.destroy())
+    this.removeOrb(orb)
+  }
+
+  private removeOrb(orb: Phaser.GameObjects.Image) {
+    this.tweens.killTweensOf(orb)
+    orb.destroy()
+  }
+
+  /** Open a chest: lid opens, its word floats up and flies into the backpack. */
+  openChest(id: number) {
+    const chest = this.chests[id]
+    if (!chest || chest.opened) return
+    chest.opened = true
+    chest.img.setTexture('chest-open')
+    this.backpack.push(chest.word)
+    const word = this.add
+      .text(chest.x, chest.y - 50, chest.word.jp, {
+        fontFamily: 'sans-serif',
+        fontSize: '30px',
+        fontStyle: 'bold',
+        color: '#fff3bf',
+        stroke: '#5f3dc4',
+        strokeThickness: 6,
+      })
+      .setOrigin(0.5, 1)
+      .setDepth(7)
+    this.tweens.add({
+      targets: word,
+      y: chest.y - 110,
+      duration: 500,
+      ease: 'Back.Out',
+      onComplete: () =>
+        this.tweens.add({
+          targets: word,
+          x: () => this.player.x,
+          y: () => this.player.y - 20,
+          scale: 0.3,
+          alpha: 0.2,
+          delay: 250,
+          duration: 450,
+          ease: 'Cubic.In',
+          onComplete: () => word.destroy(),
+        }),
+    })
+    const sparkle = this.add.particles(chest.x, chest.y - 30, 'spark', {
+      speed: { min: 80, max: 260 },
+      angle: { min: 200, max: 340 },
+      lifespan: 600,
+      gravityY: 400,
+      scale: { start: 1.2, end: 0 },
+      tint: [0xffd43b, 0xffffff, 0xb197fc],
+      emitting: false,
+    }).setDepth(6)
+    sparkle.explode(24)
+    this.time.delayedCall(700, () => sparkle.destroy())
+    this.events.emit('collect', chest.word, this.backpack.length)
   }
 
   private inWater(): boolean {
@@ -214,6 +338,15 @@ export class WorldScene extends Phaser.Scene {
       if (!jumpDown && body.velocity.y < -PLAYER.jump * 0.45) body.setVelocityY(-PLAYER.jump * 0.45)
     }
     this.jumpWasDown = jumpDown
+
+    // magic: one shot per press (holding repeats after the cooldown)
+    const magicDown = down(this.keys.magic) || this.controls.touchMagic
+    if (this.controls.magicTaps > 0 || (magicDown && time - this.lastMagic > MAGIC.cooldownMs * 2)) {
+      if (time - this.lastMagic >= MAGIC.cooldownMs) {
+        this.controls.magicTaps = 0
+        this.fireMagic(time)
+      }
+    }
 
     // animation
     const anim = !onGround ? (body.velocity.y < 0 ? 'jump' : 'fall') : Math.abs(body.velocity.x) > 20 ? 'run' : 'idle'

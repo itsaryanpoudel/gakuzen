@@ -1,5 +1,5 @@
 import { requireStudent } from '@/lib/auth'
-import { getT } from '@/lib/i18n-server'
+import { getLang, getT } from '@/lib/i18n-server'
 import { GameWorld } from '@/components/game/game-world'
 import type { GameLabels, ZoneKey } from '@/game/constants'
 
@@ -17,6 +17,8 @@ export default async function GamePage() {
     ...Object.fromEntries(ZONES.map((z) => [`zone_${z}`, t(`game.zone.${z}`)])),
     underground: t('game.underground'),
     help: t('game.help'),
+    backpack: t('game.backpack'),
+    backpackEmpty: t('game.backpackEmpty'),
   } as GameLabels
   let h = 0
   for (const ch of user.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0
@@ -25,6 +27,7 @@ export default async function GamePage() {
       name={profile.username}
       color={COLORS[h % COLORS.length]}
       labels={labels}
+      lang={getLang()}
       back={t('game.back')}
       loading={t('game.loading')}
       rotate={t('game.rotate')}

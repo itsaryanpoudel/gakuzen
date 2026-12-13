@@ -6,8 +6,12 @@ export interface Controls {
   touchX: number
   /** Jump button held. */
   touchJump: boolean
+  /** Magic button held. */
+  touchMagic: boolean
+  /** Magic presses not handled yet (a quick tap is never lost between frames). */
+  magicTaps: number
 }
 
 export function newControls(): Controls {
-  return { touchX: 0, touchJump: false }
+  return { touchX: 0, touchJump: false, touchMagic: false, magicTaps: 0 }
 }

@@ -2,6 +2,18 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-13 — Game World: treasure chests + magic shot
+
+- 50 treasure chests across the world (one per 1,000 px: ground, roofs,
+  ledges, caves, castle, clouds). Each holds an N5 word.
+- **Magic**: F (or X) on a keyboard, purple ✨ button on phones. Shoots a
+  glowing orb the way you face; it opens a chest from a distance. Walking
+  into a chest opens it too.
+- The word pops out and flies into your **backpack** (🎒 top right; tap it
+  or press B for the list: word, reading, meaning in English/Nepali).
+- Words are a fixed N5 list in the game (`src/game/words.ts`); collected
+  words last for this visit only. No database change.
+
 ## 2026-12-13 — Game World, first playable part (Phaser 3)
 
 - New page **Game World** (MENU → 🗺️, `/game`, login required): a giant

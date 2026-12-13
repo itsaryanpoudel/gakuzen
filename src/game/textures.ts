@@ -564,6 +564,45 @@ export function makeTextures(scene: Phaser.Scene) {
     ctx.fillStyle = 'rgba(255,255,255,0.6)'
     for (let x = 4; x < 100; x += 14) for (let y = (x * 13) % 40; y < 100; y += 36) ctx.fillRect(x, y, 4, 22)
   })
+  // treasure chest (closed / open) and the magic orb
+  const chest = (ctx: Ctx, open: boolean) => {
+    ctx.fillStyle = '#8a4b1c'
+    ctx.fillRect(2, 18, 40, 22)
+    ctx.fillStyle = '#ffd43b'
+    ctx.fillRect(2, 18, 40, 4)
+    ctx.fillRect(19, 18, 6, 22)
+    if (open) {
+      ctx.fillStyle = '#3b1f0b'
+      ctx.fillRect(4, 12, 36, 8)
+      ctx.fillStyle = '#fff3bf'
+      ctx.beginPath()
+      ctx.arc(22, 14, 8, Math.PI, 0)
+      ctx.fill()
+      ctx.fillStyle = '#a0582a'
+      ctx.fillRect(2, 0, 40, 10)
+    } else {
+      ctx.fillStyle = '#a0582a'
+      ctx.beginPath()
+      ctx.moveTo(2, 18)
+      ctx.quadraticCurveTo(22, 2, 42, 18)
+      ctx.fill()
+      ctx.fillStyle = '#ffd43b'
+      ctx.fillRect(18, 14, 8, 10)
+    }
+    ctx.strokeStyle = '#3b1f0b'
+    ctx.lineWidth = 2
+    ctx.strokeRect(2, 18, 40, 22)
+  }
+  canvasTex(scene, 'chest', 44, 42, (ctx) => chest(ctx, false))
+  canvasTex(scene, 'chest-open', 44, 42, (ctx) => chest(ctx, true))
+  canvasTex(scene, 'orb', 28, 28, (ctx) => {
+    const g = ctx.createRadialGradient(14, 14, 2, 14, 14, 14)
+    g.addColorStop(0, '#ffffff')
+    g.addColorStop(0.35, '#d0bfff')
+    g.addColorStop(1, 'rgba(132,94,247,0)')
+    ctx.fillStyle = g
+    ctx.fillRect(0, 0, 28, 28)
+  })
   canvasTex(scene, 'spark', 8, 8, (ctx) => {
     ctx.fillStyle = '#ffffff'
     ctx.beginPath()

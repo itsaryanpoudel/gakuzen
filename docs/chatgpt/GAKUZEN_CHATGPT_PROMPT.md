@@ -181,3 +181,22 @@ Add to what you know about Gakuzen:
   rooms, scores, mini-map.
 - Changes to anything described earlier: the MENU has one more tile.
 ```
+
+```
+Gakuzen Update 2 (2026-12-13) — Game World: treasure chests + magic
+Add to what you know about Gakuzen:
+- What students see: 50 treasure chests are spread across Game World (on
+  the ground, roofs, ledges, in caves, the castle and on clouds). Each one
+  holds an easy N5 Japanese word (e.g. 山 やま mountain). Open a chest by
+  walking into it or by shooting magic at it from a distance: F or X on a
+  keyboard, the purple ✨ button on phones. The word flies into the
+  backpack (🎒 top right; tap it or press B to see the words with reading
+  and meaning in English or Nepali).
+- What the admin sees: nothing new.
+- Rules / limits: N5 words only for now (a fixed list of 50 inside the
+  game). Collected words are kept only while you stay on the page; no
+  credits or scores yet. Planned next: a shared question, carrying the right
+  word to the goal, 2–3 player online rooms, scores, mini-map.
+- Changes to anything described earlier: Game World controls now include
+  Magic (F/X or ✨) and Backpack (B or 🎒).
+```
