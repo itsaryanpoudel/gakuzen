@@ -1,4 +1,4 @@
-import { getSessionUser } from '@/lib/auth'
+import { getSessionUser, myManagePerms } from '@/lib/auth'
 import { getLang } from '@/lib/i18n-server'
 import { getDictionary } from '@/lib/i18n'
 import { HeaderNav, type MenuItem, type NavLink } from './header-nav'
@@ -34,6 +34,9 @@ export async function SiteHeader() {
     if (user) {
       loggedIn = true
       const staff = profile?.role === 'teacher' || profile?.role === 'admin'
+      // Admin link: the admin, or anyone with an admin area ticked (migration 0046)
+      const managePerms = await myManagePerms()
+      const adminLink = managePerms === null || managePerms.length > 0
       // Friend requests waiting for me (migration 0019): red number on Friends
       let requests = 0
       try {
@@ -86,7 +89,7 @@ export async function SiteHeader() {
       if (profile) links.push({ href: `/u/${profile.username}`, label: dict['nav.profile'] })
       links.push({ href: '/settings', label: dict['nav.settings'] })
       if (profile?.role === 'teacher' || profile?.role === 'admin') links.push({ href: '/teacher', label: dict['nav.teacher'] })
-      if (profile?.role === 'admin') links.push({ href: '/admin', label: dict['nav.admin'] })
+      if (adminLink) links.push({ href: '/admin', label: dict['nav.admin'] })
 
       // Students: 13 tiles; teachers 15 and admins 16 (3 per row); +1 "Meetings" while in a meeting room.
       menu = [
@@ -112,7 +115,7 @@ export async function SiteHeader() {
               { href: '/teacher', label: dict['nav.teacher'], icon: 'teacher' as const },
             ]
           : []),
-        ...(profile?.role === 'admin' ? [{ href: '/admin', label: dict['nav.admin'], icon: 'admin' as const }] : []),
+        ...(adminLink ? [{ href: '/admin', label: dict['nav.admin'], icon: 'admin' as const }] : []),
       ]
     }
   } catch {

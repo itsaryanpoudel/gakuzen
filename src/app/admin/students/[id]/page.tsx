@@ -1,7 +1,9 @@
 import Link from 'next/link'
 import { countryName } from '@/lib/countries'
 import { notFound } from 'next/navigation'
-import { requireAdmin } from '@/lib/auth'
+import { requireAdmin, myManagePerms } from '@/lib/auth'
+import { getT } from '@/lib/i18n-server'
+import type { DictKey } from '@/lib/i18n'
 import { formatDate, scopeLabel, signed } from '@/lib/labels'
 import { getDictionary, format } from '@/lib/i18n'
 import { Notice } from '@/components/admin/notice'
@@ -11,6 +13,7 @@ import {
   deleteStudentAction,
   editCreditTransactionAction,
   setRoleAction,
+  setUserBlocksAction,
   setStudentStatusAction,
 } from '@/app/admin/actions'
 import type { Growth, NotebookEntry, QuizSessionRow } from '@/lib/types'
@@ -89,6 +92,17 @@ export default async function AdminStudentPage({
     (r) => r.username === s.username,
   )
   const country = countryRow?.country_code ?? null
+  // Roles & feature blocks (migration 0046)
+  const tt = getT()
+  const manage = await myManagePerms() // null = the admin
+  const isAdminMe = manage === null
+  const canBlock = (isAdminMe || manage.includes('m_suspend')) && s.role !== 'admin'
+  const [{ data: blockData }, { data: permData }] = canBlock
+    ? await Promise.all([supabase.rpc('admin_user_blocks', { p_user: s.id }), supabase.from('permissions').select('key, grp, sort').eq('grp', 'use').order('sort')])
+    : [{ data: null }, { data: null }]
+  const blocks = (blockData ?? []) as { perm: string; reason: string | null }[]
+  const usePerms = ((permData ?? []) as { key: string }[]).map((p) => p.key)
+  const blockedSet = new Set(blocks.map((b) => b.perm))
   const sessions = (sessionsData ?? []) as QuizSessionRow[]
   const txns = (txnData ?? []) as Txn[]
   const notebook = (notebookData ?? []) as NotebookEntry[]
@@ -150,6 +164,8 @@ export default async function AdminStudentPage({
       <Section title="Role">
         {s.role === 'admin' ? (
           <p className="text-sm text-ink/60">Administrator. Admin rights can only be changed in the Supabase SQL Editor.</p>
+        ) : !isAdminMe ? (
+          <p className="text-sm text-ink/60">{s.role}</p>
         ) : (
           <form action={setRoleAction} className="flex flex-wrap items-end gap-3">
             <input type="hidden" name="id" value={s.id} />
@@ -157,7 +173,9 @@ export default async function AdminStudentPage({
               <span className="mb-1 block text-xs text-ink/60">Role</span>
               <select name="role" defaultValue={s.role} className="input w-48">
                 <option value="student">Student</option>
+                <option value="senior">Senior</option>
                 <option value="teacher">Teacher</option>
+                <option value="subadmin">Sub-admin</option>
               </select>
             </label>
             <SubmitButton className="rounded-xl bg-indigo shadow-sm transition active:scale-[0.97] px-4 py-2 text-sm text-paper">Save role</SubmitButton>
@@ -168,6 +186,32 @@ export default async function AdminStudentPage({
           the students in their classes (read-only). Manage classes under Admin → Classes.
         </p>
       </Section>
+
+      {canBlock && (
+        <div id="blocks">
+          <Section title={`🔒 ${tt('block.title')}`}>
+            <p className="text-sm text-ink/60">{tt('block.intro')}</p>
+            <form action={setUserBlocksAction} className="mt-3 space-y-3" data-testid="block-form">
+              <input type="hidden" name="id" value={s.id} />
+              <div className="grid gap-2 sm:grid-cols-2">
+                {usePerms.map((p) => (
+                  <label key={p} className="flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-sm ring-1 ring-sand">
+                    <input type="checkbox" name="perm" value={p} defaultChecked={blockedSet.has(p)} className="h-5 w-5 accent-incorrect" data-testid={`block-${p}`} />
+                    {tt(`perm.${p}` as DictKey)}
+                  </label>
+                ))}
+              </div>
+              <label className="block text-sm">
+                <span className="mb-1 block text-xs text-ink/60">{tt('block.reason')}</span>
+                <input name="reason" maxLength={200} defaultValue={blocks.find((b) => b.reason)?.reason ?? ''} className="input" data-testid="block-reason" />
+              </label>
+              <SubmitButton className="rounded-xl bg-incorrect px-4 py-2 text-sm text-paper" data-testid="block-save">
+                {tt('block.save')}
+              </SubmitButton>
+            </form>
+          </Section>
+        </div>
+      )}
 
       <Section title="Account status">
         {isSelf ? (
@@ -373,7 +417,7 @@ export default async function AdminStudentPage({
         )}
       </Section>
 
-      {!isSelf && s.role !== 'admin' && (
+      {!isSelf && isAdminMe && s.role !== 'admin' && (
         <section className="mt-8 rounded-lg border border-incorrect/50 p-5">
           <h2 className="font-heading text-lg text-incorrect">Permanently delete account</h2>
           <p className="mt-2 text-sm text-ink/70">

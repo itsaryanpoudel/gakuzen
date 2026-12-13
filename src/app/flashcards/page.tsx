@@ -1,3 +1,5 @@
+import { featureLock } from '@/lib/auth'
+import { FeatureLock } from '@/components/feature-lock'
 import Link from 'next/link'
 import { requireStudent } from '@/lib/auth'
 import { getLang, getT } from '@/lib/i18n-server'
@@ -8,6 +10,8 @@ import { DECK_LOOK, FLASH_DECKS, type FlashSummary } from '@/lib/flashcards'
 export const dynamic = 'force-dynamic'
 
 export default async function FlashcardsPage({ searchParams }: { searchParams: { level?: string } }) {
+  // Locked 🔒 when an admin blocked this feature for me (migration 0046)
+  { const lock = await featureLock('use_flashcards'); if (lock) return <FeatureLock reason={lock.reason} /> }
   const { supabase, user } = await requireStudent()
   const t = getT()
   // Level: the one chosen, else the JLPT goal from My Page, else N5.

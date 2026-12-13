@@ -1,3 +1,5 @@
+import { featureLock } from '@/lib/auth'
+import { FeatureLock } from '@/components/feature-lock'
 import Link from 'next/link'
 import { requireTeacher } from '@/lib/auth'
 import { getLang, getT } from '@/lib/i18n-server'
@@ -13,6 +15,8 @@ export default async function CommunityPage({
 }: {
   searchParams: { filter?: string; rank?: string }
 }) {
+  // Locked 🔒 when an admin blocked this feature for me (migration 0046)
+  { const lock = await featureLock('use_community'); if (lock) return <FeatureLock reason={lock.reason} /> }
   // Leaderboard & Live Activity: teachers and admins only (the database
   // functions check this again). Students get a plain 404.
   const { supabase } = await requireTeacher()

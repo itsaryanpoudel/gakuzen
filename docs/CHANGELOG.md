@@ -2,6 +2,16 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-10 — Roles, permissions and blocking
+
+Database: migration `0046_roles_permissions.sql` (run in Supabase before merging).
+
+- Five roles: Admin, Sub-admin, Teacher, Senior, Student (set on a student's admin page).
+- Admin → Roles & Permissions: tick what each role can use and which admin pages it can manage.
+- Student admin page → Block features: lock N5–N1, aquarium, fishing and more for one person, with a reason; untick to unblock.
+- Blocked people see a 🔒 screen with the reason; blocked JLPT levels show 🔒 on the level card.
+- Sub-admins and others only see the admin pages ticked for them and can never change the Admin, other staff or themselves. All checked in the database and logged.
+
 ## 2026-12-10 — Coupon codes
 
 Database: migration `0045_coupons.sql` (run in Supabase before merging).

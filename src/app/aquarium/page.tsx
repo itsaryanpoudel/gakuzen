@@ -1,3 +1,5 @@
+import { featureLock } from '@/lib/auth'
+import { FeatureLock } from '@/components/feature-lock'
 import Link from 'next/link'
 import { requireStudent } from '@/lib/auth'
 import { getLang, getT } from '@/lib/i18n-server'
@@ -17,6 +19,8 @@ const KEYS: (keyof AquaLabels)[] = [
 
 /** My Aquarium (migration 0030): keep the fish you caught alive by feeding them with credits. */
 export default async function AquariumPage() {
+  // Locked 🔒 when an admin blocked this feature for me (migration 0046)
+  { const lock = await featureLock('use_aquarium'); if (lock) return <FeatureLock reason={lock.reason} /> }
   const { supabase, profile } = await requireStudent()
   const t = getT()
   const tt = t as unknown as (key: string, values?: Record<string, string | number>) => string

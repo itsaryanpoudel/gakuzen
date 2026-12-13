@@ -1,3 +1,5 @@
+import { featureLock } from '@/lib/auth'
+import { FeatureLock } from '@/components/feature-lock'
 import { furiganaForQuestion } from '@/lib/furigana/server'
 import { instructionKey } from '@/lib/labels'
 import { requireStudent } from '@/lib/auth'
@@ -15,6 +17,8 @@ export default async function NotebookPage({
 }: {
   searchParams: { error?: string; level?: string }
 }) {
+  // Locked 🔒 when an admin blocked this feature for me (migration 0046)
+  { const lock = await featureLock('use_notebook'); if (lock) return <FeatureLock reason={lock.reason} /> }
   const { supabase, user } = await requireStudent()
   const t = getT()
   const lang = getLang()

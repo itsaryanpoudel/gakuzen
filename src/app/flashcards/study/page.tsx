@@ -1,3 +1,5 @@
+import { featureLock } from '@/lib/auth'
+import { FeatureLock } from '@/components/feature-lock'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { requireStudent } from '@/lib/auth'
@@ -9,6 +11,8 @@ import { FlashcardSession } from '@/components/flashcard-session'
 export const dynamic = 'force-dynamic'
 
 export default async function FlashcardStudyPage({ searchParams }: { searchParams: { level?: string; deck?: string; mode?: string } }) {
+  // Locked 🔒 when an admin blocked this feature for me (migration 0046)
+  { const lock = await featureLock('use_flashcards'); if (lock) return <FeatureLock reason={lock.reason} /> }
   const { supabase } = await requireStudent()
   const t = getT()
   const level = searchParams.level ?? ''

@@ -1,5 +1,7 @@
 import { cache } from 'react'
+import { headers } from 'next/headers'
 import { notFound, redirect } from 'next/navigation'
+import { canOpen, firstArea } from '@/lib/admin-areas'
 import { createClient } from '@/lib/supabase/server'
 import type { Profile } from '@/lib/types'
 import { readViewAsCookie } from '@/lib/view-as'
@@ -59,15 +61,70 @@ export async function requireStudent() {
   return { ...session, user: session.user, profile: session.profile }
 }
 
+export interface MyPermissions {
+  role: string
+  perms: string[]
+  blocked: { perm: string; reason: string | null }[]
+}
+
 /**
- * For admin pages. Non-admins get a plain 404, so the admin area isn't
- * advertised. The database checks admin rights again on every action.
+ * My ticks (Admin → Roles & Permissions) minus features blocked for me
+ * (migration 0046). Before 0046 is run: everything open.
+ */
+export const getMyPermissions = cache(async function getMyPermissions(): Promise<MyPermissions | null> {
+  const { supabase, user } = await getSessionUser()
+  if (!user) return null
+  try {
+    const { data, error } = await supabase.rpc('my_permissions')
+    if (error || !data) return null
+    return {
+      role: String(data.role ?? ''),
+      perms: Array.isArray(data.perms) ? data.perms.map(String) : [],
+      blocked: Array.isArray(data.blocked) ? data.blocked : [],
+    }
+  } catch {
+    return null
+  }
+})
+
+/**
+ * Is this study feature locked for me? Returns { reason } when it is, else
+ * null. The admin is never locked; before migration 0046 nothing is.
+ */
+export async function featureLock(perm: string): Promise<{ reason: string | null } | null> {
+  const { profile, viewAs } = await getSessionUser()
+  if (!profile || (profile.role === 'admin' && !viewAs)) return null
+  const me = await getMyPermissions()
+  if (!me || me.role === 'admin' || me.perms.includes(perm)) return null
+  return { reason: me.blocked.find((b) => b.perm === perm)?.reason ?? null }
+}
+
+/** The admin areas (m_*) I may manage; admins: null = everything. */
+export async function myManagePerms(): Promise<string[] | null> {
+  const { profile, viewAs } = await getSessionUser()
+  if (profile?.role === 'admin' && !viewAs) return null
+  // View As is a preview: admin pages stay closed while it is on
+  if (viewAs || !profile || profile.role === 'student' || profile.role === 'admin') return []
+  const me = await getMyPermissions()
+  return (me?.perms ?? []).filter((p) => p.startsWith('m_'))
+}
+
+/**
+ * For admin pages. The admin opens everything; a sub-admin / senior /
+ * teacher only the areas ticked for their role. Others get a plain 404, so
+ * the admin area isn't advertised. The database checks again on every action.
  * During View As the admin pages are closed too (as for the previewed role).
  */
 export async function requireAdmin() {
   const session = await requireStudent()
-  if (session.profile.role !== 'admin') notFound()
-  return session
+  if (session.profile.role === 'admin') return session
+  const perms = await myManagePerms()
+  if (!perms || perms.length === 0) notFound()
+  const path = headers().get('x-gz-path') ?? ''
+  if (canOpen(path, perms)) return session
+  const home = firstArea(perms)
+  if (path === '/admin' && home) redirect(home)
+  notFound()
 }
 
 /** For teacher pages (teachers and admins). Others get a plain 404. */

@@ -1,3 +1,5 @@
+import { featureLock } from '@/lib/auth'
+import { FeatureLock } from '@/components/feature-lock'
 import { requireStudent } from '@/lib/auth'
 import { getLang, getT } from '@/lib/i18n-server'
 import { LOCALES } from '@/lib/i18n'
@@ -11,6 +13,8 @@ export const dynamic = 'force-dynamic'
 
 /** Kanji Fishing (migration 0023): 10 credits a round, kanji from N5–N1, weight in kg, Top Fisherman. */
 export default async function FishingPage({ searchParams }: { searchParams?: { battle?: string } }) {
+  // Locked 🔒 when an admin blocked this feature for me (migration 0046)
+  { const lock = await featureLock('use_fishing'); if (lock) return <FeatureLock reason={lock.reason} /> }
   const { supabase } = await requireStudent()
   const t = getT()
   const tt = t as unknown as (key: string, values?: Record<string, string | number>) => string

@@ -646,3 +646,14 @@ change; none is hard-coded beyond where noted.
 - Driving Test and Daily-Life sections (shown as "Coming soon").
 - Spending credits (nothing to spend them on yet).
 - Grammar questions.
+- **Roles, permissions and blocking** (owner, Dec 2026, migration 0046):
+  five roles — Admin, Sub-admin, Teacher, Senior, Student. Admin → Roles &
+  Permissions is one tick table: "Can use" (N5–N1, flashcards, notebook,
+  fishing, battles, aquarium, friends, meetings, leaderboard) and "Can
+  manage" (admin areas). Only the Admin changes ticks and roles; nobody but
+  the Admin can act on the Admin, other staff or themselves. Per-person
+  "Block features" = block/unblock only (no end date), with a reason the
+  person sees on a 🔒 screen. Enforced in the database; nothing is deleted;
+  every change is in the Admin Log. Blocking any level also locks "All
+  levels".
+

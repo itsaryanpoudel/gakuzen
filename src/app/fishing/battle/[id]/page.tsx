@@ -1,3 +1,5 @@
+import { featureLock } from '@/lib/auth'
+import { FeatureLock } from '@/components/feature-lock'
 import Link from 'next/link'
 import { requireStudent } from '@/lib/auth'
 import { getLang, getT } from '@/lib/i18n-server'
@@ -9,6 +11,9 @@ export const dynamic = 'force-dynamic'
 
 /** Kanji Fishing battle (migration 0032): waiting room, the shared pond, results. */
 export default async function BattlePage({ params }: { params: { id: string } }) {
+  // Locked 🔒 when an admin blocked this feature for me (migration 0046)
+  { const lock = await featureLock('use_fishing'); if (lock) return <FeatureLock reason={lock.reason} /> }
+  { const lock = await featureLock('use_battle'); if (lock) return <FeatureLock reason={lock.reason} /> }
   const { supabase, profile } = await requireStudent()
   const t = getT()
   const tt = t as unknown as (key: string, values?: Record<string, string | number>) => string
