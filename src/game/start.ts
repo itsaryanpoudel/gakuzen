@@ -15,7 +15,8 @@ export function startGame(parent: HTMLElement, opts: GameOptions): () => void {
     type: Phaser.AUTO,
     parent,
     backgroundColor: '#8fd3ff',
-    scale: { mode: Phaser.Scale.RESIZE, width: parent.clientWidth || 800, height: parent.clientHeight || 600 },
+    // min size: a 0×0 canvas (page closing, hidden tab) breaks WebGL buffers
+    scale: { mode: Phaser.Scale.RESIZE, width: parent.clientWidth || 800, height: parent.clientHeight || 600, min: { width: 320, height: 200 } },
     physics: { default: 'arcade', arcade: { gravity: { x: 0, y: PLAYER.gravity }, tileBias: 40 } },
     input: { activePointers: 3 },
     render: { antialias: true, powerPreference: 'high-performance' },
