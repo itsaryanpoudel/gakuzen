@@ -35,14 +35,30 @@ Route: `/game` (login required; MENU → 🗺️ Game World). Phaser **3.90.0**
     keyboard help; on touch screens a joystick (left half) + Jump button.
   - `controls.ts` — shared touch input (joystick, Jump, Magic; quick taps
     are queued so none is lost between frames).
-  - `words.ts` — the N5 words in chests (Japanese, reading, English,
-    Nepali). `world/chests.ts` — chest places (one per 1,000 px chunk on a
-    random standable spot; same for every player).
-  - Chests + magic (world-scene): static chest bodies; walking into one or
-    hitting it with a magic orb (F / X / purple button, 900 px/s, 0.65 s,
-    0.35 s cooldown, stops at walls) opens it; the word flies into the
-    backpack (HUD 🎒, list on tap or B). Collected words last for this visit
-    only (saved per player once multiplayer/database arrives).
+  - `puzzles.ts` — 60 N5 sentences with a blank (10 kinds × 6: food,
+    drink, place, animal, nature, person, thing, time, verb, adjective),
+    with English + Nepali. `buildRound(n)` picks 3 sentences of different
+    kinds + 6 wrong words from other kinds (so each word fits one blank
+    only); all 60 are used before any repeat. Bag size 5, hint after 2 min,
+    stars rule. `world/chests.ts` — chest places (one per 1,000 px chunk).
+  - Round (world-scene): 9 chests; right words in the first 10 + 4n spots
+    (farther each round), wrong words a little beyond. Walking into a chest
+    or hitting it with lantern light (F / X / amber button) opens it; the
+    word goes into the bag (5 max, a full bag keeps the chest shut). A
+    dropped word goes back into its chest. The 🏠 Home Door (village) opens
+    the fill screen: tap a bag word, then a blank. Compass arrow after
+    2 min (Easy: 30 s) points at the nearest needed chest, then the door.
+  - `scenes/menu-scene.ts` — start menu over the drifting world (the world
+    waits with controls locked); Start Game calls `world.begin()` and
+    launches the HUD. Settings in `settings.ts` (localStorage
+    `gakuzen-game-settings`: sound, music volume, controls).
+  - `sound.ts` — Web Audio sounds made by code; one AudioContext made on
+    the first tap/key; effects + background per zone; 🔊/🔇 (M) mutes.
+  - `effects.ts` — particles: dust, splash, bubbles, lantern trail, chest
+    glow/coins, petals/leaves/snow, fireflies, birds.
+  - Explorer (`textures.ts` `drawExplorer`): 72 × 104 px, 30 frames drawn
+    from one jointed skeleton (poses = angles). Animations in world-scene:
+    idle, pant, look, hat, compass, run, jump, fall, land, swim, cast.
 
 ## Zones (left → right)
 Sakura Village · Rice Farm · Great Forest · River & Waterfall · Snow
@@ -53,7 +69,7 @@ Treasure Valley (lake, hidden high ledge).
 ## Stages
 1. Inspect ✅ 2. Phaser 3 ✅ 3. Giant world ✅ 4. Camera ✅ 5. Movement ✅
 6. Environments ✅ (first version; more art later)
-7. Treasure chests + magic shot ✅ (N5 words, backpack list) · 8. Goal · 9. Supabase multiplayer (Presence
+7. Treasure chests + lantern shot ✅ · 7b. Sentence puzzle rounds, Home Door, stars ✅ · 7c. Explorer, start menu, sounds ✅ · 8. Goal · 9. Supabase multiplayer (Presence
 for rooms, Broadcast for movement ~10/s, database + checked functions for
 chests, scores, rounds) · 10. Japanese questions + scoring · 11. Mini-map ·
 12. Full tests + deploy. Stages 7–10 need a database migration (rooms,
@@ -61,8 +77,12 @@ players, rounds, treasures, scores) and a "Game World" tick in Roles &
 Permissions.
 
 ## Tests
-`e2e_game.mjs` (scratchpad suite): world is 50,000 × 4,000, camera shows
-only part, run + camera follow, jump + land, stands in 8 zones, phone
-joystick + Jump button, Phaser destroyed when leaving; 50 chests, magic
-shot opens a chest from 260 px, walking into a chest opens it, backpack
-count + list, phone Magic button shoots.
+`e2e_game.mjs` (scratchpad suite): start menu shows first (HUD off, player
+locked), How to Play + Settings panels, Easy is saved, real click on Start
+Game; world is 50,000 × 4,000, camera follows, jump + land, stands in 8
+zones; round 1 = 3 sentences with ＿＿ and 9 chests; lantern shot opens a
+chest from 260 px; collect 3 right + 1 wrong, drop the wrong one; Home Door
+fill screen (1 wrong try, 3 right) → done screen; round 2 has new words;
+full bag keeps the 6th chest shut; every sound kind played, background
+sound on, 🔇 mutes and is saved; phone joystick, Jump and lantern buttons;
+Phaser destroyed when leaving.

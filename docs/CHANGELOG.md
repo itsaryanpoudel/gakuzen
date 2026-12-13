@@ -2,6 +2,32 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-13 — Game World: Treasure Hunt puzzle, explorer, start menu, sounds
+
+- **Puzzle rounds** replace the free word chests. Each round shows 3 N5
+  sentences, each with a missing word (＿＿). 9 chests hold the 3 right
+  words and 6 wrong ones. Collect words in the bag (5 max; drop a word back
+  from the 🎒 list), bring them to the 🏠 **Home Door** in the village and
+  fill the blanks. Stars: ⭐⭐⭐ = no mistakes and under 4 minutes,
+  ⭐⭐ = up to 2 mistakes, ⭐ otherwise. Then the next round, with words
+  hidden farther away. A compass arrow helps after 2 minutes (30 s on Easy).
+  60 sentences (10 kinds × 6) in `src/game/puzzles.ts`; all are used
+  before any repeats.
+- **Treasure explorer** replaces the stick figure: 30 animation frames.
+  Breathing, blinking, panting after running or a big fall, looking around,
+  fixing the hat, checking the compass, 8-step run, jump/fall/land, swim.
+  The scarf is the player's colour. The magic is now golden **lantern
+  light**, with an amber phone button.
+- **Start menu** over the moving world: ▶ Start Game, 👥 Multiplayer
+  (coming soon), ⚙️ Settings (sound, background volume, Easy/Normal
+  controls; remembered on the device), ❓ How to Play (3 picture cards),
+  ← Back to Gakuzen.
+- **Sounds** made by code (no files): footsteps, jump, land, lantern
+  whoosh, chest creak, collect chime, splash, right/wrong, round fanfare;
+  background birds, river, wind and cave drips by area. Nothing plays
+  before the first tap. 🔊/🔇 button (or M) is remembered.
+- No database change.
+
 ## 2026-12-13 — Game World: treasure chests + magic shot
 
 - 50 treasure chests across the world (one per 1,000 px: ground, roofs,

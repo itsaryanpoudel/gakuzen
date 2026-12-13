@@ -200,3 +200,31 @@ Add to what you know about Gakuzen:
 - Changes to anything described earlier: Game World controls now include
   Magic (F/X or ✨) and Backpack (B or 🎒).
 ```
+
+```
+Gakuzen Update 3 (2026-12-13) — Game World becomes "Gakuzen Treasure Hunt"
+Add to what you know about Gakuzen:
+- What students see: Game World now opens on a start menu: ▶ Start Game,
+  👥 Multiplayer (coming soon), ⚙️ Settings (sound on/off, background
+  volume, Easy or Normal controls), ❓ How to Play, ← Back to Gakuzen.
+  Each round is a sentence puzzle: 3 easy N5 sentences, each with a missing
+  word (＿＿). 9 treasure chests hold the 3 right words and 6 wrong ones.
+  Collect words in the bag (5 max, a word can be dropped back), bring them
+  to the 🏠 Home Door in the village, tap a word and then a blank to fill
+  it. Finishing gives 1–3 stars, then the next round, with words hidden
+  farther away. After 2 minutes a compass arrow points the way (30 seconds
+  on Easy). The player is a treasure explorer with a hat, lantern and a
+  scarf in their own colour; he breathes, pants after running, looks
+  around, checks his compass, runs, jumps and swims. The lantern (F or X,
+  amber ✨ button on phones) shoots light that opens far chests. Sounds:
+  footsteps, jump, landing, chest creak, collect chime, splash, right/wrong,
+  a fanfare; birds, river, wind or cave drips by area. 🔊/🔇 button (or M).
+- What the admin sees: nothing new.
+- Rules / limits: N5 only (60 sentences, all used before any repeat).
+  Stars: 3 = no mistakes and under 4 minutes, 2 = up to 2 mistakes, 1 =
+  otherwise. Stars and settings are not saved to the account yet (settings
+  are remembered on the device). Multiplayer is not available yet.
+- Changes to anything described earlier: chests no longer hold random
+  words, they are part of the sentence puzzle; the "backpack" is now the
+  bag (5 words); "magic" is now lantern light.
+```
