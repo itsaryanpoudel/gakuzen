@@ -1,6 +1,8 @@
 // Game settings chosen in the start menu, remembered on this device only
 // (localStorage). Nothing here is sent anywhere.
 
+import { HERO_KINDS, type HeroKind } from './constants'
+
 export interface GameSettings {
   /** sound effects + zone sounds on/off */
   sound: boolean
@@ -8,10 +10,14 @@ export interface GameSettings {
   music: number
   /** easy = bigger touch buttons and the compass arrow helps sooner */
   controls: 'normal' | 'easy'
+  /** the chosen hero */
+  hero: HeroKind
+  /** the hero was picked once (otherwise Start asks first) */
+  heroChosen: boolean
 }
 
 const KEY = 'gakuzen-game-settings'
-export const DEFAULT_SETTINGS: GameSettings = { sound: true, music: 0.4, controls: 'normal' }
+export const DEFAULT_SETTINGS: GameSettings = { sound: true, music: 0.4, controls: 'normal', hero: 'explorer', heroChosen: false }
 
 export function loadSettings(): GameSettings {
   try {
@@ -20,6 +26,8 @@ export function loadSettings(): GameSettings {
       sound: typeof s.sound === 'boolean' ? s.sound : DEFAULT_SETTINGS.sound,
       music: typeof s.music === 'number' ? Math.min(1, Math.max(0, s.music)) : DEFAULT_SETTINGS.music,
       controls: s.controls === 'easy' ? 'easy' : 'normal',
+      hero: HERO_KINDS.includes(s.hero as HeroKind) ? (s.hero as HeroKind) : 'explorer',
+      heroChosen: s.heroChosen === true,
     }
   } catch {
     return { ...DEFAULT_SETTINGS }

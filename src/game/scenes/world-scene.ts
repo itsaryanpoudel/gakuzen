@@ -5,7 +5,7 @@
 // bring them in the bag to the Home Door.
 
 import Phaser from 'phaser'
-import { CHUNK_COLS, ONE_WAY, PLAYER, TILE, WORLD_H, WORLD_W, type GameLabels } from '../constants'
+import { CHUNK_COLS, HERO_KINDS, ONE_WAY, PLAYER, TILE, WORLD_H, WORLD_W, type GameLabels } from '../constants'
 import { DECO_SIZE, HERO_H, HERO_W, makeHero } from '../textures'
 import { generateWorld, zoneAt, type Deco, type WorldData } from '../world/generate'
 import { placeChests, type ChestSpot } from '../world/chests'
@@ -125,7 +125,7 @@ export class WorldScene extends Phaser.Scene {
   create() {
     const opts = this.registry.get('opts') as GameOptions
     this.controls = this.registry.get('controls') as Controls
-    makeHero(this, 'hero-me', opts.color)
+    for (const k of HERO_KINDS) makeHero(this, `hero-${k}`, opts.color, k)
     this.world = generateWorld(opts.seed)
 
     // ---- tilemaps (background walls, then the solid layer) ----
@@ -188,25 +188,11 @@ export class WorldScene extends Phaser.Scene {
 
     // ---- player ----
     // idle = breathing with a blink now and then
-    const A = (key: string, frames: number[], frameRate: number, repeat = -1) => {
-      if (this.anims.exists(key)) this.anims.remove(key)
-      this.anims.create({ key, frames: this.anims.generateFrameNumbers('hero-me', { frames }), frameRate, repeat })
-    }
-    A('idle', [0, 1, 2, 3, 2, 1, 0, 1, 2, 3, 2, 1, 0, 8, 0], 5)
-    A('pant', [4, 5, 6, 7, 6, 5], 7)
-    A('look', [9, 9, 9, 0, 10, 10, 10, 0], 3, 0)
-    A('hat', [11, 12, 12, 11, 0], 4, 0)
-    A('compass', [13, 13, 14, 14, 13, 14, 14, 0], 3, 0)
-    A('run', [15, 16, 17, 18, 19, 20, 21, 22], 16)
-    A('jump', [23, 24], 10, 0)
-    A('fall', [25], 1)
-    A('land', [26], 1)
-    A('swim', [27, 28], 4)
-    A('cast', [29], 1)
+    this.buildHeroAnims()
     if (!this.anims.exists('bird-flap')) this.anims.create({ key: 'bird-flap', frames: this.anims.generateFrameNumbers('bird', { frames: [0, 1] }), frameRate: 7, repeat: -1 })
     this.fx = new Effects(this)
-    this.player = this.physics.add.sprite(this.world.spawn.x, this.world.spawn.y, 'hero-me', 0).setVisible(false)
-    this.look = this.add.sprite(this.player.x, this.player.y, 'hero-me', 0).setOrigin(0.5, 1).setDepth(2)
+    this.player = this.physics.add.sprite(this.world.spawn.x, this.world.spawn.y, this.heroKey, 0).setVisible(false)
+    this.look = this.add.sprite(this.player.x, this.player.y, this.heroKey, 0).setOrigin(0.5, 1).setDepth(2)
     // after physics has moved the body: put the picture + name tag on it
     this.events.on('postupdate', () => {
       this.look.setPosition(this.player.x, this.player.y + HERO_H / 2).setFlipX(this.player.flipX)
@@ -302,6 +288,44 @@ export class WorldScene extends Phaser.Scene {
     const zoom = Phaser.Math.Clamp(Math.min(height / 800, width / 1150), 0.5, 1.4)
     cam.setZoom(zoom)
     cam.setDeadzone(width * 0.12 / zoom, height * 0.18 / zoom)
+  }
+
+  /** the chosen hero's texture */
+  get heroKey() {
+    return `hero-${(this.registry.get('settings') as GameSettings).hero}`
+  }
+
+  /** (Re)make the player animations from the chosen hero's frames. */
+  buildHeroAnims() {
+    const key = this.heroKey
+    const A = (name: string, frames: number[], frameRate: number, repeat = -1) => {
+      if (this.anims.exists(name)) this.anims.remove(name)
+      this.anims.create({ key: name, frames: this.anims.generateFrameNumbers(key, { frames }), frameRate, repeat })
+    }
+    A('idle', [0, 1, 2, 3, 2, 1, 0, 1, 2, 3, 2, 1, 0, 8, 0], 5)
+    A('pant', [4, 5, 6, 7, 6, 5], 7)
+    A('look', [9, 9, 9, 0, 10, 10, 10, 0], 3, 0)
+    A('hat', [11, 12, 12, 11, 0], 4, 0)
+    A('compass', [13, 13, 14, 14, 13, 14, 14, 0], 3, 0)
+    A('run', [15, 16, 17, 18, 19, 20, 21, 22], 16)
+    A('jump', [23, 24], 10, 0)
+    A('fall', [25], 1)
+    A('land', [26], 1)
+    A('swim', [27, 28], 4)
+    A('cast', [29], 1)
+    // a breathing loop per hero, for the character picker
+    for (const k of HERO_KINDS) {
+      const n = `pick-${k}`
+      if (!this.anims.exists(n)) this.anims.create({ key: n, frames: this.anims.generateFrameNumbers(`hero-${k}`, { frames: [0, 1, 2, 3, 2, 1, 0, 8, 0, 15, 16, 17, 18, 19, 20, 21, 22, 15, 16, 17, 18, 19, 20, 21, 22] }), frameRate: 9, repeat: -1 })
+    }
+  }
+
+  /** Switch hero (from the menu): new frames, same place. */
+  setHero() {
+    this.buildHeroAnims()
+    this.look?.setTexture(this.heroKey, 0)
+    this.player?.setTexture(this.heroKey, 0)
+    this.look?.play('idle')
   }
 
   /** Touched lava: a flash, a puff of sparks, back to the last safe ground. */

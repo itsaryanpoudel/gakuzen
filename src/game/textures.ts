@@ -3,7 +3,7 @@
 // textures (the tileset is one atlas image).
 
 import type Phaser from 'phaser'
-import { TILE, TILE_COUNT, T } from './constants'
+import { TILE, TILE_COUNT, T, type HeroKind } from './constants'
 import type { DecoKind } from './world/generate'
 
 type Ctx = CanvasRenderingContext2D
@@ -502,8 +502,394 @@ function drawExplorer(ctx: Ctx, p: Pose, scarf: string) {
   }
 }
 
+
+/** Shared skeleton for the other heroes: same poses, own colours and parts. */
+function rig(ctx: Ctx, p: Pose) {
+  const lean = p.lean ?? 0
+  const look = p.look ?? 1
+  const hipX = 36 - lean * 14
+  const footDy = (h: number, k: number) => Math.cos(h) * THIGH + Math.cos(h + k) * SHIN
+  const hipY = (p.air ? (lean > 0.7 ? 62 : 60) : 102 - Math.max(footDy(...p.back), footDy(...p.front))) + (p.bob ?? 0)
+  const spine = 26 + (p.breath ?? 0) * 0.5
+  const shX = hipX + Math.sin(lean) * spine
+  const shY = hipY - Math.cos(lean) * spine
+  const nX = Math.cos(lean)
+  const nY = Math.sin(lean)
+  const tilt = lean * 0.5 + (p.tilt ?? 0)
+  const hdX = shX + Math.sin(tilt) * 12
+  const hdY = shY - Math.cos(tilt) * 12 - 1
+  const line = (x1: number, y1: number, x2: number, y2: number, w: number, c: string) => {
+    ctx.strokeStyle = c
+    ctx.lineWidth = w
+    ctx.lineCap = 'round'
+    ctx.beginPath()
+    ctx.moveTo(x1, y1)
+    ctx.lineTo(x2, y2)
+    ctx.stroke()
+  }
+  const dot = (x: number, y: number, r: number, c: string) => {
+    ctx.fillStyle = c
+    ctx.beginPath()
+    ctx.arc(x, y, r, 0, Math.PI * 2)
+    ctx.fill()
+  }
+  const legPts = ([h, k]: [number, number]) => {
+    const [kx, ky] = ext(hipX, hipY, h, THIGH)
+    const [fx, fy] = ext(kx, ky, h + k, SHIN)
+    return { kx, ky, fx, fy }
+  }
+  const armPts = ([a, e]: [number, number]) => {
+    const [ex, ey] = ext(shX, shY + 2, a, UPPER)
+    const [hx, hy] = ext(ex, ey, a + e, FORE)
+    return { ex, ey, hx, hy }
+  }
+  /** torso shape between shoulders and hips (w = half width) */
+  const torso = (fill: string | CanvasGradient, wTop = 8, wHip = 8) => {
+    ctx.fillStyle = fill
+    ctx.beginPath()
+    ctx.moveTo(shX - nX * wTop, shY - nY * wTop)
+    ctx.quadraticCurveTo(shX + nX * (wTop + 3), shY + 6, shX + nX * (wTop + 1), shY + nY * 9 + 4)
+    ctx.lineTo(hipX + nX * wHip, hipY + nY * wHip)
+    ctx.lineTo(hipX - nX * wHip, hipY - nY * wHip)
+    ctx.closePath()
+    ctx.fill()
+  }
+  const eyes = (x: number, y: number, white = '#ffffff', pupil = '#2b1d14') => {
+    if (p.eyes === 'closed') return line(x - 2, y, x + 2, y, 1.5, pupil)
+    ctx.fillStyle = white
+    ctx.beginPath()
+    ctx.ellipse(x, y, 2.3, 1.9, 0, 0, Math.PI * 2)
+    ctx.fill()
+    dot(x + 0.8, y + 0.1, 1.3, pupil)
+  }
+  const mouth = (x: number, y: number, c = '#9a5544') => {
+    if (p.mouth === 'open') {
+      ctx.fillStyle = '#7a2e22'
+      ctx.beginPath()
+      ctx.ellipse(x, y, 2, 1.8, 0, 0, Math.PI * 2)
+      ctx.fill()
+    } else if (p.mouth === 'flat') line(x - 1.5, y, x + 1.5, y, 1.2, c)
+    else {
+      ctx.strokeStyle = c
+      ctx.lineWidth = 1.2
+      ctx.beginPath()
+      ctx.arc(x, y - 1.9, 2.4, 0.3, Math.PI - 0.3)
+      ctx.stroke()
+    }
+  }
+  const head = (draw: () => void) => {
+    ctx.save()
+    ctx.translate(hdX, hdY)
+    ctx.rotate(tilt * 0.6)
+    ctx.scale(look, 1)
+    draw()
+    ctx.restore()
+  }
+  const props = (hx: number, hy: number) => {
+    if (p.prop === 'compass' || p.prop === 'compass2') {
+      dot(hx + 2, hy - 2, 4.5, '#c9a227')
+      dot(hx + 2, hy - 2, 3.2, '#f8f9fa')
+      const a = p.prop === 'compass' ? -0.6 : 0.4
+      line(hx + 2, hy - 2, hx + 2 + Math.sin(a) * 3, hy - 2 - Math.cos(a) * 3, 1.2, '#c92a2a')
+    }
+    if (p.prop === 'lantern') {
+      const glow = ctx.createRadialGradient(hx + 4, hy + 4, 1, hx + 4, hy + 4, 14)
+      glow.addColorStop(0, 'rgba(255,244,190,1)')
+      glow.addColorStop(1, 'rgba(255,212,59,0)')
+      ctx.fillStyle = glow
+      ctx.fillRect(hx - 10, hy - 10, 28, 28)
+      ctx.fillStyle = '#3b3b3b'
+      ctx.fillRect(hx, hy + 1, 8, 2)
+      ctx.fillStyle = '#fff3bf'
+      ctx.fillRect(hx + 0.5, hy + 3, 7, 8)
+      ctx.fillStyle = '#3b3b3b'
+      ctx.fillRect(hx, hy + 11, 8, 2)
+    }
+  }
+  return { lean, look, hipX, hipY, shX, shY, nX, nY, tilt, hdX, hdY, line, dot, legPts, armPts, torso, eyes, mouth, head, props, flow: p.flow ?? 3 }
+}
+
+/** Ninja girl: navy outfit, long ponytail, headband in the player's colour. */
+function drawNinja(ctx: Ctx, p: Pose, accent: string) {
+  const R = rig(ctx, p)
+  const SKIN = '#f1c7a5'
+  const HAIR = '#1f1a24'
+  const SUIT = '#2f3352'
+  // ponytail + headband tails flowing behind
+  const fl = R.flow
+  const hx0 = R.hdX - 6
+  const hy0 = R.hdY - 5
+  ctx.fillStyle = HAIR
+  ctx.beginPath()
+  ctx.moveTo(hx0, hy0 - 3)
+  ctx.quadraticCurveTo(hx0 - 10 - fl * 0.6, hy0 + 2, hx0 - 8 - fl, hy0 + 20 - Math.max(0, fl) * 0.6)
+  ctx.quadraticCurveTo(hx0 - 4 - fl * 0.4, hy0 + 8, hx0 + 2, hy0 + 3)
+  ctx.closePath()
+  ctx.fill()
+  R.line(hx0, hy0 - 4, hx0 - 9 - fl * 0.8, hy0 - 1 + Math.max(0, 6 - fl) * 0.8, 2.6, shade(accent, -0.1))
+  R.line(hx0, hy0 - 3, hx0 - 7 - fl * 0.6, hy0 + 4 + Math.max(0, 6 - fl) * 0.6, 2.6, shade(accent, -0.25))
+  const limb = (pts: ReturnType<typeof R.legPts>, dark: number) => {
+    R.line(R.hipX, R.hipY, pts.kx, pts.ky, 9, shade(SUIT, dark))
+    R.line(pts.kx, pts.ky, pts.fx, pts.fy, 7.5, shade(SUIT, dark))
+    // wrapped shin + split-toe boot
+    R.line(pts.kx + (pts.fx - pts.kx) * 0.45, pts.ky + (pts.fy - pts.ky) * 0.45, pts.fx, pts.fy - 3, 7.5, shade('#d9d4c7', dark))
+    ctx.fillStyle = shade('#15151f', dark)
+    roundRect(ctx, pts.fx - 5, pts.fy - 5, 13, 6.5, 3)
+    ctx.fill()
+  }
+  const arm = (a: [number, number], dark: number) => {
+    const q = R.armPts(a)
+    R.line(R.shX, R.shY + 2, q.ex, q.ey, 8, shade(SUIT, dark))
+    R.line(q.ex, q.ey, q.hx, q.hy, 6.5, shade(SUIT, dark - 0.08))
+    R.line(q.ex + (q.hx - q.ex) * 0.5, q.ey + (q.hy - q.ey) * 0.5, q.hx, q.hy, 6.8, shade('#d9d4c7', dark))
+    R.dot(q.hx, q.hy, 3.4, shade(SKIN, dark))
+    return q
+  }
+  arm(p.armB, -0.3)
+  limb(R.legPts(p.back), -0.3)
+  // small scroll on the back
+  ctx.fillStyle = '#e9d8a6'
+  roundRect(ctx, R.shX - R.nX * 11 - 3, R.shY + 2, 6, 16, 3)
+  ctx.fill()
+  R.line(R.shX - R.nX * 11, R.shY + 2, R.shX - R.nX * 11, R.shY + 18, 1.4, '#b5651d')
+  const g = ctx.createLinearGradient(R.hipX - 9, 0, R.hipX + 11, 0)
+  g.addColorStop(0, shade(SUIT, -0.15))
+  g.addColorStop(1, shade(SUIT, 0.15))
+  R.torso(g, 7.5, 7.5)
+  // crossed collar + sash in the player's colour
+  R.line(R.shX + R.nX * 6, R.shY + 1, R.shX + R.nX * 1, R.shY + 10, 2.5, '#d9d4c7')
+  R.line(R.hipX - R.nX * 8, R.hipY - R.nY * 8 - 2, R.hipX + R.nX * 8, R.hipY + R.nY * 8 - 2, 5, accent)
+  R.line(R.hipX - R.nX * 7, R.hipY - 1, R.hipX - R.nX * 12, R.hipY + 8, 3, shade(accent, -0.2))
+  limb(R.legPts(p.front), 0)
+  R.line(R.shX, R.shY, R.hdX - Math.sin(R.tilt) * 2, R.hdY + 6, 5.5, shade(SKIN, -0.1))
+  R.head(() => {
+    R.dot(0, 0, 9.6, SKIN)
+    // hair: top, back and side bangs
+    ctx.fillStyle = HAIR
+    ctx.beginPath()
+    ctx.ellipse(-2, -4, 10, 7.5, 0.1, Math.PI, Math.PI * 2.05)
+    ctx.fill()
+    ctx.beginPath()
+    ctx.ellipse(-5, 0, 6, 9, 0.15, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.beginPath()
+    ctx.moveTo(4, -7)
+    ctx.lineTo(9, -3)
+    ctx.lineTo(3, -3)
+    ctx.fill()
+    // headband with a metal plate
+    ctx.fillStyle = accent
+    ctx.fillRect(-9, -7.5 - (p.hatLift ?? 0) * 0.3, 19, 3.6)
+    ctx.fillStyle = '#ced4da'
+    roundRect(ctx, 2, -8 - (p.hatLift ?? 0) * 0.3, 7, 4.6, 1.2)
+    ctx.fill()
+    R.eyes(5.6, -0.8, '#ffffff', '#3b2a4a')
+    R.line(3.6, -3.4, 7.8, -3.8, 1.2, HAIR)
+    R.dot(7.5, 3.5, 1.4, 'rgba(240,120,120,0.45)')
+    R.mouth(6, 5.4)
+  })
+  const q = arm(p.armF, 0)
+  R.props(q.hx, q.hy)
+}
+
+/** Little robot: round metal body, screen face, antenna light in the player's colour. */
+function drawRobot(ctx: Ctx, p: Pose, accent: string) {
+  const R = rig(ctx, p)
+  const METAL = '#9aa5b4'
+  const DARK = '#5b6676'
+  const limb = (pts: ReturnType<typeof R.legPts>, dark: number) => {
+    R.line(R.hipX, R.hipY, pts.kx, pts.ky, 6, shade(DARK, dark))
+    R.line(pts.kx, pts.ky, pts.fx, pts.fy, 6, shade(DARK, dark))
+    R.dot(pts.kx, pts.ky, 4, shade(METAL, dark))
+    ctx.fillStyle = shade(METAL, dark)
+    roundRect(ctx, pts.fx - 6, pts.fy - 6, 15, 7, 2.5)
+    ctx.fill()
+    ctx.fillStyle = shade(accent, dark)
+    ctx.fillRect(pts.fx - 5, pts.fy - 1.5, 13, 1.6)
+  }
+  const arm = (a: [number, number], dark: number) => {
+    const q = R.armPts(a)
+    R.line(R.shX, R.shY + 2, q.ex, q.ey, 5.5, shade(DARK, dark))
+    R.line(q.ex, q.ey, q.hx, q.hy, 5.5, shade(DARK, dark))
+    R.dot(q.ex, q.ey, 3.4, shade(METAL, dark))
+    R.dot(q.hx, q.hy, 4, shade(METAL, dark))
+    R.dot(q.hx + 1.5, q.hy + 1, 1.5, shade(DARK, dark))
+    return q
+  }
+  arm(p.armB, -0.3)
+  limb(R.legPts(p.back), -0.3)
+  // jet pack
+  ctx.fillStyle = '#6c7a89'
+  roundRect(ctx, R.shX - R.nX * 13 - 5, R.shY + 2, 8, 17, 3)
+  ctx.fill()
+  if (p.air) {
+    ctx.fillStyle = 'rgba(255,170,60,0.85)'
+    ctx.beginPath()
+    ctx.moveTo(R.shX - R.nX * 13 - 4, R.shY + 19)
+    ctx.lineTo(R.shX - R.nX * 13 - 1, R.shY + 28)
+    ctx.lineTo(R.shX - R.nX * 13 + 2, R.shY + 19)
+    ctx.fill()
+  }
+  // round body with a chest light
+  const cx = (R.shX + R.hipX) / 2
+  const cy = (R.shY + R.hipY) / 2 + 1
+  const g = ctx.createRadialGradient(cx + 3, cy - 4, 2, cx, cy, 16)
+  g.addColorStop(0, '#e3e8ee')
+  g.addColorStop(1, METAL)
+  ctx.fillStyle = g
+  ctx.beginPath()
+  ctx.ellipse(cx, cy, 11.5, 15, R.lean, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.strokeStyle = DARK
+  ctx.lineWidth = 1.5
+  ctx.stroke()
+  R.dot(cx + R.nX * 3, cy - 2, 3.6, '#20252c')
+  R.dot(cx + R.nX * 3, cy - 2, 2.4, p.eyes === 'closed' ? shade(accent, -0.4) : accent)
+  ctx.fillStyle = DARK
+  for (let i = 0; i < 3; i++) ctx.fillRect(cx + R.nX * 2 - 4 + i * 3, cy + 6, 2, 3)
+  limb(R.legPts(p.front), 0)
+  R.line(R.shX, R.shY, R.hdX, R.hdY + 7, 4, DARK)
+  R.head(() => {
+    // antenna (rises when the "hat" is lifted)
+    const al = p.hatLift ?? 0
+    R.line(-1, -9, -2, -17 - al, 1.6, DARK)
+    R.dot(-2, -18 - al, 2.6, accent)
+    ctx.fillStyle = METAL
+    roundRect(ctx, -10, -10, 21, 19, 6)
+    ctx.fill()
+    ctx.strokeStyle = DARK
+    ctx.lineWidth = 1.4
+    ctx.stroke()
+    // screen face
+    ctx.fillStyle = '#1c2530'
+    roundRect(ctx, -3, -6.5, 12.5, 12, 4)
+    ctx.fill()
+    const eye = '#7cf0ff'
+    if (p.eyes === 'closed') R.line(3.2, -1.5, 7.6, -1.5, 1.6, eye)
+    else {
+      ctx.fillStyle = eye
+      roundRect(ctx, 2.8, -3.6, 2.4, 4, 1)
+      ctx.fill()
+      roundRect(ctx, 6.4, -3.6, 2.4, 4, 1)
+      ctx.fill()
+    }
+    if (p.mouth === 'open') R.dot(5.6, 3, 1.5, eye)
+    else R.line(4, 2.8, 7.4, 2.8, 1.2, eye)
+    R.dot(-5.5, 0, 2.2, DARK) // ear bolt
+  })
+  const q = arm(p.armF, 0)
+  R.props(q.hx, q.hy)
+}
+
+/** Samurai fox: orange fur, white kimono, indigo hakama, katana, bushy tail. */
+function drawFox(ctx: Ctx, p: Pose, accent: string) {
+  const R = rig(ctx, p)
+  const FUR = '#e8772e'
+  const CREAM = '#fff4e6'
+  const HAKAMA = '#3b4a8c'
+  // bushy tail behind
+  const fl = R.flow
+  const tx = R.hipX - R.nX * 7
+  const ty = R.hipY - 2
+  ctx.fillStyle = FUR
+  ctx.beginPath()
+  ctx.moveTo(tx, ty - 4)
+  ctx.quadraticCurveTo(tx - 16 - fl * 0.5, ty - 14 + fl * 0.3, tx - 20 - fl * 0.6, ty - 2 + Math.max(0, fl) * 0.2)
+  ctx.quadraticCurveTo(tx - 12, ty + 8, tx, ty + 4)
+  ctx.closePath()
+  ctx.fill()
+  ctx.fillStyle = CREAM
+  ctx.beginPath()
+  ctx.ellipse(tx - 18 - fl * 0.55, ty - 3 + Math.max(0, fl) * 0.15, 4.5, 3.5, -0.4, 0, Math.PI * 2)
+  ctx.fill()
+  const limb = (pts: ReturnType<typeof R.legPts>, dark: number) => {
+    R.line(R.hipX, R.hipY, pts.kx, pts.ky, 12, shade(HAKAMA, dark))
+    R.line(pts.kx, pts.ky, pts.fx, pts.fy - 2, 10, shade(HAKAMA, dark))
+    // fur paw + sandal
+    ctx.fillStyle = shade(FUR, dark)
+    roundRect(ctx, pts.fx - 4, pts.fy - 6, 11, 6, 3)
+    ctx.fill()
+    ctx.fillStyle = shade('#6b4423', dark)
+    ctx.fillRect(pts.fx - 5, pts.fy - 1, 14, 2)
+  }
+  const arm = (a: [number, number], dark: number) => {
+    const q = R.armPts(a)
+    R.line(R.shX, R.shY + 2, q.ex, q.ey, 9.5, shade(CREAM, dark - 0.05))
+    R.line(q.ex, q.ey, q.hx, q.hy, 6, shade(FUR, dark))
+    R.dot(q.hx, q.hy, 3.8, shade(FUR, dark))
+    return q
+  }
+  arm(p.armB, -0.3)
+  limb(R.legPts(p.back), -0.3)
+  // katana at the hip (behind the body)
+  const kx = R.hipX - R.nX * 4
+  R.line(kx + 10, R.hipY - 6, kx - 16, R.hipY + 4, 3.4, '#1f1f28')
+  R.line(kx + 10, R.hipY - 6, kx + 16, R.hipY - 8.5, 3, '#8a5a2b')
+  R.dot(kx + 9.5, R.hipY - 6, 2.4, '#c9a227')
+  const g = ctx.createLinearGradient(R.hipX - 9, 0, R.hipX + 11, 0)
+  g.addColorStop(0, '#d8dde3')
+  g.addColorStop(1, '#ffffff')
+  R.torso(g, 8.5, 8)
+  R.line(R.shX + R.nX * 7, R.shY, R.shX - R.nX * 1, R.shY + 12, 2.2, FUR)
+  // obi belt in the player's colour
+  R.line(R.hipX - R.nX * 8.5, R.hipY - R.nY * 8 - 2, R.hipX + R.nX * 8.5, R.hipY + R.nY * 8 - 2, 5.5, accent)
+  limb(R.legPts(p.front), 0)
+  R.line(R.shX, R.shY, R.hdX - Math.sin(R.tilt) * 2, R.hdY + 6, 6, FUR)
+  R.head(() => {
+    // ears
+    const al = (p.hatLift ?? 0) * 0.6
+    for (const [ex, sz] of [[-5, 1], [2, 0.9]] as [number, number][]) {
+      ctx.fillStyle = FUR
+      ctx.beginPath()
+      ctx.moveTo(ex - 4 * sz, -6)
+      ctx.lineTo(ex + 0.5, -17 * sz - al)
+      ctx.lineTo(ex + 5 * sz, -6)
+      ctx.fill()
+      ctx.fillStyle = '#3b2a1e'
+      ctx.beginPath()
+      ctx.moveTo(ex - 1.4 * sz, -13 * sz - al)
+      ctx.lineTo(ex + 0.5, -17 * sz - al)
+      ctx.lineTo(ex + 2.4 * sz, -13 * sz - al)
+      ctx.fill()
+    }
+    R.dot(0, 0, 9.5, FUR)
+    // long snout + cream cheeks
+    ctx.fillStyle = CREAM
+    ctx.beginPath()
+    ctx.moveTo(1, 1)
+    ctx.quadraticCurveTo(8, -2, 15, 3)
+    ctx.quadraticCurveTo(9, 9, 0, 8)
+    ctx.closePath()
+    ctx.fill()
+    ctx.fillStyle = FUR
+    ctx.beginPath()
+    ctx.moveTo(1, -1)
+    ctx.quadraticCurveTo(9, -4, 15, 2.5)
+    ctx.quadraticCurveTo(8, 0.5, 1, 2)
+    ctx.closePath()
+    ctx.fill()
+    R.dot(15, 2.6, 1.8, '#1f1a17')
+    R.eyes(5, -2.6, '#fff8e1', '#2b1d14')
+    R.line(2.8, -5.4, 7, -5.2, 1.2, '#7a3b12')
+    if (p.mouth === 'open') R.dot(9.5, 6, 1.6, '#7a2e22')
+    else R.line(7, 6, 11, 5.6, 1, '#7a3b12')
+    // headband
+    ctx.fillStyle = accent
+    ctx.fillRect(-9, -6.5, 15, 2.6)
+  })
+  const q = arm(p.armF, 0)
+  R.props(q.hx, q.hy)
+}
+
+const DRAW: Record<HeroKind, (ctx: Ctx, p: Pose, accent: string) => void> = {
+  explorer: drawExplorer,
+  ninja: drawNinja,
+  robot: drawRobot,
+  fox: drawFox,
+}
+
 /** The treasure explorer (faces right). The scarf uses the player's colour. */
-export function makeHero(scene: Phaser.Scene, key: string, color: string) {
+export function makeHero(scene: Phaser.Scene, key: string, color: string, kind: HeroKind = 'explorer') {
   const poses = heroPoses()
   canvasTex(scene, key, HERO_W * HERO_FRAMES, HERO_H, (ctx) => {
     poses.forEach((p, f) => {
@@ -512,7 +898,7 @@ export function makeHero(scene: Phaser.Scene, key: string, color: string) {
       ctx.beginPath()
       ctx.rect(0, 0, HERO_W, HERO_H)
       ctx.clip()
-      drawExplorer(ctx, p, color)
+      DRAW[kind](ctx, p, color)
       ctx.restore()
     })
   })

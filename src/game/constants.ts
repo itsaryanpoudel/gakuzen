@@ -58,6 +58,10 @@ export type ZoneKey =
   | 'sky'
   | 'treasure'
 
+/** The playable heroes (all original designs, same 30-frame animation set). */
+export type HeroKind = 'explorer' | 'ninja' | 'robot' | 'fox'
+export const HERO_KINDS: HeroKind[] = ['explorer', 'ninja', 'robot', 'fox']
+
 /** Labels the page passes in (translated). */
 export type GameLabels = Record<`zone_${ZoneKey}`, string> & {
   underground: string
@@ -100,4 +104,10 @@ export type GameLabels = Record<`zone_${ZoneKey}`, string> & {
   lockAsk: string
   lockWrong: string
   lockWait: string
+  character: string
+  chooseHero: string
+  hero_explorer: string
+  hero_ninja: string
+  hero_robot: string
+  hero_fox: string
 }
