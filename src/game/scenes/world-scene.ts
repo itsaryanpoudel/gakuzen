@@ -47,6 +47,7 @@ export class WorldScene extends Phaser.Scene {
   backpack: GameWord[] = []
   private orbs!: Phaser.Physics.Arcade.Group
   private lastMagic = -1e9
+  private castUntil = 0
   private controls!: Controls
   private lastGround = 0
   private jumpPressedAt = -1e9
@@ -107,10 +108,12 @@ export class WorldScene extends Phaser.Scene {
     }
 
     // ---- player ----
-    this.anims.create({ key: 'idle', frames: this.anims.generateFrameNumbers('hero-me', { frames: [0, 1] }), frameRate: 2, repeat: -1 })
-    this.anims.create({ key: 'run', frames: this.anims.generateFrameNumbers('hero-me', { frames: [2, 3, 4, 5] }), frameRate: 12, repeat: -1 })
-    this.anims.create({ key: 'jump', frames: [{ key: 'hero-me', frame: 6 }] })
-    this.anims.create({ key: 'fall', frames: [{ key: 'hero-me', frame: 7 }] })
+    // idle = breathing with a blink now and then
+    this.anims.create({ key: 'idle', frames: this.anims.generateFrameNumbers('hero-me', { frames: [0, 0, 1, 1, 0, 0, 1, 1, 0, 2, 0, 1] }), frameRate: 3, repeat: -1 })
+    this.anims.create({ key: 'run', frames: this.anims.generateFrameNumbers('hero-me', { start: 3, end: 8 }), frameRate: 14, repeat: -1 })
+    this.anims.create({ key: 'jump', frames: [{ key: 'hero-me', frame: 9 }] })
+    this.anims.create({ key: 'fall', frames: [{ key: 'hero-me', frame: 10 }] })
+    this.anims.create({ key: 'cast', frames: [{ key: 'hero-me', frame: 11 }] })
     this.player = this.physics.add.sprite(this.world.spawn.x, this.world.spawn.y, 'hero-me', 0).setDepth(2)
     const body = this.player.body as Phaser.Physics.Arcade.Body
     body.setSize(24, 56).setOffset((HERO_W - 24) / 2, HERO_H - 58)
@@ -178,8 +181,9 @@ export class WorldScene extends Phaser.Scene {
   private fireMagic(time: number) {
     if (time - this.lastMagic < MAGIC.cooldownMs) return
     this.lastMagic = time
+    this.castUntil = time + 220
     const dir = this.player.flipX ? -1 : 1
-    const orb = this.orbs.create(this.player.x + dir * 22, this.player.y - 6, 'orb') as Phaser.Physics.Arcade.Image
+    const orb = this.orbs.create(this.player.x + dir * 34, this.player.y - 4, 'orb') as Phaser.Physics.Arcade.Image
     orb.setDepth(4).setBlendMode(Phaser.BlendModes.ADD)
     ;(orb.body as Phaser.Physics.Arcade.Body).setCircle(10, 4, 4).setVelocityX(dir * MAGIC.speed)
     this.tweens.add({ targets: orb, scale: { from: 0.8, to: 1.25 }, yoyo: true, repeat: -1, duration: 120 })
@@ -349,7 +353,7 @@ export class WorldScene extends Phaser.Scene {
     }
 
     // animation
-    const anim = !onGround ? (body.velocity.y < 0 ? 'jump' : 'fall') : Math.abs(body.velocity.x) > 20 ? 'run' : 'idle'
+    const anim = time < this.castUntil ? 'cast' : !onGround ? (body.velocity.y < 0 ? 'jump' : 'fall') : Math.abs(body.velocity.x) > 20 ? 'run' : 'idle'
     if (this.player.anims.currentAnim?.key !== anim) this.player.play(anim, true)
     this.nameTag.setPosition(this.player.x, this.player.y - HERO_H / 2 - 4)
 
