@@ -1,9 +1,12 @@
+import type { Viewport } from 'next'
 import { requireStudent } from '@/lib/auth'
 import { getLang, getT } from '@/lib/i18n-server'
 import { GameWorld } from '@/components/game/game-world'
 import type { GameLabels, ZoneKey } from '@/game/constants'
 
 export const dynamic = 'force-dynamic'
+// like a real game: no pinch / double-tap zoom, the game fits the screen itself
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, maximumScale: 1, userScalable: false, viewportFit: 'cover', themeColor: '#8fd3ff' }
 
 const ZONES: ZoneKey[] = ['village', 'farm', 'forest', 'river', 'mountains', 'caves', 'harbor', 'castle', 'sky', 'treasure']
 // a colour per player, picked from the user id so it stays the same

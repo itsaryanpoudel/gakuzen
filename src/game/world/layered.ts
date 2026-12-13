@@ -25,7 +25,7 @@ export const LAYERED: [number, number, number][] = [
   [253, 263, BASE_ROW],
 ]
 
-interface Ctx {
+export interface Ctx {
   set: (r: number, c: number, v: number) => void
   setBack: (r: number, c: number, v: number) => void
   tiles: number[][]
@@ -33,13 +33,15 @@ interface Ctx {
   surface: number[]
   water: Water[]
   waterfalls: Waterfall[]
+  lava: Water[]
   coins: { x: number; y: number }[]
   addDeco: (kind: DecoKind, col: number, opts?: Partial<Deco>) => void
   R: () => number
 }
 
-export function buildLayered(k: Ctx) {
-  const { set, setBack, surface, water, waterfalls, coins, addDeco } = k
+/** Building blocks shared by all the layered areas. */
+export function kit(k: Ctx) {
+  const { set, setBack, surface, water, coins, addDeco } = k
   const B = BASE_ROW
   const inside = (r: number, c: number) => r >= 0 && r < WORLD_ROWS - 2 && c >= 0 && c < WORLD_COLS
   /** hollow out a cave cell (dark rock wall behind) */
@@ -51,9 +53,16 @@ export function buildLayered(k: Ctx) {
           setBack(r, c, T.CAVE_WALL)
         }
   }
+  /** like hollow, but only inside the ground (open air above stays open) */
+  const tunnel = (r0: number, r1: number, c0: number, c1: number) => {
+    for (let c = c0; c <= c1; c++) for (let r = Math.max(r0, surface[c] + 1); r <= r1; r++) hollow(r, r, c, c)
+  }
   /** open-air hole (pond, ravine): no back wall */
   const dig = (r0: number, r1: number, c0: number, c1: number) => {
     for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) if (inside(r, c)) k.tiles[r][c] = T.EMPTY
+  }
+  const fill = (r0: number, r1: number, c0: number, c1: number, v: number) => {
+    for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) set(r, c, v)
   }
   const planks = (r: number, c0: number, n: number) => {
     for (let i = 0; i < n; i++) set(r, c0 + i, T.PLANK)
@@ -65,14 +74,13 @@ export function buildLayered(k: Ctx) {
       addDeco('rail', c, { y: r * TILE + 4, flip: false })
     }
   }
-  /** floating island: grass on top, rock tapering underneath, vines */
-  const island = (c0: number, top: number, w: number) => {
-    // a chunky rock that narrows to a point underneath, with hanging vines
+  /** floating island: grass (or snow) on top, rock tapering underneath, vines */
+  const island = (c0: number, top: number, w: number, topTile: number = T.GRASS) => {
     const mid = (w - 1) / 2
     for (let i = 0; i < w; i++) {
       const t = Math.abs(i - mid) / (w / 2)
       const depth = Math.max(1, Math.round(1 + 4 * (1 - Math.pow(t, 1.4))))
-      set(top, c0 + i, T.GRASS)
+      set(top, c0 + i, topTile)
       for (let d = 1; d <= depth; d++) set(top + d, c0 + i, d === 1 ? T.DIRT : (i + d) % 3 ? T.ROCK : T.ROCK2)
       if (i % 3 === 1) addDeco('vine', c0 + i, { y: (top + depth + 1) * TILE + 50 + k.R() * 50, scale: 0.45 + k.R() * 0.4, flip: k.R() < 0.5 })
     }
@@ -90,6 +98,31 @@ export function buildLayered(k: Ctx) {
     for (let c = c0; c <= c1; c++) surface[c] = groundRow + depth
     water.push({ col: c0, row: groundRow, cols: c1 - c0 + 1, rows: depth })
   }
+  /** lake in uneven ground: water level at the lowest ground in the range */
+  const lake = (c0: number, c1: number, depth: number) => {
+    let top = 0
+    for (let c = c0; c <= c1; c++) top = Math.max(top, surface[c])
+    for (let c = c0; c <= c1; c++) {
+      dig(surface[c], top + depth - 1, c, c)
+      surface[c] = top + depth
+    }
+    water.push({ col: c0, row: top, cols: c1 - c0 + 1, rows: depth })
+    return top
+  }
+  /** lava pit: touching it sends you back to where you last stood */
+  const lavaPit = (c0: number, c1: number, groundRow: number, depth: number, cave = false) => {
+    if (cave) hollow(groundRow, groundRow + depth - 1, c0, c1)
+    else dig(groundRow, groundRow + depth - 1, c0, c1)
+    for (let c = c0; c <= c1; c++) if (!cave) surface[c] = groundRow + depth
+    k.lava.push({ col: c0, row: groundRow, cols: c1 - c0 + 1, rows: depth })
+  }
+  return { B, hollow, tunnel, dig, fill, planks, bridge, island, coin, coinRow, coinArc, vine, pool, lake, lavaPit }
+}
+
+export function buildLayered(k: Ctx) {
+  const { set, setBack, surface, waterfalls, addDeco } = k
+  const { B, hollow, dig, planks, bridge, island, coinRow, coinArc, vine, pool } = kit(k)
+  const water = k.water
 
   // ================= Sakura Village =================
   // floating island 1 (windmill), reached from the first house roof

@@ -376,6 +376,8 @@ export class HudScene extends Phaser.Scene {
     }
     ctx.fillStyle = 'rgba(64,156,255,0.85)'
     for (const wt of data.water) ctx.fillRect((wt.col - c0) * p, (wt.row - r0) * p, wt.cols * p, wt.rows * p)
+    ctx.fillStyle = '#ff6a1a'
+    for (const l of data.lava) ctx.fillRect((l.col - c0) * p, (l.row - r0) * p, l.cols * p, l.rows * p)
     ctx.fillStyle = 'rgba(165,216,255,0.9)'
     for (const f of data.waterfalls) ctx.fillRect((f.col - c0) * p, (f.topRow - r0) * p, p, (f.bottomRow - f.topRow) * p)
     tex.refresh()

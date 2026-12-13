@@ -97,6 +97,11 @@ export class WorldScene extends Phaser.Scene {
   private wasUnder = false
   private waterRects: Phaser.Geom.Rectangle[] = []
   private waterSprites: Phaser.GameObjects.TileSprite[] = []
+  private lavaRects: Phaser.Geom.Rectangle[] = []
+  private lavaSprites: Phaser.GameObjects.TileSprite[] = []
+  /** last place the player stood safely (lava sends you back here) */
+  private safe = { x: 0, y: 0 }
+  private burnedAt = 0
   private falls: Phaser.GameObjects.TileSprite[] = []
   private chunks = new Map<number, Phaser.GameObjects.Image[]>()
   /** windmill sails that are on screen (turned every frame) */
@@ -140,6 +145,21 @@ export class WorldScene extends Phaser.Scene {
       const r = new Phaser.Geom.Rectangle(w.col * TILE, w.row * TILE, w.cols * TILE, w.rows * TILE)
       this.waterRects.push(r)
       this.waterSprites.push(this.add.tileSprite(r.x, r.y, r.width, r.height, 'water').setOrigin(0).setDepth(5))
+    }
+    for (const l of this.world.lava) {
+      const r = new Phaser.Geom.Rectangle(l.col * TILE, l.row * TILE + 14, l.cols * TILE, l.rows * TILE - 14)
+      this.lavaRects.push(r)
+      this.lavaSprites.push(this.add.tileSprite(r.x, r.y, r.width, r.height, 'lava').setOrigin(0).setDepth(5).setTileScale(1, r.height / 100))
+      this.add.image(r.centerX, r.y, 'glow').setScale(Math.max(1.5, l.cols * 0.7), 1.4).setTint(0xff6a00).setAlpha(0.55).setDepth(4).setBlendMode(Phaser.BlendModes.ADD)
+      this.add.particles(r.x, r.y, 'spark', {
+        x: { min: 0, max: r.width },
+        speedY: { min: -140, max: -60 },
+        lifespan: 800,
+        scale: { start: 0.9, end: 0 },
+        tint: [0xffd43b, 0xff6a00],
+        frequency: 220,
+        alpha: { start: 0.9, end: 0 },
+      }).setDepth(6)
     }
     for (const f of this.world.waterfalls) {
       const s = this.add
@@ -267,14 +287,27 @@ export class WorldScene extends Phaser.Scene {
     this.scene.launch('hud')
   }
 
-  /** Show about 800 world pixels of height (more on big screens), never the whole world. */
+  /** Fit about 800 world px of height and 1,150 px of width, so a turned
+   *  phone zooms out to show the same area (never the whole world). */
   private fitCamera() {
     const cam = this.cameras.main
     const { width, height } = this.scale
     cam.setSize(width, height)
-    const zoom = Phaser.Math.Clamp(height / 800, 0.6, 1.4)
+    const zoom = Phaser.Math.Clamp(Math.min(height / 800, width / 1150), 0.5, 1.4)
     cam.setZoom(zoom)
     cam.setDeadzone(width * 0.12 / zoom, height * 0.18 / zoom)
+  }
+
+  /** Touched lava: a flash, a puff of sparks, back to the last safe ground. */
+  burn(time: number) {
+    this.burnedAt = time
+    const body = this.player.body as Phaser.Physics.Arcade.Body
+    this.fx.splash(this.player.x, this.player.y)
+    this.sfx.play('thud')
+    this.cameras.main.flash(250, 255, 120, 40)
+    this.cameras.main.shake(180, 0.006)
+    body.reset(this.safe.x || this.world.spawn.x, (this.safe.y || this.world.spawn.y) - 8)
+    this.events.emit('burned')
   }
 
   /** Shoot a magic orb the way the player is facing. */
@@ -595,6 +628,11 @@ export class WorldScene extends Phaser.Scene {
 
     // jump: coyote time + jump buffer + shorter jump when released early
     const onGround = body.blocked.down || body.touching.down
+    // lava: remember safe ground, and send the player back there on a touch
+    const feet = new Phaser.Geom.Rectangle(body.x + 4, body.bottom - 10, body.width - 8, 12)
+    const nearLava = this.lavaRects.some((q) => Phaser.Geom.Intersects.RectangleToRectangle(feet, new Phaser.Geom.Rectangle(q.x - 40, q.y - 30, q.width + 80, q.height + 30)))
+    if (onGround && !water && !nearLava) this.safe = { x: this.player.x, y: this.player.y }
+    if (time > this.burnedAt + 600 && this.lavaRects.some((q) => Phaser.Geom.Intersects.RectangleToRectangle(feet, q))) this.burn(time)
     if (onGround) this.lastGround = time
     if (jumpDown && !this.jumpWasDown) this.jumpPressedAt = time
     if (water) {
@@ -680,6 +718,7 @@ export class WorldScene extends Phaser.Scene {
 
     // water + waterfall motion
     for (const w of this.waterSprites) w.tilePositionX += dtMs * 0.03
+    for (const l of this.lavaSprites) l.tilePositionX += dtMs * 0.012
     for (const f of this.falls) f.tilePositionY -= dtMs * 0.45
 
     this.updateChunks()

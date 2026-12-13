@@ -4,6 +4,7 @@
 
 import { BASE_ROW, CHUNK_COLS, T, WORLD_COLS, WORLD_ROWS, type ZoneKey } from '../constants'
 import { LAYERED, buildLayered } from './layered'
+import { LAYERED2, buildLayered2 } from './layered2'
 
 export interface Zone {
   key: ZoneKey
@@ -67,6 +68,8 @@ export interface WorldData {
   zones: Zone[]
   water: Water[]
   waterfalls: Waterfall[]
+  /** lava pits: touching one sends you back to where you last stood */
+  lava: Water[]
   decos: Deco[][] // per chunk
   /** gold coins: centre positions, world px */
   coins: { x: number; y: number }[]
@@ -124,6 +127,8 @@ export function generateWorld(seed = 7): WorldData {
       if (seg) return seg[2]
       return BASE_ROW - 1 + wave(c, 2) - Math.max(0, (c - 280) * 0.45)
     }
+    const seg2 = LAYERED2.find(([a, b]) => c >= a && c < b)
+    if (seg2) return seg2[2]
     if (c < 318) return BASE_ROW - 8 // plateau before the river gorge
     if (c < 342) return BASE_ROW + 6 // river gorge (bed)
     if (c < 360) return BASE_ROW - 8 // plateau after the gorge
@@ -142,7 +147,7 @@ export function generateWorld(seed = 7): WorldData {
   for (let c = 0; c < WORLD_COLS; c++) {
     let h = Math.round(target(c))
     // every step must be climbable (≤ 2 tiles), except the river gorge walls
-    const gorge = (c >= 318 && c < 342) || c < 300 // layered areas: cliffs on purpose
+    const gorge = (c >= 318 && c < 342) || c < 300 || LAYERED2.some(([a, b]) => c >= a && c <= b) // layered areas: cliffs on purpose
     const gorgeEdge = c === 318 || c === 342 || c === 300
     if (c > 0 && !gorge && !gorgeEdge) h = Math.max(surface[c - 1] - 2, Math.min(surface[c - 1] + 2, h))
     surface.push(Math.max(8, Math.min(WORLD_ROWS - 6, h)))
@@ -155,7 +160,7 @@ export function generateWorld(seed = 7): WorldData {
     for (let r = s; r < WORLD_ROWS; r++) {
       let v: number = T.DIRT
       if (r === s) v = zone === 'mountains' && s < BASE_ROW - 26 ? T.SNOW : zone === 'harbor' && c > 680 ? T.SAND : T.GRASS
-      else if (c < 300 && r > s + 1) v = (r * 7919 + c * 104729) % 100 < 32 ? T.ROCK2 : T.ROCK
+      else if (r > s + 1) v = (r * 7919 + c * 104729) % 100 < 32 ? T.ROCK2 : T.ROCK
       else if (r > s + 4) v = T.STONE
       if (r >= WORLD_ROWS - 2) v = T.BEDROCK
       set(r, c, v)
@@ -222,9 +227,10 @@ export function generateWorld(seed = 7): WorldData {
   // a rocky spring ledge where the waterfall starts
   for (let c = 338; c < 344; c++) for (let r = BASE_ROW - 23; r <= BASE_ROW - 22; r++) set(r, c, T.STONE)
   // a lake in the treasure valley
+  const lakeTop = surface[960]
   for (let c = 960; c < 975; c++) {
-    for (let r = surface[c]; r <= surface[960] + 3; r++) set(r, c, T.EMPTY)
-    surface[c] = surface[960] + 4
+    for (let r = surface[c]; r <= lakeTop + 3; r++) set(r, c, T.EMPTY)
+    surface[c] = lakeTop + 4
   }
   water.push({ col: 960, row: surface[959] + 1, cols: 15, rows: 3 })
 
@@ -278,7 +284,10 @@ export function generateWorld(seed = 7): WorldData {
     for (let i = 0; i < len; i++) set(r, c + i, v)
   }
   const coins: { x: number; y: number }[] = []
-  buildLayered({ set, setBack, tiles, back, surface, water, waterfalls, coins, addDeco, R })
+  const lava: Water[] = []
+  const ctx = { set, setBack, tiles, back, surface, water, waterfalls, lava, coins, addDeco, R }
+  buildLayered(ctx)
+  buildLayered2(ctx)
   // mountains: helper ledges
   for (let c = 362; c < 498; c += 6) if (R() < 0.6) floating(c, surface[c] - 4, 3, T.PLANK)
   // sky islands: a staircase of clouds up to high islands and back down
@@ -289,20 +298,6 @@ export function generateWorld(seed = 7): WorldData {
     skyRow += up ? -3 : 3
     if (skyRow < 14) up = false
     if (skyRow > BASE_ROW - 4) up = true
-  }
-  // big sky islands (solid grass on top, dirt below)
-  for (const [c, r, w] of [
-    [840, 30, 10],
-    [866, 18, 12],
-    [894, 26, 9],
-  ]) {
-    for (let i = 0; i < w; i++) {
-      set(r, c + i, T.GRASS)
-      const depth = Math.max(1, Math.round(3 - Math.abs(i - w / 2) / 2))
-      for (let d = 1; d <= depth; d++) set(r + d, c + i, T.DIRT)
-    }
-    addDeco('sakura', c + w / 2, { y: r * 50, scale: 0.9 })
-    addDeco('flower', c + 1.5, { y: r * 50 })
   }
   // treasure valley: a hidden ledge high above (secret)
   floating(938, surface[938] - 5, 3, T.PLANK)
@@ -317,7 +312,7 @@ export function generateWorld(seed = 7): WorldData {
     const r = R()
     const inCastle = c >= castleFrom - 6 && c < castleTo
     const inRiver = c >= 314 && c < 346
-    const inPool = water.some((q) => c >= q.col - 1 && c <= q.col + q.cols)
+    const inPool = [...water, ...lava].some((q) => c >= q.col - 1 && c <= q.col + q.cols)
     if (inCastle || inRiver || inPool) continue
     switch (zone) {
       case 'village':
@@ -381,6 +376,7 @@ export function generateWorld(seed = 7): WorldData {
     zones: ZONES,
     water,
     waterfalls,
+    lava,
     decos,
     coins,
     spawn: { x: 6 * 50, y: (surface[6] - 2) * 50 },

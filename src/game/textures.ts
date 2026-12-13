@@ -1048,6 +1048,23 @@ export function makeTextures(scene: Phaser.Scene) {
     for (let y = 8; y < 100; y += 22)
       for (let x = (y * 7) % 30; x < 100; x += 40) ctx.fillRect(x, y, 18, 3)
   })
+  canvasTex(scene, 'lava', 100, 100, (ctx) => {
+    const g = ctx.createLinearGradient(0, 0, 0, 100)
+    g.addColorStop(0, '#ffd43b')
+    g.addColorStop(0.18, '#ff8c1a')
+    g.addColorStop(0.6, '#e8400c')
+    g.addColorStop(1, '#8a1c06')
+    ctx.fillStyle = g
+    ctx.fillRect(0, 0, 100, 100)
+    ctx.fillStyle = 'rgba(255,236,150,0.7)'
+    for (const [x, y, r] of [[18, 30, 5], [62, 52, 7], [84, 22, 4], [40, 74, 6], [8, 86, 3]]) {
+      ctx.beginPath()
+      ctx.arc(x, y, r, 0, Math.PI * 2)
+      ctx.fill()
+    }
+    ctx.fillStyle = 'rgba(255,255,200,0.55)'
+    for (let x = 0; x < 100; x += 25) ctx.fillRect(x + 4, 3, 14, 3)
+  })
   canvasTex(scene, 'waterfall', 100, 100, (ctx) => {
     ctx.fillStyle = 'rgba(120,200,255,0.85)'
     ctx.fillRect(0, 0, 100, 100)
