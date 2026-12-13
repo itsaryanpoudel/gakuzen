@@ -1,16 +1,17 @@
-// Where the treasure chests stand. Deterministic (same seed = same places
-// for every player). One chest per 1,000 px chunk, on any spot you can stand
-// on in that stretch: ground, ledges, caves, castle floors, clouds. No Phaser.
+// Places where treasure chests can stand. Deterministic (same seed = same
+// places for every player). One per 1,000 px chunk, on any spot you can
+// stand on in that stretch: ground, roofs, ledges, caves, castle, clouds.
+// Each round puts its words into some of these places. No Phaser.
 
 import { CHUNK_COLS, TILE, WORLD_COLS, WORLD_ROWS } from '../constants'
-import { N5_WORDS } from '../words'
 import { rng, type WorldData } from './generate'
 
 export interface ChestSpot {
   id: number
   x: number // centre, world px
   y: number // bottom (top of the tile it stands on), world px
-  word: number // index into N5_WORDS
+  /** on or above the ground surface (never inside a closed cave) */
+  open: boolean
 }
 
 function standable(w: WorldData, r: number, c: number): boolean {
@@ -23,8 +24,6 @@ function standable(w: WorldData, r: number, c: number): boolean {
 
 export function placeChests(w: WorldData, seed = 7): ChestSpot[] {
   const R = rng(seed * 31 + 5)
-  // shuffled word order so neighbours differ
-  const order = N5_WORDS.map((_, i) => i).sort(() => R() - 0.5)
   const out: ChestSpot[] = []
   for (let first = 0; first < WORLD_COLS; first += CHUNK_COLS) {
     const spots: [number, number][] = []
@@ -32,7 +31,7 @@ export function placeChests(w: WorldData, seed = 7): ChestSpot[] {
       for (let r = 3; r < WORLD_ROWS; r++) if (standable(w, r, c)) spots.push([r, c])
     if (!spots.length) continue
     const [r, c] = spots[Math.floor(R() * spots.length)]
-    out.push({ id: out.length, x: c * TILE + TILE / 2, y: r * TILE, word: order[out.length % order.length] })
+    out.push({ id: out.length, x: c * TILE + TILE / 2, y: r * TILE, open: r <= w.surface[c] })
   }
   return out
 }

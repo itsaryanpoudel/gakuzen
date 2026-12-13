@@ -145,76 +145,292 @@ function drawTile(ctx: Ctx, i: number, x: number) {
 }
 
 /** Player character frames (48 × 64): 0–1 idle, 2–5 run, 6 jump, 7 fall. */
-export const HERO_W = 48
-export const HERO_H = 64
-export function makeHero(scene: Phaser.Scene, key: string, shirt: string) {
-  const frames = 8
-  canvasTex(scene, key, HERO_W * frames, HERO_H, (ctx) => {
-    for (let f = 0; f < frames; f++) {
-      const x0 = f * HERO_W
-      const bob = f === 1 ? 1 : f >= 2 && f <= 5 ? (f % 2 === 0 ? -2 : 0) : 0
-      const legA = f >= 2 && f <= 5 ? [10, -6, -10, 6][f - 2] : f === 6 ? -8 : f === 7 ? 6 : 0
-      const legB = f >= 2 && f <= 5 ? -[10, -6, -10, 6][f - 2] : f === 6 ? 6 : f === 7 ? -4 : 0
-      const cx = x0 + 24
-      // backpack (behind)
-      ctx.fillStyle = '#8b5a2b'
-      roundRect(ctx, cx - 17, 26 + bob, 11, 20, 4)
-      ctx.fill()
-      ctx.fillStyle = '#a8713c'
-      ctx.fillRect(cx - 16, 31 + bob, 9, 3)
-      // legs
-      ctx.strokeStyle = '#2f3e5c'
-      ctx.lineWidth = 7
-      ctx.lineCap = 'round'
+export const HERO_W = 72
+export const HERO_H = 104
+/**
+ * Treasure explorer frames:
+ * 0–3 breathing · 4–7 heavy breathing · 8 blink · 9–10 look around ·
+ * 11–12 adjust hat · 13–14 check compass · 15–22 run · 23 take-off ·
+ * 24 jump (tuck) · 25 fall · 26 land · 27–28 swim · 29 lantern beam
+ */
+export const HERO_FRAMES = 30
+
+/** Lighter (amt > 0) or darker (amt < 0) version of a #rrggbb colour. */
+function shade(hex: string, amt: number): string {
+  const n = parseInt(hex.slice(1), 16)
+  const ch = (v: number) => Math.round(Math.min(255, Math.max(0, amt >= 0 ? v + (255 - v) * amt : v * (1 + amt))))
+  return `rgb(${ch(n >> 16)},${ch((n >> 8) & 255)},${ch(n & 255)})`
+}
+
+/** One pose: angles in radians from straight down, + = forward (right). */
+interface Pose {
+  lean?: number
+  breath?: number
+  bob?: number
+  back: [number, number] // back leg: hip, knee (knee ≤ 0 bends the shin back)
+  front: [number, number]
+  armB: [number, number] // back arm: shoulder, elbow (≥ 0 bends forward)
+  armF: [number, number]
+  air?: boolean
+  tilt?: number // head down (+) / up (−)
+  look?: 1 | -1 // −1 = looking back
+  eyes?: 'open' | 'closed'
+  mouth?: 'smile' | 'open' | 'flat'
+  hatLift?: number
+  flow?: number // scarf tail
+  prop?: 'compass' | 'lantern' | 'compass2'
+}
+
+const STAND: Pose = { lean: 0.03, back: [-0.06, 0], front: [0.08, 0], armB: [-0.08, 0.15], armF: [0.1, 0.2], flow: 3 }
+const RUN_H = [0.6, 0.38, 0.08, -0.3, -0.5, -0.25, 0.17, 0.5]
+const RUN_K = [-0.15, -0.45, -0.3, -0.2, -0.5, -1.3, -1.4, -0.7]
+
+function heroPoses(): Pose[] {
+  const P: Pose[] = []
+  for (const b of [0, 0.8, 1.6, 0.8]) P.push({ ...STAND, breath: b, armF: [0.1 + b * 0.02, 0.2], armB: [-0.08 - b * 0.02, 0.15] })
+  for (const b of [0, 1.6, 3, 1.6])
+    P.push({ lean: 0.38, breath: b, back: [-0.1, -0.35], front: [0.35, -0.45], armB: [0.45, -0.1], armF: [0.6, -0.15], mouth: 'open', flow: 2, tilt: -0.1 })
+  P.push({ ...STAND, eyes: 'closed' })
+  P.push({ ...STAND, look: -1, tilt: -0.05 })
+  P.push({ ...STAND, look: 1, tilt: -0.25, mouth: 'flat' })
+  P.push({ ...STAND, armF: [2.3, 1.5] })
+  P.push({ ...STAND, armF: [2.5, 1.3], hatLift: 3, mouth: 'flat' })
+  P.push({ ...STAND, armF: [0.45, 1.55], tilt: 0.35, mouth: 'flat', prop: 'compass' })
+  P.push({ ...STAND, armF: [0.45, 1.55], tilt: 0.4, mouth: 'smile', prop: 'compass2' })
+  for (let i = 0; i < 8; i++) {
+    const j = (i + 4) % 8
+    P.push({
+      lean: 0.2,
+      bob: [-1, -3, -2, 0, -1, -3, -2, 0][i],
+      front: [RUN_H[i], RUN_K[i]],
+      back: [RUN_H[j], RUN_K[j]],
+      armF: [-RUN_H[j] * 0.9, 1.3],
+      armB: [-RUN_H[i] * 0.9, 1.3],
+      flow: 14 + (i % 2) * 3,
+      mouth: 'flat',
+    })
+  }
+  P.push({ lean: 0.28, back: [-0.45, -0.2], front: [0.35, -0.9], armB: [-0.7, 0.3], armF: [2, 0.3], air: true, flow: 8 })
+  P.push({ lean: 0.1, back: [0.6, -1.3], front: [0.9, -1.5], armB: [2.2, 0.3], armF: [2.6, 0.4], air: true, flow: 6, mouth: 'open' })
+  P.push({ lean: -0.05, back: [-0.15, -0.3], front: [0.25, -0.4], armB: [-1.9, -0.2], armF: [1.9, 0.2], air: true, flow: -6, mouth: 'open' })
+  P.push({ lean: 0.32, back: [0.15, -1.1], front: [0.75, -1.4], armB: [-0.2, 0.4], armF: [0.6, 0.6], flow: 4 })
+  P.push({ lean: 0.75, back: [-0.55, -0.2], front: [-0.3, -0.5], armB: [0.6, 0.2], armF: [1.9, 0.2], air: true, flow: 10, tilt: -0.6 })
+  P.push({ lean: 0.75, back: [-0.3, -0.5], front: [-0.6, -0.15], armB: [1.6, 0.3], armF: [0.9, 0.5], air: true, flow: 10, tilt: -0.6 })
+  P.push({ ...STAND, lean: 0.06, armF: [1.25, 0.05], prop: 'lantern', mouth: 'open' })
+  return P
+}
+
+const THIGH = 20
+const SHIN = 20
+const UPPER = 15
+const FORE = 14
+const ext = (x: number, y: number, a: number, l: number): [number, number] => [x + Math.sin(a) * l, y + Math.cos(a) * l]
+
+function drawExplorer(ctx: Ctx, p: Pose, scarf: string) {
+  const lean = p.lean ?? 0
+  const look = p.look ?? 1
+  const hipX = 36 - lean * 14
+  // put the lowest foot on the ground (unless in the air)
+  const footDy = (h: number, k: number) => Math.cos(h) * THIGH + Math.cos(h + k) * SHIN
+  const hipY = (p.air ? (lean > 0.7 ? 62 : 60) : 102 - Math.max(footDy(...p.back), footDy(...p.front))) + (p.bob ?? 0)
+  const spine = 26 + (p.breath ?? 0) * 0.5
+  const [shX, shY] = [hipX + Math.sin(lean) * spine, hipY - Math.cos(lean) * spine]
+  const nX = Math.cos(lean)
+  const nY = Math.sin(lean)
+  const tilt = lean * 0.5 + (p.tilt ?? 0)
+  const [hdX, hdY] = [shX + Math.sin(tilt) * 12, shY - Math.cos(tilt) * 12 - 1]
+  const PANTS = '#6b5b3e'
+  const SHIRT = '#c9b48a'
+  const SKIN = '#e8b48f'
+  const line = (x1: number, y1: number, x2: number, y2: number, w: number, c: string) => {
+    ctx.strokeStyle = c
+    ctx.lineWidth = w
+    ctx.lineCap = 'round'
+    ctx.beginPath()
+    ctx.moveTo(x1, y1)
+    ctx.lineTo(x2, y2)
+    ctx.stroke()
+  }
+  const leg = ([h, k]: [number, number], dark: number) => {
+    const [kx, ky] = ext(hipX, hipY, h, THIGH)
+    const [fx, fy] = ext(kx, ky, h + k, SHIN)
+    line(hipX, hipY, kx, ky, 10, shade(PANTS, dark))
+    line(kx, ky, fx, fy, 8.5, shade(PANTS, dark))
+    // boot (points forward)
+    ctx.fillStyle = shade('#4a2f1a', dark)
+    roundRect(ctx, fx - 5, fy - 6, 14, 8, 3)
+    ctx.fill()
+    line(fx - 4, fy - 6, fx + 4, fy - 6, 3, shade('#6b4423', dark))
+  }
+  const arm = ([s, e]: [number, number], dark: number) => {
+    const [ex, ey] = ext(shX, shY + 2, s, UPPER)
+    const [hx, hy] = ext(ex, ey, s + e, FORE)
+    line(shX, shY + 2, ex, ey, 8.5, shade(SHIRT, dark - 0.05))
+    line(ex, ey, hx, hy, 6.5, shade(SKIN, dark))
+    ctx.fillStyle = shade(SKIN, dark)
+    ctx.beginPath()
+    ctx.arc(hx, hy, 3.6, 0, Math.PI * 2)
+    ctx.fill()
+    return [hx, hy] as [number, number]
+  }
+
+  // scarf tail (behind everything)
+  const flow = p.flow ?? 3
+  ctx.strokeStyle = shade(scarf, -0.15)
+  ctx.lineWidth = 5
+  ctx.lineCap = 'round'
+  ctx.beginPath()
+  ctx.moveTo(shX - 3, shY - 1)
+  ctx.quadraticCurveTo(shX - 8 - flow * 0.5, shY + 6, shX - 6 - flow, shY + 14 - Math.max(0, flow) * 0.5)
+  ctx.stroke()
+  arm(p.armB, -0.3)
+  leg(p.back, -0.3)
+  // satchel behind the hip
+  ctx.fillStyle = '#7a4a26'
+  roundRect(ctx, hipX - nX * 13 - 6, hipY - 10 + nY * 3, 12, 14, 3)
+  ctx.fill()
+  ctx.fillStyle = '#5e3a1d'
+  ctx.fillRect(hipX - nX * 13 - 6, hipY - 10 + nY * 3, 12, 4)
+  // torso (shirt) with shading, pocket, buttons
+  const g = ctx.createLinearGradient(hipX - 9, 0, hipX + 11, 0)
+  g.addColorStop(0, '#a8946c')
+  g.addColorStop(1, '#d8c59c')
+  ctx.fillStyle = g
+  ctx.beginPath()
+  ctx.moveTo(shX - nX * 8, shY - nY * 8)
+  ctx.quadraticCurveTo(shX + nX * 11, shY + 6, shX + nX * 9, shY + nY * 9 + 4)
+  ctx.lineTo(hipX + nX * 8, hipY + nY * 8)
+  ctx.lineTo(hipX - nX * 8, hipY - nY * 8)
+  ctx.closePath()
+  ctx.fill()
+  ctx.fillStyle = '#8f7b54'
+  for (let i = 0; i < 3; i++) ctx.fillRect(shX + nX * 6 + (hipX - shX) * (i * 0.3 + 0.15), shY + (hipY - shY) * (i * 0.3 + 0.15), 1.6, 1.6)
+  // belt + buckle, strap
+  line(hipX - nX * 8, hipY - nY * 8 - 1, hipX + nX * 8, hipY + nY * 8 - 1, 4, '#4a2f1a')
+  ctx.fillStyle = '#d4a017'
+  ctx.fillRect(hipX + nX * 5 - 2, hipY + nY * 5 - 3, 4, 4)
+  line(shX + nX * 5, shY + 1, hipX - nX * 9, hipY - 6, 2.5, '#6b4423')
+  // lantern on the belt (unless it is in the hand)
+  if (p.prop !== 'lantern') {
+    const lx = hipX + nX * 9
+    const ly = hipY + 2
+    ctx.fillStyle = '#3b3b3b'
+    ctx.fillRect(lx - 3, ly, 6, 2)
+    ctx.fillStyle = '#ffd96a'
+    ctx.fillRect(lx - 2.5, ly + 2, 5, 6)
+    ctx.fillStyle = '#3b3b3b'
+    ctx.fillRect(lx - 3, ly + 8, 6, 2)
+  }
+  leg(p.front, 0)
+  // neck + scarf knot
+  line(shX, shY, hdX - Math.sin(tilt) * 2, hdY + 6, 6, shade(SKIN, -0.1))
+  ctx.fillStyle = scarf
+  ctx.beginPath()
+  ctx.ellipse(shX + 1, shY, 8, 4, lean, 0, Math.PI * 2)
+  ctx.fill()
+  // head
+  ctx.save()
+  ctx.translate(hdX, hdY)
+  ctx.rotate(tilt * 0.6)
+  ctx.scale(look, 1)
+  ctx.fillStyle = SKIN
+  ctx.beginPath()
+  ctx.ellipse(0, 0, 9, 10.5, 0, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.fillStyle = '#c98f6b'
+  ctx.fillRect(9, -1, 2.5, 4) // nose
+  ctx.fillStyle = '#4a2f1a' // hair at the back
+  ctx.beginPath()
+  ctx.ellipse(-4, -2, 6.5, 8, 0.2, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.fillStyle = '#d99a78' // ear
+  ctx.beginPath()
+  ctx.ellipse(-2, 1, 2.5, 3.2, 0, 0, Math.PI * 2)
+  ctx.fill()
+  if (p.eyes === 'closed') {
+    line(3.5, -1, 7.5, -1, 1.5, '#2b1d14')
+  } else {
+    ctx.fillStyle = '#ffffff'
+    ctx.beginPath()
+    ctx.ellipse(5.6, -1.4, 2.2, 1.7, 0, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = '#2b1d14'
+    ctx.beginPath()
+    ctx.arc(6.4, -1.3, 1.3, 0, Math.PI * 2)
+    ctx.fill()
+  }
+  line(3, -4.6, 8, -4.2, 1.4, '#4a2f1a') // eyebrow
+  if (p.mouth === 'open') {
+    ctx.fillStyle = '#7a2e22'
+    ctx.beginPath()
+    ctx.ellipse(6, 5.5, 2, 1.8, 0, 0, Math.PI * 2)
+    ctx.fill()
+  } else if (p.mouth === 'flat') {
+    line(4.5, 5.5, 7.5, 5.5, 1.2, '#9a5544')
+  } else {
+    ctx.strokeStyle = '#9a5544'
+    ctx.lineWidth = 1.2
+    ctx.beginPath()
+    ctx.arc(6, 3.6, 2.4, 0.3, Math.PI - 0.3)
+    ctx.stroke()
+  }
+  // wide-brim hat
+  const hl = p.hatLift ?? 0
+  ctx.fillStyle = '#8a6a3a'
+  ctx.beginPath()
+  ctx.ellipse(1, -7 - hl, 15, 3.4, 0, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.fillStyle = '#9c7a45'
+  roundRect(ctx, -7, -16 - hl, 16, 10, 4)
+  ctx.fill()
+  ctx.fillStyle = '#4a2f1a'
+  ctx.fillRect(-7, -9.5 - hl, 16, 2.5)
+  ctx.restore()
+  // front arm + what it holds
+  const [hx, hy] = arm(p.armF, 0)
+  if (p.prop === 'compass' || p.prop === 'compass2') {
+    ctx.fillStyle = '#c9a227'
+    ctx.beginPath()
+    ctx.arc(hx + 2, hy - 2, 4.5, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = '#f8f9fa'
+    ctx.beginPath()
+    ctx.arc(hx + 2, hy - 2, 3.2, 0, Math.PI * 2)
+    ctx.fill()
+    const a = p.prop === 'compass' ? -0.6 : 0.4
+    line(hx + 2, hy - 2, hx + 2 + Math.sin(a) * 3, hy - 2 - Math.cos(a) * 3, 1.2, '#c92a2a')
+  }
+  if (p.prop === 'lantern') {
+    const glow = ctx.createRadialGradient(hx + 4, hy + 4, 1, hx + 4, hy + 4, 14)
+    glow.addColorStop(0, 'rgba(255,244,190,1)')
+    glow.addColorStop(1, 'rgba(255,212,59,0)')
+    ctx.fillStyle = glow
+    ctx.fillRect(hx - 10, hy - 10, 28, 28)
+    ctx.fillStyle = '#3b3b3b'
+    ctx.fillRect(hx, hy + 1, 8, 2)
+    ctx.fillStyle = '#fff3bf'
+    ctx.fillRect(hx + 0.5, hy + 3, 7, 8)
+    ctx.fillStyle = '#3b3b3b'
+    ctx.fillRect(hx, hy + 11, 8, 2)
+  }
+}
+
+/** The treasure explorer (faces right). The scarf uses the player's colour. */
+export function makeHero(scene: Phaser.Scene, key: string, color: string) {
+  const poses = heroPoses()
+  canvasTex(scene, key, HERO_W * HERO_FRAMES, HERO_H, (ctx) => {
+    poses.forEach((p, f) => {
+      ctx.save()
+      ctx.translate(f * HERO_W, 0)
       ctx.beginPath()
-      ctx.moveTo(cx - 3, 46 + bob)
-      ctx.lineTo(cx - 3 + legA * 0.5, 60)
-      ctx.moveTo(cx + 4, 46 + bob)
-      ctx.lineTo(cx + 4 + legB * 0.5, 60)
-      ctx.stroke()
-      // shoes
-      ctx.fillStyle = '#222'
-      ctx.fillRect(cx - 6 + legA * 0.5, 58, 8, 5)
-      ctx.fillRect(cx + 1 + legB * 0.5, 58, 8, 5)
-      // body
-      ctx.fillStyle = shirt
-      roundRect(ctx, cx - 9, 25 + bob, 19, 23, 6)
-      ctx.fill()
-      ctx.fillStyle = 'rgba(255,255,255,0.25)'
-      ctx.fillRect(cx - 7, 27 + bob, 4, 18)
-      // strap
-      ctx.fillStyle = '#6b4220'
-      ctx.fillRect(cx - 6, 25 + bob, 3, 22)
-      // arm
-      ctx.strokeStyle = '#f2c79a'
-      ctx.lineWidth = 6
-      ctx.beginPath()
-      const armSwing = f >= 2 && f <= 5 ? -legA * 0.6 : f === 6 ? -12 : 0
-      ctx.moveTo(cx + 2, 30 + bob)
-      ctx.lineTo(cx + 2 + armSwing * 0.5, 44 + bob + (f === 6 ? -10 : 0))
-      ctx.stroke()
-      // head
-      ctx.fillStyle = '#f7d3ad'
-      ctx.beginPath()
-      ctx.arc(cx + 1, 15 + bob, 11, 0, Math.PI * 2)
-      ctx.fill()
-      // hair + headband
-      ctx.fillStyle = '#2b2118'
-      ctx.beginPath()
-      ctx.arc(cx + 1, 12 + bob, 11, Math.PI, Math.PI * 2)
-      ctx.fill()
-      ctx.fillRect(cx - 10, 10 + bob, 6, 8)
-      ctx.fillStyle = shirt
-      ctx.fillRect(cx - 10, 9 + bob, 22, 4)
-      // eye + cheek
-      ctx.fillStyle = '#1b1b1b'
-      ctx.fillRect(cx + 6, 15 + bob, 3, 4)
-      ctx.fillStyle = 'rgba(255,120,120,0.5)'
-      ctx.fillRect(cx + 3, 20 + bob, 4, 2)
-    }
+      ctx.rect(0, 0, HERO_W, HERO_H)
+      ctx.clip()
+      drawExplorer(ctx, p, color)
+      ctx.restore()
+    })
   })
   const tex = scene.textures.get(key)
-  for (let f = 0; f < frames; f++) tex.add(f, 0, f * HERO_W, 0, HERO_W, HERO_H)
+  for (let f = 0; f < HERO_FRAMES; f++) tex.add(f, 0, f * HERO_W, 0, HERO_W, HERO_H)
 }
 
 function drawDeco(ctx: Ctx, kind: DecoKind, w: number, h: number) {
@@ -598,10 +814,129 @@ export function makeTextures(scene: Phaser.Scene) {
   canvasTex(scene, 'orb', 28, 28, (ctx) => {
     const g = ctx.createRadialGradient(14, 14, 2, 14, 14, 14)
     g.addColorStop(0, '#ffffff')
-    g.addColorStop(0.35, '#d0bfff')
-    g.addColorStop(1, 'rgba(132,94,247,0)')
+    g.addColorStop(0.35, '#ffe8a3')
+    g.addColorStop(1, 'rgba(250,176,5,0)')
     ctx.fillStyle = g
     ctx.fillRect(0, 0, 28, 28)
+  })
+  // effect pictures: dust, petal, leaf, coin, glow, water drop, bird (2 frames)
+  const blob = (key: string, r: number, inner: string, outer: string) =>
+    canvasTex(scene, key, r * 2, r * 2, (ctx) => {
+      const g = ctx.createRadialGradient(r, r, 0, r, r, r)
+      g.addColorStop(0, inner)
+      g.addColorStop(1, outer)
+      ctx.fillStyle = g
+      ctx.fillRect(0, 0, r * 2, r * 2)
+    })
+  blob('dust', 10, 'rgba(255,255,255,0.9)', 'rgba(255,255,255,0)')
+  blob('glow', 40, 'rgba(255,230,120,0.75)', 'rgba(255,212,59,0)')
+  blob('drop', 5, 'rgba(220,240,255,1)', 'rgba(120,190,255,0.2)')
+  canvasTex(scene, 'petal', 12, 10, (ctx) => {
+    ctx.fillStyle = '#ffb3cf'
+    ctx.beginPath()
+    ctx.ellipse(6, 5, 6, 3.5, 0.4, 0, Math.PI * 2)
+    ctx.fill()
+  })
+  canvasTex(scene, 'leaf', 14, 10, (ctx) => {
+    ctx.fillStyle = '#ffffff'
+    ctx.beginPath()
+    ctx.ellipse(7, 5, 7, 3.5, -0.3, 0, Math.PI * 2)
+    ctx.fill()
+  })
+  canvasTex(scene, 'coin', 14, 14, (ctx) => {
+    ctx.fillStyle = '#f59f00'
+    ctx.beginPath()
+    ctx.arc(7, 7, 7, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = '#ffd43b'
+    ctx.beginPath()
+    ctx.arc(7, 7, 5, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = '#fff3bf'
+    ctx.fillRect(5, 4, 2, 6)
+  })
+  canvasTex(scene, 'bird', 64, 20, (ctx) => {
+    ctx.strokeStyle = '#2b2b3a'
+    ctx.lineWidth = 3
+    ctx.lineCap = 'round'
+    for (const [x0, up] of [
+      [0, true],
+      [32, false],
+    ] as const) {
+      ctx.beginPath()
+      ctx.moveTo(x0 + 3, up ? 5 : 14)
+      ctx.quadraticCurveTo(x0 + 10, up ? 2 : 16, x0 + 16, 11)
+      ctx.quadraticCurveTo(x0 + 22, up ? 2 : 16, x0 + 29, up ? 5 : 14)
+      ctx.stroke()
+    }
+  })
+  const birdTex = scene.textures.get('bird')
+  birdTex.add(0, 0, 0, 0, 32, 20)
+  birdTex.add(1, 0, 32, 0, 32, 20)
+  // the Home Door (stone arch, wooden door, glowing window) and hint arrow
+  canvasTex(scene, 'door', 96, 132, (ctx) => {
+    ctx.fillStyle = '#8d8f99'
+    ctx.beginPath()
+    ctx.moveTo(4, 132)
+    ctx.lineTo(4, 48)
+    ctx.arc(48, 48, 44, Math.PI, 0)
+    ctx.lineTo(92, 132)
+    ctx.closePath()
+    ctx.fill()
+    ctx.strokeStyle = '#6b6d77'
+    ctx.lineWidth = 2
+    for (let y = 60; y < 132; y += 16) {
+      ctx.beginPath()
+      ctx.moveTo(4, y)
+      ctx.lineTo(16, y)
+      ctx.moveTo(80, y)
+      ctx.lineTo(92, y)
+      ctx.stroke()
+    }
+    ctx.fillStyle = '#7a4a22'
+    ctx.beginPath()
+    ctx.moveTo(16, 132)
+    ctx.lineTo(16, 52)
+    ctx.arc(48, 52, 32, Math.PI, 0)
+    ctx.lineTo(80, 132)
+    ctx.closePath()
+    ctx.fill()
+    ctx.strokeStyle = '#5a3416'
+    ctx.lineWidth = 3
+    for (const x of [32, 48, 64]) {
+      ctx.beginPath()
+      ctx.moveTo(x, 30)
+      ctx.lineTo(x, 132)
+      ctx.stroke()
+    }
+    ctx.fillStyle = '#ffe066'
+    ctx.beginPath()
+    ctx.arc(48, 46, 11, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.strokeStyle = '#7a4a22'
+    ctx.beginPath()
+    ctx.moveTo(48, 35)
+    ctx.lineTo(48, 57)
+    ctx.moveTo(37, 46)
+    ctx.lineTo(59, 46)
+    ctx.stroke()
+    ctx.fillStyle = '#ffd43b'
+    ctx.beginPath()
+    ctx.arc(66, 92, 4, 0, Math.PI * 2)
+    ctx.fill()
+  })
+  canvasTex(scene, 'arrow', 40, 40, (ctx) => {
+    ctx.fillStyle = '#ffd43b'
+    ctx.strokeStyle = '#7a4a00'
+    ctx.lineWidth = 3
+    ctx.beginPath()
+    ctx.moveTo(38, 20)
+    ctx.lineTo(14, 4)
+    ctx.lineTo(18, 20)
+    ctx.lineTo(14, 36)
+    ctx.closePath()
+    ctx.fill()
+    ctx.stroke()
   })
   canvasTex(scene, 'spark', 8, 8, (ctx) => {
     ctx.fillStyle = '#ffffff'

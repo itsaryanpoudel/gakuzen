@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import type { GameLabels } from '@/game/constants'
 
 /**
@@ -27,13 +28,14 @@ export function GameWorld({
 }) {
   const box = useRef<HTMLDivElement>(null)
   const [ready, setReady] = useState(false)
+  const router = useRouter()
 
   useEffect(() => {
     let stop: (() => void) | null = null
     let cancelled = false
     import('@/game/start').then(({ startGame }) => {
       if (cancelled || !box.current) return
-      stop = startGame(box.current, { name, color, labels, lang, seed: 7 })
+      stop = startGame(box.current, { name, color, labels, lang, seed: 7, exit: () => router.push('/dashboard') })
       setReady(true)
     })
     // no page scrolling / pull-to-refresh while playing

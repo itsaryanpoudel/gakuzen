@@ -943,7 +943,10 @@ No known functional bugs at the time of writing.
 2D multiplayer Japanese treasure hunt inside Gakuzen at `/game`, built with
 Phaser 3.90.0 (pinned; never Phaser 4). Stage 1–6 done (giant 50,000 ×
 4,000 px world, camera, movement, environments, phone controls); stage 7:
-50 treasure chests with N5 words (`src/game/words.ts`), magic shot (F/X,
-purple phone button) and backpack. Plan,
+"Gakuzen Treasure Hunt" sentence puzzle rounds (3 N5 sentences with a
+blank, 9 chests with 3 right + 6 wrong words, bag of 5, 🏠 Home Door fill
+screen, stars; `src/game/puzzles.ts`), treasure explorer (30 frames),
+lantern-light shot, start menu (Settings saved in localStorage), Web Audio
+sounds (`src/game/sound.ts`). No database tables yet. Plan,
 architecture and remaining stages: `docs/GAME_WORLD.md`.
 
