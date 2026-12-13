@@ -12,7 +12,7 @@ import type { GameSound } from '../sound'
 import { BAG_SIZE, splitBlank, type GameWord, type Round } from '../puzzles'
 import type { GameOptions, WorldScene } from './world-scene'
 
-type Modal = 'quest' | 'bag' | 'fill' | 'done' | 'map'
+type Modal = 'quest' | 'bag' | 'fill' | 'done' | 'map' | 'lock'
 const FONT = 'sans-serif'
 
 export class HudScene extends Phaser.Scene {
@@ -111,6 +111,8 @@ export class HudScene extends Phaser.Scene {
       ['collect', this.onCollect],
       ['bag', this.updateBag],
       ['bagFull', () => this.say(`🎒 ${opts.labels.bagFull}`)],
+      ['lock', () => this.open('lock')],
+      ['lockWait', () => this.say(`🔒 ${opts.labels.lockWait}`)],
       [
         'coins',
         (n: number) => {
@@ -181,6 +183,7 @@ export class HudScene extends Phaser.Scene {
   }
 
   close() {
+    if (this.modalKind === 'lock') this.world.cancelLock()
     this.mapPulse?.remove()
     this.mapPulse = undefined
     this.modal?.destroy()
@@ -282,6 +285,31 @@ export class HudScene extends Phaser.Scene {
         text(width / 2, L.goDoor, fs - 3, '#c5c9d6').setOrigin(0.5, 0)
         y += fs + 6
       }
+    } else if (kind === 'lock') {
+      const q = w.lockQ
+      if (!q) {
+        for (const o of items) o.destroy()
+        this.modalKind = null
+        this.controls.locked = false
+        return
+      }
+      title(`🔒 ${L.lockTitle}`)
+      text(width / 2, q.word.jp, fs * 3, '#ffffff', true).setOrigin(0.5, 0)
+      y += fs * 3 + 14
+      text(width / 2, L.lockAsk, fs, '#c5c9d6').setOrigin(0.5, 0)
+      y += fs + 16
+      const bw = Math.min(220, (W - 60) / 3)
+      q.choices.forEach((c, i) => {
+        const bx = width / 2 + (i - 1) * (bw + 12)
+        const b = this.add
+          .rectangle(bx, y, bw, fs * 2.4, 0x343a55)
+          .setOrigin(0.5, 0)
+          .setStrokeStyle(2, 0xffd43b)
+          .setInteractive({ useHandCursor: true })
+          .on('pointerdown', () => this.answerLock(i))
+        items.push(b, this.add.text(bx, y + fs * 1.2, c, { fontFamily: FONT, fontSize: `${fs + 2}px`, color: '#ffffff', fontStyle: 'bold' }).setOrigin(0.5))
+      })
+      y += fs * 2.4 + 18
     } else if (kind === 'map') {
       y = this.buildMap(items, y, W, fs)
     } else if (kind === 'bag') {
@@ -427,6 +455,15 @@ export class HudScene extends Phaser.Scene {
   }
 
   // actions (also used by tests)
+  /** Pick a reading on the lock screen. */
+  answerLock(i: number) {
+    const ok = this.world.answerLock(i)
+    this.modal?.destroy()
+    this.modal = null
+    this.modalKind = null
+    this.controls.locked = false
+    if (!ok) this.say(`🔒 ${this.opts.labels.lockWrong}`)
+  }
   selectWord(i: number) {
     this.selected = this.selected === i ? null : i
     this.open('fill')

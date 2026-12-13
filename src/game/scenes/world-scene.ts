@@ -9,7 +9,7 @@ import { CHUNK_COLS, ONE_WAY, PLAYER, TILE, WORLD_H, WORLD_W, type GameLabels } 
 import { DECO_SIZE, HERO_H, HERO_W, makeHero } from '../textures'
 import { generateWorld, zoneAt, type Deco, type WorldData } from '../world/generate'
 import { placeChests, type ChestSpot } from '../world/chests'
-import { BAG_SIZE, HINT_AFTER_MS, buildRound, starsFor, type GameWord, type Round } from '../puzzles'
+import { BAG_SIZE, HINT_AFTER_MS, buildRound, lockQuestion, starsFor, type GameWord, type LockQuestion, type Round } from '../puzzles'
 import { rng } from '../world/generate'
 import type { Controls } from '../controls'
 import type { GameSettings } from '../settings'
@@ -39,6 +39,10 @@ export interface Chest {
   glow: Phaser.GameObjects.Image
   /** just dropped back: don't reopen until the player steps away */
   hold?: boolean
+  /** 🔒 opens only after a quick reading question */
+  locked?: boolean
+  /** wrong answer: stays shut until this time */
+  lockUntil?: number
 }
 
 const MAGIC = { speed: 900, lifeMs: 650, cooldownMs: 350 }
@@ -75,6 +79,8 @@ export class WorldScene extends Phaser.Scene {
   private chestGroup!: Phaser.Physics.Arcade.StaticGroup
   private arrow!: Phaser.GameObjects.Image
   private lastFullMsg = 0
+  /** the open lock question (the HUD shows it) */
+  lockQ: (LockQuestion & { chest: number }) | null = null
   private orbs!: Phaser.Physics.Arcade.Group
   private lastMagic = -1e9
   private castUntil = 0
@@ -369,16 +375,21 @@ export class WorldScene extends Phaser.Scene {
     const taken = new Set<number>()
     const answers = pick(1, far, (s) => s.open).slice(0, 3)
     answers.forEach((s) => taken.add(s.id))
-    const decoys = pick(1, Math.min(this.spots.length - 1, far + 6), (s) => !taken.has(s.id)).slice(0, 6)
+    const decoys = pick(1, Math.min(this.spots.length - 1, far + 14), (s) => !taken.has(s.id)).slice(0, this.round.decoys.length)
     const words: [ChestSpot, GameWord][] = [
       ...answers.map((s, i) => [s, this.round.sentences[i].answer] as [ChestSpot, GameWord]),
       ...decoys.map((s, i) => [s, this.round.decoys[i]] as [ChestSpot, GameWord]),
     ]
+    // about 1 in 3 chests is locked 🔒 (always one right word among them)
+    const lockSet = new Set<number>([Math.floor(R() * 3)])
+    while (lockSet.size < Math.round(words.length / 3)) lockSet.add(3 + Math.floor(R() * (words.length - 3)))
+    this.lockQ = null
     words.forEach(([spot, word], id) => {
-      const img = this.chestGroup.create(spot.x, spot.y - 21, 'chest') as Phaser.Physics.Arcade.Image
+      const locked = lockSet.has(id)
+      const img = this.chestGroup.create(spot.x, spot.y - 21, locked ? 'chest-lock' : 'chest') as Phaser.Physics.Arcade.Image
       img.setDepth(1).setData('id', id)
       const glow = this.fx.chestIdle(img)
-      this.chests.push({ id, x: spot.x, y: spot.y, word, opened: false, img, glow })
+      this.chests.push({ id, x: spot.x, y: spot.y, word, opened: false, img, glow, locked })
     })
     this.events.emit('round', this.round)
     this.events.emit('bag')
@@ -419,10 +430,52 @@ export class WorldScene extends Phaser.Scene {
     this.events.emit('bag')
   }
 
+  /** Answer the lock question: right → the chest opens; wrong → shut for 5 s. */
+  answerLock(choice: number): boolean {
+    const q = this.lockQ
+    if (!q) return false
+    this.lockQ = null
+    const chest = this.chests[q.chest]
+    if (choice === q.correct) {
+      chest.locked = false
+      chest.img.setTexture('chest')
+      this.sfx.play('ok')
+      this.openChest(chest.id)
+      return true
+    }
+    chest.lockUntil = this.time.now + 5000
+    this.lastFullMsg = this.time.now + 1500 // let the 'wrong' message show first
+    this.sfx.play('wrong')
+    return false
+  }
+
+  /** Lock question closed without answering: a short pause before it asks again. */
+  cancelLock() {
+    if (!this.lockQ) return
+    this.chests[this.lockQ.chest].lockUntil = this.time.now + 1500
+    this.lockQ = null
+  }
+
   /** Open a chest: lid opens, its word floats up and flies into the bag. */
   openChest(id: number) {
     const chest = this.chests[id]
     if (!chest || chest.opened) return
+    if (chest.locked) {
+      if (this.lockQ) return
+      if (this.time.now < (chest.lockUntil ?? 0)) {
+        if (this.time.now - this.lastFullMsg > 1500) {
+          this.lastFullMsg = this.time.now
+          this.sfx.play('thud')
+          this.events.emit('lockWait')
+          this.tweens.add({ targets: chest.img, angle: { from: -6, to: 6 }, yoyo: true, repeat: 2, duration: 60, onComplete: () => chest.img.setAngle(0) })
+        }
+        return
+      }
+      this.lockQ = { ...lockQuestion(Math.random, chest.word.jp), chest: id }
+      this.sfx.play('tick')
+      this.events.emit('lock', this.lockQ)
+      return
+    }
     if (this.backpack.length >= BAG_SIZE) {
       if (this.time.now - this.lastFullMsg > 2000) {
         this.lastFullMsg = this.time.now
