@@ -160,6 +160,16 @@ export class MenuScene extends Phaser.Scene {
     this.openPanel('hero')
   }
 
+  /** Open the page's name box; the world shows the new name at once. */
+  askName(after?: () => void) {
+    if (!this.opts.askName) return
+    this.tick()
+    this.opts.askName((name) => {
+      this.worldScene.setHeroName(name)
+      if (after) after()
+    })
+  }
+
   update() {
     // keep the big explorer standing on the ground line of the world behind
     const w = this.scene.get('world') as WorldScene
@@ -182,6 +192,12 @@ export class MenuScene extends Phaser.Scene {
     if (!this.settings.heroChosen) {
       this.pickThenStart = true
       this.openPanel('hero')
+      return
+    }
+    // then a hero name (unique, saved on the server) before playing
+    if (!this.opts.heroName && this.opts.askName) {
+      this.closePanel()
+      this.askName(() => this.startGame())
       return
     }
     this.leaving = true
@@ -237,6 +253,18 @@ export class MenuScene extends Phaser.Scene {
       : this.chip(`✕ ${L.close}`, false, () => this.closePanel())
     close.setPosition(0, ph / 2 - 30)
     p.add([block, bg, hit, head, close])
+    if (kind === 'hero' && this.opts.askName) {
+      // ✏️ the hero's name, next to Start / Close
+      const nm = this.opts.heroName
+      const nameChip = this.chip(nm ? `✏️ ${L.nameSet}: ${nm}` : `✏️ ${L.nameTitle}`, false, () =>
+        this.askName(() => this.openPanel('hero')),
+      )
+      const gap = 12
+      const total = nameChip.width + gap + close.width
+      nameChip.setPosition(-total / 2 + nameChip.width / 2, ph / 2 - 30)
+      close.setPosition(total / 2 - close.width / 2, ph / 2 - 30)
+      p.add(nameChip)
+    }
     if (kind === 'settings') this.fillSettings(p, pw)
     else if (kind === 'hero') this.fillHero(p, pw, ph)
     else this.fillHow(p, pw, ph)

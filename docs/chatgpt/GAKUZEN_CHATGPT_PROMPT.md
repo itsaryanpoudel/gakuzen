@@ -228,3 +228,30 @@ Add to what you know about Gakuzen:
   words, they are part of the sentence puzzle; the "backpack" is now the
   bag (5 words); "magic" is now lantern light.
 ```
+
+```
+Gakuzen Update 4 (2026-12-13) — Game World: bigger areas, map, harder chests, heroes, hero names
+Add to what you know about Gakuzen:
+- What students see: Game World is still in testing and asks for a test
+  password first (remembered 30 days on that device). Every area now has
+  layers: caves, tunnels, crystal caverns, floating islands, waterfalls,
+  rooftops, a pier, a ruined temple, and lava in the castle (touching lava
+  sends you back to safe ground). A 🗺️ Map button (or M) shows a mini map
+  with "You are here", chests and the Home Door; the sound key is now N.
+  Each round has 15 chests; the wrong words look like the right ones (for
+  example 学校 and 学生). About 1 in 3 chests is 🔒 locked: choose how a
+  kanji is read (3 choices); a wrong answer keeps it shut for 5 seconds.
+  On the first Start you choose a hero: Explorer, Ninja Girl, Little Robot
+  or Samurai Fox (change it any time with 🧑 Character). Then you name your
+  hero; the name shows above the hero. On phones the game fits the screen
+  when the phone is turned, and pinch zoom is off.
+- What the admin sees: nothing new.
+- Rules / limits: hero names are 2–12 letters or numbers (English,
+  Japanese or Nepali), no spaces or symbols, and every name is different
+  ("Aryan" and "aryan" count as the same). Rude names and names that look
+  like staff (admin, gakuzen, 運営 …) are refused. A name can be changed up
+  to 5 times a day. The hero choice is remembered on the device; the name
+  is saved to the account. Multiplayer is not available yet.
+- Changes to anything described earlier: rounds have 15 chests, not 9;
+  the sound key moved from M to N (M is now the map).
+```

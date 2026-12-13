@@ -4692,4 +4692,59 @@ do $$ begin
   raise notice 'OK 0046: 5 roles, tick table, sub-admin limited to ticks (not on staff/self), senior meetings, feature blocks stop quizzes';
 end $$;
 
+-- ---------------------------------------------------------------------
+-- 0047: Game World hero names (unique, rules, rude words, 5 changes a day)
+-- ---------------------------------------------------------------------
+\ir ../migrations/0047_game_hero_names.sql
+\ir ../migrations/0047_game_hero_names.sql
+select pg_temp.as_user('00000000-0000-0000-0000-000000000382');
+set role authenticated;
+do $$ declare r jsonb; begin
+  assert public.my_game_hero() ->> 'name' is null, 'no name yet';
+  assert public.set_game_hero_name('A') ->> 'error' = 'name_invalid', 'too short';
+  assert public.set_game_hero_name('ThirteenChars') ->> 'error' = 'name_invalid', 'too long';
+  assert public.set_game_hero_name('Ar yan') ->> 'error' = 'name_invalid', 'no spaces';
+  assert public.set_game_hero_name('Ar<b>') ->> 'error' = 'name_invalid', 'no symbols';
+  assert public.set_game_hero_name('Admin99') ->> 'error' = 'name_not_allowed', 'staff look-alike';
+  assert public.set_game_hero_name('Sh1tLord') ->> 'error' = 'name_not_allowed', 'number look-alike';
+  assert public.set_game_hero_name('しねしね') ->> 'error' = 'name_not_allowed', 'japanese';
+  assert public.set_game_hero_name('Fukuda') ->> 'ok' = 'true', 'normal surname is fine';
+  r := public.set_game_hero_name('  Ｓａｋｕｒａ ');
+  assert r ->> 'ok' = 'true' and r ->> 'name' = 'Sakura', r::text;
+  assert public.my_game_hero() ->> 'name' = 'Sakura';
+  assert public.set_game_hero_name('Sakura') ->> 'ok' = 'true', 'same name again is fine';
+  perform pg_temp.expect_error('select * from public.game_heroes', 'permission denied');
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000461');
+set role authenticated;
+do $$ begin
+  assert public.set_game_hero_name('SAKURA') ->> 'error' = 'name_taken', 'capitals count as the same';
+  assert public.set_game_hero_name('さくら') ->> 'ok' = 'true', 'hiragana';
+  assert public.set_game_hero_name('सकुरा') ->> 'ok' = 'true', 'nepali';
+  assert public.set_game_hero_name('桜2') ->> 'ok' = 'true', 'kanji + number';
+  assert public.set_game_hero_name('Hana') ->> 'ok' = 'true';
+  assert public.set_game_hero_name('Momo') ->> 'ok' = 'true';
+  assert public.set_game_hero_name('Hana2') ->> 'error' = 'name_too_many', 'five changes a day';
+  assert public.my_game_hero() ->> 'name' = 'Momo';
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000382');
+set role authenticated;
+do $$ begin
+  assert public.set_game_hero_name('さくら') ->> 'ok' = 'true', 'old names are free again';
+end $$;
+reset role;
+do $$ begin
+  update public.game_heroes set changed_at = now() - interval '2 days' where name = 'Momo';
+  assert (select count(*) from public.game_heroes) = 2;
+  raise notice 'OK 0047: hero names (2–12, en/ja/ne letters, unique ignoring capitals/full-width, rude + staff names refused, 5 changes a day)';
+end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000461');
+set role authenticated;
+do $$ begin
+  assert public.set_game_hero_name('Hana3') ->> 'ok' = 'true', 'new day, can change again';
+end $$;
+reset role;
+
 \echo 'ALL TESTS PASSED'

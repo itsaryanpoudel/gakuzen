@@ -15,6 +15,22 @@ import { WorldScene, type GameOptions } from './scenes/world-scene'
 
 export function startGame(parent: HTMLElement, opts: GameOptions): () => void {
   const settings = loadSettings()
+  // while the page's name box is open the game must not take key presses or
+  // taps (a tap on Save would also press the menu button under it)
+  const ask = opts.askName
+  if (ask)
+    opts.askName = (done) => {
+      const pause = (on: boolean) => {
+        game.input.enabled = !on
+        if (game.input.keyboard) game.input.keyboard.enabled = !on
+      }
+      pause(true)
+      ask((name) => {
+        // let the finishing tap end first
+        window.setTimeout(() => pause(false), 150)
+        if (name) done(name)
+      })
+    }
   const sound = new GameSound(settings)
   const game = new Phaser.Game({
     type: Phaser.AUTO,

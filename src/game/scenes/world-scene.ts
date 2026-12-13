@@ -19,6 +19,10 @@ import type { BackgroundScene } from './background-scene'
 
 export interface GameOptions {
   name: string
+  /** the hero's unique name (0047); null until the player chooses one */
+  heroName: string | null
+  /** open the page's "Name your hero" box; done(name) after a save */
+  askName?: (done: (name: string) => void) => void
   color: string
   labels: GameLabels
   seed: number
@@ -236,7 +240,7 @@ export class WorldScene extends Phaser.Scene {
     this.arrow = this.add.image(0, 0, 'arrow').setDepth(7).setVisible(false)
     this.tweens.add({ targets: this.arrow, scale: { from: 0.9, to: 1.15 }, yoyo: true, repeat: -1, duration: 400 })
     this.nameTag = this.add
-      .text(0, 0, opts.name, { fontFamily: 'sans-serif', fontSize: '14px', color: '#ffffff', stroke: '#1b1b1b', strokeThickness: 4 })
+      .text(0, 0, opts.heroName ?? opts.name, { fontFamily: 'sans-serif', fontSize: '17px', fontStyle: 'bold', color: '#ffffff', stroke: '#1b1b1b', strokeThickness: 5 })
       .setOrigin(0.5, 1)
       .setDepth(3)
 
@@ -321,6 +325,13 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /** Switch hero (from the menu): new frames, same place. */
+  /** The hero got a (new) name: show it above the head. */
+  setHeroName(name: string) {
+    const opts = this.registry.get('opts') as GameOptions
+    opts.heroName = name
+    this.nameTag?.setText(name)
+  }
+
   setHero() {
     this.buildHeroAnims()
     this.look?.setTexture(this.heroKey, 0)

@@ -16,7 +16,7 @@ const COLORS = ['#e8590c', '#1c7ed6', '#2f9e44', '#ae3ec9', '#f08c00', '#d6336c'
 
 /** Game World: the giant 2D treasure-hunt world (Phaser 3). Login required. */
 export default async function GamePage() {
-  const { user, profile } = await requireStudent()
+  const { user, profile, supabase } = await requireStudent()
   const t = getT()
   // still in testing: the test password first (checked on the server)
   if (!hasGamePass(user.id))
@@ -32,6 +32,9 @@ export default async function GamePage() {
         }}
       />
     )
+  // the hero's own name (0047); null = not chosen yet (or the SQL is not run yet)
+  const { data: hero } = await supabase.rpc('my_game_hero')
+  const heroName = ((hero as { name?: string | null } | null)?.name ?? null) || null
   const labels = {
     ...Object.fromEntries(ZONES.map((z) => [`zone_${z}`, t(`game.zone.${z}`)])),
     underground: t('game.underground'),
@@ -80,6 +83,8 @@ export default async function GamePage() {
     hero_ninja: t('game.hero.ninja'),
     hero_robot: t('game.hero.robot'),
     hero_fox: t('game.hero.fox'),
+    nameSet: t('game.nameSet'),
+    nameTitle: t('game.nameTitle'),
   } as GameLabels
   let h = 0
   for (const ch of user.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0
@@ -92,6 +97,14 @@ export default async function GamePage() {
       back={t('game.back')}
       loading={t('game.loading')}
       rotate={t('game.rotate')}
+      heroName={heroName}
+      nameText={{
+        title: t('game.nameTitle'),
+        help: t('game.nameHelp'),
+        placeholder: t('game.namePlaceholder'),
+        save: t('game.nameSave'),
+        cancel: t('game.nameCancel'),
+      }}
     />
   )
 }
