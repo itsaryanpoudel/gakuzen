@@ -2,6 +2,8 @@ import type { Viewport } from 'next'
 import { requireStudent } from '@/lib/auth'
 import { getLang, getT } from '@/lib/i18n-server'
 import { GameWorld } from '@/components/game/game-world'
+import { GameGate } from '@/components/game/game-gate'
+import { hasGamePass } from '@/lib/game-pass'
 import type { GameLabels, ZoneKey } from '@/game/constants'
 
 export const dynamic = 'force-dynamic'
@@ -16,6 +18,20 @@ const COLORS = ['#e8590c', '#1c7ed6', '#2f9e44', '#ae3ec9', '#f08c00', '#d6336c'
 export default async function GamePage() {
   const { user, profile } = await requireStudent()
   const t = getT()
+  // still in testing: the test password first (checked on the server)
+  if (!hasGamePass(user.id))
+    return (
+      <GameGate
+        labels={{
+          title: t('game.gateTitle'),
+          help: t('game.gateHelp'),
+          placeholder: t('game.gatePlaceholder'),
+          enter: t('game.gateEnter'),
+          wrong: t('game.gateWrong'),
+          back: t('game.back'),
+        }}
+      />
+    )
   const labels = {
     ...Object.fromEntries(ZONES.map((z) => [`zone_${z}`, t(`game.zone.${z}`)])),
     underground: t('game.underground'),
