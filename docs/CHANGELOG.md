@@ -12,6 +12,8 @@ Notable changes, newest first. Dates are when the change was made.
   walls and tower tops). The temple, the high sky island and the treasure
   valley island can now be reached.
 - New `scripts/check-world.ts` scans the map for traps and unreachable chests.
+- Jumping at the top of the water now gets you out onto a bank 2 tiles high.
+- New map button **🏠 Stuck? Back to the Home Door** (1 s wait, 5 s in a race).
 
 ## 2026-12-14 — Game World: Treasure Race (multiplayer)
 

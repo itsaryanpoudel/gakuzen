@@ -130,3 +130,6 @@ of forest mesa B (new door into the mesa), the drop out of the mountain
 tunnel (new step), the castle gate (steps stood in front of it; towers now
 open to the roof), lids on the underground shafts, the temple pillars (now
 arches), and the steps to the high sky and treasure-valley islands.
+Safety net: a jump at the top of the water is 1.3× (so you can leave a pool),
+and the map has **🏠 Stuck? Back to the Home Door** (`warpHome()`: controls
+wait 1.2 s, 5 s in a race).

@@ -276,3 +276,17 @@ Add to what you know about Gakuzen:
 - Changes to anything described earlier: Multiplayer is no longer "coming
   soon".
 ```
+
+```
+Gakuzen Update 6 (2026-12-14) — Game World: no more getting stuck
+- What students see: the whole map was checked, and places where a hero
+  could fall in and not get out are fixed (missing steps, closed tunnels,
+  one-way drops). The castle gate is open, so the Castle, Sky Islands and
+  Treasure Valley can now be reached; the castle towers lead up onto the
+  walls. At the top of the water, jump is now strong enough to jump out.
+  New button in the map (🗺️ / M): "🏠 Stuck? Back to the Home Door". It
+  takes you back to the start (1 second wait; 5 seconds in a Treasure
+  Race, so it is not a shortcut).
+- What the admin sees: nothing new.
+- Changes to anything described earlier: none.
+```

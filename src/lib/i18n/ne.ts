@@ -1596,6 +1596,7 @@ export const ne: Partial<Dict> = {
   'game.gateEnter': "प्रवेश",
   'game.gateWrong': "पासवर्ड मिलेन। फेरि प्रयास गर्नुहोस्।",
   'game.homeDoor': "🏠 घरको ढोका",
+  'game.warpHome': "🏠 अड्कियो? घरको ढोकामा फर्कनुहोस्",
   'game.round': "राउन्ड {n}",
   'game.findWords': "छुटेका शब्दहरू खोज्नुहोस्!",
   'game.bagFull': "झोला भरियो (५)। 🎒 खोलेर एउटा शब्द फिर्ता राख्नुहोस्।",

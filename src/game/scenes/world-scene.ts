@@ -527,6 +527,26 @@ export class WorldScene extends Phaser.Scene {
     this.events.emit('burned')
   }
 
+  private warping = false
+  /** Stuck? Go back to the Home Door (you wait a moment first, longer in a race). */
+  warpHome() {
+    if (this.attract || this.warping) return
+    this.warping = true
+    this.controls.locked = true
+    const body = this.player.body as Phaser.Physics.Arcade.Body
+    this.sfx.play('whoosh')
+    this.cameras.main.fadeOut(300, 255, 255, 255)
+    this.time.delayedCall(350, () => {
+      body.reset(this.world.spawn.x, this.world.spawn.y - 8)
+      this.safe = { x: this.world.spawn.x, y: this.world.spawn.y }
+      this.cameras.main.fadeIn(400, 255, 255, 255)
+    })
+    this.time.delayedCall(this.race ? 5000 : 1200, () => {
+      this.warping = false
+      this.controls.locked = false
+    })
+  }
+
   /** Shoot a magic orb the way the player is facing. */
   private fireMagic(time: number) {
     this.sfx.play('whoosh')
@@ -940,7 +960,12 @@ export class WorldScene extends Phaser.Scene {
     if (water) {
       body.setGravityY(-PLAYER.gravity * 0.7)
       if (body.velocity.y > 160) body.setVelocityY(160)
-      if (jumpDown && !this.jumpWasDown) body.setVelocityY(-PLAYER.jump * 0.55)
+      if (jumpDown && !this.jumpWasDown) {
+        // at the top of the water (head out) you can jump out properly
+        const pool = this.waterRects.find((q) => q.contains(body.center.x, body.center.y))
+        const atTop = !!pool && body.center.y < pool.y + 50
+        body.setVelocityY(-PLAYER.jump * (atTop ? 1.3 : 0.55))
+      }
     } else {
       body.setGravityY(0)
       if (time - this.jumpPressedAt < PLAYER.bufferMs && time - this.lastGround < PLAYER.coyoteMs) {

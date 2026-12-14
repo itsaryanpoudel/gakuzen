@@ -396,6 +396,16 @@ export class HudScene extends Phaser.Scene {
       y += fs * 2.4 + 18
     } else if (kind === 'map') {
       y = this.buildMap(items, y, W, fs)
+      const home = text(width / 2, L.warpHome, fs, '#1b1b2f', true)
+        .setOrigin(0.5, 0)
+        .setBackgroundColor('#ffd43b')
+        .setPadding(16, 8, 16, 8)
+        .setInteractive({ useHandCursor: true })
+        .on('pointerdown', () => {
+          this.close()
+          w.warpHome()
+        })
+      y += home.height + 12
     } else if (kind === 'bag') {
       title(`🎒 ${L.backpack} (${w.backpack.length}/${BAG_SIZE})`)
       if (!w.backpack.length) {

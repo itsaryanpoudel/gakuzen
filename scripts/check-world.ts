@@ -3,7 +3,8 @@
 //
 // Model (a little generous, so a "problem" here is a real one): the hero is 2 tiles
 // tall, jumps up to 4 tiles and drifts up to 5 tiles sideways in the air, falls
-// straight down, swims freely in water and never steps into lava.
+// straight down, swims freely in water (jumping 3 tiles from the top of the water,
+// 1 tile from deeper down) and never steps into lava.
 import { generateWorld } from '../src/game/world/generate'
 import { placeChests } from '../src/game/world/chests'
 import { ONE_WAY } from '../src/game/constants'
@@ -56,7 +57,7 @@ for (let r = 1; r < H - 1; r++)
       if (seen.has(k)) continue
       seen.add(k)
       add(fall(ar, ac))
-      if (up < JUMP && fits(ar - 1, ac)) q.push([ar - 1, ac, up + 1, side])
+      if (up < (swim ? (wet(r - 1, c) ? 1 : 3) : JUMP) && fits(ar - 1, ac)) q.push([ar - 1, ac, up + 1, side])
       if (side < RUN) for (const s of [-1, 1]) if (fits(ar, ac + s)) q.push([ar, ac + s, up, side + 1])
     }
   }
