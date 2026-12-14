@@ -11,7 +11,7 @@ import { CHUNKS_X, CHUNKS_Y, generateWorld, zoneAt, type Deco, type WorldData } 
 import { placeChests, type ChestSpot } from '../world/chests'
 import { BAG_SIZE, HINT_AFTER_MS, buildRound, lockQuestion, starsFor, type GameWord, type LockQuestion, type Round } from '../puzzles'
 import { rng } from '../world/generate'
-import { RACE_EMOJI, type GhostPos, type RaceNet, type RaceState } from '../race'
+import { RACE_EMOJI, type GhostPos, type RaceMagic, type RaceNet, type RaceState } from '../race'
 import type { Controls } from '../controls'
 import type { GameSettings } from '../settings'
 import type { GameSound } from '../sound'
@@ -102,10 +102,15 @@ interface KDoor {
 /** freeze attacks: 5 s frozen, then 3 s shield; one shot every 8 s */
 const ICE = { ms: 5000, shieldMs: 3000, coolMs: 8000 }
 
-// magic flies 900 px/s for 1.3 s (about 23 tiles; was 0.65 s). In a race a
-// freeze only counts in the first 0.65 s (the old reach, about one screen),
-// so nobody can freeze a racer they cannot see.
-const MAGIC = { speed: 900, lifeMs: 1300, cooldownMs: 350, freezeMs: 650 }
+// magic flies 450 px/s for 2.6 s (about 23 tiles), slow enough to see it
+// coming and dodge. In a race a freeze only counts in the first 1.3 s
+// (about one screen), so nobody can freeze a racer they cannot see.
+const MAGIC = { speed: 450, lifeMs: 2600, cooldownMs: 350, freezeMs: 1300 }
+// 🎯 charge shot: hold the magic button; after `fullMs` a big orb is ready
+// (twice as big, a bit slower, same reach, 2 hits on an oni, harder to jump
+// over in a race). Letting go earlier shoots a normal orb. A big shot needs
+// `restMs` before the next one. Charging shows from `showMs` held.
+export const CHARGE = { showMs: 180, fullMs: 1000, scale: 2.2, speed: 0.8, restMs: 1500 }
 // 🥷 jutsu: vanish (animation chosen in Settings) and reappear up to 8 tiles ahead (through thin
 // walls or past an oni), then wait 8 s before the next one
 export const JUTSU = { tiles: 8, cooldownMs: 8000 }
@@ -175,6 +180,11 @@ export class WorldScene extends Phaser.Scene {
   private orbs!: Phaser.Physics.Arcade.Group
   private lastMagic = -1e9
   private castUntil = 0
+  /** 🎯 when the magic button went down (0 = not held) */
+  private chargeFrom = 0
+  /** 🎯 the glow in the hero's hand while charging */
+  private chargeFx: Phaser.GameObjects.GameObject[] = []
+  private chargeFull = false
   private nextStep = 0
   get sfx() {
     return this.registry.get('sound') as GameSound
@@ -460,6 +470,7 @@ export class WorldScene extends Phaser.Scene {
     net.onState = (s) => this.applyRace(s)
     net.onPos = (p) => this.moveGhost(p)
     net.onEmoji = (slot, e) => this.showEmoji(slot, e)
+    net.onMagic = (m) => this.otherMagic(m)
     net.connect()
     net.poll(1000)
     this.applyRace(st)
@@ -719,8 +730,10 @@ export class WorldScene extends Phaser.Scene {
         const px = (o.getData('px') as number | undefined) ?? o.x
         const lo = Math.min(px, o.x) - 30
         const hi = Math.max(px, o.x) + 30
-        if (now - ((o.getData('born') as number | undefined) ?? now) > MAGIC.freezeMs) continue // too far to freeze
-        if (o.active && g.look.x > lo && g.look.x < hi && o.y > g.look.y - HERO_H && o.y < g.look.y) {
+        const big = o.getData('big') === true
+        if (now - ((o.getData('born') as number | undefined) ?? now) > MAGIC.freezeMs / (big ? CHARGE.speed : 1)) continue // too far to freeze
+        const pad = big ? 26 : 0 // a big orb is harder to jump over
+        if (o.active && g.look.x > lo && g.look.x < hi && o.y > g.look.y - HERO_H - pad && o.y < g.look.y + pad) {
           this.hitGhost(o, slot)
           break
         }
@@ -762,19 +775,101 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /** Shoot a magic orb the way the player is facing. */
-  private fireMagic(time: number) {
+  private fireMagic(time: number, big = false) {
+    if (time < this.lastMagic + MAGIC.cooldownMs) return
     this.sfx.play('whoosh')
-    if (time - this.lastMagic < MAGIC.cooldownMs) return
-    this.lastMagic = time
+    if (big) this.sfx.play('thud')
+    // a big shot needs a longer rest before the next one
+    this.lastMagic = big ? time + CHARGE.restMs - MAGIC.cooldownMs : time
     this.castUntil = time + 220
     const dir = this.player.flipX ? -1 : 1
-    const orb = this.orbs.create(this.player.x + dir * 34, this.player.y + 18, 'orb') as Phaser.Physics.Arcade.Image
-    orb.setDepth(4).setBlendMode(Phaser.BlendModes.ADD).setData('born', this.time.now)
-    ;(orb.body as Phaser.Physics.Arcade.Body).setCircle(10, 4, 4).setVelocityX(dir * MAGIC.speed)
-    this.tweens.add({ targets: orb, scale: { from: 0.8, to: 1.25 }, yoyo: true, repeat: -1, duration: 120 })
+    const orb = this.orbs.create(this.player.x + dir * (big ? 46 : 34), this.player.y + 18, 'orb') as Phaser.Physics.Arcade.Image
+    orb.setDepth(4).setBlendMode(Phaser.BlendModes.ADD).setData('born', this.time.now).setData('big', big)
+    const speed = MAGIC.speed * (big ? CHARGE.speed : 1)
+    const life = MAGIC.lifeMs / (big ? CHARGE.speed : 1)
+    ;(orb.body as Phaser.Physics.Arcade.Body).setCircle(10, 4, 4).setVelocityX(dir * speed)
+    const s = big ? CHARGE.scale : 1
+    this.tweens.add({ targets: orb, scale: { from: 0.8 * s, to: 1.25 * s }, yoyo: true, repeat: -1, duration: 120 })
     this.fx.orbTrail(orb)
-    this.time.delayedCall(MAGIC.lifeMs, () => this.popOrb(orb))
+    if (big) this.fx.orbTrail(orb)
+    this.time.delayedCall(life, () => this.popOrb(orb))
     this.events.emit('magic')
+    // in a race everyone else sees the ball too
+    const net = this.race
+    if (net?.state && this.raceLive) net.sendMagic({ s: net.state.me, x: Math.round(orb.x), y: Math.round(orb.y), d: dir, ...(big ? { b: true } : {}) })
+  }
+
+  /** 🎯 the orb growing in the hero's hand while the magic button is held */
+  private drawCharge(time: number) {
+    const held = time - this.chargeFrom
+    const ready = held >= CHARGE.showMs && time >= this.lastMagic + MAGIC.cooldownMs
+    this.chargeFx.forEach((o) => (o as unknown as Phaser.GameObjects.Components.Visible).setVisible(ready))
+    if (!ready) return
+    const k = Math.min(1, (held - CHARGE.showMs) / (CHARGE.fullMs - CHARGE.showMs))
+    const dir = this.player.flipX ? -1 : 1
+    const x = this.player.x + dir * 30
+    const y = this.player.y + 14
+    if (!this.chargeFx.length) {
+      // made once per charge, then only moved and grown
+      this.chargeFx.push(
+        this.add.image(x, y, 'glow').setTint(0xffd43b).setBlendMode(Phaser.BlendModes.ADD).setDepth(3),
+        this.add.image(x, y, 'orb').setBlendMode(Phaser.BlendModes.ADD).setDepth(4),
+        this.add.circle(x, y, 22).setDepth(4),
+      )
+      for (let i = 0; i < 14; i++) this.chargeFx.push(this.add.image(x, y, 'spark').setTint(0xffe066).setScale(0.8).setBlendMode(Phaser.BlendModes.ADD).setDepth(4))
+    }
+    const [glow, ball, ring, ...sparks] = this.chargeFx as [Phaser.GameObjects.Image, Phaser.GameObjects.Image, Phaser.GameObjects.Arc, ...Phaser.GameObjects.Image[]]
+    const pulse = 1 + 0.08 * Math.sin(time / 50)
+    glow.setPosition(x, y).setScale((0.5 + 1.4 * k) * pulse).setAlpha(0.5 + 0.4 * k)
+    ball.setPosition(x, y).setScale((0.5 + 1.6 * k) * pulse)
+    ring.setPosition(x, y).setRadius(22 + 30 * k).setStrokeStyle(3, 0xfff3bf, 0.4 + 0.5 * k)
+    const n = Math.round(4 + 10 * k)
+    sparks.forEach((sp, i) => {
+      const a = (i / n) * Math.PI * 2 + time / 300
+      sp.setVisible(i < n).setPosition(x + Math.cos(a) * (40 + 30 * k), y + Math.sin(a) * (40 + 30 * k))
+    })
+    if (k >= 1 && !this.chargeFull) {
+      this.chargeFull = true
+      this.sfx.play('chime')
+      const t = this.add.text(x, y - 95, 'MAX!', { fontFamily: 'sans-serif', fontSize: '22px', fontStyle: 'bold', color: '#ffd43b', stroke: '#7a4b00', strokeThickness: 5 }).setOrigin(0.5).setDepth(6)
+      this.tweens.add({ targets: t, y: t.y - 24, alpha: 0, duration: 700, onComplete: () => t.destroy() })
+    } else if (k < 1 && Math.floor(held / 200) !== Math.floor((held - 17) / 200)) this.sfx.play('tick')
+  }
+
+  private stopCharge() {
+    this.chargeFrom = 0
+    this.chargeFull = false
+    this.chargeFx.forEach((o) => o.destroy())
+    this.chargeFx = []
+  }
+
+  /** Another racer's ✨ ball: only a picture here (their game + the server
+   *  decide hits). It stops at a hero who turns to ice, or at the end. */
+  private otherMagic(m: RaceMagic) {
+    const big = m.b === true
+    const s = big ? CHARGE.scale : 1
+    const speed = MAGIC.speed * (big ? CHARGE.speed : 1)
+    const life = MAGIC.lifeMs / (big ? CHARGE.speed : 1)
+    const orb = this.add.image(m.x, m.y, 'orb').setDepth(4).setBlendMode(Phaser.BlendModes.ADD)
+    this.tweens.add({ targets: orb, scale: { from: 0.8 * s, to: 1.25 * s }, yoyo: true, repeat: -1, duration: 120 })
+    this.fx.orbTrail(orb)
+    if (big) this.fx.orbTrail(orb)
+    this.sfx.play('whoosh')
+    const born = this.time.now
+    this.tweens.add({
+      targets: orb,
+      x: m.x + m.d * speed * (life / 1000),
+      duration: life,
+      onUpdate: () => {
+        if (this.time.now - born > MAGIC.freezeMs / (big ? CHARGE.speed : 1) + 300) return
+        const pad = big ? 26 : 0
+        const near = (x: number, y: number) => Math.abs(orb.x - x) < 36 && orb.y > y - HERO_H - pad && orb.y < y + pad
+        const me = this.frozenUntil > this.time.now && near(this.player.x, this.player.y + HERO_H / 2)
+        const them = [...this.ghosts].some(([slot, g]) => slot !== m.s && g.ice && near(g.look.x, g.look.y))
+        if (me || them) this.popOrb(orb)
+      },
+      onComplete: () => this.popOrb(orb),
+    })
   }
 
   private popOrb(orb: Phaser.GameObjects.Image) {
@@ -1030,7 +1125,7 @@ export class WorldScene extends Phaser.Scene {
     this.jutsuBusy = true
     this.sfx.play('whoosh')
     const style = (this.registry.get('settings') as GameSettings).jutsu
-    playJutsu(this, this.player, this.nameTag, style, this.player.x + dir * land, () => (this.jutsuBusy = false))
+    playJutsu(this, this.player, this.look, this.nameTag, style, this.player.x + dir * land, () => (this.jutsuBusy = false))
     this.events.emit('jutsu', JUTSU.cooldownMs)
     return true
   }
@@ -1039,8 +1134,9 @@ export class WorldScene extends Phaser.Scene {
   private hitOni(orb: Phaser.GameObjects.Image, i: number) {
     const o = this.onis[i]
     if (!orb.active || !o || o.dead) return
+    const big = orb.getData('big') === true
     this.popOrb(orb)
-    o.hp--
+    o.hp = Math.max(0, o.hp - (big ? 2 : 1))
     this.sfx.play('thud')
     o.img.setTintFill(0xffffff)
     this.time.delayedCall(90, () => o.img.active && o.img.clearTint())
@@ -1477,13 +1573,21 @@ export class WorldScene extends Phaser.Scene {
     }
     this.jumpWasDown = jumpDown
 
-    // magic: one shot per press (holding repeats after the cooldown)
+    // magic: tap = normal orb; hold = 🎯 charge, let go = big orb when full
     const magicDown = !locked && (down(this.keys.magic) || this.controls.touchMagic)
-    if (this.controls.magicTaps > 0 || (magicDown && time - this.lastMagic > MAGIC.cooldownMs * 2)) {
-      if (time - this.lastMagic >= MAGIC.cooldownMs) {
-        this.controls.magicTaps = 0
-        this.fireMagic(time)
-      }
+    if (locked) this.stopCharge()
+    else if (magicDown) {
+      if (!this.chargeFrom) this.chargeFrom = time
+      this.controls.magicTaps = 0
+      this.drawCharge(time)
+    } else if (this.chargeFrom) {
+      const held = time - this.chargeFrom
+      this.stopCharge()
+      this.fireMagic(time, held >= CHARGE.fullMs)
+    } else if (this.controls.magicTaps > 0) {
+      // a tap shorter than one frame
+      this.controls.magicTaps = 0
+      this.fireMagic(time)
     }
 
     // animation

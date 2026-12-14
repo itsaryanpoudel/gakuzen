@@ -15,7 +15,8 @@ interface Fadeable {
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 const smooth = (t: number) => (t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t))
 
-export function playJutsu(scene: Phaser.Scene, p: Hero, tag: Fadeable, style: JutsuStyle, to: number, done: () => void) {
+/** `p` is the physics body (invisible); `look` is the hero picture the player sees. */
+export function playJutsu(scene: Phaser.Scene, p: Hero, look: Phaser.GameObjects.Sprite, tag: Fadeable, style: JutsuStyle, to: number, done: () => void) {
   const body = p.body as Phaser.Physics.Arcade.Body
   const feet = p.getBottomCenter()
   const from = feet.x
@@ -24,18 +25,18 @@ export function playJutsu(scene: Phaser.Scene, p: Hero, tag: Fadeable, style: Ju
   body.reset(to, p.y)
   body.setVelocity(0, 0)
   body.setAllowGravity(false)
-  p.setAlpha(0)
+  look.setAlpha(0)
   tag.setAlpha(0)
   const to2 = from + dist // landing spot, measured at the feet
   const T = (c: Phaser.Types.Tweens.TweenBuilderConfig) => scene.tweens.add(c)
   const after = (ms: number, fn: () => void) => T({ targets: { v: 0 }, v: 1, duration: ms, onComplete: fn })
   const stand = (x: number) =>
-    scene.add.image(x, feet.y, p.texture.key, p.frame.name).setOrigin(0.5, 1).setFlipX(p.flipX).setDepth(2.5)
+    scene.add.image(x, feet.y, look.texture.key, look.frame.name).setOrigin(0.5, 1).setFlipX(look.flipX).setDepth(2.5)
   let ended = false
   const finish = () => {
     if (ended) return
     ended = true
-    p.setAlpha(1)
+    look.setAlpha(1)
     tag.setAlpha(1)
     body.setAllowGravity(true)
     done()
@@ -68,7 +69,7 @@ export function playJutsu(scene: Phaser.Scene, p: Hero, tag: Fadeable, style: Ju
       ])
       .setDepth(2.5)
     puff(from)
-    T({ targets: g, angle: p.flipX ? -90 : 90, y: fy + 4, delay: 300, duration: 450, ease: 'Bounce.Out' })
+    T({ targets: g, angle: look.flipX ? -90 : 90, y: fy + 4, delay: 300, duration: 450, ease: 'Bounce.Out' })
     T({ targets: g, alpha: 0, delay: 1100, duration: 300, onComplete: () => g.destroy() })
     after(350, () => {
       puff(to2)

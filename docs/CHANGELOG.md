@@ -2,6 +2,19 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-14 — Game World: jutsu fix, slower magic, 🎯 charge shot
+
+- During the 🥷 jutsu animation the hero now really disappears (before, the
+  hero was already visible at the landing spot while the effect played).
+- ✨ magic flies at half speed (450 px/s, twice as long, same ~1,170 px
+  reach), so it can be dodged.
+- In a race every racer now sees everyone's magic ball (before, only the
+  shooter saw it).
+- 🎯 Charge shot: hold ✨ (or F) for 1 second until "MAX!", then let go:
+  a big, slower orb that takes 2 oni hearts and is easier to hit with in
+  a race (same freeze). After a big shot magic rests 1.5 seconds. A quick
+  tap still shoots a normal orb.
+
 ## 2026-12-14 — Game World: ← Menu goes back to the start menu
 
 - While playing, the top-left button now says "← Menu". It asks "Back to

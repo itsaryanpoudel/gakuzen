@@ -382,3 +382,22 @@ Add to what you know about Gakuzen:
 - Changes to anything described earlier: the top-left button no longer
   leaves the game straight from a game in progress.
 ```
+
+```
+Gakuzen Update 12 (2026-12-14) — Game World: slower magic, visible balls, charge shot
+Add to what you know about Gakuzen:
+- What students see:
+  - ✨ magic flies at half the speed it did (it still goes just as far),
+    so other players and oni-dodging are possible.
+  - In a Treasure Race every racer now sees everyone's magic balls flying.
+  - 🎯 Charge shot: hold ✨ (or the F key) for 1 second. A glowing orb grows
+    in the hero's hand and "MAX!" appears; let go to shoot a big, slower
+    orb. It takes 2 of an oni's 3 hearts and is easier to hit with in a
+    race (the freeze is the same). After a big shot magic rests 1.5
+    seconds. A quick tap still shoots a normal orb.
+  - During the 🥷 jutsu animation the hero really disappears until they
+    land (a fix).
+- What the admin sees: nothing new. No SQL to run.
+- Changes to anything described earlier: magic is slower (same reach);
+  the help line and How to Play mention holding for a big orb.
+```
