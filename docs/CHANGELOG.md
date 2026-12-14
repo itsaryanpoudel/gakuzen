@@ -2,6 +2,25 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-14 — Game World: taller, shorter map (700 × 160)
+
+- The world is now 700 tiles wide and 160 tall (35,000 × 8,000 px; was
+  1,000 × 80). Left to right the areas stay in the same order; empty
+  stretches of the forest, mountains, harbor and castle grounds were cut.
+- **Sky Islands** now float high in the sky above the caves and harbor.
+  Cloud steps lead up from the crystal island and from the first castle tower.
+- **Treasure Valley** is now a big cavern deep underground under the river
+  and mountains. Two sloping tunnels lead down: one from the forest's
+  underground pool, one from the start of the long cave passage.
+- Decorations are kept only near the screen in both directions
+  (20 × 20-tile chunks); tiles were already drawn only where the camera looks.
+- Chests: one place per 20 columns on the main level, plus one in the sky or
+  deep valley above/below it.
+- Fixes found by the world check: two cave planks were too wide to drop past,
+  the crystal-mesa ruin had no way in, the deep caverns' high planks had no
+  steps, and the mountain peak got a step out of its lake.
+- Magic now hits another racer even if a slow device skips frames.
+
 ## 2026-12-14 — Game World: "Quit the game?" check
 
 - The **← Home** button in Game World now asks **Quit the game?** first

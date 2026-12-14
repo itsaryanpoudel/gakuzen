@@ -5,9 +5,9 @@
 // bring them in the bag to the Home Door.
 
 import Phaser from 'phaser'
-import { CHUNK_COLS, HERO_KINDS, ONE_WAY, PLAYER, TILE, WORLD_H, WORLD_W, type GameLabels } from '../constants'
+import { CHUNK_COLS, CHUNK_ROWS, HERO_KINDS, ONE_WAY, PLAYER, TILE, WORLD_H, WORLD_W, type GameLabels } from '../constants'
 import { DECO_SIZE, HERO_H, HERO_W, makeHero } from '../textures'
-import { generateWorld, zoneAt, type Deco, type WorldData } from '../world/generate'
+import { CHUNKS_X, CHUNKS_Y, generateWorld, zoneAt, type Deco, type WorldData } from '../world/generate'
 import { placeChests, type ChestSpot } from '../world/chests'
 import { BAG_SIZE, HINT_AFTER_MS, buildRound, lockQuestion, starsFor, type GameWord, type LockQuestion, type Round } from '../puzzles'
 import { rng } from '../world/generate'
@@ -671,12 +671,17 @@ export class WorldScene extends Phaser.Scene {
       if (!st?.freeze || !this.raceLive || this.raceFinished || g.ice) continue
       if (st.players.find((p) => p.slot === slot)?.done) continue
       for (const o of this.orbs.getChildren() as Phaser.GameObjects.Image[]) {
-        if (o.active && Math.abs(o.x - g.look.x) < 30 && o.y > g.look.y - HERO_H && o.y < g.look.y) {
+        // check the whole stretch the orb flew since the last frame (a slow phone can skip past a hero)
+        const px = (o.getData('px') as number | undefined) ?? o.x
+        const lo = Math.min(px, o.x) - 30
+        const hi = Math.max(px, o.x) + 30
+        if (o.active && g.look.x > lo && g.look.x < hi && o.y > g.look.y - HERO_H && o.y < g.look.y) {
           this.hitGhost(o, slot)
           break
         }
       }
     }
+    for (const o of this.orbs.getChildren() as Phaser.GameObjects.Image[]) o.setData('px', o.x)
   }
 
   /** Touched lava: a flash, a puff of sparks, back to the last safe ground. */
@@ -1064,12 +1069,18 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private updateChunks() {
+    // only the 20 × 20-tile chunks around the camera exist (left/right and up/down)
     const view = this.cameras.main.worldView
-    const chunkPx = CHUNK_COLS * TILE
-    const first = Math.max(0, Math.floor((view.x - 600) / chunkPx))
-    const last = Math.min(this.world.decos.length - 1, Math.floor((view.right + 600) / chunkPx))
+    const cw = CHUNK_COLS * TILE
+    const ch = CHUNK_ROWS * TILE
+    const x0 = Math.max(0, Math.floor((view.x - 600) / cw))
+    const x1 = Math.min(CHUNKS_X - 1, Math.floor((view.right + 600) / cw))
+    const y0 = Math.max(0, Math.floor((view.y - 600) / ch))
+    const y1 = Math.min(CHUNKS_Y - 1, Math.floor((view.bottom + 600) / ch))
+    const want = new Set<number>()
+    for (let cy = y0; cy <= y1; cy++) for (let cx = x0; cx <= x1; cx++) want.add(cy * CHUNKS_X + cx)
     for (const [i, imgs] of this.chunks) {
-      if (i < first || i > last) {
+      if (!want.has(i)) {
         for (const img of imgs) {
           this.spinning.delete(img)
           img.setActive(false).setVisible(false)
@@ -1080,7 +1091,7 @@ export class WorldScene extends Phaser.Scene {
         this.chunks.delete(i)
       }
     }
-    for (let i = first; i <= last; i++) {
+    for (const i of want) {
       if (this.chunks.has(i)) continue
       const imgs = this.world.decos[i].map((d: Deco) => {
         const img = this.takeImage(`deco-${d.kind}`)
@@ -1243,8 +1254,10 @@ export class WorldScene extends Phaser.Scene {
 
     // zone + underground → HUD banner and sky colour
     const col = Phaser.Math.Clamp(Math.floor(this.player.x / TILE), 0, this.world.surface.length - 1)
-    const zone = zoneAt(col)
-    const under = this.player.y > (this.world.surface[col] + 3) * TILE
+    const row = Math.floor(this.player.y / TILE)
+    const zone = zoneAt(col, row)
+    // the sky islands are above the ground, the treasure valley is a world of its own (not "underground")
+    const under = zone.key !== 'treasure' && zone.key !== 'sky' && this.player.y > (this.world.surface[col] + 3) * TILE
     const bg = this.scene.get('bg') as BackgroundScene
     this.fx.update(time, zone.key, under)
     this.sfx.setZone(zone.key, under)

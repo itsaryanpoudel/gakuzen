@@ -500,8 +500,8 @@ export class HudScene extends Phaser.Scene {
     const L = this.opts.labels
     const pc = Math.floor(w.player.x / TILE)
     const pr = Math.floor(w.player.y / TILE)
-    const zone = zoneAt(pc)
-    const under = pr > data.surface[Math.max(0, Math.min(WORLD_COLS - 1, pc))] + 2
+    const zone = zoneAt(pc, pr)
+    const under = zone.key !== 'sky' && zone.key !== 'treasure' && pr > data.surface[Math.max(0, Math.min(WORLD_COLS - 1, pc))] + 2
     const name = under ? L.underground : L[`zone_${zone.key}`]
     items.push(this.add.text(width / 2, y, `🗺️ ${L.map} — ${name}`, { fontFamily: FONT, fontSize: `${fs + 3}px`, color: '#ffd43b', fontStyle: 'bold' }).setOrigin(0.5, 0))
     y += fs + 16
@@ -524,9 +524,9 @@ export class HudScene extends Phaser.Scene {
     const ctx = tex.getContext()
     for (let c = 0; c < cols; c++) {
       const col = c0 + c
-      const sky = hex(zoneAt(col).sky)
       for (let r = 0; r < rows; r++) {
         const row = r0 + r
+        const sky = hex(zoneAt(col, row).sky)
         const t = data.tiles[row]?.[col] ?? -1
         const b = data.back[row]?.[col] ?? -1
         ctx.fillStyle = t >= 0 ? hex(COL[t] ?? 0x777777) : b >= 0 ? (b === T.BRICK_WALL ? '#5a3f3a' : '#3b3440') : row > data.surface[col] ? '#241f2a' : sky
@@ -573,9 +573,10 @@ export class HudScene extends Phaser.Scene {
     const sw = cols * p
     const sh = fs < 20 ? 14 : 18
     for (const z of ZONES) {
+      if (z.rows) continue // sky islands / treasure valley are above / below the strip
       const zx = mx + (z.from / WORLD_COLS) * sw
       const zw = ((z.to - z.from) / WORLD_COLS) * sw
-      const cur = z.key === zone.key
+      const cur = z.key === zoneAt(pc).key
       items.push(this.add.rectangle(zx, y, zw, sh, z.sky, cur ? 1 : 0.55).setOrigin(0).setStrokeStyle(cur ? 3 : 1, cur ? 0xffd43b : 0x1b1b2f))
     }
     const vx = mx + (c0 / WORLD_COLS) * sw

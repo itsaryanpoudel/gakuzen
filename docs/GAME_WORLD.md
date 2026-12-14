@@ -84,6 +84,15 @@ Little Robot, Samurai Fox; 30 frames each), choice kept in localStorage
 box (`src/components/game/game-world.tsx`) and the game's input is paused
 while it is open.
 
+## Map size and layout (700 × 160)
+The areas are built on a long "drawing board" (`GEN` in constants: 1,000 ×
+120 tiles, ground at row 56, the old layout), then `generateWorld()` cuts it
+and stacks it: board columns in `SEGS` are kept (rows move down 40), the sky
+islands (`SKY`) are lifted into the sky above the caves/harbor, and the
+treasure valley (`DEEP`) is put in a cavern under the river and mountains,
+with two sloping tunnels to it. `ZONES` with `rows` are the stacked areas;
+`zoneAt(col, row)`. Decorations live in 20 × 20 chunks (`chunkOf`).
+
 ## Treasure Race (multiplayer)
 - Database (0048): `game_rooms`, `game_room_players`, `game_room_chests`,
   closed to direct reads; functions `game_create_room`, `game_join_room`,
@@ -114,7 +123,7 @@ while it is open.
 
 ### Kanji doors
 `WorldData.doors` (col, row, rows). Two doors close the tunnel shortcuts
-at col 186 (forest mesa A) and col 516 (crystal mesa). Touching one from
+at forest mesa A and the crystal mesa (board cols 186 and 516; world cols 168 and 434). Touching one from
 the west asks a word question (wrong = 5 s wait); from the east it opens by
 itself, because the tunnels are also the way home. `check-world.ts` treats
 doors as shut going forward and open on the way back.
