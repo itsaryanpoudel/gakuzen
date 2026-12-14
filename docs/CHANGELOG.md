@@ -2,6 +2,27 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-14 — Game World: Treasure Race (multiplayer)
+
+- **👥 Multiplayer** on the game menu opens the **Treasure Race** lobby
+  (a hero name is asked first). Make a room and share its 4-letter code, or
+  type a friend's code to join. 2–4 players; the host presses Start.
+- Everyone gets the same 3 sentences and the same chests. Each right word
+  is hidden once per player; open a chest first and its word is yours (the
+  others see it open and empty). You may hold one copy of each right word;
+  putting a word back closes its chest again for everyone. 🔒 locks work as
+  alone (a wrong reading locks it for you only).
+- 3-2-1-GO, then you see the other heroes running live with their names,
+  and a list of who holds how many words. Quick emoji (👋 😂 👍 ❗ 🆘,
+  keys 1–5); no typed chat.
+- The first to fill all 3 sentences at the 🏠 Home Door wins; the others
+  get 60 seconds more. Results 🥇🥈🥉 on every screen, then OK → play on
+  alone. No prizes for now (owner's choice).
+- Who took which chest, who finished and the places are checked by the
+  database (migration `0048_game_race.sql`). Moving heroes and emoji go over
+  Supabase Realtime Broadcast (nothing stored). Until 0048 is run,
+  Multiplayer stays "coming soon".
+
 ## 2026-12-13 — Game World: bigger areas, map, harder chests, heroes and hero names
 
 - **Layered areas everywhere**: the river (cliff cave, stepping stones,

@@ -414,6 +414,9 @@ export class HudScene extends Phaser.Scene {
         })
       }
     } else if (kind === 'race') {
+      // the "You finished" message would cover the results
+      this.tweens.killTweensOf(this.toast)
+      this.toast.setAlpha(0)
       title(`🏁 ${L.raceResults}`)
       const st = this.raceState
       const rows = [...(st?.players ?? [])].sort((a, b) => (a.place ?? 9) - (b.place ?? 9))

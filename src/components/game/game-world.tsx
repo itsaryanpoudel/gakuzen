@@ -5,6 +5,8 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import type { GameLabels } from '@/game/constants'
 import { setHeroNameAction } from '@/app/game/actions'
+import type { GameControl } from '@/game/start'
+import { RaceLobby, type RaceText } from './race-lobby'
 
 type NameText = { title: string; help: string; placeholder: string; save: string; cancel: string }
 
@@ -23,6 +25,7 @@ export function GameWorld({
   heroName,
   namesReady,
   nameText,
+  raceText,
 }: {
   name: string
   color: string
@@ -34,6 +37,8 @@ export function GameWorld({
   heroName: string | null
   namesReady: boolean
   nameText: NameText
+  /** null = the race SQL (0048) is not run yet: Multiplayer stays "coming soon" */
+  raceText: RaceText | null
 }) {
   const box = useRef<HTMLDivElement>(null)
   const [ready, setReady] = useState(false)
@@ -44,13 +49,16 @@ export function GameWorld({
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
   const current = useRef(heroName)
+  const ctl = useRef<GameControl | null>(null)
+  const [raceOpen, setRaceOpen] = useState(false)
+  const raceOn = !!raceText
 
   useEffect(() => {
-    let stop: (() => void) | null = null
+    let game: GameControl | null = null
     let cancelled = false
     import('@/game/start').then(({ startGame }) => {
       if (cancelled || !box.current) return
-      stop = startGame(box.current, {
+      game = ctl.current = startGame(box.current, {
         name,
         heroName: current.current,
         askName: namesReady
@@ -58,6 +66,12 @@ export function GameWorld({
               setDraft(current.current ?? '')
               setErr('')
               setAsk({ done })
+            }
+          : undefined,
+        openRace: raceOn
+          ? () => {
+              ctl.current?.pause(true)
+              setRaceOpen(true)
             }
           : undefined,
         color,
@@ -74,10 +88,11 @@ export function GameWorld({
     html.style.overflow = 'hidden'
     return () => {
       cancelled = true
-      stop?.()
+      game?.stop()
+      ctl.current = null
       html.style.overflow = prev
     }
-  }, [name, color, labels, lang, namesReady])
+  }, [name, color, labels, lang, namesReady, raceOn])
 
   async function save(e: React.FormEvent) {
     e.preventDefault()
@@ -114,6 +129,20 @@ export function GameWorld({
         <img src="/brand/logo-mark.png" alt="Gakuzen" className="h-8 w-auto drop-shadow" onError={(e) => (e.currentTarget.style.display = 'none')} />
         <span className="w-20" />
       </div>
+      {raceOpen && raceText && (
+        <RaceLobby
+          text={raceText}
+          onClose={() => {
+            setRaceOpen(false)
+            ctl.current?.pause(false)
+          }}
+          onBegin={(net) => {
+            setRaceOpen(false)
+            ctl.current?.pause(false)
+            ctl.current?.startRace(net)
+          }}
+        />
+      )}
       {ask && (
         <div className="absolute inset-0 z-10 flex items-start justify-center overflow-y-auto bg-black/50 p-3 pt-14 sm:items-center sm:pt-3" data-testid="hero-name">
           <form onSubmit={save} className="w-full max-w-sm rounded-2xl border-4 border-[#8a5a2b] bg-[#fff8e7] p-4 text-[#3b1f0b] shadow-xl">

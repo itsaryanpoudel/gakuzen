@@ -255,3 +255,24 @@ Add to what you know about Gakuzen:
 - Changes to anything described earlier: rounds have 15 chests, not 9;
   the sound key moved from M to N (M is now the map).
 ```
+
+```
+Gakuzen Update 5 (2026-12-14) — Game World: Treasure Race (multiplayer)
+Add to what you know about Gakuzen:
+- What students see: in Game World, 👥 Multiplayer opens the Treasure
+  Race (after naming your hero). Make a room and tell friends its 4-letter
+  code, or type a friend's code to join; 2–4 players, the host presses
+  Start. After 3-2-1-GO everyone hunts the same chests for the same 3
+  sentences. Each right word is hidden once per player: open a chest first
+  and the word is yours, the others see it empty. You can hold one copy of
+  each right word; putting a word back closes the chest again. You see the
+  other heroes running live with their names, how many words each has, and
+  can send quick emoji (👋 😂 👍 ❗ 🆘). The first to fill all 3 sentences
+  at the Home Door wins; the others get 60 seconds more. Results 🥇🥈🥉,
+  then you play on alone.
+- What the admin sees: nothing new.
+- Rules / limits: 2–4 players per room; no typed chat; no prizes or
+  credits for now (still in testing). Who wins is checked on the server.
+- Changes to anything described earlier: Multiplayer is no longer "coming
+  soon".
+```

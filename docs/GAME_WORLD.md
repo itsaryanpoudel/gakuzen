@@ -69,7 +69,7 @@ Treasure Valley (lake, hidden high ledge).
 ## Stages
 1. Inspect ✅ 2. Phaser 3 ✅ 3. Giant world ✅ 4. Camera ✅ 5. Movement ✅
 6. Environments ✅ (first version; more art later)
-7. Treasure chests + lantern shot ✅ · 7b. Sentence puzzle rounds, Home Door, stars ✅ · 7c. Explorer, start menu, sounds ✅ · 7d. Layered areas + lava, test password, look-alike + 🔒 locked chests, 4 heroes, unique hero names (0047) ✅ · 8. Goal · 9. Supabase multiplayer (Presence
+7. Treasure chests + lantern shot ✅ · 7b. Sentence puzzle rounds, Home Door, stars ✅ · 7c. Explorer, start menu, sounds ✅ · 7d. Layered areas + lava, test password, look-alike + 🔒 locked chests, 4 heroes, unique hero names (0047) ✅ · 7e. Treasure Race multiplayer (0048: rooms with 4-letter codes, shared chests, live heroes, emoji, server-checked places) ✅ · 8. Goal · 9. Supabase multiplayer (Presence
 for rooms, Broadcast for movement ~10/s, database + checked functions for
 chests, scores, rounds) · 10. Japanese questions + scoring · 11. Mini-map ✅ (🗺️ / M) ·
 12. Full tests + deploy. Stages 7–10 need a database migration (rooms,
@@ -83,6 +83,22 @@ Little Robot, Samurai Fox; 30 frames each), choice kept in localStorage
 `my_game_hero()` and `set_game_hero_name(name)`; the page shows a real text
 box (`src/components/game/game-world.tsx`) and the game's input is paused
 while it is open.
+
+## Treasure Race (multiplayer)
+- Database (0048): `game_rooms`, `game_room_players`, `game_room_chests`,
+  closed to direct reads; functions `game_create_room`, `game_join_room`,
+  `game_room_state`, `game_start_room`, `game_take_chest`,
+  `game_drop_chest`, `game_finish_race`, `game_leave_room`.
+- Chest numbers: right word w (0–2), copy c (one per player) → w*10 + c;
+  wrong words 100–111. Every player builds the same layout from the room's
+  seed (`startRound` in race mode).
+- Live: Supabase Realtime Broadcast channel `game-race:<room id>` (JSON
+  protocol 1.0.0, `createGameClient()`): `pos` ~10/s (slot, x, y, frame,
+  facing), `emoji`, `sync` (someone took/dropped a chest → read the room
+  now). The room is also read every second. Code: `src/game/race.ts`,
+  lobby `src/components/game/race-lobby.tsx`.
+- If the other heroes never appear on the live site: Supabase → Project
+  Settings → Realtime → make sure public channels are allowed.
 
 ## Tests
 `e2e_game.mjs` (scratchpad suite): start menu shows first (HUD off, player
@@ -99,3 +115,8 @@ Ninja changes the hero, the name box refuses a staff name and a name with a
 space, keys typed in the box don't move the game, saving starts the game and
 the name shows above the hero (and again on the phone), 15 chests with at
 least 4 locked, lock question (wrong answer keeps it shut), map, lava.
+`e2e_race.mjs`: two players (computer + phone), name asked before the
+lobby, bad code refused, host-only Start, same 18 chests on both screens,
+3-2-1 lock, live hero with name, 👋 arrives, first taker wins a chest, the
+other sees it empty, drop closes it again, one copy per word, places 1st and
+2nd from the server, results on both screens, OK → playing alone again.
