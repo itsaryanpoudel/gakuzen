@@ -45,6 +45,9 @@ Notable changes, newest first. Dates are when the change was made.
 - Touching an oni before it is defeated sends you home, every word in your
   backpack goes back into its chest, and you start collecting again.
   After that you are safe from oni for 3 seconds.
+- Oni are alive on guard: each one paces a short stretch beside its chest
+  with heavy, stomping steps, stops to look around (and turns to watch you
+  when you come close), and breathes hard, with puffs of breath.
 
 ## 2026-12-14 — Game World: taller, shorter map (700 × 160)
 

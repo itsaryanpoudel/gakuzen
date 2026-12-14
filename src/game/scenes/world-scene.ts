@@ -43,6 +43,15 @@ export interface Oni {
   chest: number
   hp: number
   dead: boolean
+  /** patrol: walks between minX and maxX beside its chest */
+  minX: number
+  maxX: number
+  dir: number
+  /** standing still (on guard) until this time */
+  waitUntil: number
+  /** knocked back by magic: no walking until this time */
+  stunUntil: number
+  nextPuff: number
 }
 
 /** A chest in this round (tests read x / y / opened / word). */
@@ -850,20 +859,68 @@ export class WorldScene extends Phaser.Scene {
         if (!(tiles[row]?.[col] >= 0) || !free(row - 1, col) || !free(row - 2, col) || !free(row - 3, col)) continue
         const x = chest.x + dx
         const y = chest.y
-        if ([...this.waterRects, ...this.lavaRects].some((q) => q.contains(x, y - 30))) continue
+        const okAt = (px: number) => {
+          const c = Math.floor(px / TILE)
+          return tiles[row]?.[c] >= 0 && free(row - 1, c) && free(row - 2, c) && free(row - 3, c) && ![...this.waterRects, ...this.lavaRects].some((q) => q.contains(px, y - 30))
+        }
+        if (!okAt(x)) continue
+        // patrol stretch: on its own side of the chest, 55–160 px from it, only over safe ground
+        const s = Math.sign(dx)
+        let a = x
+        let b = x
+        while (Math.abs(a - s * 10 - chest.x) >= 55 && okAt(a - s * 10)) a -= s * 10
+        while (Math.abs(b + s * 10 - chest.x) <= 160 && okAt(b + s * 10)) b += s * 10
         const i = this.onis.length
         const img = this.oniGroup.create(x, y, 'oni') as Phaser.Physics.Arcade.Image
         img.setOrigin(0.5, 1).setDepth(1.5).setFlipX(dx < 0).setData('i', i)
         img.refreshBody()
         ;(img.body as Phaser.Physics.Arcade.StaticBody).setSize(46, 112).setOffset(25, 24)
-        // standing guard: slow breathing
-        this.tweens.add({ targets: img, scaleY: { from: 1, to: 1.03 }, yoyo: true, repeat: -1, duration: 900, ease: 'Sine.InOut' })
+        // heavy breathing: the chest heaves up and the body squashes a little
+        this.tweens.add({ targets: img, scaleY: { from: 0.97, to: 1.07 }, scaleX: { from: 1.03, to: 0.97 }, yoyo: true, repeat: -1, duration: 650, ease: 'Sine.InOut' })
         const pips = this.add
           .text(x, y - 142, '❤❤❤', { fontFamily: 'sans-serif', fontSize: '16px', color: '#ff4d4d', stroke: '#ffffff', strokeThickness: 3 })
           .setOrigin(0.5, 1)
           .setDepth(3)
-        this.onis.push({ img, pips, chest: chest.id, hp: 3, dead: false })
+        this.onis.push({ img, pips, chest: chest.id, hp: 3, dead: false, minX: Math.min(a, b), maxX: Math.max(a, b), dir: R() < 0.5 ? -1 : 1, waitUntil: 0, stunUntil: 0, nextPuff: 0 })
         break
+      }
+    }
+  }
+
+  /** Oni on guard: they pace beside their chest with heavy, stomping steps,
+   *  stop to watch (facing you when you are close) and pant out puffs of
+   *  breath. Only oni near the screen do the extra puffs. */
+  private updateOnis(time: number, dtMs: number) {
+    const view = this.cameras.main.worldView
+    for (const o of this.onis) {
+      if (o.dead || !o.img.active) continue
+      const img = o.img
+      const near = Math.abs(this.player.x - img.x) < 420 && Math.abs(this.player.y - img.y) < 200
+      if (time < o.stunUntil) continue
+      if (time < o.waitUntil || o.maxX - o.minX < 20) {
+        // on guard: stand still, watch the player when close
+        if (near) img.setFlipX(this.player.x < img.x)
+        img.setAngle(img.angle * 0.8)
+      } else {
+        const step = (45 * dtMs) / 1000
+        let x = img.x + o.dir * step
+        img.setFlipX(o.dir < 0)
+        if (x <= o.minX || x >= o.maxX) {
+          x = Phaser.Math.Clamp(x, o.minX, o.maxX)
+          o.dir = -o.dir
+          o.waitUntil = time + 1200 + Math.random() * 1400
+        }
+        // heavy steps: a slow side-to-side stomp
+        img.setAngle(Math.sin(time / 140) * 3.5)
+        ;(img.body as Phaser.Physics.Arcade.StaticBody).reset(x, img.y)
+        o.pips.setX(x)
+      }
+      // a puff of breath from the mouth now and then
+      if (time >= o.nextPuff && view.contains(img.x, img.y - 60)) {
+        o.nextPuff = time + (near ? 900 : 1500) + Math.random() * 400
+        const f = img.flipX ? -1 : 1
+        const puff = this.add.circle(img.x + f * 20, img.y - 104, 6, 0xffffff, 0.75).setDepth(1.6)
+        this.tweens.add({ targets: puff, x: puff.x + f * 26, y: puff.y - 10, scale: 2.4, alpha: 0, duration: 700, ease: 'Quad.Out', onComplete: () => puff.destroy() })
       }
     }
   }
@@ -877,7 +934,9 @@ export class WorldScene extends Phaser.Scene {
     this.sfx.play('thud')
     o.img.setTintFill(0xffffff)
     this.time.delayedCall(90, () => o.img.active && o.img.clearTint())
-    this.tweens.add({ targets: o.img, x: o.img.x + (orb.x < o.img.x ? 8 : -8), yoyo: true, duration: 70 })
+    o.stunUntil = this.time.now + 450
+    o.img.setFlipX(orb.x < o.img.x) // turns to face the magic
+    this.tweens.add({ targets: o.img, angle: orb.x < o.img.x ? 6 : -6, yoyo: true, duration: 90 })
     o.pips.setText('❤'.repeat(o.hp) + '♡'.repeat(3 - o.hp))
     if (o.hp > 0) return
     o.dead = true
@@ -1258,7 +1317,7 @@ export class WorldScene extends Phaser.Scene {
     if (this.race) {
       this.updateRace(time)
       this.updateIce()
-    }
+    } else if (this.onis.length) this.updateOnis(time, dtMs)
     const down = (ks: Phaser.Input.Keyboard.Key[]) => ks.some((k) => k.isDown)
     const locked = this.controls.locked || this.frozenUntil > this.time.now
     let dir = locked ? 0 : (down(this.keys.right) ? 1 : 0) - (down(this.keys.left) ? 1 : 0)

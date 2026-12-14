@@ -328,7 +328,8 @@ Add to what you know about Gakuzen:
     float high above the caves and harbor (cloud steps lead up). Treasure
     Valley is a big cavern deep underground, reached by two sloping tunnels.
   - Oni (solo games only, never in a Treasure Race): red ogres with a katana
-    stand next to some chests, always including one with a right word. A
+    pace beside some chests with heavy steps and heavy breathing,
+    always including one with a right word. A
     guarded chest will not open. Hit the oni with magic 3 times (❤❤❤ above
     it) to beat it; it does not come back, and its chest opens as normal.
     Touching an oni before beating it sends you home, all words in your

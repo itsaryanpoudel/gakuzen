@@ -100,7 +100,11 @@ with two sloping tunnels to it. `ZONES` with `rows` are the stacked areas;
   will not open (`guarded(id)`); magic orbs fly past the chest to the oni.
   3 orb hits (`hitOni`) defeat it for the rest of the round. Touching a
   live oni (`touchOni`) closes every opened chest, empties the backpack and
-  warps home; then 3 s safe time (`oniSafeUntil`). Picture: 'oni' canvas
+  warps home; then 3 s safe time (`oniSafeUntil`). On guard they pace
+  45 px/s between `minX`/`maxX` (safe ground 55–160 px from the chest,
+  same side), stop 1.2–2.6 s at each end (facing the player when close),
+  stomp-rock while walking and pant (scale tween + breath puffs near the
+  screen) — `updateOnis`; the static body follows via `body.reset`. Picture: 'oni' canvas
   texture in `textures.ts`.
 - **🌏 Whole-world view**: `showWorld(intro)` in hud-scene. The world is
   painted once into a 700 × 160 texture ('worldmap', 1 px per tile,
