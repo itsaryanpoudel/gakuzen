@@ -5,7 +5,7 @@
 
 import Phaser from 'phaser'
 import { T, TILE, WORLD_COLS, WORLD_ROWS } from '../constants'
-import { ZONES, zoneAt } from '../world/generate'
+import { zoneAt } from '../world/generate'
 import type { Controls } from '../controls'
 import { saveSettings, type GameSettings } from '../settings'
 import type { GameSound } from '../sound'
@@ -754,7 +754,7 @@ export class HudScene extends Phaser.Scene {
     // whole world strip: the 10 areas, a marker where you are
     const sw = cols * p
     const sh = fs < 20 ? 14 : 18
-    for (const z of ZONES) {
+    for (const z of data.zones as { key: string; from: number; to: number; sky: number; rows?: unknown }[]) {
       if (z.rows) continue // sky islands / treasure valley are above / below the strip
       const zx = mx + (z.from / WORLD_COLS) * sw
       const zw = ((z.to - z.from) / WORLD_COLS) * sw

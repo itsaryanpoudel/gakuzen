@@ -1,11 +1,15 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import type { GameLabels } from '@/game/constants'
 import { setHeroNameAction } from '@/app/game/actions'
 import type { GameControl } from '@/game/start'
 import { RaceLobby, type RaceText } from './race-lobby'
+import { mapSeedFor } from '@/game/world/seeds'
+
+/** a random one of the checked maps */
+const randomMap = () => mapSeedFor(Math.floor(Math.random() * 1e9))
 
 type NameText = { title: string; help: string; placeholder: string; save: string; cancel: string }
 
@@ -74,12 +78,25 @@ export function GameWorld({
       window.removeEventListener('resize', update)
     }
   }, [])
+  // the map: a new random one every game; in a race, the room's map
+  const [seed, setSeed] = useState(randomMap)
+  const raceOpenRef = useRef(false)
+  raceOpenRef.current = raceOpen
   function toMenu() {
     setQuit(false)
     setPlaying(false)
     setReady(false)
+    setSeed(randomMap())
     setRun((n) => n + 1)
   }
+  /** joined a race room: build the room's map now (under the lobby), so it is ready at Start */
+  const roomMap = useCallback((roomSeed: number) => {
+    const m = mapSeedFor(roomSeed)
+    setSeed((old) => {
+      if (old !== m) setReady(false)
+      return m
+    })
+  }, [])
   function askQuit() {
     if (quit) return
     ctl.current?.pause(true)
@@ -114,10 +131,12 @@ export function GameWorld({
         color,
         labels,
         lang,
-        seed: 7,
+        seed,
         exit: () => router.push('/dashboard'),
         onPlay: () => setPlaying(true),
       })
+      // rebuilt while the race lobby is open: keep this game paused under it too
+      if (raceOpenRef.current) game.pause(true)
       setReady(true)
     })
     // no page scrolling / pull-to-refresh while playing
@@ -130,7 +149,7 @@ export function GameWorld({
       ctl.current = null
       html.style.overflow = prev
     }
-  }, [name, color, labels, lang, namesReady, raceOn, run])
+  }, [name, color, labels, lang, namesReady, raceOn, run, seed])
 
   async function save(e: React.FormEvent) {
     e.preventDefault()
@@ -181,6 +200,7 @@ export function GameWorld({
       {raceOpen && raceText && (
         <RaceLobby
           text={raceText}
+          onSeed={roomMap}
           onClose={() => {
             setRaceOpen(false)
             ctl.current?.pause(false)

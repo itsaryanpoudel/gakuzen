@@ -87,14 +87,35 @@ Little Robot, Samurai Fox; 30 frames each), choice kept in localStorage
 box (`src/components/game/game-world.tsx`) and the game's input is paused
 while it is open.
 
-## Map size and layout (700 × 160)
+## Map size and layout (700 × 160) — a new map every game
 The areas are built on a long "drawing board" (`GEN` in constants: 1,000 ×
-120 tiles, ground at row 56, the old layout), then `generateWorld()` cuts it
-and stacks it: board columns in `SEGS` are kept (rows move down 40), the sky
-islands (`SKY`) are lifted into the sky above the caves/harbor, and the
-treasure valley (`DEEP`) is put in a cavern under the river and mountains,
-with two sloping tunnels to it. `ZONES` with `rows` are the stacked areas;
-`zoneAt(col, row)`. Decorations live in 20 × 20 chunks (`chunkOf`).
+120 tiles, ground at row 56, the old layout), then `generateWorld(seed)`
+cuts it into 8 area blocks (`BLOCKS`) and lays them out (rows move down 40):
+- **Sakura Village is always first** (home door + start). The other 7
+  (farm, forest, river, mountains, caves, harbor, castle) come in a random
+  order; farm, river, mountains, harbor and castle are flipped left ↔ right
+  half the time (forest and caves never: their Kanji doors open from the
+  east). Tiles, decorations (`flip`), water, lava, waterfalls and doors are
+  mirrored with the block.
+- Where two areas meet more than 3 tiles apart in height, plank steps are
+  added up the side of the lower one.
+- The **sky islands** (`SKY`) go to a random column; cloud steps go down
+  from the lowest cloud at each end (outwards, or underneath if a mountain
+  is in the way). The **treasure valley** (`DEEP`) goes to a random column
+  deep underground, with a sloping tunnel down from the surface to each end
+  (never through water, lava, waterfalls or Kanji doors).
+- `WorldData.zones` / `zoneAt(col, row)` follow the layout (sky colour, map
+  strip, area names). Decorations live in 20 × 20 chunks (`chunkOf`).
+
+**Only checked maps are used.** `src/game/world/seeds.ts` (`MAP_SEEDS`,
+made by `npx tsx scripts/check-world.ts --pick 150`) lists seeds whose map
+passed the world check (every chest reachable, no place you can get into
+but not out of). `mapSeedFor(n)` turns any number into one of them: the
+game page picks a random one per game (and a new one after ← Menu); in a
+race every player uses `mapSeedFor(room seed)`, built as soon as they join
+the room (`onSeed` from the lobby rebuilds the game under it), so all
+racers share the map. **After changing anything in `src/game/world`, run
+the pick again** (about 10 minutes) and commit the new `seeds.ts`.
 
 ## Oni, whole-world view, How to Play, magic
 - **Oni placement** uses `Math.random` (new every game): min(5, 2 + round)
@@ -181,7 +202,7 @@ with two sloping tunnels to it. `ZONES` with `rows` are the stacked areas;
 
 ### Kanji doors
 `WorldData.doors` (col, row, rows). Two doors close the tunnel shortcuts
-at forest mesa A and the crystal mesa (board cols 186 and 516; world cols 168 and 434). Touching one from
+at forest mesa A and the crystal mesa (board cols 186 and 516; their world column changes with the map). Touching one from
 the west asks a word question (wrong = 5 s wait); from the east it opens by
 itself, because the tunnels are also the way home. `check-world.ts` treats
 doors as shut going forward and open on the way back.
@@ -208,9 +229,11 @@ other sees it empty, drop closes it again, one copy per word, places 1st and
 2nd from the server, results on both screens, OK → playing alone again.
 
 ### World check (no traps)
-`npx tsx scripts/check-world.ts` scans the whole map: every spot you can
-reach must have a way back, and every chest must be reachable. Run it after
-any map change. It found and we fixed (Dec 2026): the Sakura Cliff cave and
+`npx tsx scripts/check-world.ts` scans every map in `MAP_SEEDS` (or the
+seeds you name: `… check-world.ts 7 42`): every spot you can reach must have
+a way back, and every chest must be reachable. `--pick N` makes a new
+`MAP_SEEDS` list; `MAPPNG=<folder>` also writes a picture of each map
+(green = reachable, red = trap). Run it after any map change. It found and we fixed (Dec 2026): the Sakura Cliff cave and
 the forest cavern (carving the room erased the lowest steps), the drop east
 of forest mesa B (new door into the mesa), the drop out of the mountain
 tunnel (new step), the castle gate (steps stood in front of it; towers now

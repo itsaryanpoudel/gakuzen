@@ -130,10 +130,10 @@ export const ZONES: (Zone & { rows?: [number, number] })[] = [
 /** The area at a column (and row: the sky islands are above, the treasure valley below). */
 export function zoneAt(col: number, row?: number): Zone {
   if (row !== undefined) {
-    const z = ZONES.find((q) => q.rows && col >= q.from && col < q.to && row >= q.rows[0] && row < q.rows[1])
+    const z = current.find((q) => q.rows && col >= q.from && col < q.to && row >= q.rows[0] && row < q.rows[1])
     if (z) return z
   }
-  return ZONES.find((z) => !z.rows && col >= z.from && col < z.to) ?? ZONES[7]
+  return current.find((z) => !z.rows && col >= z.from && col < z.to) ?? current[current.length - 1]
 }
 
 /** Decoration chunks: 20 × 20 tiles, numbered row by row. */
@@ -251,7 +251,10 @@ function buildBoard(seed: number): Board {
   // stair shafts down (entrances) — wide enough to jump down/up with ledges
   const shaft = (c0: number, bottom: number) => {
     for (let c = c0; c < c0 + 4; c++) for (let r = surface[c]; r <= bottom; r++) carve(r, c, true)
-    for (let r = surface[c0] + 3; r < bottom; r += 3) {
+    // ledges all the way down to the passage floor (the last one a jump above it)
+    let floor = bottom
+    while (floor < WORLD_ROWS - 2 && tiles[floor][c0 + 1] < 0) floor++
+    for (let r = surface[c0] + 3; r < floor - 1; r += 3) {
       // alternate ledges (one-way planks) so you can climb out
       const left = ((r - surface[c0]) / 3) % 2 === 0
       set(r, left ? c0 : c0 + 3, T.PLANK)
@@ -452,25 +455,43 @@ function buildBoard(seed: number): Board {
   }
 }
 
-// ---------- the real world: cut the board and stack the areas ----------
+// ---------- the real world: the areas as blocks, in a new order every game ----------
 /** Board rows move down by DY (room for the sky above). */
 const DY = 40
-/** Board columns kept, left → right: [from, to, new column]. The rest is cut (empty stretches). */
-const SEGS: [number, number, number][] = [
-  [0, 155, 0], // village, Sakura Cliff, farm terraces, ravine
-  [173, 360, 155], // forest (mesas, cavern pool), river gorge
-  [388, 410, 342], // mountains: first peak with the big cavern
-  [446, 652, 364], // mountains: far side + lake, crystal caves, harbor town
-  [682, 702, 570], // the sea with the long pier
-  [710, 820, 590], // castle, secret tunnel, lava moat
+/** The areas as blocks of board columns ([from, to) pieces kept, in order).
+ *  The village is always first (home + start); the others come in a random
+ *  order and are sometimes flipped left ↔ right. Together exactly 700 columns. */
+const BLOCKS: { segs: [number, number][]; flip: boolean }[] = [
+  { segs: [[0, 96]], flip: false }, // Sakura Village + Sakura Cliff (always first)
+  { segs: [[96, 155]], flip: true }, // terraced farm + ravine
+  { segs: [[173, 300]], flip: false }, // Great Forest (mesas, cavern pool) — its Kanji door opens from the far (right) side
+  { segs: [[300, 360]], flip: true }, // river gorge
+  { segs: [[388, 410], [446, 500]], flip: true }, // mountains: the peak with the big cavern + the far side and lake
+  { segs: [[500, 600]], flip: false }, // crystal caves — Kanji door, like the forest
+  { segs: [[600, 652], [682, 702]], flip: true }, // harbor town + the long pier
+  { segs: [[710, 820]], flip: true }, // castle, secret tunnel, lava moat
 ]
-/** Sky islands: board cols 822–918, rows 8–46 → high above the caves and harbor. */
-const SKY = { c0: 822, c1: 918, r0: 8, r1: 47, dx: 500 - 822, dy: 0 }
-/** Treasure valley: board cols 920–1000, rows 30–64 → a cavern deep under the river. */
-const DEEP = { c0: 920, c1: 1000, r0: 30, r1: 65, dx: 300 - 920, dy: 80 }
+/** Sky islands: board cols 822–918, rows 8–46 (only what floats). */
+const SKY = { c0: 822, c1: 918, r0: 8, r1: 47 }
+/** Treasure valley: board cols 920–1000, rows 30–64, carved deep underground (80 rows down). */
+const DEEP = { c0: 920, c1: 1000, r0: 30, r1: 65, dy: 80 }
 
-export function generateWorld(seed = 7): WorldData {
+/** the areas of the world being played (set by generateWorld) */
+let current: (Zone & { rows?: [number, number] })[] = ZONES
+
+/** a fixed layout instead of the seed's (tests): block order, flips, sky and valley columns */
+export interface Layout {
+  order: number[]
+  flip: boolean[]
+  sky?: number
+  deep?: number
+}
+
+export function generateWorld(seed = 7, fixed?: Layout): WorldData {
   const b = buildBoard(seed)
+  // a step out of the mountain lake onto the peak (the cut leaves the peak one jump too high)
+  for (let c = 449; c <= 451; c++) b.tiles[22][c] = T.PLANK
+  const L = rng(seed * 7919 + 17) // layout: order, flips, sky and valley places
   const tiles: number[][] = Array.from({ length: WORLD_ROWS }, () => new Array<number>(WORLD_COLS).fill(T.EMPTY))
   const back: number[][] = Array.from({ length: WORLD_ROWS }, () => new Array<number>(WORLD_COLS).fill(T.EMPTY))
   const surface = new Array<number>(WORLD_COLS).fill(WORLD_ROWS - 2)
@@ -485,38 +506,77 @@ export function generateWorld(seed = 7): WorldData {
     }
   }
 
+  // 0. the order: village first, then the other areas shuffled, some flipped
+  const rest = BLOCKS.slice(1).map((_, i) => i + 1)
+  for (let i = rest.length - 1; i > 0; i--) {
+    const j = Math.floor(L() * (i + 1))
+    ;[rest[i], rest[j]] = [rest[j], rest[i]]
+  }
+  const order = fixed?.order ?? [0, ...rest]
+  const colMap = new Int32Array(GEN.COLS).fill(-1) // board column → world column
+  const flipped = new Uint8Array(GEN.COLS)
+  const blockStarts: number[] = []
+  let n = 0
+  for (const bi of order) {
+    const segs = BLOCKS[bi].segs
+    const len = segs.reduce((a, [f, t]) => a + t - f, 0)
+    const coin = L()
+    const flip = fixed ? !!fixed.flip[bi] : BLOCKS[bi].flip && coin < 0.5
+    let o = 0
+    for (const [f, t] of segs)
+      for (let c = f; c < t; c++, o++) {
+        colMap[c] = flip ? n + len - 1 - o : n + o
+        flipped[c] = flip ? 1 : 0
+      }
+    blockStarts.push(n)
+    n += len
+  }
+  // sky islands and the treasure valley: a new place every game
+  const skyAt = fixed?.sky ?? 60 + Math.floor(L() * 430) // world column of board col 822
+  const deepAt = fixed?.deep ?? 110 + Math.floor(L() * 500) // world column of board col 920
+  const skyDx = skyAt - SKY.c0
+  const deepDx = deepAt - DEEP.c0
+
   // where a board spot lands in the world (null = cut away)
   const place = (col: number, row: number): [number, number] | null => {
-    if (col >= SKY.c0 && col < SKY.c1) return row >= SKY.r0 && row < SKY.r1 ? [col + SKY.dx, row + SKY.dy] : null
-    if (col >= DEEP.c0 && col < DEEP.c1) return row >= DEEP.r0 && row < DEEP.r1 ? [col + DEEP.dx, row + DEEP.dy] : null
-    const s = SEGS.find(([a, z]) => col >= a && col < z)
-    return s ? [s[2] + col - s[0], row + DY] : null
+    if (col >= SKY.c0 && col < SKY.c1) return row >= SKY.r0 && row < SKY.r1 ? [col + skyDx, row] : null
+    if (col >= DEEP.c0 && col < DEEP.c1) return row >= DEEP.r0 && row < DEEP.r1 ? [col + deepDx, row + DEEP.dy] : null
+    const c = col >= 0 && col < GEN.COLS ? colMap[col] : -1
+    return c >= 0 ? [c, row + DY] : null
+  }
+  const isFlipped = (col: number) => col >= 0 && col < GEN.COLS && flipped[col] === 1
+  /** a board x (px) → world x (px), mirrored inside a flipped block */
+  const placeX = (x: number, nc: number) => {
+    const col = Math.floor(x / 50)
+    const frac = x - col * 50
+    return nc * 50 + (isFlipped(col) ? 50 - frac : frac)
   }
 
   // 1. the main strip
-  for (const [a, z, n] of SEGS)
-    for (let c = a; c < z; c++) {
-      for (let r = 0; r < GEN.ROWS; r++) {
-        tiles[r + DY][n + c - a] = b.tiles[r][c]
-        back[r + DY][n + c - a] = b.back[r][c]
-      }
-      surface[n + c - a] = b.surface[c] + DY
+  for (let c = 0; c < GEN.COLS; c++) {
+    const nc = colMap[c]
+    if (nc < 0) continue
+    for (let r = 0; r < GEN.ROWS; r++) {
+      tiles[r + DY][nc] = b.tiles[r][c]
+      back[r + DY][nc] = b.back[r][c]
     }
+    surface[nc] = b.surface[c] + DY
+  }
   // 2. sky islands (only what floats: islands, clouds, steps)
   for (let c = SKY.c0; c < SKY.c1; c++)
     for (let r = SKY.r0; r < SKY.r1; r++) {
-      if (b.tiles[r][c] >= 0) set(r + SKY.dy, c + SKY.dx, b.tiles[r][c])
+      if (b.tiles[r][c] >= 0) set(r, c + skyDx, b.tiles[r][c])
     }
   // 3. treasure valley: a cavern carved deep underground, the valley inside
   for (let c = DEEP.c0; c < DEEP.c1; c++)
     for (let r = DEEP.r0; r < DEEP.r1; r++) {
-      const [nc, nr] = [c + DEEP.dx, r + DEEP.dy]
+      const [nc, nr] = [c + deepDx, r + DEEP.dy]
       carve(nr, nc) // cave wall behind everything (also behind planks and islands)
       if (b.tiles[r][c] >= 0) set(nr, nc, b.tiles[r][c])
       if (b.back[r][c] >= 0) back[nr][nc] = b.back[r][c]
     }
 
-  // 4. move everything else the same way
+  // 4. move everything else the same way (mirrored inside flipped blocks)
   const water: Water[] = []
   const lava: Water[] = []
   const waterfalls: Waterfall[] = []
@@ -527,12 +587,13 @@ export function generateWorld(seed = 7): WorldData {
   ] as const)
     for (const q of from) {
       const p = place(q.col, q.row)
-      if (p) to.push({ ...q, col: p[0], row: p[1] })
+      if (p) to.push({ ...q, col: isFlipped(q.col) ? p[0] - q.cols + 1 : p[0], row: p[1] })
     }
   for (const f of b.waterfalls) {
     const p = place(f.col, f.topRow)
     const q = place(f.col, f.bottomRow)
-    if (p && q) waterfalls.push({ col: p[0], topRow: p[1], bottomRow: q[1] })
+    // a waterfall is 2 columns wide
+    if (p && q) waterfalls.push({ col: isFlipped(f.col) ? p[0] - 1 : p[0], topRow: p[1], bottomRow: q[1] })
   }
   for (const d of b.doors) {
     const p = place(d.col, d.row)
@@ -541,7 +602,7 @@ export function generateWorld(seed = 7): WorldData {
   const coins: { x: number; y: number }[] = []
   for (const c of b.coins) {
     const p = place(Math.floor(c.x / 50), Math.floor(c.y / 50))
-    if (p) coins.push({ x: c.x + (p[0] - Math.floor(c.x / 50)) * 50, y: c.y + (p[1] - Math.floor(c.y / 50)) * 50 })
+    if (p) coins.push({ x: placeX(c.x, p[0]), y: c.y + (p[1] - Math.floor(c.y / 50)) * 50 })
   }
   const decos: Deco[][] = Array.from({ length: CHUNKS_X * CHUNKS_Y }, () => [])
   for (const d of b.decos) {
@@ -550,14 +611,32 @@ export function generateWorld(seed = 7): WorldData {
     const row = Math.ceil(d.y / 50) - 1
     const p = place(col, row)
     if (!p) continue
-    const nd = { ...d, x: d.x + (p[0] - col) * 50, y: d.y + (p[1] - row) * 50 }
+    const nd = { ...d, x: placeX(d.x, p[0]), y: d.y + (p[1] - row) * 50, flip: isFlipped(col) ? !d.flip : d.flip }
     decos[chunkOf(nd.x, nd.y - 1)].push(nd)
   }
 
-  // 5. ways into the treasure valley
-  const fill = (r0: number, r1: number, c0: number, c1: number, v: number) => {
-    for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) set(r, c, v)
+  // 5. where two areas meet at very different heights: plank steps up the side
+  const stand3 = (r: number, c0: number) => {
+    for (let c = c0; c < c0 + 3; c++) if (!inW(r, c) || tiles[r][c] >= 0 || tiles[r - 1][c] >= 0 || tiles[r - 2][c] >= 0) return false
+    return true
   }
+  for (const x of blockStarts.slice(1)) {
+    const a = surface[x - 1]
+    const bb = surface[x]
+    if (Math.abs(a - bb) <= 3) continue
+    const lowRight = bb > a
+    const hi = Math.min(a, bb)
+    const lo = Math.max(a, bb)
+    let j = 0
+    for (let r = hi + 3; r < lo - 1; r += 3, j++) {
+      const near = lowRight ? x : x - 3
+      const far = lowRight ? x + 3 : x - 6
+      const c0 = j % 2 === 0 ? near : far
+      if (stand3(r, c0)) for (let c = c0; c < c0 + 3; c++) set(r, c, T.PLANK)
+    }
+  }
+
+  // 6. ways into the treasure valley: two sloping tunnels down from the surface
   const floorAt = (c: number, from: number) => {
     let r = from
     while (r < WORLD_ROWS - 2 && tiles[r][c] < 0) r++
@@ -566,40 +645,97 @@ export function generateWorld(seed = 7): WorldData {
   /** a sloping tunnel 5 tiles high; the floor changes at most 1 row per column (jump up, walk down) */
   const tunnel = (c0: number, f0: number, c1: number, f1: number) => {
     const dir = c1 > c0 ? 1 : -1
-    const n = Math.abs(c1 - c0)
-    if (Math.abs(f1 - f0) > n) throw new Error(`tunnel too steep ${c0},${f0} → ${c1},${f1}`)
-    // floor per column: as straight as possible, but never more than 1 row per column
-    for (let i = 0; i <= n; i++) {
+    const steps = Math.abs(c1 - c0)
+    for (let i = 0; i <= steps; i++) {
       const c = c0 + i * dir
-      const f = Math.round(f0 + ((f1 - f0) * i) / n)
+      const f = Math.round(f0 + ((f1 - f0) * i) / steps)
       for (let r = f - 5; r < f; r++) carve(r, c)
       if (tiles[f][c] < 0 || ONE_WAY.has(tiles[f][c])) set(f, c, T.STONE)
     }
   }
-  // floor of the treasure valley at a column (first ground below the cavern's top)
-  const vFloor = (c: number) => floorAt(c, DEEP.r0 + DEEP.dy)
-  // west: from the forest's underground pool (board col 285) down into the valley
-  const wc = 285 - 173 + 155
-  tunnel(wc, floorAt(wc, 100), 303, vFloor(303))
-  // east: from the start of the long cave passage (board col 506) down into the valley
-  const ec = 506 - 446 + 364
-  tunnel(ec, floorAt(ec, 100), 376, vFloor(376))
-
-  // 6. cloud steps up to the sky islands (from the crystal island, and from the first castle tower)
-  const cloudSteps = (c: number, r: number, top: number, dc: number) => {
-    for (; r >= top; r -= 3, c += dc) fill(r, r, c, c + 2, T.CLOUD)
+  const pools = [...water, ...lava, ...waterfalls.map((f) => ({ col: f.col, cols: 2, row: f.topRow, rows: f.bottomRow - f.topRow }))]
+  const blocked = (c: number, r0: number, r1: number) =>
+    pools.some((q) => c >= q.col - 1 && c <= q.col + q.cols && r1 >= q.row - 1 && r0 <= q.row + q.rows) || doors.some((d) => Math.abs(d.col - c) <= 2 && r1 >= d.row - 1 && r0 <= d.row + d.rows)
+  /** the valley floor at its edge column `vc` (the first ground below the cavern's top) */
+  const valleyFloor = (vc: number) => floorAt(vc, DEEP.r0 + DEEP.dy)
+  /** from the valley's edge column `vc`, find a surface spot `dir` (−1 left, +1 right) to slope down from */
+  const ramp = (vc: number, dir: 1 | -1) => {
+    const f1 = valleyFloor(vc)
+    for (let d = 14; d < 260; d++) {
+      const s = vc + dir * d
+      if (s < 100 || s > WORLD_COLS - 3) break
+      const f0 = surface[s]
+      if (f1 - f0 > d || f1 - f0 < 8) continue
+      let ok = true
+      for (let i = 0; i <= d && ok; i++) {
+        const f = Math.round(f0 + ((f1 - f0) * i) / d)
+        ok = !blocked(s - dir * i, f - 6, f)
+      }
+      if (!ok) continue
+      tunnel(s, f0, vc, f1)
+      return true
+    }
+    return false
   }
-  cloudSteps(479, 71, 44, 3)
-  cloudSteps(598, 66, 44, -2)
-  // a step out of the mountain lake onto the peak (the cut left the peak one jump too high)
-  fill(62, 62, 367, 369, T.PLANK)
+  ramp(deepAt + 3, -1) || ramp(deepAt + 3, 1)
+  ramp(deepAt + 76, 1) || ramp(deepAt + 76, -1)
+
+  // 7. cloud steps up to the sky islands, at both ends: from just below the
+  // lowest cloud on that side, down to where the ground is a jump away
+  const skyTiles: [number, number][] = []
+  for (let c = skyAt; c < skyAt + SKY.c1 - SKY.c0; c++) for (let r = SKY.r0; r < SKY.r1; r++) if (inW(r, c) && tiles[r][c] >= 0) skyTiles.push([r, c])
+  const lowest = (side: -1 | 1) => {
+    const edge = side < 0 ? Math.min(...skyTiles.map((t) => t[1])) : Math.max(...skyTiles.map((t) => t[1]))
+    const near = skyTiles.filter((t) => Math.abs(t[1] - edge) < 25)
+    const r = Math.max(...near.map((t) => t[0]))
+    const cs = near.filter((t) => t[0] === r).map((t) => t[1])
+    return { r, c: side < 0 ? Math.min(...cs) : Math.max(...cs) }
+  }
+  const cloudsDown = (r0: number, c0: number, dc: 1 | -1) => {
+    const steps: [number, number][] = []
+    for (let r = r0, c = c0; r < WORLD_ROWS - 4; r += 3, c += dc * 3) {
+      if (c < 1 || c > WORLD_COLS - 4) return false
+      if (!stand3(r, c)) return false
+      steps.push([r, c])
+      let g = WORLD_ROWS
+      for (let cc = c; cc < c + 3; cc++) {
+        let y = r + 1
+        while (y < WORLD_ROWS && tiles[y][cc] < 0) y++
+        g = Math.min(g, y)
+      }
+      if (g - r <= 4) break
+    }
+    for (const [r, c] of steps) for (let cc = c; cc < c + 3; cc++) set(r, cc, T.CLOUD)
+    return true
+  }
+  const L0 = lowest(-1)
+  const R0 = lowest(1)
+  // outwards first; if a mountain is in the way, down underneath the islands instead
+  cloudsDown(L0.r + 3, L0.c - 3, -1) || cloudsDown(L0.r + 3, L0.c + 1, 1)
+  cloudsDown(R0.r + 3, R0.c + 1, 1) || cloudsDown(R0.r + 3, R0.c - 3, -1)
+
+  // 8. the areas, left to right, for the sky colour, the map and the names
+  const zones: (Zone & { rows?: [number, number] })[] = []
+  const boardCol = new Int32Array(WORLD_COLS).fill(0)
+  for (let c = 0; c < GEN.COLS; c++) if (colMap[c] >= 0) boardCol[colMap[c]] = c
+  for (let c = 0; c < WORLD_COLS; c++) {
+    const z = boardZone(boardCol[c])
+    const last = zones[zones.length - 1]
+    if (last && last.key === z.key) last.to = c + 1
+    else zones.push({ key: z.key, from: c, to: c + 1, sky: z.sky })
+  }
+  const skyZ = boardZone(SKY.c0)
+  const deepZ = boardZone(DEEP.c0)
+  zones.push({ key: skyZ.key, from: Math.max(0, skyAt - 32), to: Math.min(WORLD_COLS, skyAt + 100), sky: skyZ.sky, rows: [0, 48] })
+  zones.push({ key: deepZ.key, from: Math.max(0, deepAt - 10), to: Math.min(WORLD_COLS, deepAt + 90), sky: deepZ.sky, rows: [104, 160] })
+  current = zones
 
   const spawnCol = 6
   return {
     tiles,
     back,
     surface,
-    zones: ZONES,
+    zones,
     water,
     waterfalls,
     lava,
