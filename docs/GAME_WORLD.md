@@ -94,6 +94,14 @@ with two sloping tunnels to it. `ZONES` with `rows` are the stacked areas;
 `zoneAt(col, row)`. Decorations live in 20 × 20 chunks (`chunkOf`).
 
 ## Oni, whole-world view, How to Play, magic
+- **Oni placement** uses `Math.random` (new every game): min(5, 2 + round)
+  guards by chests (first one on a right-word chest that has room), plus
+  2–3 roamers (`chest: -1`) on any standing spot ≥ 900 px from spawn, away
+  from chests, home and other oni, patrolling ±140 px.
+- **🥷 Jutsu** (`jutsu()` in world-scene, `JUTSU` = 8 tiles, 8 s): finds
+  the farthest clear spot (no solid non-one-way tile over the hero's body,
+  no lava, inside the world, before a shut Kanji door), smoke + leaves +
+  fading afterimage. Input: `controls.jutsuTaps` (C key, HUD `jutsuBtn`).
 - **Home Door**: world-scene sets `atDoor` and emits `doorNear`; the HUD
   shows `doorBtn` ("Tap here to open the door", E/Enter) and `openDoor()`
   opens the fill-in box. It never opens by itself.

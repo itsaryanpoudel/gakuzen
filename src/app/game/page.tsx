@@ -48,6 +48,7 @@ export default async function GamePage() {
     backpackEmpty: t('game.backpackEmpty'),
     homeDoor: t('game.homeDoor'),
     doorOpen: t('game.doorOpen'),
+    jutsuWait: t('game.jutsuWait'),
     warpHome: t('game.warpHome'),
     round: t('game.round'),
     findWords: t('game.findWords'),

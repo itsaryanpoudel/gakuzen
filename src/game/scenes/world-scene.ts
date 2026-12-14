@@ -103,6 +103,9 @@ const ICE = { ms: 5000, shieldMs: 3000, coolMs: 8000 }
 // freeze only counts in the first 0.65 s (the old reach, about one screen),
 // so nobody can freeze a racer they cannot see.
 const MAGIC = { speed: 900, lifeMs: 1300, cooldownMs: 350, freezeMs: 650 }
+// 🥷 jutsu: vanish in smoke and reappear up to 8 tiles ahead (through thin
+// walls or past an oni), then wait 8 s before the next one
+export const JUTSU = { tiles: 8, cooldownMs: 8000 }
 
 export class WorldScene extends Phaser.Scene {
   world!: WorldData
@@ -141,6 +144,8 @@ export class WorldScene extends Phaser.Scene {
   mistakes = 0
   roundStart = 0
   door!: Phaser.Geom.Rectangle
+  /** 🥷 the next jutsu is ready at this time (scene time) */
+  jutsuReadyAt = 0
   /** standing in the Home Door (the HUD shows a button to open it) */
   atDoor = false
   private spots: ChestSpot[] = []
@@ -356,6 +361,7 @@ export class WorldScene extends Phaser.Scene {
       magic: [kb.addKey(K.F), kb.addKey(K.X)],
     }
     for (const k of this.keys.magic) k.on('down', () => this.controls.magicTaps++)
+    kb.addKey(K.C).on('down', () => this.controls.jutsuTaps++)
 
     this.updateChunks()
     this.startRound(0)
@@ -843,48 +849,87 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /** Put oni next to some chests (always one right word): 2 in round 1, one more each round, 6 at most. */
-  private placeOnis(n: number, R: () => number) {
+  private placeOnis(n: number, _R: () => number) {
     this.clearOnis()
     if (this.race || !this.chests.length) return
-    const want = Math.min(6, 2 + n)
-    const answers = this.chests.filter((c) => c.id < 3).sort(() => R() - 0.5)
-    const others = this.chests.filter((c) => c.id >= 3).sort(() => R() - 0.5)
+    // different every game (not tied to the round number)
+    const R = Math.random
     const tiles = this.world.tiles
     const free = (r: number, c: number) => tiles[r]?.[c] !== undefined && tiles[r][c] < 0
-    for (const chest of [answers[0], ...others]) {
-      if (this.onis.length >= want) break
+    const hazard = (px: number, py: number) => [...this.waterRects, ...this.lavaRects].some((q) => q.contains(px, py - 30))
+    // the oni needs ground under its feet and 3 free tiles above, not in water or lava
+    const okAt = (px: number, row: number) => {
+      const c = Math.floor(px / TILE)
+      return tiles[row]?.[c] >= 0 && free(row - 1, c) && free(row - 2, c) && free(row - 3, c) && !hazard(px, row * TILE)
+    }
+    const add = (x: number, row: number, minX: number, maxX: number, chest: number, flip: boolean) => {
+      const y = row * TILE
+      const i = this.onis.length
+      const img = this.oniGroup.create(x, y, 'oni') as Phaser.Physics.Arcade.Image
+      img.setOrigin(0.5, 1).setDepth(1.5).setFlipX(flip).setData('i', i)
+      img.refreshBody()
+      ;(img.body as Phaser.Physics.Arcade.StaticBody).setSize(46, 112).setOffset(25, 24)
+      // heavy breathing: the chest heaves up and the body squashes a little
+      this.tweens.add({ targets: img, scaleY: { from: 0.97, to: 1.07 }, scaleX: { from: 1.03, to: 0.97 }, yoyo: true, repeat: -1, duration: 650, ease: 'Sine.InOut' })
+      const pips = this.add
+        .text(x, y - 142, '❤❤❤', { fontFamily: 'sans-serif', fontSize: '16px', color: '#ff4d4d', stroke: '#ffffff', strokeThickness: 3 })
+        .setOrigin(0.5, 1)
+        .setDepth(3)
+      this.onis.push({ img, pips, chest, hp: 3, dead: false, minX, maxX, dir: R() < 0.5 ? -1 : 1, waitUntil: R() * 1500, stunUntil: 0, nextPuff: 0 })
+    }
+
+    // 1) guards: next to random chests (always one with a right word)
+    const guards = Math.min(5, 2 + n)
+    const answers = this.chests.filter((c) => c.id < 3).sort(() => R() - 0.5)
+    const others = this.chests.filter((c) => c.id >= 3).sort(() => R() - 0.5)
+    let onAnswer = false
+    for (const chest of [...answers, ...others]) {
+      if (this.onis.length >= guards) break
+      // the first guard goes on a right-word chest (the next one if there is no room)
+      if (chest.id < 3 && onAnswer) continue
       const row = Math.round(chest.y / TILE)
       for (const dx of R() < 0.5 ? [80, -80] : [-80, 80]) {
-        const col = Math.floor((chest.x + dx) / TILE)
-        // the oni needs ground under its feet and 3 free tiles above, not in water or lava
-        if (!(tiles[row]?.[col] >= 0) || !free(row - 1, col) || !free(row - 2, col) || !free(row - 3, col)) continue
         const x = chest.x + dx
-        const y = chest.y
-        const okAt = (px: number) => {
-          const c = Math.floor(px / TILE)
-          return tiles[row]?.[c] >= 0 && free(row - 1, c) && free(row - 2, c) && free(row - 3, c) && ![...this.waterRects, ...this.lavaRects].some((q) => q.contains(px, y - 30))
-        }
-        if (!okAt(x)) continue
+        if (!okAt(x, row)) continue
         // patrol stretch: on its own side of the chest, 55–160 px from it, only over safe ground
-        const s = Math.sign(dx)
+        const sg = Math.sign(dx)
         let a = x
         let b = x
-        while (Math.abs(a - s * 10 - chest.x) >= 55 && okAt(a - s * 10)) a -= s * 10
-        while (Math.abs(b + s * 10 - chest.x) <= 160 && okAt(b + s * 10)) b += s * 10
-        const i = this.onis.length
-        const img = this.oniGroup.create(x, y, 'oni') as Phaser.Physics.Arcade.Image
-        img.setOrigin(0.5, 1).setDepth(1.5).setFlipX(dx < 0).setData('i', i)
-        img.refreshBody()
-        ;(img.body as Phaser.Physics.Arcade.StaticBody).setSize(46, 112).setOffset(25, 24)
-        // heavy breathing: the chest heaves up and the body squashes a little
-        this.tweens.add({ targets: img, scaleY: { from: 0.97, to: 1.07 }, scaleX: { from: 1.03, to: 0.97 }, yoyo: true, repeat: -1, duration: 650, ease: 'Sine.InOut' })
-        const pips = this.add
-          .text(x, y - 142, '❤❤❤', { fontFamily: 'sans-serif', fontSize: '16px', color: '#ff4d4d', stroke: '#ffffff', strokeThickness: 3 })
-          .setOrigin(0.5, 1)
-          .setDepth(3)
-        this.onis.push({ img, pips, chest: chest.id, hp: 3, dead: false, minX: Math.min(a, b), maxX: Math.max(a, b), dir: R() < 0.5 ? -1 : 1, waitUntil: 0, stunUntil: 0, nextPuff: 0 })
+        while (Math.abs(a - sg * 10 - chest.x) >= 55 && okAt(a - sg * 10, row)) a -= sg * 10
+        while (Math.abs(b + sg * 10 - chest.x) <= 160 && okAt(b + sg * 10, row)) b += sg * 10
+        add(x, row, Math.min(a, b), Math.max(a, b), chest.id, dx < 0)
+        if (chest.id < 3) onAnswer = true
         break
       }
+    }
+
+    // 2) roamers: 2–3 oni patrolling random places anywhere (paths, caves,
+    //    islands), away from home, chests and each other; they guard nothing
+    const roam = 2 + Math.floor(R() * 2)
+    const sp = this.world.spawn
+    const far = (x: number, y: number) =>
+      Math.hypot(x - sp.x, y - sp.y) > 900 &&
+      !this.door.contains(x, y - 10) &&
+      this.chests.every((c) => Math.abs(c.x - x) > 200 || Math.abs(c.y - y) > 150) &&
+      this.onis.every((o) => Math.abs(o.img.x - x) > 500 || Math.abs(o.img.y - y) > 200)
+    let tries = 0
+    let made = 0
+    while (made < roam && tries++ < 400) {
+      const col = 2 + Math.floor(R() * (tiles[0].length - 4))
+      // the standing spots in this column, top to bottom
+      const rows: number[] = []
+      for (let r = 4; r < tiles.length; r++) if (tiles[r][col] >= 0 && free(r - 1, col) && free(r - 2, col) && free(r - 3, col)) rows.push(r)
+      if (!rows.length) continue
+      const row = rows[Math.floor(R() * rows.length)]
+      const x = col * TILE + TILE / 2
+      if (!okAt(x, row) || !far(x, row * TILE)) continue
+      let a = x
+      let b = x
+      while (x - a < 140 && okAt(a - 10, row)) a -= 10
+      while (b - x < 140 && okAt(b + 10, row)) b += 10
+      if (b - a < 60) continue // needs a little room to walk
+      add(x, row, a, b, -1, R() < 0.5)
+      made++
     }
   }
 
@@ -923,6 +968,86 @@ export class WorldScene extends Phaser.Scene {
         const puff = this.add.circle(img.x + f * 20, img.y - 104, 6, 0xffffff, 0.75).setDepth(1.6)
         this.tweens.add({ targets: puff, x: puff.x + f * 26, y: puff.y - 10, scale: 2.4, alpha: 0, duration: 700, ease: 'Quad.Out', onComplete: () => puff.destroy() })
       }
+    }
+  }
+
+  /** 🥷 Jutsu: the hero vanishes in a puff of smoke and reappears up to
+   *  8 tiles ahead in the way they face. It can pass a thin wall or an oni,
+   *  but never lands inside rock, in lava, outside the world, or past a shut
+   *  Kanji door. If there is no room at all, nothing happens (no wait). */
+  jutsu(): boolean {
+    const now = this.time.now
+    if (this.attract || this.warping || this.frozenUntil > now) return false
+    if (now < this.jutsuReadyAt) {
+      this.events.emit('jutsuWait', Math.ceil((this.jutsuReadyAt - now) / 1000))
+      return false
+    }
+    const body = this.player.body as Phaser.Physics.Arcade.Body
+    const dir = this.player.flipX ? -1 : 1
+    const tiles = this.world.tiles
+    const r0 = Math.floor((body.y + 2) / TILE)
+    const r1 = Math.floor((body.bottom - 2) / TILE)
+    const clear = (left: number) => {
+      if (left < 4 || left + body.width > WORLD_W - 4) return false
+      const c0 = Math.floor(left / TILE)
+      const c1 = Math.floor((left + body.width) / TILE)
+      for (let r = r0; r <= r1; r++)
+        for (let c = c0; c <= c1; c++) {
+          const t = tiles[r]?.[c] ?? -1
+          if (t >= 0 && !ONE_WAY.has(t)) return false
+        }
+      const cx = left + body.width / 2
+      return !this.lavaRects.some((q) => q.contains(cx, body.bottom - 4))
+    }
+    // a shut Kanji door in the way stops the jutsu just before it
+    let maxD = JUTSU.tiles * TILE
+    for (const d of this.doors) {
+      if (d.open) continue
+      const top = d.img.y - d.img.displayHeight
+      if (body.bottom <= top || body.y >= d.img.y) continue
+      const ahead = (d.x - this.player.x) * dir
+      if (ahead > 0) maxD = Math.min(maxD, ahead - 40)
+    }
+    let land: number | null = null
+    for (let dist = maxD; dist >= 2 * TILE; dist -= 10) {
+      if (clear(body.x + dir * dist)) {
+        land = dist
+        break
+      }
+    }
+    if (land === null) {
+      this.fx.splash(this.player.x, this.player.y - 40)
+      this.sfx.play('thud')
+      return false
+    }
+    this.jutsuReadyAt = now + JUTSU.cooldownMs
+    const from = { x: this.player.x, y: this.player.y }
+    const to = this.player.x + dir * land
+    this.sfx.play('whoosh')
+    // a fading shadow of the hero stays behind for a moment
+    const ghost = this.add.image(from.x, from.y, this.player.texture.key, this.player.frame.name).setOrigin(this.player.originX, this.player.originY).setFlipX(this.player.flipX).setAlpha(0.55).setTint(0x7048e8).setDepth(2)
+    this.tweens.add({ targets: ghost, alpha: 0, scaleX: 1.3, duration: 450, onComplete: () => ghost.destroy() })
+    this.smoke(from.x, from.y)
+    this.player.setAlpha(0)
+    this.nameTag.setAlpha(0)
+    body.reset(to, this.player.y)
+    this.smoke(to, this.player.y)
+    this.tweens.add({ targets: [this.player, this.nameTag], alpha: 1, delay: 120, duration: 220 })
+    this.events.emit('jutsu', JUTSU.cooldownMs)
+    return true
+  }
+
+  /** a ninja puff: a burst of white-grey smoke balls and a few leaves */
+  private smoke(x: number, y: number) {
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * Math.PI * 2
+      const r = 16 + (i % 3) * 5
+      const c = this.add.circle(x + Math.cos(a) * 8, y - 42 + Math.sin(a) * 22, r, i % 2 ? 0xf1f3f5 : 0xced4da, 1).setDepth(6)
+      this.tweens.add({ targets: c, x: c.x + Math.cos(a) * 50, y: c.y + Math.sin(a) * 40 - 16, scale: 1.9, alpha: 0, duration: 800, ease: 'Quad.Out', onComplete: () => c.destroy() })
+    }
+    for (let i = 0; i < 5; i++) {
+      const l = this.add.image(x, y - 40, 'leaf').setDepth(6).setScale(1.4)
+      this.tweens.add({ targets: l, x: x + (Math.random() - 0.5) * 140, y: y - 40 + Math.random() * 70, angle: Math.random() * 360, alpha: 0, duration: 900, onComplete: () => l.destroy() })
     }
   }
 
@@ -1325,6 +1450,10 @@ export class WorldScene extends Phaser.Scene {
     if (!locked && dir === 0 && Math.abs(this.controls.touchX) > 0.2) dir = this.controls.touchX
     const jumpDown = !locked && (down(this.keys.jump) || this.controls.touchJump)
     if (locked) this.controls.magicTaps = 0
+    if (this.controls.jutsuTaps > 0) {
+      this.controls.jutsuTaps = 0
+      if (!locked) this.jutsu()
+    }
     const water = this.inWater()
 
     // run (accelerate, then drag stops you)
