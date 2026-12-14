@@ -100,6 +100,7 @@ export function buildLayered2(k: Ctx) {
 
   // ================= Crystal caves (500–600) =================
   // crystal mesa: stairs up, a tunnel through it, ruins on top
+  planks(B - 6, 500, 3) // step back up into the mountain tunnel
   planks(B - 6, 512, 3)
   planks(B - 9, 509, 3)
   hollow(B - 7, B - 4, 516, 539)
@@ -189,6 +190,10 @@ export function buildLayered2(k: Ctx) {
   deco('torii', 869.5, 18, { scale: 0.8 })
   deco('sakura', 873, 18, { scale: 0.9 })
   coinRow(865, 10, 18)
+  // steps up the left side of the high island (the clouds pass under it)
+  planks(25, 858, 3)
+  planks(22, 860, 3)
+  planks(19, 861, 3)
   island(894, 26, 10)
   deco('watchtower', 899, 26, { scale: 0.8 })
   coinRow(895, 8, 26)
@@ -208,10 +213,11 @@ export function buildLayered2(k: Ctx) {
   // the ruined temple: pillars, a stepped roof, crystals on top
   let R = 99
   for (let c = 980; c <= 997; c++) R = Math.min(R, surface[c] - 7)
-  for (const c of [981, 986, 991, 996]) for (let r = R + 1; r < surface[c]; r++) set(r, c, T.RUIN)
+  // pillars stop 3 tiles above the ground (arches), so you can walk through the temple
+  for (const c of [981, 986, 991, 996]) for (let r = R + 1; r < surface[c] - 3; r++) set(r, c, T.RUIN)
   for (let c = 980; c <= 997; c++) {
     set(R, c, T.RUIN)
-    for (let r = R + 1; r < surface[c]; r++) if (![981, 986, 991, 996].includes(c)) setBack(r, c, T.BRICK_WALL)
+    for (let r = R + 1; r < surface[c]; r++) if (![981, 986, 991, 996].includes(c) || r >= surface[c] - 3) setBack(r, c, T.BRICK_WALL)
   }
   for (let c = 984; c <= 993; c++) set(R - 3, c, T.RUIN)
   for (let c = 987; c <= 990; c++) set(R - 5, c, T.RUIN)

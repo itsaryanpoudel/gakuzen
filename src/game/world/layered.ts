@@ -153,10 +153,10 @@ export function buildLayered(k: Ctx) {
   addDeco('watchtower', 91, { y: (B - 12) * TILE, flip: false })
   addDeco('sakura', 80, { y: (B - 12) * TILE, scale: 0.9 })
   hollow(B - 12, B - 3, 84, 85) // shaft
+  hollow(B - 7, B - 3, 78, 94) // cave room (floor at row B-2) — before the steps, or it erases them
   planks(B - 11, 85, 1)
   planks(B - 8, 84, 1)
   planks(B - 5, 85, 1)
-  hollow(B - 7, B - 3, 78, 94) // cave room (floor at row B-2)
   for (const c of [79, 93]) addDeco('torch', c, { y: (B - 2) * TILE, flip: false })
   for (const c of [81, 89, 91]) addDeco('crystal', c, { y: (B - 2) * TILE, scale: 0.7 + k.R() * 0.4 })
   coinRow(86, 5, B - 2)
@@ -207,6 +207,7 @@ export function buildLayered(k: Ctx) {
   // mesa B: cavern inside (tunnel from the valley), watchtower, waterfall
   hollow(B - 4, B - 1, 222, 236)
   hollow(B - 11, B - 1, 236, 248)
+  hollow(B - 4, B - 1, 249, 252) // back door to the pool, so you can come back west
   planks(B - 3, 239, 3)
   planks(B - 6, 244, 3)
   planks(B - 9, 240, 3)
@@ -231,11 +232,12 @@ export function buildLayered(k: Ctx) {
   // underground cavern below the forest (shaft with ledges, a hidden pool)
   const shaftTop = surface[268]
   hollow(shaftTop, B + 6, 268, 269)
-  for (let r = shaftTop + 3, i = 0; r <= B + 5; r += 3, i++) planks(r, i % 2 ? 268 : 269, 1)
   for (let r = B + 3; r <= B + 10; r++) {
     const half = Math.round(13 * Math.sqrt(Math.max(0, 1 - ((r - (B + 7)) / 4.5) ** 2)))
     hollow(r, r, 279 - half, 279 + half)
   }
+  // ledges up the shaft — after the cavern, or carving it erases the lowest ones
+  for (let r = shaftTop + 3, i = 0; r <= B + 7; r += 3, i++) planks(r, i % 2 ? 268 : 269, 1)
   dig(B + 11, B + 12, 276, 284)
   for (let r = B + 11; r <= B + 12; r++) for (let c = 276; c <= 284; c++) setBack(r, c, T.CAVE_WALL)
   water.push({ col: 276, row: B + 10, cols: 9, rows: 3 })

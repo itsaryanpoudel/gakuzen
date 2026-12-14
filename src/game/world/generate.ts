@@ -168,8 +168,9 @@ export function generateWorld(seed = 7): WorldData {
   }
 
   // ---------- 3. caves & underground passages ----------
-  const carve = (r: number, c: number) => {
-    if (r < WORLD_ROWS - 2 && c >= 0 && c < WORLD_COLS && r > surface[c]) {
+  // open = true also removes the ground tile itself (for shaft openings; otherwise it stays as a lid)
+  const carve = (r: number, c: number, open = false) => {
+    if (r < WORLD_ROWS - 2 && c >= 0 && c < WORLD_COLS && (r > surface[c] || (open && r === surface[c]))) {
       tiles[r][c] = T.EMPTY
       setBack(r, c, T.CAVE_WALL)
     }
@@ -195,7 +196,7 @@ export function generateWorld(seed = 7): WorldData {
   }
   // stair shafts down (entrances) — wide enough to jump down/up with ledges
   const shaft = (c0: number, bottom: number) => {
-    for (let c = c0; c < c0 + 4; c++) for (let r = surface[c]; r <= bottom; r++) carve(r, c)
+    for (let c = c0; c < c0 + 4; c++) for (let r = surface[c]; r <= bottom; r++) carve(r, c, true)
     for (let r = surface[c0] + 3; r < bottom; r += 3) {
       // alternate ledges (one-way planks) so you can climb out
       const left = ((r - surface[c0]) / 3) % 2 === 0
@@ -215,7 +216,7 @@ export function generateWorld(seed = 7): WorldData {
 
   // Secret passage under the castle: a narrow tunnel to a hidden room (cols 760–800)
   for (let c = 748; c < 800; c++) for (let r = 64; r <= 66; r++) carve(r, c)
-  for (let r = surface[746]; r <= 66; r++) for (let c = 745; c < 748; c++) carve(r, c)
+  for (let r = surface[746]; r <= 66; r++) for (let c = 745; c < 748; c++) carve(r, c, true)
   for (let r = 59; r <= 66; r++) for (let c = 790; c < 806; c++) carve(r, c)
   for (let r = surface[745] + 3; r < 66; r += 3) set(r, ((r - surface[745]) / 3) % 2 === 0 ? 745 : 747, T.PLANK)
 
@@ -275,9 +276,15 @@ export function generateWorld(seed = 7): WorldData {
     for (let c = tc - 3; c <= tc + 4; c++) set(cBase - 25, c, T.BRICK)
     for (let r = cBase - 17; r > cBase - 25; r -= 3) for (let c = tc - 1; c <= tc + 2; c++) set(r, c, T.PLANK)
     addDeco('flag', tc + 0.5, { y: (cBase - 25) * 50, flip: false })
+    // a way up: jump through the roof into the tower, doors out onto the walls, a hatch on top
+    for (let c = tc - 1; c <= tc + 2; c++) {
+      set(cBase - 14, c, T.PLANK)
+      set(cBase - 15, c, T.EMPTY)
+    }
+    for (const c of [tc - 2, tc + 3]) for (const r of [cBase - 15, cBase - 16, cBase - 17]) set(r, c, T.EMPTY)
+    for (const c of [tc + 1, tc + 2]) set(cBase - 25, c, T.PLANK)
   }
-  // make the stairs into the castle climbable: steps outside the left gate
-  for (let i = 0; i < 4; i++) for (let c = castleFrom - 6 + i; c < castleFrom; c++) set(cBase - 1 - i, c, T.BRICK)
+  // (no steps outside the left gate: they stood in front of it and blocked the way in)
 
   // ---------- 7. floating platforms ----------
   const floating = (c: number, r: number, len: number, v: number) => {
@@ -300,9 +307,12 @@ export function generateWorld(seed = 7): WorldData {
     if (skyRow > BASE_ROW - 4) up = true
   }
   // treasure valley: a hidden ledge high above (secret)
-  floating(938, surface[938] - 5, 3, T.PLANK)
-  floating(943, surface[943] - 9, 3, T.PLANK)
-  floating(948, surface[948] - 13, 6, T.STONE)
+  // (steps 3 rows apart, so each one is a normal jump)
+  const ledge = surface[948] - 13
+  floating(938, ledge + 9, 3, T.PLANK)
+  floating(942, ledge + 6, 3, T.PLANK)
+  floating(945, ledge + 3, 3, T.PLANK)
+  floating(948, ledge, 6, T.STONE)
 
   // ---------- 8. decorations by zone ----------
   for (let c = 2; c < WORLD_COLS - 2; c++) {

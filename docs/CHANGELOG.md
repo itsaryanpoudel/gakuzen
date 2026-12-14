@@ -2,6 +2,17 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-14 — Game World: no more getting stuck
+
+- Fixed places where a hero could fall in and not get out: the Sakura Cliff
+  cave and the forest cavern (missing steps), the tunnel shafts (a tile lid),
+  the end of the world next to the temple.
+- Fixed one-way drops: you can now walk back west past forest mesa B and the
+  mountain tunnel exit, and the castle gate is open (towers lead up to the
+  walls and tower tops). The temple, the high sky island and the treasure
+  valley island can now be reached.
+- New `scripts/check-world.ts` scans the map for traps and unreachable chests.
+
 ## 2026-12-14 — Game World: Treasure Race (multiplayer)
 
 - **👥 Multiplayer** on the game menu opens the **Treasure Race** lobby
