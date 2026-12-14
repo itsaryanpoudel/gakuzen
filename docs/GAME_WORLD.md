@@ -136,10 +136,16 @@ with two sloping tunnels to it. `ZONES` with `rows` are the stacked areas;
 - **How to Play** (start menu): `fillHow` in menu-scene, 4 cards with
   looping demos (timers kept in `demo`, stopped on close). Opens by itself
   once per device (localStorage `gakuzen.game.howSeen`).
-- **Magic**: `MAGIC` in world-scene — 900 px/s for 1.3 s (~1,170 px,
-  doubled). In a race a freeze only counts while the orb is younger than
-  `freezeMs` (0.65 s, the old ~585 px reach), so racers off screen cannot
-  be frozen.
+- **Magic**: `MAGIC` in world-scene — 450 px/s for 2.6 s (~1,170 px;
+  half speed so it can be dodged). In a race a freeze only counts while
+  the orb is younger than `freezeMs` (1.3 s, ~585 px), so racers off
+  screen cannot be frozen.
+- **🎯 Charge shot**: `CHARGE` in world-scene. Hold magic: after `showMs`
+  the glow grows in the hero's hand (`drawCharge`, objects made once per
+  charge); at `fullMs` (1 s) "MAX!" + chime. Let go when full → big orb
+  (`data big`, ×2.2 size, ×0.8 speed, same reach, 2 oni hp, taller hit
+  box, freeze window `freezeMs / 0.8`), then `restMs` 1.5 s rest. Let go
+  early or tap → normal orb.
 
 ## Treasure Race (multiplayer)
 - Database (0048): `game_rooms`, `game_room_players`, `game_room_chests`,
@@ -152,7 +158,8 @@ with two sloping tunnels to it. `ZONES` with `rows` are the stacked areas;
 - Live: Supabase Realtime Broadcast channel `game-race:<room id>` (JSON
   protocol 1.0.0, `createGameClient()`): `pos` ~10/s (slot, x, y, frame,
   facing), `emoji`, `sync` (someone took/dropped a chest → read the room
-  now). The room is also read every second. Code: `src/game/race.ts`,
+  now), `magic` (slot, x, y, d, b = big: others draw the ball as a
+  picture only — hits are decided by the shooter's game + the server). The room is also read every second. Code: `src/game/race.ts`,
   lobby `src/components/game/race-lobby.tsx`.
 - If the other heroes never appear on the live site: Supabase → Project
   Settings → Realtime → make sure public channels are allowed.

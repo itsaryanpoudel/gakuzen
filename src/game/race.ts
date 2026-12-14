@@ -49,6 +49,8 @@ export interface RaceMagic {
   x: number
   y: number
   d: 1 | -1
+  /** 🎯 a big (charged) orb */
+  b?: boolean
 }
 
 export interface GhostPos {
