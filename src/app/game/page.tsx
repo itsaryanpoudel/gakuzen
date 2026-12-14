@@ -37,6 +37,9 @@ export default async function GamePage() {
   const { data: hero, error: heroErr } = await supabase.rpc('my_game_hero')
   const heroName = ((hero as { name?: string | null } | null)?.name ?? null) || null
   const namesReady = !heroErr
+  // the race (0048): is its SQL run? (an unknown room → "not_in_room", a missing function → another error)
+  const { error: raceErr } = await supabase.rpc('game_room_state', { p_room: '00000000-0000-0000-0000-000000000000' })
+  const raceReady = namesReady && !!raceErr && raceErr.message.includes('not_in_room')
   const labels = {
     ...Object.fromEntries(ZONES.map((z) => [`zone_${z}`, t(`game.zone.${z}`)])),
     underground: t('game.underground'),
@@ -87,6 +90,12 @@ export default async function GamePage() {
     hero_fox: t('game.hero.fox'),
     nameSet: t('game.nameSet'),
     nameTitle: t('game.nameTitle'),
+    raceTaken: t('game.raceTaken'),
+    raceHave: t('game.raceHave'),
+    raceFinished: t('game.raceFinished'),
+    raceHurry: t('game.raceHurry'),
+    raceResults: t('game.raceResults'),
+    raceOk: t('game.raceOk'),
   } as GameLabels
   let h = 0
   for (const ch of user.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0
@@ -101,6 +110,30 @@ export default async function GamePage() {
       rotate={t('game.rotate')}
       heroName={heroName}
       namesReady={namesReady}
+      raceText={
+        raceReady
+          ? {
+              title: t('game.raceTitle'),
+              help: t('game.raceHelp'),
+              make: t('game.raceMake'),
+              join: t('game.raceJoin'),
+              codePh: t('game.raceCodePh'),
+              code: t('game.raceCode'),
+              share: t('game.raceShare'),
+              waiting: t('game.raceWaiting'),
+              start: t('game.raceStart'),
+              leave: t('game.raceLeave'),
+              hostStarts: t('game.raceHostStarts'),
+              host: t('game.raceHost'),
+              you: t('game.raceYou'),
+              close: t('game.close'),
+              errNotFound: t('game.raceErrNotFound'),
+              errFull: t('game.raceErrFull'),
+              errStarted: t('game.raceErrStarted'),
+              errNet: t('game.raceErrNet'),
+            }
+          : null
+      }
       nameText={{
         title: t('game.nameTitle'),
         help: t('game.nameHelp'),

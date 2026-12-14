@@ -12,22 +12,37 @@ import { BootScene } from './scenes/boot-scene'
 import { HudScene } from './scenes/hud-scene'
 import { MenuScene } from './scenes/menu-scene'
 import { WorldScene, type GameOptions } from './scenes/world-scene'
+import type { RaceNet } from './race'
 
-export function startGame(parent: HTMLElement, opts: GameOptions): () => void {
+export interface GameControl {
+  /** destroy the game (leaving the page) */
+  stop: () => void
+  /** while a page box (name, race lobby) is open the game takes no keys or taps */
+  pause: (on: boolean) => void
+  /** the host pressed Start: the race begins in this game */
+  startRace: (net: RaceNet) => void
+}
+
+export function startGame(parent: HTMLElement, opts: GameOptions): GameControl {
   const settings = loadSettings()
-  // while the page's name box is open the game must not take key presses or
-  // taps (a tap on Save would also press the menu button under it)
+  // a tap on Save would also press the menu button under it
+  const pause = (on: boolean) => {
+    if (on) {
+      game.input.enabled = false
+      if (game.input.keyboard) game.input.keyboard.enabled = false
+    } else
+      // let the finishing tap end first
+      window.setTimeout(() => {
+        game.input.enabled = true
+        if (game.input.keyboard) game.input.keyboard.enabled = true
+      }, 150)
+  }
   const ask = opts.askName
   if (ask)
     opts.askName = (done) => {
-      const pause = (on: boolean) => {
-        game.input.enabled = !on
-        if (game.input.keyboard) game.input.keyboard.enabled = !on
-      }
       pause(true)
       ask((name) => {
-        // let the finishing tap end first
-        window.setTimeout(() => pause(false), 150)
+        pause(false)
         if (name) done(name)
       })
     }
@@ -74,7 +89,7 @@ export function startGame(parent: HTMLElement, opts: GameOptions): () => void {
   document.addEventListener('gesturestart', noGesture)
   document.addEventListener('gesturechange', noGesture)
   document.addEventListener('touchmove', noPinch, { passive: false })
-  return () => {
+  const stop = () => {
     window.clearTimeout(fitTimer)
     window.removeEventListener('orientationchange', refit)
     window.removeEventListener('resize', refit)
@@ -83,7 +98,14 @@ export function startGame(parent: HTMLElement, opts: GameOptions): () => void {
     document.removeEventListener('gesturechange', noGesture)
     document.removeEventListener('touchmove', noPinch)
     delete (window as unknown as { __gakuzenGame?: Phaser.Game }).__gakuzenGame
+    // leaving the page in a race: leave the room too
+    ;(game.scene.getScene('world') as WorldScene | null)?.race?.leave()
     game.destroy(true)
     sound.destroy()
+  }
+  return {
+    stop,
+    pause,
+    startRace: (net) => (game.scene.getScene('menu') as MenuScene).startRace(net),
   }
 }

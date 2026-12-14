@@ -11,3 +11,14 @@ export function createClient() {
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
   )
 }
+
+/**
+ * A separate client for the Game World race: its Realtime socket uses the
+ * JSON protocol (1.0.0) for the moving heroes. Same login as the site.
+ */
+export function createGameClient() {
+  return createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+    isSingleton: false,
+    realtime: { vsn: '1.0.0' },
+  })
+}

@@ -4747,4 +4747,119 @@ do $$ begin
 end $$;
 reset role;
 
+-- ---------------------------------------------------------------------
+-- 0048: Game World race rooms
+-- ---------------------------------------------------------------------
+\ir ../migrations/0048_game_race.sql
+\ir ../migrations/0048_game_race.sql
+create temp table race (k text primary key, v text);
+grant all on race to authenticated;
+-- no hero name → cannot make or join a room
+select pg_temp.as_user('00000000-0000-0000-0000-000000000462');
+set role authenticated;
+do $$ begin
+  assert public.game_create_room('fox') ->> 'error' = 'name_needed';
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000382');
+set role authenticated;
+do $$ declare r jsonb; begin
+  perform pg_temp.expect_error('select public.game_create_room(''dragon'')', 'invalid_request');
+  r := public.game_create_room('fox');
+  assert r ->> 'ok' = 'true' and r ->> 'code' ~ '^[A-Z]{4}$', r::text;
+  insert into race values ('room', r ->> 'room'), ('code', r ->> 'code');
+  assert public.game_start_room((r ->> 'room')::uuid) ->> 'error' = 'need_players', 'one player cannot start';
+  perform pg_temp.expect_error('select * from public.game_rooms', 'permission denied');
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000461');
+set role authenticated;
+do $$ declare v_room uuid := (select v from race where k = 'room'); r jsonb; begin
+  perform pg_temp.expect_error(format('select public.game_room_state(%L)', v_room), 'not_in_room');
+  assert public.game_join_room('ZZZZ', 'ninja') ->> 'error' = 'room_not_found';
+  r := public.game_join_room(lower((select v from race where k = 'code')), 'ninja');
+  assert r ->> 'ok' = 'true' and (r ->> 'room')::uuid = v_room, r::text;
+  r := public.game_room_state(v_room);
+  assert r ->> 'status' = 'waiting' and (r ->> 'me')::int = 2 and (r ->> 'host')::int = 1, r::text;
+  assert jsonb_array_length(r -> 'players') = 2 and r -> 'players' -> 1 ->> 'name' = 'Hana3', r::text;
+  assert public.game_start_room(v_room) ->> 'error' = 'not_host';
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000382');
+set role authenticated;
+do $$ declare v_room uuid := (select v from race where k = 'room'); begin
+  assert public.game_start_room(v_room) ->> 'ok' = 'true';
+  assert public.game_take_chest(v_room, 0) ->> 'error' = 'not_playing', 'not before the 3-2-1';
+  -- skip the countdown for the test
+  reset role;
+  update public.game_rooms set started_at = now() - interval '1 second' where id = v_room;
+  set role authenticated;
+  perform pg_temp.expect_error(format('select public.game_take_chest(%L, 2)', v_room), 'invalid_request'); -- copy 2 needs 3 players
+  assert public.game_take_chest(v_room, 0) ->> 'ok' = 'true';
+  assert public.game_take_chest(v_room, 1) ->> 'error' = 'have_word', 'one copy of each word';
+  assert public.game_take_chest(v_room, 10) ->> 'ok' = 'true';
+  assert public.game_take_chest(v_room, 100) ->> 'ok' = 'true';
+  assert public.game_finish_race(v_room) ->> 'error' = 'missing_words';
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000461');
+set role authenticated;
+do $$ declare v_room uuid := (select v from race where k = 'room'); r jsonb; begin
+  assert public.game_take_chest(v_room, 0) ->> 'error' = 'taken', 'first one wins the chest';
+  assert public.game_take_chest(v_room, 1) ->> 'ok' = 'true';
+  assert public.game_take_chest(v_room, 11) ->> 'ok' = 'true';
+  assert public.game_take_chest(v_room, 101) ->> 'ok' = 'true';
+  assert public.game_take_chest(v_room, 102) ->> 'ok' = 'true';
+  assert public.game_take_chest(v_room, 103) ->> 'ok' = 'true';
+  assert public.game_take_chest(v_room, 20) ->> 'error' = 'bag_full', '5 words at most';
+  perform public.game_drop_chest(v_room, 103);
+  assert public.game_take_chest(v_room, 20) ->> 'ok' = 'true';
+  r := public.game_room_state(v_room);
+  assert jsonb_array_length(r -> 'chests') = 8 and r -> 'chests' @> '[[0, 1], [20, 2]]', r::text;
+  assert (r -> 'players' -> 1 ->> 'words')::int = 3;
+  r := public.game_finish_race(v_room);
+  assert r ->> 'ok' = 'true' and (r ->> 'place')::int = 1, r::text;
+  assert public.game_take_chest(v_room, 103) ->> 'error' = 'not_playing', 'finished players stop';
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000382');
+set role authenticated;
+do $$ declare v_room uuid := (select v from race where k = 'room'); r jsonb; begin
+  r := public.game_room_state(v_room);
+  assert r ->> 'status' = 'playing' and (r ->> 'first') is not null, 'others get 60 more seconds';
+  reset role;
+  update public.game_rooms set first_finish_at = now() - interval '61 seconds' where id = v_room;
+  set role authenticated;
+  r := public.game_room_state(v_room);
+  assert r ->> 'status' = 'done', r::text;
+  assert (r -> 'players' -> 0 ->> 'place')::int = 2 and (r -> 'players' -> 1 ->> 'place')::int = 1, r::text;
+  -- a new room: joining it leaves the old one; leaving passes the host on
+  r := public.game_create_room('robot');
+  insert into race values ('room2', r ->> 'room'), ('code2', r ->> 'code');
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000461');
+set role authenticated;
+do $$ declare v_room uuid := (select v from race where k = 'room2'); r jsonb; begin
+  assert public.game_join_room((select v from race where k = 'code2'), 'fox') ->> 'ok' = 'true';
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000382');
+set role authenticated;
+do $$ declare v_room uuid := (select v from race where k = 'room2'); begin
+  perform public.game_leave_room(v_room);
+  perform pg_temp.expect_error(format('select public.game_room_state(%L)', v_room), 'not_in_room');
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000461');
+set role authenticated;
+do $$ declare v_room uuid := (select v from race where k = 'room2'); r jsonb; begin
+  r := public.game_room_state(v_room);
+  assert (r ->> 'host')::int = 2 and r -> 'players' -> 0 ->> 'left' = 'true', r::text;
+end $$;
+reset role;
+do $$ begin
+  raise notice 'OK 0048: race rooms (name needed, 4-letter code, host starts with 2+, one taker per chest, one copy per word, bag of 5, drop frees a chest, server-checked finish and places, 60 s after the winner, leave passes host)';
+end $$;
+
 \echo 'ALL TESTS PASSED'

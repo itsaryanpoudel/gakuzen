@@ -11,8 +11,12 @@ import { saveSettings, type GameSettings } from '../settings'
 import type { GameSound } from '../sound'
 import { BAG_SIZE, splitBlank, type GameWord, type Round } from '../puzzles'
 import type { GameOptions, WorldScene } from './world-scene'
+import { RACE_EMOJI, type RaceState } from '../race'
 
-type Modal = 'quest' | 'bag' | 'fill' | 'done' | 'map' | 'lock'
+type Modal = 'quest' | 'bag' | 'fill' | 'done' | 'map' | 'lock' | 'race'
+
+const HERO_ICON: Record<string, string> = { explorer: '🧭', ninja: '🥷', robot: '🤖', fox: '🦊' }
+const MEDAL = ['🥇', '🥈', '🥉', '4️⃣']
 const FONT = 'sans-serif'
 
 export class HudScene extends Phaser.Scene {
@@ -38,6 +42,11 @@ export class HudScene extends Phaser.Scene {
   private modal: Phaser.GameObjects.Container | null = null
   private selected: number | null = null
   private doneInfo = { stars: 0, ms: 0 }
+  /** race: who is where, the 3-2-1, the emoji buttons */
+  private raceBar?: Phaser.GameObjects.Text
+  private countdown?: Phaser.GameObjects.Text
+  private emojiRow: Phaser.GameObjects.Text[] = []
+  raceState: RaceState | null = null
 
   constructor() {
     super('hud')
@@ -95,7 +104,8 @@ export class HudScene extends Phaser.Scene {
     kb?.on('keydown-Q', () => this.toggle('quest'))
     kb?.on('keydown-M', () => this.toggle('map'))
     kb?.on('keydown-N', () => this.toggleSound())
-    kb?.on('keydown-ESC', () => this.modalKind !== 'done' && this.close())
+    kb?.on('keydown-ESC', () => this.modalKind !== 'done' && this.modalKind !== 'race' && this.close())
+    RACE_EMOJI.forEach((e, i) => kb?.on(`keydown-${['ONE', 'TWO', 'THREE', 'FOUR', 'FIVE'][i]}`, () => this.world.race && this.world.sendEmoji(e)))
 
     if (!this.sys.game.device.input.touch) {
       this.help = this.add
@@ -121,6 +131,25 @@ export class HudScene extends Phaser.Scene {
         },
       ],
       ['round', this.onRound],
+      ['race', this.onRace],
+      [
+        'raceGo',
+        () => {
+          if (this.modalKind === 'quest') this.close()
+          this.controls.locked = !!this.modal
+          this.showCount('GO!', '#8ce99a')
+        },
+      ],
+      ['raceTaken', () => this.say(`🏃 ${opts.labels.raceTaken}`)],
+      ['raceHave', () => this.say(`🎒 ${opts.labels.raceHave}`)],
+      ['raceFinish', (place: number | null) => this.say(`🏁 ${opts.labels.raceFinished.replace('{n}', place ? MEDAL[place - 1] ?? String(place) : '…')}`)],
+      [
+        'raceEnd',
+        (st: RaceState) => {
+          this.raceState = st
+          this.time.delayedCall(600, () => this.open('race'))
+        },
+      ],
       ['door', () => !this.modal && this.open('fill')],
       [
         'roundDone',
@@ -139,6 +168,7 @@ export class HudScene extends Phaser.Scene {
     this.layout()
     this.updateBag()
     if (w.round) this.onRound(w.round)
+    if (w.race?.state) this.onRace(w.race.state)
   }
 
   // ---------- small helpers ----------
@@ -154,6 +184,60 @@ export class HudScene extends Phaser.Scene {
     this.toast.setAlpha(1)
     this.tweens.add({ targets: this.toast, alpha: 0, delay: 2200, duration: 500 })
   }
+  /** Big 3-2-1 / GO! in the middle. */
+  private showCount(t: string, color = '#ffffff') {
+    if (!this.countdown) {
+      this.countdown = this.add
+        .text(0, 0, '', { fontFamily: FONT, fontSize: '96px', fontStyle: 'bold', color: '#ffffff', stroke: '#1b1b1b', strokeThickness: 10 })
+        .setOrigin(0.5)
+        .setDepth(30)
+    }
+    const c = this.countdown
+    if (c.text === t && c.alpha > 0) return
+    c.setText(t).setColor(color).setPosition(this.scale.width / 2, this.scale.height / 2).setAlpha(1).setScale(1.6)
+    this.tweens.killTweensOf(c)
+    this.tweens.add({ targets: c, scale: 1, duration: 300, ease: 'Back.Out' })
+    this.tweens.add({ targets: c, alpha: 0, delay: 650, duration: 300 })
+  }
+
+  /** Race state: the players list (top left) and the 3-2-1. */
+  private onRace(st: RaceState | null) {
+    this.raceState = st
+    if (!st) {
+      this.raceBar?.destroy()
+      this.raceBar = undefined
+      for (const b of this.emojiRow) b.destroy()
+      this.emojiRow = []
+      return
+    }
+    if (!this.raceBar) {
+      this.raceBar = this.add
+        .text(12, 92, '', { fontFamily: FONT, fontSize: '16px', fontStyle: 'bold', color: '#ffffff', backgroundColor: 'rgba(27,27,47,0.75)', padding: { x: 10, y: 6 }, lineSpacing: 4 })
+        .setDepth(5)
+      // 👋 😂 👍 ❗ 🆘 (keys 1–5)
+      this.emojiRow = RACE_EMOJI.map((e) =>
+        this.add
+          .text(0, 0, e, { fontSize: '24px', backgroundColor: 'rgba(255,255,255,0.85)', padding: { x: 6, y: 4 } })
+          .setOrigin(0.5, 1)
+          .setDepth(5)
+          .setInteractive({ useHandCursor: true })
+          .on('pointerdown', () => this.world.sendEmoji(e)),
+      )
+      this.layout()
+    }
+    const net = this.world.race
+    const left = st.first ? Math.max(0, Math.ceil((st.first + 60000 - (net?.now() ?? st.now)) / 1000)) : null
+    const lines = st.players
+      .filter((p) => !p.left)
+      .map((p) => `${p.slot === st.me ? '▶ ' : ''}${HERO_ICON[p.hero] ?? ''} ${p.name}  ${'●'.repeat(p.words)}${'○'.repeat(3 - p.words)}${p.done ? '  🏁' : ''}`)
+    if (left !== null && st.status === 'playing') lines.push(`⏱ ${this.opts.labels.raceHurry.replace('{n}', String(left))}`)
+    this.raceBar.setText(lines.join('\n'))
+    if (st.status === 'playing' && st.start && net) {
+      const s = Math.ceil((st.start - net.now()) / 1000)
+      if (s > 0 && s <= 4) this.showCount(String(Math.min(3, s)))
+    }
+  }
+
   private showZone(name: string) {
     this.banner.setText(name)
     this.tweens.killTweensOf(this.banner)
@@ -179,7 +263,7 @@ export class HudScene extends Phaser.Scene {
   // ---------- screens ----------
   private toggle(kind: Modal) {
     if (this.modalKind === kind) this.close()
-    else if (this.modalKind !== 'done') this.open(kind)
+    else if (this.modalKind !== 'done' && this.modalKind !== 'race') this.open(kind)
   }
 
   close() {
@@ -329,6 +413,31 @@ export class HudScene extends Phaser.Scene {
           y += fs + 12
         })
       }
+    } else if (kind === 'race') {
+      // the "You finished" message would cover the results
+      this.tweens.killTweensOf(this.toast)
+      this.toast.setAlpha(0)
+      title(`🏁 ${L.raceResults}`)
+      const st = this.raceState
+      const rows = [...(st?.players ?? [])].sort((a, b) => (a.place ?? 9) - (b.place ?? 9))
+      for (const p of rows) {
+        const me = p.slot === st?.me
+        const t = text(width / 2, `${MEDAL[(p.place ?? 4) - 1] ?? '·'}  ${HERO_ICON[p.hero] ?? ''} ${p.name}   ${'●'.repeat(p.words)}${'○'.repeat(3 - p.words)}${p.left ? '  ↩' : ''}`, fs + 2, me ? '#ffd43b' : '#ffffff', me)
+        t.setOrigin(0.5, 0)
+        y += fs + 16
+      }
+      y += 6
+      const ok = text(width / 2, `✔ ${L.raceOk}`, fs + 2, '#1b1b2f', true)
+        .setOrigin(0.5, 0)
+        .setBackgroundColor('#ffd43b')
+        .setPadding(18, 10, 18, 10)
+        .setInteractive({ useHandCursor: true })
+        .on('pointerdown', () => {
+          this.close()
+          this.world.endRace()
+          this.onRace(null)
+        })
+      y += ok.height + 14
     } else {
       title(`🎉 ${L.roundDone}`)
       const stars = text(width / 2, '⭐'.repeat(this.doneInfo.stars) + '☆'.repeat(3 - this.doneInfo.stars), fs + 18)
@@ -346,7 +455,7 @@ export class HudScene extends Phaser.Scene {
         .on('pointerdown', () => this.nextRound())
       y += next.height + 14
     }
-    if (kind !== 'done') {
+    if (kind !== 'done' && kind !== 'race') {
       const x = this.add
         .text(width / 2 + W / 2 - 10, 10, '✕', { fontFamily: FONT, fontSize: `${fs + 6}px`, color: '#ffffff', fontStyle: 'bold' })
         .setOrigin(1, 0)
@@ -570,11 +679,18 @@ export class HudScene extends Phaser.Scene {
     this.mapBtn?.setPosition(width - 36 - (this.bag?.width ?? 80) - (this.questBtn?.width ?? 40), 10)
     this.soundBtn?.setPosition(width - 48 - (this.bag?.width ?? 80) - (this.questBtn?.width ?? 40) - (this.mapBtn?.width ?? 40), 10)
     this.toast?.setPosition(width / 2, 120)
+    const ew = 46
+    this.emojiRow.forEach((b, i) => b.setPosition(width / 2 + (i - 2) * ew, height - (this.stickBase ? 74 : 56)))
   }
 
   update() {
     const world = this.world
     if (!world.player) return
+    const st = world.race?.state
+    if (st?.status === 'playing' && st.start && !world.raceOver) {
+      const s = Math.ceil((st.start - world.race!.now()) / 1000)
+      if (s > 0 && s <= 3) this.showCount(String(s))
+    }
     this.pos.setText(`${Math.round(world.player.x)} / ${WORLD_COLS * TILE}`)
   }
 }
