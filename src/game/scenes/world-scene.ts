@@ -1030,7 +1030,7 @@ export class WorldScene extends Phaser.Scene {
     this.jutsuBusy = true
     this.sfx.play('whoosh')
     const style = (this.registry.get('settings') as GameSettings).jutsu
-    playJutsu(this, this.player, this.nameTag, style, this.player.x + dir * land, () => (this.jutsuBusy = false))
+    playJutsu(this, this.player, this.look, this.nameTag, style, this.player.x + dir * land, () => (this.jutsuBusy = false))
     this.events.emit('jutsu', JUTSU.cooldownMs)
     return true
   }

@@ -2,6 +2,11 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-14 — Game World: jutsu fix
+
+- During the 🥷 jutsu animation the hero now really disappears (before, the
+  hero was already visible at the landing spot while the effect played).
+
 ## 2026-12-14 — Game World: ← Menu goes back to the start menu
 
 - While playing, the top-left button now says "← Menu". It asks "Back to
