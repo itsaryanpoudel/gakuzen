@@ -401,3 +401,17 @@ Add to what you know about Gakuzen:
 - Changes to anything described earlier: magic is slower (same reach);
   the help line and How to Play mention holding for a big orb.
 ```
+
+```
+Gakuzen Update 13 (2026-12-14) — Game World: sideways from the start on phones
+Add to what you know about Gakuzen:
+- What students see:
+  - On a phone held upright, the Treasure Hunt no longer says "Turn your
+    phone sideways to play". The game is already drawn sideways and fills
+    the screen, like other phone games — just turn the phone and play.
+    The joystick and buttons work the same. On a phone already sideways,
+    an iPad or a computer nothing changes.
+- What the admin sees: nothing new. No SQL to run.
+- Changes to anything described earlier: there is no "turn your phone"
+  message any more.
+```

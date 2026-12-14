@@ -72,6 +72,35 @@ export function startGame(parent: HTMLElement, opts: GameOptions): GameControl {
     },
     scene: [BootScene, BackgroundScene, WorldScene, HudScene, MenuScene],
   })
+  // phone held upright: the page draws the game turned a quarter clockwise
+  // (data-turned on the parent). Phaser does not know, so turn each touch
+  // back into game coordinates here.
+  const input = game.input as unknown as {
+    transformPointer: (p: Phaser.Input.Pointer, pageX: number, pageY: number, wasMove: boolean) => void
+  }
+  const plainTransform = input.transformPointer.bind(game.input)
+  input.transformPointer = (pointer, pageX, pageY, wasMove) => {
+    if (parent.dataset.turned !== '1') return plainTransform(pointer, pageX, pageY, wasMove)
+    const c = game.canvas
+    const r = c.getBoundingClientRect()
+    const cx = pageY - window.scrollY - r.top
+    const cy = r.right - (pageX - window.scrollX)
+    pointer.prevPosition.copy(pointer.position)
+    pointer.position.set((cx * game.scale.width) / (c.offsetWidth || 1), (cy * game.scale.height) / (c.offsetHeight || 1))
+  }
+  // …and measure the turned box by its own width × height (the browser's
+  // outer bounds of a turned box are still upright)
+  const scaler = game.scale as unknown as { getParentBounds: () => boolean; parentSize: Phaser.Structs.Size }
+  const plainBounds = scaler.getParentBounds.bind(game.scale)
+  scaler.getParentBounds = () => {
+    if (parent.dataset.turned !== '1') return plainBounds()
+    const w = parent.clientWidth
+    const h = parent.clientHeight
+    if (scaler.parentSize.width === w && scaler.parentSize.height === h) return false
+    scaler.parentSize.setSize(w, h)
+    return true
+  }
+  game.scale.refresh()
   // read-only handle for automated tests (position, camera); no secrets
   ;(window as unknown as { __gakuzenGame?: Phaser.Game }).__gakuzenGame = game
   // phone turned or browser bars moved: re-measure once the size has settled,
@@ -88,6 +117,9 @@ export function startGame(parent: HTMLElement, opts: GameOptions): GameControl {
   const noGesture = (e: Event) => e.preventDefault()
   const noPinch = (e: TouchEvent) => e.touches.length > 1 && e.preventDefault()
   window.addEventListener('orientationchange', refit)
+  // the page turns the game box on upright phones: re-measure then too
+  const boxWatch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(refit)
+  boxWatch?.observe(parent)
   window.addEventListener('resize', refit)
   window.visualViewport?.addEventListener('resize', refit)
   document.addEventListener('gesturestart', noGesture)
@@ -96,6 +128,7 @@ export function startGame(parent: HTMLElement, opts: GameOptions): GameControl {
   const stop = () => {
     window.clearTimeout(fitTimer)
     window.removeEventListener('orientationchange', refit)
+    boxWatch?.disconnect()
     window.removeEventListener('resize', refit)
     window.visualViewport?.removeEventListener('resize', refit)
     document.removeEventListener('gesturestart', noGesture)

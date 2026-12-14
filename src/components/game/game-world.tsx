@@ -22,7 +22,6 @@ export function GameWorld({
   quitText,
   menuText,
   loading,
-  rotate,
   heroName,
   namesReady,
   nameText,
@@ -37,7 +36,6 @@ export function GameWorld({
   /** during a game the top button is ← Menu: back to the start menu */
   menuText: { back: string; title: string; help: string; yes: string }
   loading: string
-  rotate: string
   heroName: string | null
   namesReady: boolean
   nameText: NameText
@@ -62,6 +60,20 @@ export function GameWorld({
   const [playing, setPlaying] = useState(false)
   // bumping this rebuilds the game from the start menu
   const [run, setRun] = useState(0)
+  // phones held upright: the game is drawn already turned sideways (like
+  // other phone games), so the player just turns the phone and plays
+  const [turned, setTurned] = useState<{ w: number; h: number } | null>(null)
+  useEffect(() => {
+    const mq = window.matchMedia('(orientation: portrait) and (max-width: 767px)')
+    const update = () => setTurned(mq.matches ? { w: window.innerWidth, h: window.innerHeight } : null)
+    update()
+    mq.addEventListener('change', update)
+    window.addEventListener('resize', update)
+    return () => {
+      mq.removeEventListener('change', update)
+      window.removeEventListener('resize', update)
+    }
+  }, [])
   function toMenu() {
     setQuit(false)
     setPlaying(false)
@@ -138,8 +150,18 @@ export function GameWorld({
   }
 
   return (
-    <div className="fixed inset-0 z-[70] select-none bg-[#8fd3ff]" style={{ touchAction: 'none' }} data-testid="game-world">
-      <div ref={box} className="absolute inset-0" />
+    <div
+      className="fixed inset-0 z-[70] select-none bg-[#8fd3ff]"
+      style={
+        turned
+          ? // turned a quarter clockwise around its top-left corner, placed at the right edge
+            { touchAction: 'none', inset: 'auto', top: 0, left: turned.w, width: turned.h, height: turned.w, transform: 'rotate(90deg)', transformOrigin: 'top left' }
+          : { touchAction: 'none' }
+      }
+      data-testid="game-world"
+      data-turned={turned ? '1' : '0'}
+    >
+      <div ref={box} className="absolute inset-0" data-turned={turned ? '1' : '0'} />
       {!ready && (
         <div className="absolute inset-0 flex items-center justify-center font-heading text-xl text-white drop-shadow">{loading}</div>
       )}
@@ -233,10 +255,6 @@ export function GameWorld({
           </form>
         </div>
       )}
-      {/* phones held upright: ask to turn sideways */}
-      <div className="pointer-events-none absolute inset-0 hidden items-center justify-center bg-ink/80 p-6 text-center text-lg font-bold text-white portrait:max-md:flex">
-        📱↻ {rotate}
-      </div>
     </div>
   )
 }

@@ -1824,7 +1824,6 @@ export const en = {
   'game.backMenuHelp': "This treasure hunt stops and you go back to the start menu. In a race, you leave the race.",
   'game.backMenuYes': "Menu",
   'game.loading': "Loading the world…",
-  'game.rotate': "Turn your phone sideways to play",
   'game.help': "A / D or ← → move · Space jump · F lantern (hold = big orb) · C jutsu · B bag · Q quest · M map · N sound",
   'game.map': "Map",
   'game.youAreHere': "You are here",
