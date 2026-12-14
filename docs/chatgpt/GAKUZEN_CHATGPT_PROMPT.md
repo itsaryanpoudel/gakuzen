@@ -415,3 +415,19 @@ Add to what you know about Gakuzen:
 - Changes to anything described earlier: there is no "turn your phone"
   message any more.
 ```
+
+```
+Gakuzen Update 14 (2026-12-14) — Game World: a new random map every game
+Add to what you know about Gakuzen:
+- What students see:
+  - The Treasure Hunt map is different every time you play. The village
+    (start) is always first; the other areas come in a random order and
+    some are mirrored left-to-right. The sky islands and the treasure
+    valley move to new places, with cloud steps and tunnels to reach them.
+  - Every map has been checked by a computer first: all chests can be
+    reached and you can never get stuck.
+  - In a Treasure Race all racers play on the same map.
+- What the admin sees: nothing new. No SQL to run.
+- Changes to anything described earlier: the map is no longer the same
+  every game.
+```

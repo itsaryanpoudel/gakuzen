@@ -2,6 +2,19 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-14 — Game World: a new random map every game
+
+- The Treasure Hunt map is different every game. The village always comes
+  first; the other areas (farm, forest, river, mountains, caves, harbor,
+  castle) come in a random order, and some are mirrored. The sky islands
+  and the treasure valley move too, with cloud stairs and tunnels to reach
+  them.
+- Only checked maps are used: `scripts/check-world.ts --pick 150` tried 713
+  random maps and kept the 150 where every chest can be reached and you can
+  never get stuck (`src/game/world/seeds.ts`).
+- In a Treasure Race every racer gets the same map (picked from the room's
+  number).
+
 ## 2026-12-14 — Game World: sideways from the start on phones
 
 - On a phone held upright the game no longer shows "Turn your phone
