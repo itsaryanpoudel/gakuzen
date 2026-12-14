@@ -123,6 +123,9 @@ export class HudScene extends Phaser.Scene {
       ['bagFull', () => this.say(`🎒 ${opts.labels.bagFull}`)],
       ['lock', () => this.open('lock')],
       ['lockWait', () => this.say(`🔒 ${opts.labels.lockWait}`)],
+      ['oniGuard', () => this.say(opts.labels.oniGuard)],
+      ['oniCaught', () => this.say(opts.labels.oniCaught)],
+      ['oniDown', () => this.say(opts.labels.oniDown)],
       [
         'iceEnd',
         () => {

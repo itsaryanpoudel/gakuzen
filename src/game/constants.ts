@@ -116,6 +116,9 @@ export type GameLabels = Record<`zone_${ZoneKey}`, string> & {
   iceFree: string
   doorTitle: string
   lockWait: string
+  oniGuard: string
+  oniCaught: string
+  oniDown: string
   character: string
   chooseHero: string
   hero_explorer: string

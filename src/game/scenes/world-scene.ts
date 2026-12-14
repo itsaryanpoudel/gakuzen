@@ -35,6 +35,16 @@ export interface GameOptions {
   exit?: () => void
 }
 
+/** 👹 An oni guarding a chest (solo only): 3 magic hits and it is gone for the round. */
+export interface Oni {
+  img: Phaser.Physics.Arcade.Image
+  pips: Phaser.GameObjects.Text
+  /** the chest it guards */
+  chest: number
+  hp: number
+  dead: boolean
+}
+
 /** A chest in this round (tests read x / y / opened / word). */
 export interface Chest {
   id: number
@@ -135,6 +145,10 @@ export class WorldScene extends Phaser.Scene {
   private nextShot = 0
   /** last freeze time (server ms) seen per slot, so each freeze shows once */
   private iceSeen = new Map<number, number>()
+  /** 👹 oni guards of this round (solo only) */
+  onis: Oni[] = []
+  private oniGroup!: Phaser.Physics.Arcade.StaticGroup
+  private oniSafeUntil = 0
   private orbs!: Phaser.Physics.Arcade.Group
   private lastMagic = -1e9
   private castUntil = 0
@@ -270,11 +284,16 @@ export class WorldScene extends Phaser.Scene {
     })
     this.physics.add.overlap(this.orbs, chestGroup, (o, c) => {
       const id = (c as Phaser.GameObjects.Image).getData('id') as number
-      if (this.chests[id].opened) return
+      // a guarded chest lets magic fly past to the oni
+      if (this.chests[id].opened || this.guarded(id)) return
       this.removeOrb(o as Phaser.GameObjects.Image)
       this.openChest(id)
     })
     this.physics.add.collider(this.orbs, layer, (o) => this.popOrb(o as Phaser.GameObjects.Image))
+    // 👹 oni guards: touching one sends you home, 3 magic hits defeat it
+    this.oniGroup = this.physics.add.staticGroup()
+    this.physics.add.overlap(this.player, this.oniGroup, (_p, o) => this.touchOni((o as Phaser.GameObjects.Image).getData('i') as number))
+    this.physics.add.overlap(this.orbs, this.oniGroup, (orb, o) => this.hitOni(orb as Phaser.GameObjects.Image, (o as Phaser.GameObjects.Image).getData('i') as number))
 
     // ---- Kanji doors: tunnel shortcuts that open after a right answer ----
     this.doors = []
@@ -794,8 +813,102 @@ export class WorldScene extends Phaser.Scene {
       const glow = this.fx.chestIdle(img)
       this.chests.push({ id, x: spot.x, y: spot.y, word, opened: false, img, glow, locked, sid })
     })
+    this.placeOnis(n, R)
     this.events.emit('round', this.round)
     this.events.emit('bag')
+  }
+
+  // ---------- 👹 oni guards (solo only, never in a Treasure Race) ----------
+  private clearOnis() {
+    for (const o of this.onis) {
+      this.tweens.killTweensOf(o.img)
+      o.img.destroy()
+      o.pips.destroy()
+    }
+    this.onis = []
+  }
+
+  /** Put oni next to some chests (always one right word): 2 in round 1, one more each round, 6 at most. */
+  private placeOnis(n: number, R: () => number) {
+    this.clearOnis()
+    if (this.race || !this.chests.length) return
+    const want = Math.min(6, 2 + n)
+    const answers = this.chests.filter((c) => c.id < 3).sort(() => R() - 0.5)
+    const others = this.chests.filter((c) => c.id >= 3).sort(() => R() - 0.5)
+    const tiles = this.world.tiles
+    const free = (r: number, c: number) => tiles[r]?.[c] !== undefined && tiles[r][c] < 0
+    for (const chest of [answers[0], ...others]) {
+      if (this.onis.length >= want) break
+      const row = Math.round(chest.y / TILE)
+      for (const dx of R() < 0.5 ? [80, -80] : [-80, 80]) {
+        const col = Math.floor((chest.x + dx) / TILE)
+        // the oni needs ground under its feet and 3 free tiles above, not in water or lava
+        if (!(tiles[row]?.[col] >= 0) || !free(row - 1, col) || !free(row - 2, col) || !free(row - 3, col)) continue
+        const x = chest.x + dx
+        const y = chest.y
+        if ([...this.waterRects, ...this.lavaRects].some((q) => q.contains(x, y - 30))) continue
+        const i = this.onis.length
+        const img = this.oniGroup.create(x, y, 'oni') as Phaser.Physics.Arcade.Image
+        img.setOrigin(0.5, 1).setDepth(1.5).setFlipX(dx < 0).setData('i', i)
+        img.refreshBody()
+        ;(img.body as Phaser.Physics.Arcade.StaticBody).setSize(46, 112).setOffset(25, 24)
+        // standing guard: slow breathing
+        this.tweens.add({ targets: img, scaleY: { from: 1, to: 1.03 }, yoyo: true, repeat: -1, duration: 900, ease: 'Sine.InOut' })
+        const pips = this.add
+          .text(x, y - 142, '❤❤❤', { fontFamily: 'sans-serif', fontSize: '16px', color: '#ff4d4d', stroke: '#ffffff', strokeThickness: 3 })
+          .setOrigin(0.5, 1)
+          .setDepth(3)
+        this.onis.push({ img, pips, chest: chest.id, hp: 3, dead: false })
+        break
+      }
+    }
+  }
+
+  /** A magic orb hits an oni: 3 hits and it falls and disappears for good. */
+  private hitOni(orb: Phaser.GameObjects.Image, i: number) {
+    const o = this.onis[i]
+    if (!orb.active || !o || o.dead) return
+    this.popOrb(orb)
+    o.hp--
+    this.sfx.play('thud')
+    o.img.setTintFill(0xffffff)
+    this.time.delayedCall(90, () => o.img.active && o.img.clearTint())
+    this.tweens.add({ targets: o.img, x: o.img.x + (orb.x < o.img.x ? 8 : -8), yoyo: true, duration: 70 })
+    o.pips.setText('❤'.repeat(o.hp) + '♡'.repeat(3 - o.hp))
+    if (o.hp > 0) return
+    o.dead = true
+    ;(o.img.body as Phaser.Physics.Arcade.StaticBody).enable = false
+    this.sfx.play('ok')
+    this.events.emit('oniDown')
+    this.tweens.killTweensOf(o.img)
+    this.tweens.add({ targets: [o.img, o.pips], alpha: 0, duration: 700, delay: 150, onComplete: () => (o.img.setVisible(false), o.pips.setVisible(false)) })
+    this.tweens.add({ targets: o.img, angle: o.img.flipX ? -90 : 90, y: o.img.y + 6, duration: 450, ease: 'Quad.In' })
+    this.fx.splash(o.img.x, o.img.y - 50)
+  }
+
+  /** Touching a living oni: back to the Home Door, every word goes back into its chest, the round starts over. */
+  private touchOni(i: number) {
+    const o = this.onis[i]
+    if (!o || o.dead || this.race || this.attract || this.warping || this.time.now < this.oniSafeUntil) return
+    this.oniSafeUntil = this.time.now + 3000
+    this.sfx.play('wrong')
+    this.cameras.main.shake(250, 0.01)
+    for (const c of this.chests) {
+      if (!c.opened) continue
+      c.opened = false
+      c.img.setTexture(c.locked ? 'chest-lock' : 'chest').setScale(1)
+      c.glow = this.fx.chestIdle(c.img)
+    }
+    this.backpack = []
+    this.filled = [false, false, false]
+    this.events.emit('bag')
+    this.events.emit('oniCaught')
+    this.warpHome()
+  }
+
+  /** Is this chest guarded by a living oni? */
+  guarded(id: number): boolean {
+    return !this.race && this.onis.some((o) => !o.dead && o.chest === id)
   }
 
   /** Put the selected bag word into a blank. */
@@ -894,6 +1007,14 @@ export class WorldScene extends Phaser.Scene {
       if (chest.other && this.time.now - this.lastFullMsg > 2000) {
         this.lastFullMsg = this.time.now
         this.events.emit('raceTaken')
+      }
+      return
+    }
+    if (this.guarded(id)) {
+      if (this.time.now - this.lastFullMsg > 2000) {
+        this.lastFullMsg = this.time.now
+        this.sfx.play('thud')
+        this.events.emit('oniGuard')
       }
       return
     }

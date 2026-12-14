@@ -2,6 +2,18 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-14 — Game World: 👹 oni guards (solo play only)
+
+- Each round, a few red oni (2 to 6, more on later rounds) stand next to
+  chests holding a katana in a guard pose. At least one guards a chest with
+  a right word. They never appear in a Treasure Race.
+- A guarded chest will not open. Hit the oni with magic 3 times (hearts
+  ❤❤❤ above it show how many hits are left). A defeated oni never comes
+  back, and its chest then opens as normal.
+- Touching an oni before it is defeated sends you home, every word in your
+  backpack goes back into its chest, and you start collecting again.
+  After that you are safe from oni for 3 seconds.
+
 ## 2026-12-14 — Game World: taller, shorter map (700 × 160)
 
 - The world is now 700 tiles wide and 160 tall (35,000 × 8,000 px; was
