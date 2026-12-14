@@ -43,6 +43,14 @@ export interface RaceState {
 }
 
 /** One hero's place on the screen, sent about 10 times a second. */
+/** a ✨ magic ball shot by `s` from (x, y), flying left (d = −1) or right (d = 1) */
+export interface RaceMagic {
+  s: number
+  x: number
+  y: number
+  d: 1 | -1
+}
+
 export interface GhostPos {
   s: number
   x: number
@@ -63,6 +71,8 @@ export class RaceNet {
   onState?: (s: RaceState) => void
   onPos?: (p: GhostPos) => void
   onEmoji?: (slot: number, emoji: string) => void
+  /** someone shot a ✨ magic ball (drawn on everyone's screen; hits are decided by the shooter + server) */
+  onMagic?: (m: RaceMagic) => void
   private channel: RealtimeChannel | null = null
   private timer = 0
   private gone = false
@@ -115,6 +125,10 @@ export class RaceNet {
         const p = m.payload as { s: number; e: string }
         if ((RACE_EMOJI as readonly string[]).includes(p.e)) this.onEmoji?.(p.s, p.e)
       })
+      .on('broadcast', { event: 'magic' }, (m) => {
+        const p = m.payload as RaceMagic
+        if (Number.isFinite(p?.x) && Number.isFinite(p?.y) && (p.d === 1 || p.d === -1)) this.onMagic?.(p)
+      })
       // someone took or dropped a chest: read the room now, not in a second
       .on('broadcast', { event: 'sync' }, () => this.refresh())
       .subscribe()
@@ -122,6 +136,10 @@ export class RaceNet {
 
   sendPos(p: GhostPos) {
     this.channel?.send({ type: 'broadcast', event: 'pos', payload: p })
+  }
+
+  sendMagic(m: RaceMagic) {
+    this.channel?.send({ type: 'broadcast', event: 'magic', payload: m })
   }
 
   sendEmoji(e: string) {

@@ -11,7 +11,7 @@ import { CHUNKS_X, CHUNKS_Y, generateWorld, zoneAt, type Deco, type WorldData } 
 import { placeChests, type ChestSpot } from '../world/chests'
 import { BAG_SIZE, HINT_AFTER_MS, buildRound, lockQuestion, starsFor, type GameWord, type LockQuestion, type Round } from '../puzzles'
 import { rng } from '../world/generate'
-import { RACE_EMOJI, type GhostPos, type RaceNet, type RaceState } from '../race'
+import { RACE_EMOJI, type GhostPos, type RaceMagic, type RaceNet, type RaceState } from '../race'
 import type { Controls } from '../controls'
 import type { GameSettings } from '../settings'
 import type { GameSound } from '../sound'
@@ -102,10 +102,10 @@ interface KDoor {
 /** freeze attacks: 5 s frozen, then 3 s shield; one shot every 8 s */
 const ICE = { ms: 5000, shieldMs: 3000, coolMs: 8000 }
 
-// magic flies 900 px/s for 1.3 s (about 23 tiles; was 0.65 s). In a race a
-// freeze only counts in the first 0.65 s (the old reach, about one screen),
-// so nobody can freeze a racer they cannot see.
-const MAGIC = { speed: 900, lifeMs: 1300, cooldownMs: 350, freezeMs: 650 }
+// magic flies 450 px/s for 2.6 s (about 23 tiles), slow enough to see it
+// coming and dodge. In a race a freeze only counts in the first 1.3 s
+// (about one screen), so nobody can freeze a racer they cannot see.
+const MAGIC = { speed: 450, lifeMs: 2600, cooldownMs: 350, freezeMs: 1300 }
 // 🥷 jutsu: vanish (animation chosen in Settings) and reappear up to 8 tiles ahead (through thin
 // walls or past an oni), then wait 8 s before the next one
 export const JUTSU = { tiles: 8, cooldownMs: 8000 }
@@ -460,6 +460,7 @@ export class WorldScene extends Phaser.Scene {
     net.onState = (s) => this.applyRace(s)
     net.onPos = (p) => this.moveGhost(p)
     net.onEmoji = (slot, e) => this.showEmoji(slot, e)
+    net.onMagic = (m) => this.otherMagic(m)
     net.connect()
     net.poll(1000)
     this.applyRace(st)
@@ -775,6 +776,32 @@ export class WorldScene extends Phaser.Scene {
     this.fx.orbTrail(orb)
     this.time.delayedCall(MAGIC.lifeMs, () => this.popOrb(orb))
     this.events.emit('magic')
+    // in a race everyone else sees the ball too
+    const net = this.race
+    if (net?.state && this.raceLive) net.sendMagic({ s: net.state.me, x: Math.round(orb.x), y: Math.round(orb.y), d: dir })
+  }
+
+  /** Another racer's ✨ ball: only a picture here (their game + the server
+   *  decide hits). It stops at a hero who turns to ice, or at the end. */
+  private otherMagic(m: RaceMagic) {
+    const orb = this.add.image(m.x, m.y, 'orb').setDepth(4).setBlendMode(Phaser.BlendModes.ADD)
+    this.tweens.add({ targets: orb, scale: { from: 0.8, to: 1.25 }, yoyo: true, repeat: -1, duration: 120 })
+    this.fx.orbTrail(orb)
+    this.sfx.play('whoosh')
+    const born = this.time.now
+    this.tweens.add({
+      targets: orb,
+      x: m.x + m.d * MAGIC.speed * (MAGIC.lifeMs / 1000),
+      duration: MAGIC.lifeMs,
+      onUpdate: () => {
+        if (this.time.now - born > MAGIC.freezeMs + 300) return
+        const near = (x: number, y: number) => Math.abs(orb.x - x) < 36 && orb.y > y - HERO_H && orb.y < y
+        const me = this.frozenUntil > this.time.now && near(this.player.x, this.player.y + HERO_H / 2)
+        const them = [...this.ghosts].some(([slot, g]) => slot !== m.s && g.ice && near(g.look.x, g.look.y))
+        if (me || them) this.popOrb(orb)
+      },
+      onComplete: () => this.popOrb(orb),
+    })
   }
 
   private popOrb(orb: Phaser.GameObjects.Image) {
