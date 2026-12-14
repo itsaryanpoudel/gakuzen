@@ -4,6 +4,9 @@ import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import type { GameLabels } from '@/game/constants'
+import { setHeroNameAction } from '@/app/game/actions'
+
+type NameText = { title: string; help: string; placeholder: string; save: string; cancel: string }
 
 /**
  * Game World (Phaser 3). Fills the screen above the site; Phaser is loaded
@@ -17,6 +20,9 @@ export function GameWorld({
   back,
   loading,
   rotate,
+  heroName,
+  namesReady,
+  nameText,
 }: {
   name: string
   color: string
@@ -25,17 +31,41 @@ export function GameWorld({
   back: string
   loading: string
   rotate: string
+  heroName: string | null
+  namesReady: boolean
+  nameText: NameText
 }) {
   const box = useRef<HTMLDivElement>(null)
   const [ready, setReady] = useState(false)
   const router = useRouter()
+  // "Name your hero" box: opened by the game, closed with the saved name ('' = cancelled)
+  const [ask, setAsk] = useState<{ done: (name: string) => void } | null>(null)
+  const [draft, setDraft] = useState('')
+  const [err, setErr] = useState('')
+  const [busy, setBusy] = useState(false)
+  const current = useRef(heroName)
 
   useEffect(() => {
     let stop: (() => void) | null = null
     let cancelled = false
     import('@/game/start').then(({ startGame }) => {
       if (cancelled || !box.current) return
-      stop = startGame(box.current, { name, color, labels, lang, seed: 7, exit: () => router.push('/dashboard') })
+      stop = startGame(box.current, {
+        name,
+        heroName: current.current,
+        askName: namesReady
+          ? (done) => {
+              setDraft(current.current ?? '')
+              setErr('')
+              setAsk({ done })
+            }
+          : undefined,
+        color,
+        labels,
+        lang,
+        seed: 7,
+        exit: () => router.push('/dashboard'),
+      })
       setReady(true)
     })
     // no page scrolling / pull-to-refresh while playing
@@ -47,7 +77,24 @@ export function GameWorld({
       stop?.()
       html.style.overflow = prev
     }
-  }, [name, color, labels, lang])
+  }, [name, color, labels, lang, namesReady])
+
+  async function save(e: React.FormEvent) {
+    e.preventDefault()
+    if (!ask || busy) return
+    setBusy(true)
+    const r = await setHeroNameAction(draft.trim())
+    setBusy(false)
+    if (!r.ok) return setErr(r.message)
+    current.current = r.name
+    ask.done(r.name)
+    setAsk(null)
+  }
+
+  function cancel() {
+    ask?.done('')
+    setAsk(null)
+  }
 
   return (
     <div className="fixed inset-0 z-[70] select-none bg-[#8fd3ff]" style={{ touchAction: 'none' }} data-testid="game-world">
@@ -67,6 +114,48 @@ export function GameWorld({
         <img src="/brand/logo-mark.png" alt="Gakuzen" className="h-8 w-auto drop-shadow" onError={(e) => (e.currentTarget.style.display = 'none')} />
         <span className="w-20" />
       </div>
+      {ask && (
+        <div className="absolute inset-0 z-10 flex items-start justify-center overflow-y-auto bg-black/50 p-3 pt-14 sm:items-center sm:pt-3" data-testid="hero-name">
+          <form onSubmit={save} className="w-full max-w-sm rounded-2xl border-4 border-[#8a5a2b] bg-[#fff8e7] p-4 text-[#3b1f0b] shadow-xl">
+            <h2 className="text-center font-heading text-xl font-bold">✏️ {nameText.title}</h2>
+            <p className="mt-1 text-center text-xs leading-snug text-[#6b4a2b]">{nameText.help}</p>
+            <input
+              autoFocus
+              value={draft}
+              onChange={(e) => {
+                setDraft(e.target.value)
+                setErr('')
+              }}
+              maxLength={12}
+              autoComplete="off"
+              autoCapitalize="off"
+              spellCheck={false}
+              placeholder={nameText.placeholder}
+              className="mt-3 w-full rounded-xl border-2 border-[#8a5a2b] bg-white px-3 py-2 text-center text-lg font-bold outline-none focus:border-[#f76707]"
+              style={{ fontSize: 18 }}
+              data-testid="hero-name-input"
+            />
+            {err && (
+              <p className="mt-2 text-center text-sm font-bold text-red-600" data-testid="hero-name-error">
+                {err}
+              </p>
+            )}
+            <div className="mt-3 flex gap-2">
+              <button type="button" onClick={cancel} className="flex-1 rounded-xl bg-[#ead9b8] py-2 font-bold" data-testid="hero-name-cancel">
+                {nameText.cancel}
+              </button>
+              <button
+                type="submit"
+                disabled={busy || draft.trim().length < 2}
+                className="flex-1 rounded-xl bg-[#f76707] py-2 font-bold text-white disabled:opacity-50"
+                data-testid="hero-name-save"
+              >
+                {busy ? '…' : nameText.save}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
       {/* phones held upright: ask to turn sideways */}
       <div className="pointer-events-none absolute inset-0 hidden items-center justify-center bg-ink/80 p-6 text-center text-lg font-bold text-white portrait:max-md:flex">
         📱↻ {rotate}

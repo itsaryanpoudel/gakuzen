@@ -1,9 +1,14 @@
+import type { Viewport } from 'next'
 import { requireStudent } from '@/lib/auth'
 import { getLang, getT } from '@/lib/i18n-server'
 import { GameWorld } from '@/components/game/game-world'
+import { GameGate } from '@/components/game/game-gate'
+import { hasGamePass } from '@/lib/game-pass'
 import type { GameLabels, ZoneKey } from '@/game/constants'
 
 export const dynamic = 'force-dynamic'
+// like a real game: no pinch / double-tap zoom, the game fits the screen itself
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, maximumScale: 1, userScalable: false, viewportFit: 'cover', themeColor: '#8fd3ff' }
 
 const ZONES: ZoneKey[] = ['village', 'farm', 'forest', 'river', 'mountains', 'caves', 'harbor', 'castle', 'sky', 'treasure']
 // a colour per player, picked from the user id so it stays the same
@@ -11,8 +16,27 @@ const COLORS = ['#e8590c', '#1c7ed6', '#2f9e44', '#ae3ec9', '#f08c00', '#d6336c'
 
 /** Game World: the giant 2D treasure-hunt world (Phaser 3). Login required. */
 export default async function GamePage() {
-  const { user, profile } = await requireStudent()
+  const { user, profile, supabase } = await requireStudent()
   const t = getT()
+  // still in testing: the test password first (checked on the server)
+  if (!hasGamePass(user.id))
+    return (
+      <GameGate
+        labels={{
+          title: t('game.gateTitle'),
+          help: t('game.gateHelp'),
+          placeholder: t('game.gatePlaceholder'),
+          enter: t('game.gateEnter'),
+          wrong: t('game.gateWrong'),
+          back: t('game.back'),
+        }}
+      />
+    )
+  // the hero's own name (0047); null = not chosen yet (or the SQL is not run yet)
+  // (if the 0047 SQL is not run yet, play on without the name box)
+  const { data: hero, error: heroErr } = await supabase.rpc('my_game_hero')
+  const heroName = ((hero as { name?: string | null } | null)?.name ?? null) || null
+  const namesReady = !heroErr
   const labels = {
     ...Object.fromEntries(ZONES.map((z) => [`zone_${z}`, t(`game.zone.${z}`)])),
     underground: t('game.underground'),
@@ -49,6 +73,20 @@ export default async function GamePage() {
     how1: t('game.how1'),
     how2: t('game.how2'),
     how3: t('game.how3'),
+    map: t('game.map'),
+    youAreHere: t('game.youAreHere'),
+    lockTitle: t('game.lockTitle'),
+    lockAsk: t('game.lockAsk'),
+    lockWrong: t('game.lockWrong'),
+    lockWait: t('game.lockWait'),
+    character: t('game.character'),
+    chooseHero: t('game.chooseHero'),
+    hero_explorer: t('game.hero.explorer'),
+    hero_ninja: t('game.hero.ninja'),
+    hero_robot: t('game.hero.robot'),
+    hero_fox: t('game.hero.fox'),
+    nameSet: t('game.nameSet'),
+    nameTitle: t('game.nameTitle'),
   } as GameLabels
   let h = 0
   for (const ch of user.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0
@@ -61,6 +99,15 @@ export default async function GamePage() {
       back={t('game.back')}
       loading={t('game.loading')}
       rotate={t('game.rotate')}
+      heroName={heroName}
+      namesReady={namesReady}
+      nameText={{
+        title: t('game.nameTitle'),
+        help: t('game.nameHelp'),
+        placeholder: t('game.namePlaceholder'),
+        save: t('game.nameSave'),
+        cancel: t('game.nameCancel'),
+      }}
     />
   )
 }

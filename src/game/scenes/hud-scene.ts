@@ -1,17 +1,18 @@
 // Fixed interface on top of the world (does not scroll): zone banner,
-// position, help, 📜 quest + 🎒 bag buttons, the screens (quest, bag, Home
+// position, help, 🗺️ map + 📜 quest + 🎒 bag buttons, the screens (quest, bag, Home
 // Door fill-in, round complete) and on touch screens a joystick + Jump and
 // Magic buttons.
 
 import Phaser from 'phaser'
-import { TILE, WORLD_COLS } from '../constants'
+import { T, TILE, WORLD_COLS, WORLD_ROWS } from '../constants'
+import { ZONES, zoneAt } from '../world/generate'
 import type { Controls } from '../controls'
 import { saveSettings, type GameSettings } from '../settings'
 import type { GameSound } from '../sound'
 import { BAG_SIZE, splitBlank, type GameWord, type Round } from '../puzzles'
 import type { GameOptions, WorldScene } from './world-scene'
 
-type Modal = 'quest' | 'bag' | 'fill' | 'done'
+type Modal = 'quest' | 'bag' | 'fill' | 'done' | 'map' | 'lock'
 const FONT = 'sans-serif'
 
 export class HudScene extends Phaser.Scene {
@@ -29,6 +30,8 @@ export class HudScene extends Phaser.Scene {
   private magicPointer: number | null = null
   private bag!: Phaser.GameObjects.Text
   private questBtn!: Phaser.GameObjects.Text
+  private mapBtn!: Phaser.GameObjects.Text
+  private mapPulse?: Phaser.Tweens.Tween
   private toast!: Phaser.GameObjects.Text
   /** the open screen (tests read it) */
   modalKind: Modal | null = null
@@ -42,6 +45,7 @@ export class HudScene extends Phaser.Scene {
 
   private btnScale = 1
   private soundBtn!: Phaser.GameObjects.Text
+  private coinText!: Phaser.GameObjects.Text
 
   /** 🔊 / 🔇: sound on or off, remembered like the menu setting */
   toggleSound() {
@@ -74,9 +78,13 @@ export class HudScene extends Phaser.Scene {
       .setOrigin(0, 1)
     const btn = { fontFamily: FONT, fontSize: '20px', fontStyle: 'bold', color: '#3b1f0b', backgroundColor: 'rgba(255,255,255,0.92)', padding: { x: 12, y: 6 } }
     this.bag = this.add.text(0, 0, '', btn).setOrigin(1, 0).setInteractive({ useHandCursor: true }).on('pointerdown', () => this.toggle('bag'))
+    this.coinText = this.add
+      .text(12, 58, '🪙 0', { fontFamily: FONT, fontSize: '20px', fontStyle: 'bold', color: '#ffe066', stroke: '#3b1f0b', strokeThickness: 5 })
+      .setOrigin(0, 0)
     this.soundBtn = this.add.text(0, 0, '', btn).setOrigin(1, 0).setInteractive({ useHandCursor: true }).on('pointerdown', () => this.toggleSound())
     this.updateSoundBtn()
     this.questBtn = this.add.text(0, 0, '📜', btn).setOrigin(1, 0).setInteractive({ useHandCursor: true }).on('pointerdown', () => this.toggle('quest'))
+    this.mapBtn = this.add.text(0, 0, '🗺️', btn).setOrigin(1, 0).setInteractive({ useHandCursor: true }).on('pointerdown', () => this.toggle('map'))
     this.toast = this.add
       .text(0, 0, '', { fontFamily: FONT, fontSize: '20px', fontStyle: 'bold', color: '#fff3bf', backgroundColor: 'rgba(95,61,196,0.9)', padding: { x: 14, y: 8 }, align: 'center' })
       .setOrigin(0.5, 0)
@@ -85,7 +93,8 @@ export class HudScene extends Phaser.Scene {
     const kb = this.input.keyboard
     kb?.on('keydown-B', () => this.toggle('bag'))
     kb?.on('keydown-Q', () => this.toggle('quest'))
-    kb?.on('keydown-M', () => this.toggleSound())
+    kb?.on('keydown-M', () => this.toggle('map'))
+    kb?.on('keydown-N', () => this.toggleSound())
     kb?.on('keydown-ESC', () => this.modalKind !== 'done' && this.close())
 
     if (!this.sys.game.device.input.touch) {
@@ -102,6 +111,15 @@ export class HudScene extends Phaser.Scene {
       ['collect', this.onCollect],
       ['bag', this.updateBag],
       ['bagFull', () => this.say(`🎒 ${opts.labels.bagFull}`)],
+      ['lock', () => this.open('lock')],
+      ['lockWait', () => this.say(`🔒 ${opts.labels.lockWait}`)],
+      [
+        'coins',
+        (n: number) => {
+          this.coinText.setText(`🪙 ${n}`)
+          this.tweens.add({ targets: this.coinText, scale: { from: 1.3, to: 1 }, duration: 200 })
+        },
+      ],
       ['round', this.onRound],
       ['door', () => !this.modal && this.open('fill')],
       [
@@ -165,6 +183,9 @@ export class HudScene extends Phaser.Scene {
   }
 
   close() {
+    if (this.modalKind === 'lock') this.world.cancelLock()
+    this.mapPulse?.remove()
+    this.mapPulse = undefined
     this.modal?.destroy()
     this.modal = null
     this.modalKind = null
@@ -174,6 +195,8 @@ export class HudScene extends Phaser.Scene {
 
   /** Builds (or rebuilds) a screen in the middle. */
   open(kind: Modal) {
+    this.mapPulse?.remove()
+    this.mapPulse = undefined
     this.modal?.destroy()
     this.modalKind = kind
     this.controls.locked = true
@@ -262,6 +285,33 @@ export class HudScene extends Phaser.Scene {
         text(width / 2, L.goDoor, fs - 3, '#c5c9d6').setOrigin(0.5, 0)
         y += fs + 6
       }
+    } else if (kind === 'lock') {
+      const q = w.lockQ
+      if (!q) {
+        for (const o of items) o.destroy()
+        this.modalKind = null
+        this.controls.locked = false
+        return
+      }
+      title(`🔒 ${L.lockTitle}`)
+      text(width / 2, q.word.jp, fs * 3, '#ffffff', true).setOrigin(0.5, 0)
+      y += fs * 3 + 14
+      text(width / 2, L.lockAsk, fs, '#c5c9d6').setOrigin(0.5, 0)
+      y += fs + 16
+      const bw = Math.min(220, (W - 60) / 3)
+      q.choices.forEach((c, i) => {
+        const bx = width / 2 + (i - 1) * (bw + 12)
+        const b = this.add
+          .rectangle(bx, y, bw, fs * 2.4, 0x343a55)
+          .setOrigin(0.5, 0)
+          .setStrokeStyle(2, 0xffd43b)
+          .setInteractive({ useHandCursor: true })
+          .on('pointerdown', () => this.answerLock(i))
+        items.push(b, this.add.text(bx, y + fs * 1.2, c, { fontFamily: FONT, fontSize: `${fs + 2}px`, color: '#ffffff', fontStyle: 'bold' }).setOrigin(0.5))
+      })
+      y += fs * 2.4 + 18
+    } else if (kind === 'map') {
+      y = this.buildMap(items, y, W, fs)
     } else if (kind === 'bag') {
       title(`🎒 ${L.backpack} (${w.backpack.length}/${BAG_SIZE})`)
       if (!w.backpack.length) {
@@ -310,7 +360,110 @@ export class HudScene extends Phaser.Scene {
     this.modal = this.add.container(0, 0, items).setDepth(10)
   }
 
+  /** 🗺️ The mini map: the area around the player drawn tile by tile, with
+   *  "You are here", unopened chests, the Home Door and a whole-world strip. */
+  private buildMap(items: Phaser.GameObjects.GameObject[], y: number, W: number, fs: number) {
+    const { width, height } = this.scale
+    const w = this.world
+    const data = w.world
+    const L = this.opts.labels
+    const pc = Math.floor(w.player.x / TILE)
+    const pr = Math.floor(w.player.y / TILE)
+    const zone = zoneAt(pc)
+    const under = pr > data.surface[Math.max(0, Math.min(WORLD_COLS - 1, pc))] + 2
+    const name = under ? L.underground : L[`zone_${zone.key}`]
+    items.push(this.add.text(width / 2, y, `🗺️ ${L.map} — ${name}`, { fontFamily: FONT, fontSize: `${fs + 3}px`, color: '#ffd43b', fontStyle: 'bold' }).setOrigin(0.5, 0))
+    y += fs + 16
+    // size: about 160 columns wide, as many rows as fit
+    const mw = W - 32
+    const p = Math.max(2, Math.min(6, Math.floor(mw / 150)))
+    const cols = Math.min(WORLD_COLS, Math.floor(mw / p))
+    const maxH = Math.max(90, Math.min(height - y - 110, 380))
+    const rows = Math.min(WORLD_ROWS, Math.floor(maxH / p))
+    const c0 = Math.max(0, Math.min(WORLD_COLS - cols, pc - Math.floor(cols / 2)))
+    const r0 = Math.max(0, Math.min(WORLD_ROWS - rows, pr - Math.floor(rows / 2)))
+    const hex = (n: number) => '#' + n.toString(16).padStart(6, '0')
+    const COL: Record<number, number> = {
+      [T.GRASS]: 0x5cb85c, [T.DIRT]: 0x8b5a2b, [T.STONE]: 0x8a8f98, [T.SNOW]: 0xf1f5f9, [T.PLANK]: 0xd29a55,
+      [T.BRICK]: 0xa0522d, [T.CLOUD]: 0xffffff, [T.SAND]: 0xe9d18a, [T.BEDROCK]: 0x2f2f38, [T.ROOF]: 0xc0392b,
+      [T.ROCK]: 0x8f7a62, [T.RUIN]: 0x9a9d88, [T.ROCK2]: 0x6e5f50,
+    }
+    if (this.textures.exists('minimap')) this.textures.remove('minimap')
+    const tex = this.textures.createCanvas('minimap', cols * p, rows * p)!
+    const ctx = tex.getContext()
+    for (let c = 0; c < cols; c++) {
+      const col = c0 + c
+      const sky = hex(zoneAt(col).sky)
+      for (let r = 0; r < rows; r++) {
+        const row = r0 + r
+        const t = data.tiles[row]?.[col] ?? -1
+        const b = data.back[row]?.[col] ?? -1
+        ctx.fillStyle = t >= 0 ? hex(COL[t] ?? 0x777777) : b >= 0 ? (b === T.BRICK_WALL ? '#5a3f3a' : '#3b3440') : row > data.surface[col] ? '#241f2a' : sky
+        ctx.fillRect(c * p, r * p, p, p)
+      }
+    }
+    ctx.fillStyle = 'rgba(64,156,255,0.85)'
+    for (const wt of data.water) ctx.fillRect((wt.col - c0) * p, (wt.row - r0) * p, wt.cols * p, wt.rows * p)
+    ctx.fillStyle = '#ff6a1a'
+    for (const l of data.lava) ctx.fillRect((l.col - c0) * p, (l.row - r0) * p, l.cols * p, l.rows * p)
+    ctx.fillStyle = 'rgba(165,216,255,0.9)'
+    for (const f of data.waterfalls) ctx.fillRect((f.col - c0) * p, (f.topRow - r0) * p, p, (f.bottomRow - f.topRow) * p)
+    tex.refresh()
+    const mx = width / 2 - (cols * p) / 2
+    const my = y
+    items.push(this.add.image(mx, my, 'minimap').setOrigin(0))
+    items.push(this.add.rectangle(mx, my, cols * p, rows * p).setOrigin(0).setStrokeStyle(2, 0xffffff, 0.8))
+    const inView = (x: number, yy: number) => x >= c0 * TILE && x < (c0 + cols) * TILE && yy >= r0 * TILE && yy < (r0 + rows) * TILE
+    const sx = (x: number) => mx + (x / TILE - c0) * p
+    const sy = (yy: number) => my + (yy / TILE - r0) * p
+    const ms = Math.max(9, p * 2.4)
+    // unopened chests (never shows which word is inside)
+    for (const c of w.chests) {
+      if (c.opened || !inView(c.x, c.y)) continue
+      items.push(this.add.rectangle(sx(c.x), sy(c.y) - ms / 2, ms * 1.3, ms, 0xf0a830).setStrokeStyle(2, 0x5a3416))
+    }
+    const d = w.door
+    if (inView(d.centerX, d.bottom - 1)) items.push(this.add.text(sx(d.centerX), sy(d.bottom), '🏠', { fontFamily: FONT, fontSize: `${Math.round(ms * 1.8)}px` }).setOrigin(0.5, 1))
+    // you are here
+    const px = sx(w.player.x)
+    const py = sy(w.player.y)
+    const ring = this.add.circle(px, py, ms * 1.1, 0xff3b3b, 0.35)
+    const dot = this.add.circle(px, py, ms * 0.55, 0xff3b3b).setStrokeStyle(2, 0xffffff)
+    items.push(ring, dot)
+    this.mapPulse = this.tweens.add({ targets: ring, scale: { from: 0.6, to: 1.6 }, alpha: { from: 0.8, to: 0 }, duration: 900, repeat: -1 })
+    const tag = this.add
+      .text(px, py - ms * 1.3, `▼ ${L.youAreHere}`, { fontFamily: FONT, fontSize: `${fs - 4}px`, color: '#ffffff', fontStyle: 'bold', backgroundColor: 'rgba(220,40,40,0.92)', padding: { x: 6, y: 2 } })
+      .setOrigin(0.5, 1)
+    tag.x = Math.max(mx + tag.width / 2 + 2, Math.min(mx + cols * p - tag.width / 2 - 2, px))
+    if (tag.y - tag.height < my) tag.setOrigin(0.5, 0).setText(`▲ ${L.youAreHere}`).setY(py + ms * 1.3)
+    items.push(tag)
+    y += rows * p + 14
+    // whole world strip: the 10 areas, a marker where you are
+    const sw = cols * p
+    const sh = fs < 20 ? 14 : 18
+    for (const z of ZONES) {
+      const zx = mx + (z.from / WORLD_COLS) * sw
+      const zw = ((z.to - z.from) / WORLD_COLS) * sw
+      const cur = z.key === zone.key
+      items.push(this.add.rectangle(zx, y, zw, sh, z.sky, cur ? 1 : 0.55).setOrigin(0).setStrokeStyle(cur ? 3 : 1, cur ? 0xffd43b : 0x1b1b2f))
+    }
+    const vx = mx + (c0 / WORLD_COLS) * sw
+    items.push(this.add.rectangle(vx, y - 2, Math.max(3, (cols / WORLD_COLS) * sw), sh + 4).setOrigin(0).setStrokeStyle(2, 0xffffff))
+    items.push(this.add.triangle(mx + (w.player.x / (WORLD_COLS * TILE)) * sw, y + sh + 2, 0, 10, 7, 0, 14, 10, 0xff3b3b).setOrigin(0.5, 0))
+    y += sh + 22
+    return y
+  }
+
   // actions (also used by tests)
+  /** Pick a reading on the lock screen. */
+  answerLock(i: number) {
+    const ok = this.world.answerLock(i)
+    this.modal?.destroy()
+    this.modal = null
+    this.modalKind = null
+    this.controls.locked = false
+    if (!ok) this.say(`🔒 ${this.opts.labels.lockWrong}`)
+  }
   selectWord(i: number) {
     this.selected = this.selected === i ? null : i
     this.open('fill')
@@ -356,7 +509,7 @@ export class HudScene extends Phaser.Scene {
 
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
       const { width } = this.scale
-      if (this.modal || this.bag.getBounds().contains(p.x, p.y) || this.questBtn.getBounds().contains(p.x, p.y) || this.soundBtn.getBounds().contains(p.x, p.y)) return
+      if (this.modal || this.bag.getBounds().contains(p.x, p.y) || this.questBtn.getBounds().contains(p.x, p.y) || this.mapBtn.getBounds().contains(p.x, p.y) || this.soundBtn.getBounds().contains(p.x, p.y)) return
       const m = this.magicBtn!
       if (Phaser.Math.Distance.Between(p.x, p.y, m.x, m.y) < 58 * this.btnScale && this.magicPointer === null) {
         this.magicPointer = p.id
@@ -414,7 +567,8 @@ export class HudScene extends Phaser.Scene {
     this.magicBtn?.setPosition(width - 100 - 115 * this.btnScale, height - 70)
     this.bag?.setPosition(width - 12, 10)
     this.questBtn?.setPosition(width - 24 - (this.bag?.width ?? 80), 10)
-    this.soundBtn?.setPosition(width - 38 - (this.bag?.width ?? 80) - (this.questBtn?.width ?? 40), 10)
+    this.mapBtn?.setPosition(width - 36 - (this.bag?.width ?? 80) - (this.questBtn?.width ?? 40), 10)
+    this.soundBtn?.setPosition(width - 48 - (this.bag?.width ?? 80) - (this.questBtn?.width ?? 40) - (this.mapBtn?.width ?? 40), 10)
     this.toast?.setPosition(width / 2, 120)
   }
 

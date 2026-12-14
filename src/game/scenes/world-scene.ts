@@ -5,11 +5,11 @@
 // bring them in the bag to the Home Door.
 
 import Phaser from 'phaser'
-import { CHUNK_COLS, ONE_WAY, PLAYER, TILE, WORLD_H, WORLD_W, type GameLabels } from '../constants'
+import { CHUNK_COLS, HERO_KINDS, ONE_WAY, PLAYER, TILE, WORLD_H, WORLD_W, type GameLabels } from '../constants'
 import { DECO_SIZE, HERO_H, HERO_W, makeHero } from '../textures'
 import { generateWorld, zoneAt, type Deco, type WorldData } from '../world/generate'
 import { placeChests, type ChestSpot } from '../world/chests'
-import { BAG_SIZE, HINT_AFTER_MS, buildRound, starsFor, type GameWord, type Round } from '../puzzles'
+import { BAG_SIZE, HINT_AFTER_MS, buildRound, lockQuestion, starsFor, type GameWord, type LockQuestion, type Round } from '../puzzles'
 import { rng } from '../world/generate'
 import type { Controls } from '../controls'
 import type { GameSettings } from '../settings'
@@ -19,6 +19,10 @@ import type { BackgroundScene } from './background-scene'
 
 export interface GameOptions {
   name: string
+  /** the hero's unique name (0047); null until the player chooses one */
+  heroName: string | null
+  /** open the page's "Name your hero" box; done(name) after a save */
+  askName?: (done: (name: string) => void) => void
   color: string
   labels: GameLabels
   seed: number
@@ -39,6 +43,10 @@ export interface Chest {
   glow: Phaser.GameObjects.Image
   /** just dropped back: don't reopen until the player steps away */
   hold?: boolean
+  /** 🔒 opens only after a quick reading question */
+  locked?: boolean
+  /** wrong answer: stays shut until this time */
+  lockUntil?: number
 }
 
 const MAGIC = { speed: 900, lifeMs: 650, cooldownMs: 350 }
@@ -75,6 +83,8 @@ export class WorldScene extends Phaser.Scene {
   private chestGroup!: Phaser.Physics.Arcade.StaticGroup
   private arrow!: Phaser.GameObjects.Image
   private lastFullMsg = 0
+  /** the open lock question (the HUD shows it) */
+  lockQ: (LockQuestion & { chest: number }) | null = null
   private orbs!: Phaser.Physics.Arcade.Group
   private lastMagic = -1e9
   private castUntil = 0
@@ -97,8 +107,19 @@ export class WorldScene extends Phaser.Scene {
   private wasUnder = false
   private waterRects: Phaser.Geom.Rectangle[] = []
   private waterSprites: Phaser.GameObjects.TileSprite[] = []
+  private lavaRects: Phaser.Geom.Rectangle[] = []
+  private lavaSprites: Phaser.GameObjects.TileSprite[] = []
+  /** last place the player stood safely (lava sends you back here) */
+  private safe = { x: 0, y: 0 }
+  private burnedAt = 0
   private falls: Phaser.GameObjects.TileSprite[] = []
   private chunks = new Map<number, Phaser.GameObjects.Image[]>()
+  /** windmill sails that are on screen (turned every frame) */
+  private spinning = new Set<Phaser.GameObjects.Image>()
+  /** gold coins per chunk (collected ones are removed) */
+  private coinChunks = new Map<number, Phaser.GameObjects.Image[]>()
+  /** gold coins picked up this visit */
+  coinCount = 0
   private pool = new Map<string, Phaser.GameObjects.Image[]>()
 
   constructor() {
@@ -108,7 +129,7 @@ export class WorldScene extends Phaser.Scene {
   create() {
     const opts = this.registry.get('opts') as GameOptions
     this.controls = this.registry.get('controls') as Controls
-    makeHero(this, 'hero-me', opts.color)
+    for (const k of HERO_KINDS) makeHero(this, `hero-${k}`, opts.color, k)
     this.world = generateWorld(opts.seed)
 
     // ---- tilemaps (background walls, then the solid layer) ----
@@ -123,11 +144,32 @@ export class WorldScene extends Phaser.Scene {
       if (ONE_WAY.has(t.index)) t.setCollision(false, false, true, false)
     })
 
+    // ---- gold coins ----
+    for (const c of this.world.coins) {
+      const i = Math.floor(c.x / (CHUNK_COLS * TILE))
+      if (!this.coinChunks.has(i)) this.coinChunks.set(i, [])
+      this.coinChunks.get(i)!.push(this.add.image(c.x, c.y, 'gold').setDepth(2))
+    }
     // ---- water + waterfalls ----
     for (const w of this.world.water) {
       const r = new Phaser.Geom.Rectangle(w.col * TILE, w.row * TILE, w.cols * TILE, w.rows * TILE)
       this.waterRects.push(r)
       this.waterSprites.push(this.add.tileSprite(r.x, r.y, r.width, r.height, 'water').setOrigin(0).setDepth(5))
+    }
+    for (const l of this.world.lava) {
+      const r = new Phaser.Geom.Rectangle(l.col * TILE, l.row * TILE + 14, l.cols * TILE, l.rows * TILE - 14)
+      this.lavaRects.push(r)
+      this.lavaSprites.push(this.add.tileSprite(r.x, r.y, r.width, r.height, 'lava').setOrigin(0).setDepth(5).setTileScale(1, r.height / 100))
+      this.add.image(r.centerX, r.y, 'glow').setScale(Math.max(1.5, l.cols * 0.7), 1.4).setTint(0xff6a00).setAlpha(0.55).setDepth(4).setBlendMode(Phaser.BlendModes.ADD)
+      this.add.particles(r.x, r.y, 'spark', {
+        x: { min: 0, max: r.width },
+        speedY: { min: -140, max: -60 },
+        lifespan: 800,
+        scale: { start: 0.9, end: 0 },
+        tint: [0xffd43b, 0xff6a00],
+        frequency: 220,
+        alpha: { start: 0.9, end: 0 },
+      }).setDepth(6)
     }
     for (const f of this.world.waterfalls) {
       const s = this.add
@@ -150,25 +192,11 @@ export class WorldScene extends Phaser.Scene {
 
     // ---- player ----
     // idle = breathing with a blink now and then
-    const A = (key: string, frames: number[], frameRate: number, repeat = -1) => {
-      if (this.anims.exists(key)) this.anims.remove(key)
-      this.anims.create({ key, frames: this.anims.generateFrameNumbers('hero-me', { frames }), frameRate, repeat })
-    }
-    A('idle', [0, 1, 2, 3, 2, 1, 0, 1, 2, 3, 2, 1, 0, 8, 0], 5)
-    A('pant', [4, 5, 6, 7, 6, 5], 7)
-    A('look', [9, 9, 9, 0, 10, 10, 10, 0], 3, 0)
-    A('hat', [11, 12, 12, 11, 0], 4, 0)
-    A('compass', [13, 13, 14, 14, 13, 14, 14, 0], 3, 0)
-    A('run', [15, 16, 17, 18, 19, 20, 21, 22], 16)
-    A('jump', [23, 24], 10, 0)
-    A('fall', [25], 1)
-    A('land', [26], 1)
-    A('swim', [27, 28], 4)
-    A('cast', [29], 1)
+    this.buildHeroAnims()
     if (!this.anims.exists('bird-flap')) this.anims.create({ key: 'bird-flap', frames: this.anims.generateFrameNumbers('bird', { frames: [0, 1] }), frameRate: 7, repeat: -1 })
     this.fx = new Effects(this)
-    this.player = this.physics.add.sprite(this.world.spawn.x, this.world.spawn.y, 'hero-me', 0).setVisible(false)
-    this.look = this.add.sprite(this.player.x, this.player.y, 'hero-me', 0).setOrigin(0.5, 1).setDepth(2)
+    this.player = this.physics.add.sprite(this.world.spawn.x, this.world.spawn.y, this.heroKey, 0).setVisible(false)
+    this.look = this.add.sprite(this.player.x, this.player.y, this.heroKey, 0).setOrigin(0.5, 1).setDepth(2)
     // after physics has moved the body: put the picture + name tag on it
     this.events.on('postupdate', () => {
       this.look.setPosition(this.player.x, this.player.y + HERO_H / 2).setFlipX(this.player.flipX)
@@ -212,7 +240,7 @@ export class WorldScene extends Phaser.Scene {
     this.arrow = this.add.image(0, 0, 'arrow').setDepth(7).setVisible(false)
     this.tweens.add({ targets: this.arrow, scale: { from: 0.9, to: 1.15 }, yoyo: true, repeat: -1, duration: 400 })
     this.nameTag = this.add
-      .text(0, 0, opts.name, { fontFamily: 'sans-serif', fontSize: '14px', color: '#ffffff', stroke: '#1b1b1b', strokeThickness: 4 })
+      .text(0, 0, opts.heroName ?? opts.name, { fontFamily: 'sans-serif', fontSize: '17px', fontStyle: 'bold', color: '#ffffff', stroke: '#1b1b1b', strokeThickness: 5 })
       .setOrigin(0.5, 1)
       .setDepth(3)
 
@@ -255,14 +283,72 @@ export class WorldScene extends Phaser.Scene {
     this.scene.launch('hud')
   }
 
-  /** Show about 800 world pixels of height (more on big screens), never the whole world. */
+  /** Fit about 800 world px of height and 1,150 px of width, so a turned
+   *  phone zooms out to show the same area (never the whole world). */
   private fitCamera() {
     const cam = this.cameras.main
     const { width, height } = this.scale
     cam.setSize(width, height)
-    const zoom = Phaser.Math.Clamp(height / 800, 0.6, 1.4)
+    const zoom = Phaser.Math.Clamp(Math.min(height / 800, width / 1150), 0.5, 1.4)
     cam.setZoom(zoom)
     cam.setDeadzone(width * 0.12 / zoom, height * 0.18 / zoom)
+  }
+
+  /** the chosen hero's texture */
+  get heroKey() {
+    return `hero-${(this.registry.get('settings') as GameSettings).hero}`
+  }
+
+  /** (Re)make the player animations from the chosen hero's frames. */
+  buildHeroAnims() {
+    const key = this.heroKey
+    const A = (name: string, frames: number[], frameRate: number, repeat = -1) => {
+      if (this.anims.exists(name)) this.anims.remove(name)
+      this.anims.create({ key: name, frames: this.anims.generateFrameNumbers(key, { frames }), frameRate, repeat })
+    }
+    A('idle', [0, 1, 2, 3, 2, 1, 0, 1, 2, 3, 2, 1, 0, 8, 0], 5)
+    A('pant', [4, 5, 6, 7, 6, 5], 7)
+    A('look', [9, 9, 9, 0, 10, 10, 10, 0], 3, 0)
+    A('hat', [11, 12, 12, 11, 0], 4, 0)
+    A('compass', [13, 13, 14, 14, 13, 14, 14, 0], 3, 0)
+    A('run', [15, 16, 17, 18, 19, 20, 21, 22], 16)
+    A('jump', [23, 24], 10, 0)
+    A('fall', [25], 1)
+    A('land', [26], 1)
+    A('swim', [27, 28], 4)
+    A('cast', [29], 1)
+    // a breathing loop per hero, for the character picker
+    for (const k of HERO_KINDS) {
+      const n = `pick-${k}`
+      if (!this.anims.exists(n)) this.anims.create({ key: n, frames: this.anims.generateFrameNumbers(`hero-${k}`, { frames: [0, 1, 2, 3, 2, 1, 0, 8, 0, 15, 16, 17, 18, 19, 20, 21, 22, 15, 16, 17, 18, 19, 20, 21, 22] }), frameRate: 9, repeat: -1 })
+    }
+  }
+
+  /** Switch hero (from the menu): new frames, same place. */
+  /** The hero got a (new) name: show it above the head. */
+  setHeroName(name: string) {
+    const opts = this.registry.get('opts') as GameOptions
+    opts.heroName = name
+    this.nameTag?.setText(name)
+  }
+
+  setHero() {
+    this.buildHeroAnims()
+    this.look?.setTexture(this.heroKey, 0)
+    this.player?.setTexture(this.heroKey, 0)
+    this.look?.play('idle')
+  }
+
+  /** Touched lava: a flash, a puff of sparks, back to the last safe ground. */
+  burn(time: number) {
+    this.burnedAt = time
+    const body = this.player.body as Phaser.Physics.Arcade.Body
+    this.fx.splash(this.player.x, this.player.y)
+    this.sfx.play('thud')
+    this.cameras.main.flash(250, 255, 120, 40)
+    this.cameras.main.shake(180, 0.006)
+    body.reset(this.safe.x || this.world.spawn.x, (this.safe.y || this.world.spawn.y) - 8)
+    this.events.emit('burned')
   }
 
   /** Shoot a magic orb the way the player is facing. */
@@ -324,16 +410,21 @@ export class WorldScene extends Phaser.Scene {
     const taken = new Set<number>()
     const answers = pick(1, far, (s) => s.open).slice(0, 3)
     answers.forEach((s) => taken.add(s.id))
-    const decoys = pick(1, Math.min(this.spots.length - 1, far + 6), (s) => !taken.has(s.id)).slice(0, 6)
+    const decoys = pick(1, Math.min(this.spots.length - 1, far + 14), (s) => !taken.has(s.id)).slice(0, this.round.decoys.length)
     const words: [ChestSpot, GameWord][] = [
       ...answers.map((s, i) => [s, this.round.sentences[i].answer] as [ChestSpot, GameWord]),
       ...decoys.map((s, i) => [s, this.round.decoys[i]] as [ChestSpot, GameWord]),
     ]
+    // about 1 in 3 chests is locked 🔒 (always one right word among them)
+    const lockSet = new Set<number>([Math.floor(R() * 3)])
+    while (lockSet.size < Math.round(words.length / 3)) lockSet.add(3 + Math.floor(R() * (words.length - 3)))
+    this.lockQ = null
     words.forEach(([spot, word], id) => {
-      const img = this.chestGroup.create(spot.x, spot.y - 21, 'chest') as Phaser.Physics.Arcade.Image
+      const locked = lockSet.has(id)
+      const img = this.chestGroup.create(spot.x, spot.y - 21, locked ? 'chest-lock' : 'chest') as Phaser.Physics.Arcade.Image
       img.setDepth(1).setData('id', id)
       const glow = this.fx.chestIdle(img)
-      this.chests.push({ id, x: spot.x, y: spot.y, word, opened: false, img, glow })
+      this.chests.push({ id, x: spot.x, y: spot.y, word, opened: false, img, glow, locked })
     })
     this.events.emit('round', this.round)
     this.events.emit('bag')
@@ -374,10 +465,52 @@ export class WorldScene extends Phaser.Scene {
     this.events.emit('bag')
   }
 
+  /** Answer the lock question: right → the chest opens; wrong → shut for 5 s. */
+  answerLock(choice: number): boolean {
+    const q = this.lockQ
+    if (!q) return false
+    this.lockQ = null
+    const chest = this.chests[q.chest]
+    if (choice === q.correct) {
+      chest.locked = false
+      chest.img.setTexture('chest')
+      this.sfx.play('ok')
+      this.openChest(chest.id)
+      return true
+    }
+    chest.lockUntil = this.time.now + 5000
+    this.lastFullMsg = this.time.now + 1500 // let the 'wrong' message show first
+    this.sfx.play('wrong')
+    return false
+  }
+
+  /** Lock question closed without answering: a short pause before it asks again. */
+  cancelLock() {
+    if (!this.lockQ) return
+    this.chests[this.lockQ.chest].lockUntil = this.time.now + 1500
+    this.lockQ = null
+  }
+
   /** Open a chest: lid opens, its word floats up and flies into the bag. */
   openChest(id: number) {
     const chest = this.chests[id]
     if (!chest || chest.opened) return
+    if (chest.locked) {
+      if (this.lockQ) return
+      if (this.time.now < (chest.lockUntil ?? 0)) {
+        if (this.time.now - this.lastFullMsg > 1500) {
+          this.lastFullMsg = this.time.now
+          this.sfx.play('thud')
+          this.events.emit('lockWait')
+          this.tweens.add({ targets: chest.img, angle: { from: -6, to: 6 }, yoyo: true, repeat: 2, duration: 60, onComplete: () => chest.img.setAngle(0) })
+        }
+        return
+      }
+      this.lockQ = { ...lockQuestion(Math.random, chest.word.jp), chest: id }
+      this.sfx.play('tick')
+      this.events.emit('lock', this.lockQ)
+      return
+    }
     if (this.backpack.length >= BAG_SIZE) {
       if (this.time.now - this.lastFullMsg > 2000) {
         this.lastFullMsg = this.time.now
@@ -478,6 +611,31 @@ export class WorldScene extends Phaser.Scene {
     return this.waterRects.some((r) => r.contains(b.center.x, b.center.y))
   }
 
+  // ---- gold coins: spin the ones nearby, collect on touch ----
+  private updateCoins(time: number) {
+    const ci = Math.floor(this.player.x / (CHUNK_COLS * TILE))
+    const spin = Math.cos(time / 260)
+    for (let i = ci - 2; i <= ci + 2; i++) {
+      const list = this.coinChunks.get(i)
+      if (!list) continue
+      for (let j = list.length - 1; j >= 0; j--) {
+        const c = list[j]
+        c.scaleX = 0.25 + 0.75 * Math.abs(spin)
+        if (Math.abs(c.x - this.player.x) < 34 && Math.abs(c.y - this.player.y) < 60) {
+          list.splice(j, 1)
+          this.collectCoin(c)
+        }
+      }
+    }
+  }
+
+  private collectCoin(c: Phaser.GameObjects.Image) {
+    this.coinCount++
+    this.sfx.play('coin')
+    this.events.emit('coins', this.coinCount)
+    this.tweens.add({ targets: c, y: c.y - 50, alpha: 0, scale: 1.4, duration: 380, ease: 'Quad.Out', onComplete: () => c.destroy() })
+  }
+
   // ---- decorations: only the chunks near the camera exist ----
   private takeImage(key: string): Phaser.GameObjects.Image {
     const list = this.pool.get(key)
@@ -494,6 +652,7 @@ export class WorldScene extends Phaser.Scene {
     for (const [i, imgs] of this.chunks) {
       if (i < first || i > last) {
         for (const img of imgs) {
+          this.spinning.delete(img)
           img.setActive(false).setVisible(false)
           const key = img.texture.key
           if (!this.pool.has(key)) this.pool.set(key, [])
@@ -512,11 +671,23 @@ export class WorldScene extends Phaser.Scene {
           .setPosition(d.x, d.y + (d.kind === 'boat' ? 6 : 2))
           .setScale(d.scale)
           .setFlipX(d.flip)
-          .setDepth(d.kind === 'house' || d.kind === 'torii' ? -2 : d.kind === 'flower' || d.kind === 'crop' ? 1 : -1)
+          .setDepth(d.kind === 'house' || d.kind === 'torii' || d.kind === 'windmill' || d.kind === 'watchtower' ? -2 : d.kind === 'flower' || d.kind === 'crop' || d.kind === 'vine' ? 1 : -1)
           .setTint(d.tint ?? 0xffffff)
         if (d.kind === 'house') img.setDisplaySize(DECO_SIZE.house[0] * d.scale, h)
         return img
       })
+      for (const d of this.world.decos[i]) {
+        if (d.kind !== 'windmill') continue
+        const blades = this.takeImage('windmill-blades')
+          .setOrigin(0.5)
+          .setPosition(d.x, d.y + 2 - (DECO_SIZE.windmill[1] - 52) * d.scale)
+          .setScale(0.95 * d.scale)
+          .setFlipX(false)
+          .setTint(0xffffff)
+          .setDepth(-1.5)
+        this.spinning.add(blades)
+        imgs.push(blades)
+      }
       this.chunks.set(i, imgs)
     }
   }
@@ -545,6 +716,11 @@ export class WorldScene extends Phaser.Scene {
 
     // jump: coyote time + jump buffer + shorter jump when released early
     const onGround = body.blocked.down || body.touching.down
+    // lava: remember safe ground, and send the player back there on a touch
+    const feet = new Phaser.Geom.Rectangle(body.x + 4, body.bottom - 10, body.width - 8, 12)
+    const nearLava = this.lavaRects.some((q) => Phaser.Geom.Intersects.RectangleToRectangle(feet, new Phaser.Geom.Rectangle(q.x - 40, q.y - 30, q.width + 80, q.height + 30)))
+    if (onGround && !water && !nearLava) this.safe = { x: this.player.x, y: this.player.y }
+    if (time > this.burnedAt + 600 && this.lavaRects.some((q) => Phaser.Geom.Intersects.RectangleToRectangle(feet, q))) this.burn(time)
     if (onGround) this.lastGround = time
     if (jumpDown && !this.jumpWasDown) this.jumpPressedAt = time
     if (water) {
@@ -630,9 +806,12 @@ export class WorldScene extends Phaser.Scene {
 
     // water + waterfall motion
     for (const w of this.waterSprites) w.tilePositionX += dtMs * 0.03
+    for (const l of this.lavaSprites) l.tilePositionX += dtMs * 0.012
     for (const f of this.falls) f.tilePositionY -= dtMs * 0.45
 
     this.updateChunks()
+    for (const b of this.spinning) b.rotation += dtMs * 0.0012
+    this.updateCoins(time)
 
     // zone + underground → HUD banner and sky colour
     const col = Phaser.Math.Clamp(Math.floor(this.player.x / TILE), 0, this.world.surface.length - 1)

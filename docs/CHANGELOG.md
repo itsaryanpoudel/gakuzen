@@ -2,6 +2,33 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-13 — Game World: bigger areas, map, harder chests, heroes and hero names
+
+- **Layered areas everywhere**: the river (cliff cave, stepping stones,
+  waterfall cave, island), mountains (long tunnel, crystal caverns, an
+  underground pool, a lake), crystal mesas with tunnels, harbor rooftops,
+  windmill island, lighthouse and pier, castle **lava moat** and lava gaps
+  in the secret tunnel, sky islands with a lake and waterfall, and a ruined
+  temple in Treasure Valley. Touching lava sends you back to safe ground.
+- **🗺️ Map** button (or M): mini map around you with a red "You are here"
+  dot, chests, the Home Door and a strip of all areas. Sound key is now N.
+- **Phones**: turning the phone refits the game to the screen; pinch and
+  double-tap zoom are blocked, like a real game.
+- **Test password** screen before the game (checked on the server only,
+  remembered 30 days on that device). Ask the owner for the password.
+- **Harder chests**: 15 per round. Wrong words are look-alikes of the right
+  ones (e.g. 学校 vs 学生) plus other words. About 1 in 3 chests (always at
+  least one right word) is 🔒 locked: answer how a kanji is read (3
+  choices); a wrong answer keeps it shut for 5 seconds.
+- **Choose your hero**: Explorer, Ninja Girl, Little Robot, Samurai Fox,
+  each with all moves. Picked on the first Start, changed any time with the
+  🧑 Character button; remembered on the device.
+- **Hero names** (migration `0047_game_hero_names.sql`): 2–12 letters or
+  numbers (English, 日本語, नेपाली), no spaces; every name is different
+  ("Aryan" and "aryan" count as the same); rude and staff-looking names are
+  refused; can be changed up to 5 times a day (✏️ on the hero screen). The
+  name shows above the hero.
+
 ## 2026-12-13 — Game World: Treasure Hunt puzzle, explorer, start menu, sounds
 
 - **Puzzle rounds** replace the free word chests. Each round shows 3 N5

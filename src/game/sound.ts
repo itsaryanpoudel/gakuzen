@@ -7,7 +7,7 @@
 import type { ZoneKey } from './constants'
 import type { GameSettings } from './settings'
 
-export type Sfx = 'step' | 'jump' | 'land' | 'whoosh' | 'creak' | 'chime' | 'splash' | 'ok' | 'wrong' | 'fanfare' | 'thud' | 'tick'
+export type Sfx = 'step' | 'jump' | 'land' | 'whoosh' | 'creak' | 'chime' | 'splash' | 'ok' | 'wrong' | 'fanfare' | 'thud' | 'tick' | 'coin'
 type Ambient = 'birds' | 'river' | 'wind' | 'drips' | 'none'
 
 const ZONE_AMBIENT: Record<ZoneKey | 'under', Ambient> = {
@@ -197,6 +197,10 @@ export class GameSound {
         break
       case 'thud':
         this.tone('sine', 120, 60, t, 0.2, 0.5)
+        break
+      case 'coin':
+        this.tone('sine', 1568, 1568, t, 0.07, 0.16)
+        this.tone('sine', 2349, 2349, t + 0.06, 0.22, 0.16)
         break
       case 'tick':
         this.tone('sine', 1500, 1200, t, 0.04, 0.12)

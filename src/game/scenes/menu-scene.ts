@@ -5,6 +5,7 @@
 import Phaser from 'phaser'
 import { saveSettings, type GameSettings } from '../settings'
 import type { GameSound } from '../sound'
+import { HERO_KINDS, type HeroKind } from '../constants'
 import { HERO_H } from '../textures'
 import type { GameOptions, WorldScene } from './world-scene'
 
@@ -22,7 +23,9 @@ export class MenuScene extends Phaser.Scene {
   private toast!: Phaser.GameObjects.Text
   /** the open panel (settings / how to play), if any */
   panel: Phaser.GameObjects.Container | null = null
-  panelKind: 'settings' | 'how' | null = null
+  panelKind: 'settings' | 'how' | 'hero' | null = null
+  /** the hero picker was opened by ▶ Start (so it shows ▶ instead of ✕) */
+  private pickThenStart = false
   private leaving = false
 
   constructor() {
@@ -44,7 +47,7 @@ export class MenuScene extends Phaser.Scene {
       .setShadow(0, 4, 'rgba(0,0,0,0.35)', 6, true, true)
     this.tweens.add({ targets: this.title, angle: { from: -1.5, to: 1.5 }, yoyo: true, repeat: -1, duration: 1800, ease: 'Sine.InOut' })
     // the explorer, big, breathing; now and then looks around / fixes the hat / checks the compass
-    this.hero = this.add.sprite(0, 0, 'hero-me', 0).setOrigin(0.5, 1)
+    this.hero = this.add.sprite(0, 0, this.worldScene.heroKey, 0).setOrigin(0.5, 1)
     this.hero.play('idle')
     this.time.addEvent({
       delay: 5000,
@@ -57,6 +60,7 @@ export class MenuScene extends Phaser.Scene {
     })
     const items: [string, number, () => void, string?][] = [
       [`▶  ${L.start}`, 0xf76707, () => this.startGame()],
+      [`🧑  ${L.character}`, 0xae3ec9, () => this.openPanel('hero')],
       [`👥  ${L.multiplayer}`, 0x1c7ed6, () => this.say(`👥 ${L.comingSoon}`), L.comingSoon],
       [`⚙️  ${L.settings}`, 0x495057, () => this.openPanel('settings')],
       [`❓  ${L.howTo}`, 0x2f9e44, () => this.openPanel('how')],
@@ -115,7 +119,7 @@ export class MenuScene extends Phaser.Scene {
 
   private layout() {
     const { width, height } = this.scale
-    const s = Math.min(1, height / 520, width / 720)
+    const s = Math.min(1, height / 560, width / 720)
     this.shade.clear()
     this.shade.fillGradientStyle(0x0b1d3a, 0x0b1d3a, 0x0b1d3a, 0x0b1d3a, 0.55, 0.55, 0.15, 0.15).fillRect(0, 0, width, height * 0.5)
     this.shade.fillGradientStyle(0x0b1d3a, 0x0b1d3a, 0x0b1d3a, 0x0b1d3a, 0.15, 0.15, 0.55, 0.55).fillRect(0, height * 0.5, width, height * 0.5)
@@ -140,6 +144,32 @@ export class MenuScene extends Phaser.Scene {
     snd.play('tick')
   }
 
+  private get worldScene() {
+    return this.scene.get('world') as WorldScene
+  }
+
+  /** Pick a hero: remembered on this device, the world switches at once. */
+  pickHero(k: HeroKind) {
+    this.settings.hero = k
+    this.settings.heroChosen = true
+    saveSettings(this.settings)
+    this.registry.set('settings', this.settings)
+    this.worldScene.setHero()
+    this.hero.setTexture(this.worldScene.heroKey, 0).play('idle')
+    this.tick()
+    this.openPanel('hero')
+  }
+
+  /** Open the page's name box; the world shows the new name at once. */
+  askName(after?: () => void) {
+    if (!this.opts.askName) return
+    this.tick()
+    this.opts.askName((name) => {
+      this.worldScene.setHeroName(name)
+      if (after) after()
+    })
+  }
+
   update() {
     // keep the big explorer standing on the ground line of the world behind
     const w = this.scene.get('world') as WorldScene
@@ -158,6 +188,18 @@ export class MenuScene extends Phaser.Scene {
   /** ▶ Start Game: fade the menu out and let the world begin. */
   startGame() {
     if (this.leaving) return
+    // first time: choose a hero before playing
+    if (!this.settings.heroChosen) {
+      this.pickThenStart = true
+      this.openPanel('hero')
+      return
+    }
+    // then a hero name (unique, saved on the server) before playing
+    if (!this.opts.heroName && this.opts.askName) {
+      this.closePanel()
+      this.askName(() => this.startGame())
+      return
+    }
     this.leaving = true
     this.closePanel()
     this.tweens.add({
@@ -178,18 +220,19 @@ export class MenuScene extends Phaser.Scene {
 
   // ---------- panels ----------
   closePanel() {
+    this.pickThenStart = false
     this.panel?.destroy()
     this.panel = null
     this.panelKind = null
   }
 
-  openPanel(kind: 'settings' | 'how') {
+  openPanel(kind: 'settings' | 'how' | 'hero') {
     this.panel?.destroy()
     this.panelKind = kind
     const { width, height } = this.scale
     const L = this.opts.labels
-    const pw = Math.min(width - 24, kind === 'how' ? 760 : 540)
-    const ph = Math.min(height - 64, kind === 'how' ? 420 : 370)
+    const pw = Math.min(width - 24, kind === 'settings' ? 540 : 760)
+    const ph = Math.min(height - 64, kind === 'settings' ? 370 : 420)
     // a little lower than centre: the page's ← Home bar sits on top
     const p = this.add.container(width / 2, Math.max(height / 2, 52 + ph / 2)).setDepth(20)
     const block = this.add.rectangle(0, 0, width * 2, height * 2, 0x000000, 0.45).setInteractive()
@@ -199,12 +242,31 @@ export class MenuScene extends Phaser.Scene {
     bg.lineStyle(5, 0x8a5a2b, 1).strokeRoundedRect(-pw / 2, -ph / 2, pw, ph, 20)
     const hit = this.add.zone(0, 0, pw, ph).setInteractive() // taps inside don't close
     const head = this.add
-      .text(0, -ph / 2 + 30, kind === 'how' ? `❓ ${L.howTo}` : `⚙️ ${L.settings}`, { fontFamily: FONT, fontSize: '24px', fontStyle: 'bold', color: '#3b1f0b' })
+      .text(0, -ph / 2 + 30, kind === 'how' ? `❓ ${L.howTo}` : kind === 'hero' ? `🧑 ${L.chooseHero}` : `⚙️ ${L.settings}`, { fontFamily: FONT, fontSize: '24px', fontStyle: 'bold', color: '#3b1f0b' })
       .setOrigin(0.5)
-    const close = this.chip(`✕ ${L.close}`, false, () => this.closePanel())
+    const starting = kind === 'hero' && this.pickThenStart
+    const close = starting
+      ? this.chip(`▶  ${L.start}`, true, () => {
+          this.closePanel()
+          this.startGame()
+        })
+      : this.chip(`✕ ${L.close}`, false, () => this.closePanel())
     close.setPosition(0, ph / 2 - 30)
     p.add([block, bg, hit, head, close])
+    if (kind === 'hero' && this.opts.askName) {
+      // ✏️ the hero's name, next to Start / Close
+      const nm = this.opts.heroName
+      const nameChip = this.chip(nm ? `✏️ ${L.nameSet}: ${nm}` : `✏️ ${L.nameTitle}`, false, () =>
+        this.askName(() => this.openPanel('hero')),
+      )
+      const gap = 12
+      const total = nameChip.width + gap + close.width
+      nameChip.setPosition(-total / 2 + nameChip.width / 2, ph / 2 - 30)
+      close.setPosition(total / 2 - close.width / 2, ph / 2 - 30)
+      p.add(nameChip)
+    }
     if (kind === 'settings') this.fillSettings(p, pw)
+    else if (kind === 'hero') this.fillHero(p, pw, ph)
     else this.fillHow(p, pw, ph)
     this.panel = p
   }
@@ -267,6 +329,35 @@ export class MenuScene extends Phaser.Scene {
     )
   }
 
+  /** 4 hero cards, each running in place; the chosen one is highlighted. */
+  private fillHero(p: Phaser.GameObjects.Container, pw: number, ph: number) {
+    const L = this.opts.labels
+    const n = HERO_KINDS.length
+    const gap = 10
+    const cw = (pw - 32 - gap * (n - 1)) / n
+    const ch = ph - 140
+    const y0 = -ph / 2 + 56
+    HERO_KINDS.forEach((k, i) => {
+      const on = this.settings.hero === k
+      const x = -pw / 2 + 16 + i * (cw + gap)
+      const g = this.add.graphics()
+      g.fillStyle(on ? 0xffe8cc : 0xbfe3ff, 1).fillRoundedRect(x, y0, cw, ch, 14)
+      g.fillStyle(0x7ec850, 1).fillRect(x, y0 + ch - 44, cw, 8)
+      g.fillStyle(0x9a6b3f, 1).fillRoundedRect(x, y0 + ch - 36, cw, 36, { tl: 0, tr: 0, bl: 14, br: 14 })
+      g.lineStyle(on ? 5 : 2, on ? 0xf76707 : 0x8a5a2b, 1).strokeRoundedRect(x, y0, cw, ch, 14)
+      const k2 = Math.min(1.6, (ch - 70) / 104, cw / 80)
+      const spr = this.add.sprite(x + cw / 2, y0 + ch - 44, `hero-${k}`, 0).setOrigin(0.5, 1).setScale(k2)
+      if (on) spr.play(`pick-${k}`)
+      const name = this.add
+        .text(x + cw / 2, y0 + ch - 18, L[`hero_${k}`], { fontFamily: FONT, fontSize: `${cw < 120 ? 13 : 16}px`, fontStyle: 'bold', color: '#ffffff', align: 'center', wordWrap: { width: cw - 6 } })
+        .setOrigin(0.5)
+      const hit = this.add.zone(x + cw / 2, y0 + ch / 2, cw, ch).setInteractive({ useHandCursor: true })
+      hit.on('pointerdown', () => this.pickHero(k))
+      p.add([g, spr, name, hit])
+      if (on) p.add(this.add.text(x + cw - 8, y0 + 8, '✔', { fontFamily: FONT, fontSize: '22px', fontStyle: 'bold', color: '#f76707' }).setOrigin(1, 0))
+    })
+  }
+
   private fillHow(p: Phaser.GameObjects.Container, pw: number, ph: number) {
     const L = this.opts.labels
     const n = 3
@@ -295,11 +386,11 @@ export class MenuScene extends Phaser.Scene {
         )
       } else if (i === 1) {
         pics.push(this.add.image(x + cw * 0.3, gy, 'chest-open').setOrigin(0.5, 1).setScale(1.4 * k))
-        pics.push(this.add.sprite(x + cw * 0.7, gy, 'hero-me', 29).setOrigin(0.5, 1).setScale(0.8 * k).setFlipX(true))
+        pics.push(this.add.sprite(x + cw * 0.7, gy, this.worldScene.heroKey, 29).setOrigin(0.5, 1).setScale(0.8 * k).setFlipX(true))
         pics.push(this.add.text(x + cw / 2, gy + 26, '🎒 ＋1', { fontFamily: FONT, fontSize: `${Math.round(20 * k)}px`, fontStyle: 'bold', color: '#fff3bf' }).setOrigin(0.5))
       } else {
         pics.push(this.add.image(x + cw * 0.35, gy, 'door').setOrigin(0.5, 1).setScale(0.65 * k))
-        pics.push(this.add.sprite(x + cw * 0.72, gy, 'hero-me', 0).setOrigin(0.5, 1).setScale(0.8 * k).setFlipX(true))
+        pics.push(this.add.sprite(x + cw * 0.72, gy, this.worldScene.heroKey, 0).setOrigin(0.5, 1).setScale(0.8 * k).setFlipX(true))
         pics.push(this.add.text(x + cw / 2, gy + 26, '⭐⭐⭐', { fontSize: `${Math.round(20 * k)}px` }).setOrigin(0.5))
       }
       const txt = this.add

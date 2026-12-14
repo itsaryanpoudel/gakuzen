@@ -19,7 +19,7 @@ function standable(w: WorldData, r: number, c: number): boolean {
   if (w.tiles[r][c] < 0 || w.tiles[r - 1][c] >= 0 || w.tiles[r - 2][c] >= 0) return false
   const x = c * TILE + TILE / 2
   const y = (r - 1) * TILE + TILE / 2
-  return !w.water.some((q) => x >= q.col * TILE && x < (q.col + q.cols) * TILE && y >= q.row * TILE && y < (q.row + q.rows) * TILE)
+  return ![...w.water, ...w.lava.map((q) => ({ ...q, col: q.col - 1, cols: q.cols + 2, row: q.row - 3, rows: q.rows + 3 }))].some((q) => x >= q.col * TILE && x < (q.col + q.cols) * TILE && y >= q.row * TILE && y < (q.row + q.rows) * TILE)
 }
 
 export function placeChests(w: WorldData, seed = 7): ChestSpot[] {

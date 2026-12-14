@@ -69,12 +69,20 @@ Treasure Valley (lake, hidden high ledge).
 ## Stages
 1. Inspect ✅ 2. Phaser 3 ✅ 3. Giant world ✅ 4. Camera ✅ 5. Movement ✅
 6. Environments ✅ (first version; more art later)
-7. Treasure chests + lantern shot ✅ · 7b. Sentence puzzle rounds, Home Door, stars ✅ · 7c. Explorer, start menu, sounds ✅ · 8. Goal · 9. Supabase multiplayer (Presence
+7. Treasure chests + lantern shot ✅ · 7b. Sentence puzzle rounds, Home Door, stars ✅ · 7c. Explorer, start menu, sounds ✅ · 7d. Layered areas + lava, test password, look-alike + 🔒 locked chests, 4 heroes, unique hero names (0047) ✅ · 8. Goal · 9. Supabase multiplayer (Presence
 for rooms, Broadcast for movement ~10/s, database + checked functions for
-chests, scores, rounds) · 10. Japanese questions + scoring · 11. Mini-map ·
+chests, scores, rounds) · 10. Japanese questions + scoring · 11. Mini-map ✅ (🗺️ / M) ·
 12. Full tests + deploy. Stages 7–10 need a database migration (rooms,
 players, rounds, treasures, scores) and a "Game World" tick in Roles &
 Permissions.
+
+## Heroes and names
+4 heroes drawn by code in `src/game/textures.ts` (Explorer, Ninja Girl,
+Little Robot, Samurai Fox; 30 frames each), choice kept in localStorage
+(`gakuzen-game-settings`). Hero name: `game_heroes` table (0047), only via
+`my_game_hero()` and `set_game_hero_name(name)`; the page shows a real text
+box (`src/components/game/game-world.tsx`) and the game's input is paused
+while it is open.
 
 ## Tests
 `e2e_game.mjs` (scratchpad suite): start menu shows first (HUD off, player
@@ -85,4 +93,9 @@ chest from 260 px; collect 3 right + 1 wrong, drop the wrong one; Home Door
 fill screen (1 wrong try, 3 right) → done screen; round 2 has new words;
 full bag keeps the 6th chest shut; every sound kind played, background
 sound on, 🔇 mutes and is saved; phone joystick, Jump and lantern buttons;
-Phaser destroyed when leaving.
+Phaser destroyed when leaving. Also: test password (wrong refused, the
+password is not in the page), first Start opens the hero picker, picking
+Ninja changes the hero, the name box refuses a staff name and a name with a
+space, keys typed in the box don't move the game, saving starts the game and
+the name shows above the hero (and again on the phone), 15 chests with at
+least 4 locked, lock question (wrong answer keeps it shut), map, lava.
