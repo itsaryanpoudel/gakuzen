@@ -8,6 +8,7 @@ import type { GameSound } from '../sound'
 import { HERO_KINDS, type HeroKind } from '../constants'
 import { HERO_H } from '../textures'
 import type { GameOptions, WorldScene } from './world-scene'
+import type { RaceNet } from '../race'
 
 const FONT = 'sans-serif'
 type Btn = Phaser.GameObjects.Container
@@ -61,7 +62,7 @@ export class MenuScene extends Phaser.Scene {
     const items: [string, number, () => void, string?][] = [
       [`▶  ${L.start}`, 0xf76707, () => this.startGame()],
       [`🧑  ${L.character}`, 0xae3ec9, () => this.openPanel('hero')],
-      [`👥  ${L.multiplayer}`, 0x1c7ed6, () => this.say(`👥 ${L.comingSoon}`), L.comingSoon],
+      [`👥  ${L.multiplayer}`, 0x1c7ed6, () => this.openRace(), this.opts.openRace ? undefined : L.comingSoon],
       [`⚙️  ${L.settings}`, 0x495057, () => this.openPanel('settings')],
       [`❓  ${L.howTo}`, 0x2f9e44, () => this.openPanel('how')],
       [`←  ${L.backGakuzen}`, 0xffffff, () => this.exit()],
@@ -158,6 +159,32 @@ export class MenuScene extends Phaser.Scene {
     this.hero.setTexture(this.worldScene.heroKey, 0).play('idle')
     this.tick()
     this.openPanel('hero')
+  }
+
+  /** 👥 Multiplayer: the race lobby (a hero name first). */
+  openRace() {
+    if (!this.opts.openRace) return this.say(`👥 ${this.opts.labels.comingSoon}`)
+    if (this.leaving) return
+    this.tick()
+    if (!this.opts.heroName) return this.askName(() => this.opts.openRace?.())
+    this.opts.openRace()
+  }
+
+  /** The host pressed Start: everyone's world gets the race, the menu fades. */
+  startRace(net: RaceNet) {
+    if (this.leaving) return
+    this.leaving = true
+    this.closePanel()
+    this.worldScene.startRace(net)
+    this.tweens.add({
+      targets: [this.root, this.shade],
+      alpha: 0,
+      duration: 350,
+      onComplete: () => {
+        this.worldScene.begin()
+        this.scene.stop()
+      },
+    })
   }
 
   /** Open the page's name box; the world shows the new name at once. */

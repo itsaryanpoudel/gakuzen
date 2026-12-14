@@ -87,6 +87,12 @@ export default async function GamePage() {
     hero_fox: t('game.hero.fox'),
     nameSet: t('game.nameSet'),
     nameTitle: t('game.nameTitle'),
+    raceTaken: t('game.raceTaken'),
+    raceHave: t('game.raceHave'),
+    raceFinished: t('game.raceFinished'),
+    raceHurry: t('game.raceHurry'),
+    raceResults: t('game.raceResults'),
+    raceOk: t('game.raceOk'),
   } as GameLabels
   let h = 0
   for (const ch of user.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0

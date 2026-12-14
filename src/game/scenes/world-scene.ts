@@ -11,6 +11,7 @@ import { generateWorld, zoneAt, type Deco, type WorldData } from '../world/gener
 import { placeChests, type ChestSpot } from '../world/chests'
 import { BAG_SIZE, HINT_AFTER_MS, buildRound, lockQuestion, starsFor, type GameWord, type LockQuestion, type Round } from '../puzzles'
 import { rng } from '../world/generate'
+import { RACE_EMOJI, type GhostPos, type RaceNet, type RaceState } from '../race'
 import type { Controls } from '../controls'
 import type { GameSettings } from '../settings'
 import type { GameSound } from '../sound'
@@ -21,6 +22,8 @@ export interface GameOptions {
   name: string
   /** the hero's unique name (0047); null until the player chooses one */
   heroName: string | null
+  /** open the page's multiplayer race lobby */
+  openRace?: () => void
   /** open the page's "Name your hero" box; done(name) after a save */
   askName?: (done: (name: string) => void) => void
   color: string
@@ -47,6 +50,20 @@ export interface Chest {
   locked?: boolean
   /** wrong answer: stays shut until this time */
   lockUntil?: number
+  /** race: the chest's number on the server (right word w copy c = w*10+c, wrong words 100+) */
+  sid?: number
+  /** race: taken by another player (their slot) */
+  other?: number
+  /** race: asking the server right now */
+  pending?: boolean
+}
+
+/** Another player's hero in a race. */
+interface Ghost {
+  look: Phaser.GameObjects.Sprite
+  tag: Phaser.GameObjects.Text
+  tx: number
+  ty: number
 }
 
 const MAGIC = { speed: 900, lifeMs: 650, cooldownMs: 350 }
@@ -70,6 +87,16 @@ export class WorldScene extends Phaser.Scene {
     magic: Phaser.Input.Keyboard.Key[]
   }
   chests: Chest[] = []
+  /** multiplayer race (null = playing alone) */
+  race: RaceNet | null = null
+  /** race: this device's time when the race starts (after 3-2-1) */
+  raceGo = 0
+  private raceLive = false
+  raceFinished = false
+  raceOver = false
+  ghosts = new Map<number, Ghost>()
+  private nextPos = 0
+  private bubbles = new Map<number, Phaser.GameObjects.Text>()
   /** the bag: up to BAG_SIZE words, newest last */
   backpack: GameWord[] = []
   round!: Round
@@ -324,7 +351,6 @@ export class WorldScene extends Phaser.Scene {
     }
   }
 
-  /** Switch hero (from the menu): new frames, same place. */
   /** The hero got a (new) name: show it above the head. */
   setHeroName(name: string) {
     const opts = this.registry.get('opts') as GameOptions
@@ -332,11 +358,161 @@ export class WorldScene extends Phaser.Scene {
     this.nameTag?.setText(name)
   }
 
+  /** Switch hero (from the menu): new frames, same place. */
   setHero() {
     this.buildHeroAnims()
     this.look?.setTexture(this.heroKey, 0)
     this.player?.setTexture(this.heroKey, 0)
     this.look?.play('idle')
+  }
+
+  // ---------- multiplayer race ----------
+
+  /** The host pressed Start: same sentences and chests for everyone, back to the start line. */
+  startRace(net: RaceNet) {
+    this.race = net
+    this.raceFinished = false
+    this.raceOver = false
+    this.raceLive = false
+    this.filled = [false, false, false]
+    const st = net.state!
+    this.raceGo = Date.now() + ((st.start ?? st.now) - st.now)
+    this.startRound(0)
+    ;(this.player.body as Phaser.Physics.Arcade.Body).reset(this.world.spawn.x, this.world.spawn.y)
+    net.onState = (s) => this.applyRace(s)
+    net.onPos = (p) => this.moveGhost(p)
+    net.onEmoji = (slot, e) => this.showEmoji(slot, e)
+    net.connect()
+    net.poll(1000)
+    this.applyRace(st)
+  }
+
+  /** New room state (every second, or right after someone takes a chest). */
+  private applyRace(s: RaceState) {
+    if (!this.race) return
+    if (s.start) this.raceGo = Date.now() + (s.start - s.now)
+    const by = new Map(s.chests)
+    for (const c of this.chests) {
+      const who = c.sid === undefined ? undefined : by.get(c.sid)
+      if (who && who !== s.me) {
+        if (c.other === undefined) this.markOther(c, who)
+        else c.other = who
+      } else if (!who && c.other !== undefined && !c.opened) this.unmarkOther(c)
+    }
+    // players who left: their hero goes
+    for (const p of s.players) if (p.left) this.removeGhost(p.slot)
+    this.events.emit('race', s)
+    if (s.status === 'done' && !this.raceOver) {
+      this.raceOver = true
+      this.raceLive = false
+      this.events.emit('raceEnd', s)
+    }
+  }
+
+  /** Someone else has this chest: open and empty for you. */
+  private markOther(c: Chest, slot: number) {
+    c.other = slot
+    this.tweens.killTweensOf(c.img)
+    c.img.setTexture('chest-open').setAlpha(0.5).setY(c.y - 21)
+    c.glow.setVisible(false)
+  }
+
+  /** They put the word back: the chest is closed again. */
+  private unmarkOther(c: Chest) {
+    c.other = undefined
+    c.img.setTexture(c.locked ? 'chest-lock' : 'chest').setAlpha(1)
+    c.glow.setVisible(true)
+  }
+
+  private moveGhost(p: GhostPos) {
+    const st = this.race?.state
+    if (!st || p.s === st.me) return
+    const pl = st.players.find((x) => x.slot === p.s)
+    if (!pl || pl.left) return
+    let g = this.ghosts.get(p.s)
+    if (!g) {
+      const look = this.add.sprite(p.x, p.y + HERO_H / 2, `hero-${pl.hero}`, 0).setOrigin(0.5, 1).setDepth(1.9).setAlpha(0.9)
+      const tag = this.add
+        .text(p.x, p.y - HERO_H / 2 - 2, pl.name, { fontFamily: 'sans-serif', fontSize: '16px', fontStyle: 'bold', color: '#ffe066', stroke: '#1b1b1b', strokeThickness: 5 })
+        .setOrigin(0.5, 1)
+        .setDepth(3)
+      g = { look, tag, tx: p.x, ty: p.y }
+      this.ghosts.set(p.s, g)
+    }
+    g.tx = p.x
+    g.ty = p.y
+    g.look.setFrame(p.fr).setFlipX(p.f)
+  }
+
+  private removeGhost(slot: number) {
+    const g = this.ghosts.get(slot)
+    if (!g) return
+    g.look.destroy()
+    g.tag.destroy()
+    this.ghosts.delete(slot)
+    this.bubbles.get(slot)?.destroy()
+    this.bubbles.delete(slot)
+  }
+
+  /** 👋 😂 👍 ❗ 🆘 above your hero, and everyone sees it. */
+  sendEmoji(e: string) {
+    if (!this.race?.state || !(RACE_EMOJI as readonly string[]).includes(e)) return
+    this.race.sendEmoji(e)
+    this.showEmoji(this.race.state.me, e)
+  }
+
+  private showEmoji(slot: number, e: string) {
+    this.bubbles.get(slot)?.destroy()
+    const b = this.add.text(0, 0, e, { fontSize: '34px', backgroundColor: 'rgba(255,255,255,0.9)', padding: { x: 6, y: 2 } }).setOrigin(0.5, 1).setDepth(8)
+    this.bubbles.set(slot, b)
+    this.tweens.add({ targets: b, scale: { from: 0.3, to: 1 }, duration: 250, ease: 'Back.Out' })
+    this.time.delayedCall(2500, () => {
+      if (this.bubbles.get(slot) !== b) return
+      this.bubbles.delete(slot)
+      this.tweens.add({ targets: b, alpha: 0, duration: 300, onComplete: () => b.destroy() })
+    })
+  }
+
+  /** Each frame in a race: 3-2-1, send where you are, move the others smoothly. */
+  private updateRace(time: number) {
+    const net = this.race
+    if (!net?.state) return
+    if (!this.raceLive && !this.raceOver && Date.now() >= this.raceGo && net.state.status === 'playing') {
+      this.raceLive = true
+      this.roundStart = this.time.now
+      this.events.emit('raceGo')
+    }
+    if (!this.raceLive && !this.raceOver) this.controls.locked = true
+    if (time >= this.nextPos) {
+      this.nextPos = time + 100
+      net.sendPos({ s: net.state.me, x: Math.round(this.player.x), y: Math.round(this.player.y), fr: Number(this.look.frame.name) || 0, f: this.player.flipX })
+    }
+    for (const g of this.ghosts.values()) {
+      const x = g.look.x + (g.tx - g.look.x) * 0.3
+      const y = g.look.y + (g.ty + HERO_H / 2 - g.look.y) * 0.3
+      g.look.setPosition(x, y)
+      g.tag.setPosition(x, y - HERO_H - 2)
+    }
+    for (const [slot, b] of this.bubbles) {
+      const g = slot === net.state.me ? null : this.ghosts.get(slot)
+      if (g) b.setPosition(g.look.x, g.look.y - HERO_H - 24)
+      else if (slot === net.state.me) b.setPosition(this.player.x, this.player.y - HERO_H / 2 - 26)
+    }
+  }
+
+  /** Results seen: leave the room and play on alone. */
+  endRace() {
+    const net = this.race
+    this.race = null
+    this.raceLive = false
+    this.raceOver = false
+    this.raceFinished = false
+    net?.leave()
+    for (const slot of [...this.ghosts.keys()]) this.removeGhost(slot)
+    for (const b of this.bubbles.values()) b.destroy()
+    this.bubbles.clear()
+    this.controls.locked = false
+    this.startRound(0)
   }
 
   /** Touched lava: a flash, a puff of sparks, back to the last safe ground. */
@@ -398,33 +574,36 @@ export class WorldScene extends Phaser.Scene {
     this.chests = []
     this.backpack = []
     this.roundIndex = n
-    this.round = buildRound(n, (this.registry.get('opts') as GameOptions).seed)
+    const race = this.race?.state
+    // race: everyone gets the room's sentences, each right word once per player
+    const copies = race ? race.n : 1
+    this.round = race ? buildRound(0, race.seed) : buildRound(n, (this.registry.get('opts') as GameOptions).seed)
     this.filled = [false, false, false]
     this.mistakes = 0
     this.roundStart = this.time.now
     // later rounds hide words farther away (each spot = one 1,000 px stretch)
-    const R = rng(n * 7919 + 3)
-    const far = Math.min(this.spots.length - 1, 10 + n * 4)
+    const R = rng(race ? race.seed : n * 7919 + 3)
+    const far = Math.min(this.spots.length - 1, 10 + n * 4 + (copies - 1) * 4)
     const pick = (from: number, to: number, ok: (s: ChestSpot) => boolean) =>
       this.spots.slice(from, to + 1).filter(ok).sort(() => R() - 0.5)
     const taken = new Set<number>()
-    const answers = pick(1, far, (s) => s.open).slice(0, 3)
+    const answers = pick(1, far, (s) => s.open).slice(0, 3 * copies)
     answers.forEach((s) => taken.add(s.id))
     const decoys = pick(1, Math.min(this.spots.length - 1, far + 14), (s) => !taken.has(s.id)).slice(0, this.round.decoys.length)
-    const words: [ChestSpot, GameWord][] = [
-      ...answers.map((s, i) => [s, this.round.sentences[i].answer] as [ChestSpot, GameWord]),
-      ...decoys.map((s, i) => [s, this.round.decoys[i]] as [ChestSpot, GameWord]),
+    const words: [ChestSpot, GameWord, number][] = [
+      ...answers.map((s, i) => [s, this.round.sentences[i % 3].answer, (i % 3) * 10 + Math.floor(i / 3)] as [ChestSpot, GameWord, number]),
+      ...decoys.map((s, i) => [s, this.round.decoys[i], 100 + i] as [ChestSpot, GameWord, number]),
     ]
     // about 1 in 3 chests is locked 🔒 (always one right word among them)
     const lockSet = new Set<number>([Math.floor(R() * 3)])
     while (lockSet.size < Math.round(words.length / 3)) lockSet.add(3 + Math.floor(R() * (words.length - 3)))
     this.lockQ = null
-    words.forEach(([spot, word], id) => {
+    words.forEach(([spot, word, sid], id) => {
       const locked = lockSet.has(id)
       const img = this.chestGroup.create(spot.x, spot.y - 21, locked ? 'chest-lock' : 'chest') as Phaser.Physics.Arcade.Image
       img.setDepth(1).setData('id', id)
       const glow = this.fx.chestIdle(img)
-      this.chests.push({ id, x: spot.x, y: spot.y, word, opened: false, img, glow, locked })
+      this.chests.push({ id, x: spot.x, y: spot.y, word, opened: false, img, glow, locked, sid })
     })
     this.events.emit('round', this.round)
     this.events.emit('bag')
@@ -444,7 +623,11 @@ export class WorldScene extends Phaser.Scene {
     this.sfx.play('ok')
     this.backpack.splice(bagIndex, 1)
     this.events.emit('bag')
-    if (this.filled.every(Boolean)) {
+    if (this.filled.every(Boolean) && this.race) {
+      this.raceFinished = true
+      this.time.delayedCall(650, () => this.sfx.play('fanfare'))
+      this.race.finish().then((r) => this.events.emit('raceFinish', r.place ?? null))
+    } else if (this.filled.every(Boolean)) {
       const ms = this.time.now - this.roundStart
       this.events.emit('roundDone', { stars: starsFor(this.mistakes, ms), ms, mistakes: this.mistakes })
       this.time.delayedCall(650, () => this.sfx.play('fanfare'))
@@ -457,6 +640,7 @@ export class WorldScene extends Phaser.Scene {
     const [word] = this.backpack.splice(bagIndex, 1)
     const chest = this.chests.find((c) => c.opened && c.word === word)
     if (chest) {
+      if (this.race && chest.sid !== undefined) this.race.drop(chest.sid)
       chest.opened = false
       chest.hold = true
       chest.img.setTexture('chest').setScale(1)
@@ -494,7 +678,14 @@ export class WorldScene extends Phaser.Scene {
   /** Open a chest: lid opens, its word floats up and flies into the bag. */
   openChest(id: number) {
     const chest = this.chests[id]
-    if (!chest || chest.opened) return
+    if (!chest || chest.opened || chest.pending) return
+    if (this.race && (chest.other || !this.raceLive || this.raceFinished)) {
+      if (chest.other && this.time.now - this.lastFullMsg > 2000) {
+        this.lastFullMsg = this.time.now
+        this.events.emit('raceTaken')
+      }
+      return
+    }
     if (chest.locked) {
       if (this.lockQ) return
       if (this.time.now < (chest.lockUntil ?? 0)) {
@@ -520,6 +711,28 @@ export class WorldScene extends Phaser.Scene {
       }
       return
     }
+    if (this.race && chest.sid !== undefined) {
+      // first to the server gets it
+      chest.pending = true
+      this.race.take(chest.sid).then((r) => {
+        chest.pending = false
+        if (!this.race) return
+        if (r.ok) return this.reveal(chest)
+        chest.hold = true
+        if (r.error === 'taken') {
+          this.markOther(chest, -1)
+          this.events.emit('raceTaken')
+          this.race.refresh()
+        } else if (r.error === 'have_word') this.events.emit('raceHave')
+        else if (r.error === 'bag_full') this.events.emit('bagFull')
+      })
+      return
+    }
+    this.reveal(chest)
+  }
+
+  /** The chest opens: its word flies into the bag. */
+  private reveal(chest: Chest) {
     chest.opened = true
     chest.img.setTexture('chest-open')
     this.fx.chestOpen(chest.img, chest.glow, chest.y - 21)
@@ -584,7 +797,7 @@ export class WorldScene extends Phaser.Scene {
     let ty = this.door.centerY
     let best = Infinity
     for (const c of this.chests) {
-      if (c.opened || !need.includes(c.word.jp)) continue
+      if (c.opened || c.other || !need.includes(c.word.jp)) continue
       const d = Phaser.Math.Distance.Between(this.player.x, this.player.y, c.x, c.y)
       if (d < best) {
         best = d
@@ -700,6 +913,7 @@ export class WorldScene extends Phaser.Scene {
       cam.scrollY += ((this.player.y - cam.height * 0.62) - cam.scrollY) * 0.05
     }
     const opts = this.registry.get('opts') as GameOptions
+    if (this.race) this.updateRace(time)
     const down = (ks: Phaser.Input.Keyboard.Key[]) => ks.some((k) => k.isDown)
     const locked = this.controls.locked
     let dir = locked ? 0 : (down(this.keys.right) ? 1 : 0) - (down(this.keys.left) ? 1 : 0)

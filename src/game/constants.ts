@@ -112,4 +112,10 @@ export type GameLabels = Record<`zone_${ZoneKey}`, string> & {
   hero_fox: string
   nameSet: string
   nameTitle: string
+  raceTaken: string
+  raceHave: string
+  raceFinished: string
+  raceHurry: string
+  raceResults: string
+  raceOk: string
 }
