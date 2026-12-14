@@ -3,7 +3,8 @@
 // bridges, waterfalls into lakes, ruins, lava under the castle and gold
 // coins everywhere. Deterministic plain data (no Phaser).
 
-import { BASE_ROW, T, TILE } from '../constants'
+import { GEN, T, TILE } from '../constants'
+const BASE_ROW = GEN.BASE_ROW
 import { kit, type Ctx } from './layered'
 
 /** surface row overrides for the later areas [from, to, row] */
@@ -25,7 +26,7 @@ export function buildLayered2(k: Ctx) {
   // cave inside the left cliff (shaft from the top)
   hollow(B - 8, B - 7, 304, 305)
   hollow(B - 6, B - 2, 302, 315)
-  planks(B - 5, 304, 2)
+  planks(B - 5, 304, 1) // 1 wide: you can drop past it into the cave
   planks(B - 3, 306, 3)
   for (const c of [303, 314]) deco('torch', c, B - 1)
   for (const c of [309, 312]) deco('crystal', c, B - 1, { scale: 0.8 })
@@ -40,7 +41,7 @@ export function buildLayered2(k: Ctx) {
   // cave behind the waterfall (enter from the stones), shaft up to the plateau
   hollow(B - 6, B - 2, 342, 353)
   hollow(B - 8, B - 7, 350, 351)
-  planks(B - 5, 350, 2)
+  planks(B - 5, 350, 1) // 1 wide: you can drop past it into the cave
   planks(B - 3, 347, 3)
   for (const c of [344, 352]) deco('torch', c, B - 1)
   deco('crystal', 346, B - 1, { scale: 1.1 })
@@ -108,7 +109,8 @@ export function buildLayered2(k: Ctx) {
   for (const c of [519, 528, 537]) deco('torch', c, B - 3)
   for (const c of [522, 525, 532, 535]) deco('crystal', c, B - 3, { scale: 0.7 + k.R() * 0.8 })
   coinRow(518, 20, B - 3)
-  for (let r = B - 16; r <= B - 13; r++) {
+  // short pillars: a doorway 2 tiles high under them, so you can walk into the ruin
+  for (let r = B - 16; r <= B - 15; r++) {
     set(r, 524, T.RUIN)
     set(r, 530, T.RUIN)
   }

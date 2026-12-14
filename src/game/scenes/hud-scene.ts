@@ -13,7 +13,14 @@ import { BAG_SIZE, splitBlank, type GameWord, type Round } from '../puzzles'
 import type { GameOptions, WorldScene } from './world-scene'
 import { RACE_EMOJI, type RaceState } from '../race'
 
-type Modal = 'quest' | 'bag' | 'fill' | 'done' | 'map' | 'lock' | 'race'
+/** tile colours for the maps */
+const MAP_COL: Record<number, number> = {
+  [T.GRASS]: 0x5cb85c, [T.DIRT]: 0x8b5a2b, [T.STONE]: 0x8a8f98, [T.SNOW]: 0xf1f5f9, [T.PLANK]: 0xd29a55,
+  [T.BRICK]: 0xa0522d, [T.CLOUD]: 0xffffff, [T.SAND]: 0xe9d18a, [T.BEDROCK]: 0x2f2f38, [T.ROOF]: 0xc0392b,
+  [T.ROCK]: 0x8f7a62, [T.RUIN]: 0x9a9d88, [T.ROCK2]: 0x6e5f50,
+}
+
+type Modal = 'quest' | 'bag' | 'fill' | 'done' | 'map' | 'lock' | 'race' | 'world'
 
 const HERO_ICON: Record<string, string> = { explorer: '🧭', ninja: '🥷', robot: '🤖', fox: '🦊' }
 const MEDAL = ['🥇', '🥈', '🥉', '4️⃣']
@@ -34,7 +41,10 @@ export class HudScene extends Phaser.Scene {
   private magicPointer: number | null = null
   private bag!: Phaser.GameObjects.Text
   private questBtn!: Phaser.GameObjects.Text
+  /** 🏠 "tap here to open" button, shown while standing in the Home Door */
+  doorBtn!: Phaser.GameObjects.Text
   private mapBtn!: Phaser.GameObjects.Text
+  private worldBtn!: Phaser.GameObjects.Text
   private mapPulse?: Phaser.Tweens.Tween
   private toast!: Phaser.GameObjects.Text
   /** the open screen (tests read it) */
@@ -94,6 +104,14 @@ export class HudScene extends Phaser.Scene {
     this.updateSoundBtn()
     this.questBtn = this.add.text(0, 0, '📜', btn).setOrigin(1, 0).setInteractive({ useHandCursor: true }).on('pointerdown', () => this.toggle('quest'))
     this.mapBtn = this.add.text(0, 0, '🗺️', btn).setOrigin(1, 0).setInteractive({ useHandCursor: true }).on('pointerdown', () => this.toggle('map'))
+    this.worldBtn = this.add.text(0, 0, '🌏', btn).setOrigin(1, 0).setInteractive({ useHandCursor: true }).on('pointerdown', () => this.toggle('world'))
+    this.doorBtn = this.add
+      .text(0, 0, '', { fontFamily: FONT, fontSize: '22px', fontStyle: 'bold', color: '#3b1f0b', backgroundColor: '#ffd43b', padding: { x: 18, y: 10 } })
+      .setOrigin(0.5)
+      .setDepth(5)
+      .setVisible(false)
+      .setInteractive({ useHandCursor: true })
+      .on('pointerdown', () => this.openDoor())
     this.toast = this.add
       .text(0, 0, '', { fontFamily: FONT, fontSize: '20px', fontStyle: 'bold', color: '#fff3bf', backgroundColor: 'rgba(95,61,196,0.9)', padding: { x: 14, y: 8 }, align: 'center' })
       .setOrigin(0.5, 0)
@@ -103,6 +121,9 @@ export class HudScene extends Phaser.Scene {
     kb?.on('keydown-B', () => this.toggle('bag'))
     kb?.on('keydown-Q', () => this.toggle('quest'))
     kb?.on('keydown-M', () => this.toggle('map'))
+    kb?.on('keydown-O', () => this.toggle('world'))
+    kb?.on('keydown-E', () => this.openDoor())
+    kb?.on('keydown-ENTER', () => this.openDoor())
     kb?.on('keydown-N', () => this.toggleSound())
     kb?.on('keydown-ESC', () => this.modalKind !== 'done' && this.modalKind !== 'race' && this.close())
     RACE_EMOJI.forEach((e, i) => kb?.on(`keydown-${['ONE', 'TWO', 'THREE', 'FOUR', 'FIVE'][i]}`, () => this.world.race && this.world.sendEmoji(e)))
@@ -123,6 +144,9 @@ export class HudScene extends Phaser.Scene {
       ['bagFull', () => this.say(`🎒 ${opts.labels.bagFull}`)],
       ['lock', () => this.open('lock')],
       ['lockWait', () => this.say(`🔒 ${opts.labels.lockWait}`)],
+      ['oniGuard', () => this.say(opts.labels.oniGuard)],
+      ['oniCaught', () => this.say(opts.labels.oniCaught)],
+      ['oniDown', () => this.say(opts.labels.oniDown)],
       [
         'iceEnd',
         () => {
@@ -161,7 +185,7 @@ export class HudScene extends Phaser.Scene {
           this.time.delayedCall(600, () => this.open('race'))
         },
       ],
-      ['door', () => !this.modal && this.open('fill')],
+      ['doorNear', () => this.updateDoorBtn()],
       [
         'roundDone',
         (info: { stars: number; ms: number }) => {
@@ -177,6 +201,8 @@ export class HudScene extends Phaser.Scene {
     this.scale.on('resize', this.layout, this)
     this.events.once('shutdown', () => this.scale.off('resize', this.layout, this))
     this.layout()
+    // a quick look at the whole world, then zoom into the hero (not in a race)
+    if (!this.world.race) this.showWorld(true)
     this.updateBag()
     if (w.round) this.onRound(w.round)
     if (w.race?.state) this.onRace(w.race.state)
@@ -271,6 +297,23 @@ export class HudScene extends Phaser.Scene {
     this.time.delayedCall(900, () => !this.modal && this.open('quest'))
   }
 
+  /** Show the 🏠 button while standing in the Home Door and no box is open. */
+  private updateDoorBtn() {
+    if (!this.doorBtn) return
+    const show = this.world.atDoor && !this.modal
+    if (show && !this.doorBtn.visible) {
+      const touch = !!this.stickBase
+      this.doorBtn.setText(`🏠 ${this.opts.labels.doorOpen}${touch ? '' : '  (E)'}`).setVisible(true)
+      this.tweens.add({ targets: this.doorBtn, scale: { from: 0.6, to: 1 }, duration: 250, ease: 'Back.Out' })
+    } else if (!show) this.doorBtn.setVisible(false)
+  }
+
+  /** 🏠 pressed (button, E or Enter) while at the Home Door: the fill-in screen. */
+  openDoor() {
+    if (!this.world.atDoor || this.modal) return
+    this.open('fill')
+  }
+
   // ---------- screens ----------
   private toggle(kind: Modal) {
     if (this.modalKind === kind) this.close()
@@ -286,14 +329,17 @@ export class HudScene extends Phaser.Scene {
     this.modalKind = null
     this.selected = null
     this.controls.locked = false
+    this.updateDoorBtn()
   }
 
   /** Builds (or rebuilds) a screen in the middle. */
   open(kind: Modal) {
+    if (kind === 'world') return this.showWorld(false)
     this.mapPulse?.remove()
     this.mapPulse = undefined
     this.modal?.destroy()
     this.modalKind = kind
+    this.doorBtn?.setVisible(false)
     this.controls.locked = true
     this.controls.touchX = 0
     this.controls.touchJump = false
@@ -491,6 +537,131 @@ export class HudScene extends Phaser.Scene {
     this.modal = this.add.container(0, 0, items).setDepth(10)
   }
 
+  /** 🌏 The whole world on one screen, drawn once from the tile data at
+   *  1 pixel per tile (700 × 160): light enough for any phone. With `intro`
+   *  it shows for a moment at the start, then zooms into the hero and fades. */
+  showWorld(intro: boolean) {
+    this.mapPulse?.remove()
+    this.modal?.destroy()
+    this.modalKind = 'world'
+    this.controls.locked = true
+    this.controls.touchX = 0
+    this.controls.touchJump = false
+    const { width, height } = this.scale
+    const w = this.world
+    const L = this.opts.labels
+    if (!this.textures.exists('worldmap')) this.paintWorld()
+    const fs = height < 500 ? 16 : 20
+    const top = fs + 64
+    const k = Math.min((width - 24) / WORLD_COLS, (height - top - fs - 34) / WORLD_ROWS)
+    const mw = WORLD_COLS * k
+    const mh = WORLD_ROWS * k
+    const mx = (width - mw) / 2
+    const my = top + (height - top - fs - 34 - mh) / 2
+    const items: Phaser.GameObjects.GameObject[] = []
+    const shade = this.add.rectangle(0, 0, width, height, 0x0b0b18, 1).setOrigin(0).setInteractive()
+    items.push(shade)
+    const map: Phaser.GameObjects.GameObject[] = [this.add.image(mx, my, 'worldmap').setOrigin(0).setScale(k)]
+    map.push(this.add.rectangle(mx, my, mw, mh).setOrigin(0).setStrokeStyle(2, 0xffffff, 0.8))
+    const sx = (x: number) => mx + (x / TILE) * k
+    const sy = (y: number) => my + (y / TILE) * k
+    const ms = Math.max(5, k * 2.2)
+    for (const c of w.chests) if (!c.opened) map.push(this.add.rectangle(sx(c.x), sy(c.y) - ms / 2, ms * 1.3, ms, 0xf0a830).setStrokeStyle(1, 0x5a3416))
+    for (const o of w.onis) if (!o.dead) map.push(this.add.text(sx(o.img.x), sy(o.img.y), '👹', { fontSize: `${Math.round(ms * 1.8)}px` }).setOrigin(0.5))
+    map.push(this.add.text(sx(w.door.centerX), sy(w.door.bottom), '🏠', { fontFamily: FONT, fontSize: `${Math.round(ms * 2.4)}px` }).setOrigin(0.5, 1))
+    const hx = sx(w.player.x)
+    const hy = sy(w.player.y)
+    const ring = this.add.circle(hx, hy, ms * 1.6, 0xff3b3b, 0.35)
+    map.push(ring, this.add.circle(hx, hy, ms * 0.8, 0xff3b3b).setStrokeStyle(2, 0xffffff))
+    this.mapPulse = this.tweens.add({ targets: ring, scale: { from: 0.6, to: 1.8 }, alpha: { from: 0.8, to: 0 }, duration: 900, repeat: -1 })
+    const tag = this.add
+      .text(hx, hy - ms * 2, `▼ ${L.youAreHere}`, { fontFamily: FONT, fontSize: `${fs - 4}px`, color: '#ffffff', fontStyle: 'bold', backgroundColor: 'rgba(220,40,40,0.92)', padding: { x: 6, y: 2 } })
+      .setOrigin(0.5, 1)
+    tag.x = Math.max(tag.width / 2 + 4, Math.min(width - tag.width / 2 - 4, hx))
+    map.push(tag)
+    const layer = this.add.container(0, 0, map)
+    items.push(layer)
+    // the title sits just above the map (the page's logo is at the very top)
+    items.push(this.add.text(mx + 4, my - 8, `🌏 ${L.worldView}`, { fontFamily: FONT, fontSize: `${fs + 3}px`, color: '#ffd43b', fontStyle: 'bold' }).setOrigin(0, 1))
+    const hint = this.add.text(width / 2, height - 14, L.worldTap, { fontFamily: FONT, fontSize: `${fs - 3}px`, color: '#c5c9d6' }).setOrigin(0.5, 1)
+    items.push(hint)
+    const box = (this.modal = this.add.container(0, 0, items).setDepth(10))
+    let done = false
+    const finish = () => {
+      if (done || this.modal !== box) return
+      done = true
+      this.close()
+    }
+    shade.on('pointerdown', () => {
+      if (!intro) return finish()
+      zoomIn(250)
+    })
+    // the zoom: grow the picture around the hero until it is about the size
+    // of the real view, while it fades away and the game shows through
+    const zoomIn = (ms = 900) => {
+      if (done || this.modal !== box) return
+      done = true
+      this.tweens.killTweensOf(layer)
+      const cam = w.cameras.main
+      const z = Math.min(14, (TILE * cam.zoom) / k / 3)
+      // aim at where the hero really is on screen (near the edges of the
+      // world the camera stops, so that is not always the middle)
+      const tx = (w.player.x - cam.worldView.x) * cam.zoom
+      const ty = (w.player.y - cam.worldView.y) * cam.zoom
+      tag.setVisible(false)
+      this.tweens.add({ targets: layer, scale: z, x: tx - hx * z, y: ty - hy * z, duration: ms, ease: 'Cubic.In' })
+      this.tweens.add({
+        targets: box,
+        alpha: 0,
+        delay: ms * 0.45,
+        duration: ms * 0.55,
+        onComplete: () => {
+          if (this.modal !== box) return
+          this.close()
+          // then the round's quest, as before the zoom was added
+          if (intro && !w.race) this.open('quest')
+        },
+      })
+    }
+    if (intro) {
+      w.cameras.main.centerOn(w.player.x, w.player.y)
+      hint.setVisible(false)
+      this.time.delayedCall(1600, () => zoomIn())
+    }
+  }
+
+  /** Paints the whole world, 1 pixel per tile, into the 'worldmap' texture. */
+  private paintWorld() {
+    const data = this.world.world
+    const tex = this.textures.createCanvas('worldmap', WORLD_COLS, WORLD_ROWS)!
+    const ctx = tex.getContext()
+    const img = ctx.createImageData(WORLD_COLS, WORLD_ROWS)
+    const px = img.data
+    const put = (c: number, r: number, n: number, a = 255) => {
+      if (c < 0 || r < 0 || c >= WORLD_COLS || r >= WORLD_ROWS) return
+      const i = (r * WORLD_COLS + c) * 4
+      px[i] = (n >> 16) & 255
+      px[i + 1] = (n >> 8) & 255
+      px[i + 2] = n & 255
+      px[i + 3] = a
+    }
+    for (let r = 0; r < WORLD_ROWS; r++)
+      for (let c = 0; c < WORLD_COLS; c++) {
+        const t = data.tiles[r]?.[c] ?? -1
+        const b = data.back[r]?.[c] ?? -1
+        put(c, r, t >= 0 ? (MAP_COL[t] ?? 0x777777) : b >= 0 ? (b === T.BRICK_WALL ? 0x5a3f3a : 0x3b3440) : r > data.surface[c] ? 0x241f2a : zoneAt(c, r).sky)
+      }
+    const fill = (c0: number, r0: number, cs: number, rs: number, n: number) => {
+      for (let r = r0; r < r0 + rs; r++) for (let c = c0; c < c0 + cs; c++) put(c, r, n)
+    }
+    for (const wt of data.water) fill(wt.col, wt.row, wt.cols, wt.rows, 0x409cff)
+    for (const l of data.lava) fill(l.col, l.row, l.cols, l.rows, 0xff6a1a)
+    for (const f of data.waterfalls) fill(f.col, f.topRow, 1, f.bottomRow - f.topRow, 0xa5d8ff)
+    ctx.putImageData(img, 0, 0)
+    tex.refresh()
+    tex.setFilter(Phaser.Textures.FilterMode.NEAREST)
+  }
+
   /** 🗺️ The mini map: the area around the player drawn tile by tile, with
    *  "You are here", unopened chests, the Home Door and a whole-world strip. */
   private buildMap(items: Phaser.GameObjects.GameObject[], y: number, W: number, fs: number) {
@@ -500,8 +671,8 @@ export class HudScene extends Phaser.Scene {
     const L = this.opts.labels
     const pc = Math.floor(w.player.x / TILE)
     const pr = Math.floor(w.player.y / TILE)
-    const zone = zoneAt(pc)
-    const under = pr > data.surface[Math.max(0, Math.min(WORLD_COLS - 1, pc))] + 2
+    const zone = zoneAt(pc, pr)
+    const under = zone.key !== 'sky' && zone.key !== 'treasure' && pr > data.surface[Math.max(0, Math.min(WORLD_COLS - 1, pc))] + 2
     const name = under ? L.underground : L[`zone_${zone.key}`]
     items.push(this.add.text(width / 2, y, `🗺️ ${L.map} — ${name}`, { fontFamily: FONT, fontSize: `${fs + 3}px`, color: '#ffd43b', fontStyle: 'bold' }).setOrigin(0.5, 0))
     y += fs + 16
@@ -514,19 +685,15 @@ export class HudScene extends Phaser.Scene {
     const c0 = Math.max(0, Math.min(WORLD_COLS - cols, pc - Math.floor(cols / 2)))
     const r0 = Math.max(0, Math.min(WORLD_ROWS - rows, pr - Math.floor(rows / 2)))
     const hex = (n: number) => '#' + n.toString(16).padStart(6, '0')
-    const COL: Record<number, number> = {
-      [T.GRASS]: 0x5cb85c, [T.DIRT]: 0x8b5a2b, [T.STONE]: 0x8a8f98, [T.SNOW]: 0xf1f5f9, [T.PLANK]: 0xd29a55,
-      [T.BRICK]: 0xa0522d, [T.CLOUD]: 0xffffff, [T.SAND]: 0xe9d18a, [T.BEDROCK]: 0x2f2f38, [T.ROOF]: 0xc0392b,
-      [T.ROCK]: 0x8f7a62, [T.RUIN]: 0x9a9d88, [T.ROCK2]: 0x6e5f50,
-    }
+    const COL = MAP_COL
     if (this.textures.exists('minimap')) this.textures.remove('minimap')
     const tex = this.textures.createCanvas('minimap', cols * p, rows * p)!
     const ctx = tex.getContext()
     for (let c = 0; c < cols; c++) {
       const col = c0 + c
-      const sky = hex(zoneAt(col).sky)
       for (let r = 0; r < rows; r++) {
         const row = r0 + r
+        const sky = hex(zoneAt(col, row).sky)
         const t = data.tiles[row]?.[col] ?? -1
         const b = data.back[row]?.[col] ?? -1
         ctx.fillStyle = t >= 0 ? hex(COL[t] ?? 0x777777) : b >= 0 ? (b === T.BRICK_WALL ? '#5a3f3a' : '#3b3440') : row > data.surface[col] ? '#241f2a' : sky
@@ -573,9 +740,10 @@ export class HudScene extends Phaser.Scene {
     const sw = cols * p
     const sh = fs < 20 ? 14 : 18
     for (const z of ZONES) {
+      if (z.rows) continue // sky islands / treasure valley are above / below the strip
       const zx = mx + (z.from / WORLD_COLS) * sw
       const zw = ((z.to - z.from) / WORLD_COLS) * sw
-      const cur = z.key === zone.key
+      const cur = z.key === zoneAt(pc).key
       items.push(this.add.rectangle(zx, y, zw, sh, z.sky, cur ? 1 : 0.55).setOrigin(0).setStrokeStyle(cur ? 3 : 1, cur ? 0xffd43b : 0x1b1b2f))
     }
     const vx = mx + (c0 / WORLD_COLS) * sw
@@ -642,7 +810,7 @@ export class HudScene extends Phaser.Scene {
 
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
       const { width } = this.scale
-      if (this.modal || this.bag.getBounds().contains(p.x, p.y) || this.questBtn.getBounds().contains(p.x, p.y) || this.mapBtn.getBounds().contains(p.x, p.y) || this.soundBtn.getBounds().contains(p.x, p.y)) return
+      if (this.modal || this.bag.getBounds().contains(p.x, p.y) || this.questBtn.getBounds().contains(p.x, p.y) || this.mapBtn.getBounds().contains(p.x, p.y) || this.worldBtn.getBounds().contains(p.x, p.y) || (this.doorBtn.visible && this.doorBtn.getBounds().contains(p.x, p.y)) || this.soundBtn.getBounds().contains(p.x, p.y)) return
       const m = this.magicBtn!
       if (Phaser.Math.Distance.Between(p.x, p.y, m.x, m.y) < 58 * this.btnScale && this.magicPointer === null) {
         this.magicPointer = p.id
@@ -701,8 +869,10 @@ export class HudScene extends Phaser.Scene {
     this.bag?.setPosition(width - 12, 10)
     this.questBtn?.setPosition(width - 24 - (this.bag?.width ?? 80), 10)
     this.mapBtn?.setPosition(width - 36 - (this.bag?.width ?? 80) - (this.questBtn?.width ?? 40), 10)
-    this.soundBtn?.setPosition(width - 48 - (this.bag?.width ?? 80) - (this.questBtn?.width ?? 40) - (this.mapBtn?.width ?? 40), 10)
+    this.worldBtn?.setPosition(width - 48 - (this.bag?.width ?? 80) - (this.questBtn?.width ?? 40) - (this.mapBtn?.width ?? 40), 10)
+    this.soundBtn?.setPosition(width - 60 - (this.bag?.width ?? 80) - (this.questBtn?.width ?? 40) - (this.mapBtn?.width ?? 40) - (this.worldBtn?.width ?? 40), 10)
     this.toast?.setPosition(width / 2, 120)
+    this.doorBtn?.setPosition(width / 2, height - (this.stickBase ? 150 : 120))
     const ew = 46
     this.emojiRow.forEach((b, i) => b.setPosition(width / 2 + (i - 2) * ew, height - (this.stickBase ? 74 : 56)))
   }

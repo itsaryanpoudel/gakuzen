@@ -5,9 +5,9 @@
 // bring them in the bag to the Home Door.
 
 import Phaser from 'phaser'
-import { CHUNK_COLS, HERO_KINDS, ONE_WAY, PLAYER, TILE, WORLD_H, WORLD_W, type GameLabels } from '../constants'
+import { CHUNK_COLS, CHUNK_ROWS, HERO_KINDS, ONE_WAY, PLAYER, TILE, WORLD_H, WORLD_W, type GameLabels } from '../constants'
 import { DECO_SIZE, HERO_H, HERO_W, makeHero } from '../textures'
-import { generateWorld, zoneAt, type Deco, type WorldData } from '../world/generate'
+import { CHUNKS_X, CHUNKS_Y, generateWorld, zoneAt, type Deco, type WorldData } from '../world/generate'
 import { placeChests, type ChestSpot } from '../world/chests'
 import { BAG_SIZE, HINT_AFTER_MS, buildRound, lockQuestion, starsFor, type GameWord, type LockQuestion, type Round } from '../puzzles'
 import { rng } from '../world/generate'
@@ -33,6 +33,25 @@ export interface GameOptions {
   lang: 'en' | 'ja' | 'ne'
   /** leave the game (← Back to Gakuzen in the start menu) */
   exit?: () => void
+}
+
+/** 👹 An oni guarding a chest (solo only): 3 magic hits and it is gone for the round. */
+export interface Oni {
+  img: Phaser.Physics.Arcade.Image
+  pips: Phaser.GameObjects.Text
+  /** the chest it guards */
+  chest: number
+  hp: number
+  dead: boolean
+  /** patrol: walks between minX and maxX beside its chest */
+  minX: number
+  maxX: number
+  dir: number
+  /** standing still (on guard) until this time */
+  waitUntil: number
+  /** knocked back by magic: no walking until this time */
+  stunUntil: number
+  nextPuff: number
 }
 
 /** A chest in this round (tests read x / y / opened / word). */
@@ -80,7 +99,10 @@ interface KDoor {
 /** freeze attacks: 5 s frozen, then 3 s shield; one shot every 8 s */
 const ICE = { ms: 5000, shieldMs: 3000, coolMs: 8000 }
 
-const MAGIC = { speed: 900, lifeMs: 650, cooldownMs: 350 }
+// magic flies 900 px/s for 1.3 s (about 23 tiles; was 0.65 s). In a race a
+// freeze only counts in the first 0.65 s (the old reach, about one screen),
+// so nobody can freeze a racer they cannot see.
+const MAGIC = { speed: 900, lifeMs: 1300, cooldownMs: 350, freezeMs: 650 }
 
 export class WorldScene extends Phaser.Scene {
   world!: WorldData
@@ -119,7 +141,8 @@ export class WorldScene extends Phaser.Scene {
   mistakes = 0
   roundStart = 0
   door!: Phaser.Geom.Rectangle
-  private atDoor = false
+  /** standing in the Home Door (the HUD shows a button to open it) */
+  atDoor = false
   private spots: ChestSpot[] = []
   private chestGroup!: Phaser.Physics.Arcade.StaticGroup
   private arrow!: Phaser.GameObjects.Image
@@ -135,6 +158,10 @@ export class WorldScene extends Phaser.Scene {
   private nextShot = 0
   /** last freeze time (server ms) seen per slot, so each freeze shows once */
   private iceSeen = new Map<number, number>()
+  /** 👹 oni guards of this round (solo only) */
+  onis: Oni[] = []
+  private oniGroup!: Phaser.Physics.Arcade.StaticGroup
+  private oniSafeUntil = 0
   private orbs!: Phaser.Physics.Arcade.Group
   private lastMagic = -1e9
   private castUntil = 0
@@ -270,11 +297,16 @@ export class WorldScene extends Phaser.Scene {
     })
     this.physics.add.overlap(this.orbs, chestGroup, (o, c) => {
       const id = (c as Phaser.GameObjects.Image).getData('id') as number
-      if (this.chests[id].opened) return
+      // a guarded chest lets magic fly past to the oni
+      if (this.chests[id].opened || this.guarded(id)) return
       this.removeOrb(o as Phaser.GameObjects.Image)
       this.openChest(id)
     })
     this.physics.add.collider(this.orbs, layer, (o) => this.popOrb(o as Phaser.GameObjects.Image))
+    // 👹 oni guards: touching one sends you home, 3 magic hits defeat it
+    this.oniGroup = this.physics.add.staticGroup()
+    this.physics.add.overlap(this.player, this.oniGroup, (_p, o) => this.touchOni((o as Phaser.GameObjects.Image).getData('i') as number))
+    this.physics.add.overlap(this.orbs, this.oniGroup, (orb, o) => this.hitOni(orb as Phaser.GameObjects.Image, (o as Phaser.GameObjects.Image).getData('i') as number))
 
     // ---- Kanji doors: tunnel shortcuts that open after a right answer ----
     this.doors = []
@@ -671,12 +703,18 @@ export class WorldScene extends Phaser.Scene {
       if (!st?.freeze || !this.raceLive || this.raceFinished || g.ice) continue
       if (st.players.find((p) => p.slot === slot)?.done) continue
       for (const o of this.orbs.getChildren() as Phaser.GameObjects.Image[]) {
-        if (o.active && Math.abs(o.x - g.look.x) < 30 && o.y > g.look.y - HERO_H && o.y < g.look.y) {
+        // check the whole stretch the orb flew since the last frame (a slow phone can skip past a hero)
+        const px = (o.getData('px') as number | undefined) ?? o.x
+        const lo = Math.min(px, o.x) - 30
+        const hi = Math.max(px, o.x) + 30
+        if (now - ((o.getData('born') as number | undefined) ?? now) > MAGIC.freezeMs) continue // too far to freeze
+        if (o.active && g.look.x > lo && g.look.x < hi && o.y > g.look.y - HERO_H && o.y < g.look.y) {
           this.hitGhost(o, slot)
           break
         }
       }
     }
+    for (const o of this.orbs.getChildren() as Phaser.GameObjects.Image[]) o.setData('px', o.x)
   }
 
   /** Touched lava: a flash, a puff of sparks, back to the last safe ground. */
@@ -719,7 +757,7 @@ export class WorldScene extends Phaser.Scene {
     this.castUntil = time + 220
     const dir = this.player.flipX ? -1 : 1
     const orb = this.orbs.create(this.player.x + dir * 34, this.player.y + 18, 'orb') as Phaser.Physics.Arcade.Image
-    orb.setDepth(4).setBlendMode(Phaser.BlendModes.ADD)
+    orb.setDepth(4).setBlendMode(Phaser.BlendModes.ADD).setData('born', this.time.now)
     ;(orb.body as Phaser.Physics.Arcade.Body).setCircle(10, 4, 4).setVelocityX(dir * MAGIC.speed)
     this.tweens.add({ targets: orb, scale: { from: 0.8, to: 1.25 }, yoyo: true, repeat: -1, duration: 120 })
     this.fx.orbTrail(orb)
@@ -789,8 +827,152 @@ export class WorldScene extends Phaser.Scene {
       const glow = this.fx.chestIdle(img)
       this.chests.push({ id, x: spot.x, y: spot.y, word, opened: false, img, glow, locked, sid })
     })
+    this.placeOnis(n, R)
     this.events.emit('round', this.round)
     this.events.emit('bag')
+  }
+
+  // ---------- 👹 oni guards (solo only, never in a Treasure Race) ----------
+  private clearOnis() {
+    for (const o of this.onis) {
+      this.tweens.killTweensOf(o.img)
+      o.img.destroy()
+      o.pips.destroy()
+    }
+    this.onis = []
+  }
+
+  /** Put oni next to some chests (always one right word): 2 in round 1, one more each round, 6 at most. */
+  private placeOnis(n: number, R: () => number) {
+    this.clearOnis()
+    if (this.race || !this.chests.length) return
+    const want = Math.min(6, 2 + n)
+    const answers = this.chests.filter((c) => c.id < 3).sort(() => R() - 0.5)
+    const others = this.chests.filter((c) => c.id >= 3).sort(() => R() - 0.5)
+    const tiles = this.world.tiles
+    const free = (r: number, c: number) => tiles[r]?.[c] !== undefined && tiles[r][c] < 0
+    for (const chest of [answers[0], ...others]) {
+      if (this.onis.length >= want) break
+      const row = Math.round(chest.y / TILE)
+      for (const dx of R() < 0.5 ? [80, -80] : [-80, 80]) {
+        const col = Math.floor((chest.x + dx) / TILE)
+        // the oni needs ground under its feet and 3 free tiles above, not in water or lava
+        if (!(tiles[row]?.[col] >= 0) || !free(row - 1, col) || !free(row - 2, col) || !free(row - 3, col)) continue
+        const x = chest.x + dx
+        const y = chest.y
+        const okAt = (px: number) => {
+          const c = Math.floor(px / TILE)
+          return tiles[row]?.[c] >= 0 && free(row - 1, c) && free(row - 2, c) && free(row - 3, c) && ![...this.waterRects, ...this.lavaRects].some((q) => q.contains(px, y - 30))
+        }
+        if (!okAt(x)) continue
+        // patrol stretch: on its own side of the chest, 55–160 px from it, only over safe ground
+        const s = Math.sign(dx)
+        let a = x
+        let b = x
+        while (Math.abs(a - s * 10 - chest.x) >= 55 && okAt(a - s * 10)) a -= s * 10
+        while (Math.abs(b + s * 10 - chest.x) <= 160 && okAt(b + s * 10)) b += s * 10
+        const i = this.onis.length
+        const img = this.oniGroup.create(x, y, 'oni') as Phaser.Physics.Arcade.Image
+        img.setOrigin(0.5, 1).setDepth(1.5).setFlipX(dx < 0).setData('i', i)
+        img.refreshBody()
+        ;(img.body as Phaser.Physics.Arcade.StaticBody).setSize(46, 112).setOffset(25, 24)
+        // heavy breathing: the chest heaves up and the body squashes a little
+        this.tweens.add({ targets: img, scaleY: { from: 0.97, to: 1.07 }, scaleX: { from: 1.03, to: 0.97 }, yoyo: true, repeat: -1, duration: 650, ease: 'Sine.InOut' })
+        const pips = this.add
+          .text(x, y - 142, '❤❤❤', { fontFamily: 'sans-serif', fontSize: '16px', color: '#ff4d4d', stroke: '#ffffff', strokeThickness: 3 })
+          .setOrigin(0.5, 1)
+          .setDepth(3)
+        this.onis.push({ img, pips, chest: chest.id, hp: 3, dead: false, minX: Math.min(a, b), maxX: Math.max(a, b), dir: R() < 0.5 ? -1 : 1, waitUntil: 0, stunUntil: 0, nextPuff: 0 })
+        break
+      }
+    }
+  }
+
+  /** Oni on guard: they pace beside their chest with heavy, stomping steps,
+   *  stop to watch (facing you when you are close) and pant out puffs of
+   *  breath. Only oni near the screen do the extra puffs. */
+  private updateOnis(time: number, dtMs: number) {
+    const view = this.cameras.main.worldView
+    for (const o of this.onis) {
+      if (o.dead || !o.img.active) continue
+      const img = o.img
+      const near = Math.abs(this.player.x - img.x) < 420 && Math.abs(this.player.y - img.y) < 200
+      if (time < o.stunUntil) continue
+      if (time < o.waitUntil || o.maxX - o.minX < 20) {
+        // on guard: stand still, watch the player when close
+        if (near) img.setFlipX(this.player.x < img.x)
+        img.setAngle(img.angle * 0.8)
+      } else {
+        const step = (45 * dtMs) / 1000
+        let x = img.x + o.dir * step
+        img.setFlipX(o.dir < 0)
+        if (x <= o.minX || x >= o.maxX) {
+          x = Phaser.Math.Clamp(x, o.minX, o.maxX)
+          o.dir = -o.dir
+          o.waitUntil = time + 1200 + Math.random() * 1400
+        }
+        // heavy steps: a slow side-to-side stomp
+        img.setAngle(Math.sin(time / 140) * 3.5)
+        ;(img.body as Phaser.Physics.Arcade.StaticBody).reset(x, img.y)
+        o.pips.setX(x)
+      }
+      // a puff of breath from the mouth now and then
+      if (time >= o.nextPuff && view.contains(img.x, img.y - 60)) {
+        o.nextPuff = time + (near ? 900 : 1500) + Math.random() * 400
+        const f = img.flipX ? -1 : 1
+        const puff = this.add.circle(img.x + f * 20, img.y - 104, 6, 0xffffff, 0.75).setDepth(1.6)
+        this.tweens.add({ targets: puff, x: puff.x + f * 26, y: puff.y - 10, scale: 2.4, alpha: 0, duration: 700, ease: 'Quad.Out', onComplete: () => puff.destroy() })
+      }
+    }
+  }
+
+  /** A magic orb hits an oni: 3 hits and it falls and disappears for good. */
+  private hitOni(orb: Phaser.GameObjects.Image, i: number) {
+    const o = this.onis[i]
+    if (!orb.active || !o || o.dead) return
+    this.popOrb(orb)
+    o.hp--
+    this.sfx.play('thud')
+    o.img.setTintFill(0xffffff)
+    this.time.delayedCall(90, () => o.img.active && o.img.clearTint())
+    o.stunUntil = this.time.now + 450
+    o.img.setFlipX(orb.x < o.img.x) // turns to face the magic
+    this.tweens.add({ targets: o.img, angle: orb.x < o.img.x ? 6 : -6, yoyo: true, duration: 90 })
+    o.pips.setText('❤'.repeat(o.hp) + '♡'.repeat(3 - o.hp))
+    if (o.hp > 0) return
+    o.dead = true
+    ;(o.img.body as Phaser.Physics.Arcade.StaticBody).enable = false
+    this.sfx.play('ok')
+    this.events.emit('oniDown')
+    this.tweens.killTweensOf(o.img)
+    this.tweens.add({ targets: [o.img, o.pips], alpha: 0, duration: 700, delay: 150, onComplete: () => (o.img.setVisible(false), o.pips.setVisible(false)) })
+    this.tweens.add({ targets: o.img, angle: o.img.flipX ? -90 : 90, y: o.img.y + 6, duration: 450, ease: 'Quad.In' })
+    this.fx.splash(o.img.x, o.img.y - 50)
+  }
+
+  /** Touching a living oni: back to the Home Door, every word goes back into its chest, the round starts over. */
+  private touchOni(i: number) {
+    const o = this.onis[i]
+    if (!o || o.dead || this.race || this.attract || this.warping || this.time.now < this.oniSafeUntil) return
+    this.oniSafeUntil = this.time.now + 3000
+    this.sfx.play('wrong')
+    this.cameras.main.shake(250, 0.01)
+    for (const c of this.chests) {
+      if (!c.opened) continue
+      c.opened = false
+      c.img.setTexture(c.locked ? 'chest-lock' : 'chest').setScale(1)
+      c.glow = this.fx.chestIdle(c.img)
+    }
+    this.backpack = []
+    this.filled = [false, false, false]
+    this.events.emit('bag')
+    this.events.emit('oniCaught')
+    this.warpHome()
+  }
+
+  /** Is this chest guarded by a living oni? */
+  guarded(id: number): boolean {
+    return !this.race && this.onis.some((o) => !o.dead && o.chest === id)
   }
 
   /** Put the selected bag word into a blank. */
@@ -889,6 +1071,14 @@ export class WorldScene extends Phaser.Scene {
       if (chest.other && this.time.now - this.lastFullMsg > 2000) {
         this.lastFullMsg = this.time.now
         this.events.emit('raceTaken')
+      }
+      return
+    }
+    if (this.guarded(id)) {
+      if (this.time.now - this.lastFullMsg > 2000) {
+        this.lastFullMsg = this.time.now
+        this.sfx.play('thud')
+        this.events.emit('oniGuard')
       }
       return
     }
@@ -1064,12 +1254,18 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private updateChunks() {
+    // only the 20 × 20-tile chunks around the camera exist (left/right and up/down)
     const view = this.cameras.main.worldView
-    const chunkPx = CHUNK_COLS * TILE
-    const first = Math.max(0, Math.floor((view.x - 600) / chunkPx))
-    const last = Math.min(this.world.decos.length - 1, Math.floor((view.right + 600) / chunkPx))
+    const cw = CHUNK_COLS * TILE
+    const ch = CHUNK_ROWS * TILE
+    const x0 = Math.max(0, Math.floor((view.x - 600) / cw))
+    const x1 = Math.min(CHUNKS_X - 1, Math.floor((view.right + 600) / cw))
+    const y0 = Math.max(0, Math.floor((view.y - 600) / ch))
+    const y1 = Math.min(CHUNKS_Y - 1, Math.floor((view.bottom + 600) / ch))
+    const want = new Set<number>()
+    for (let cy = y0; cy <= y1; cy++) for (let cx = x0; cx <= x1; cx++) want.add(cy * CHUNKS_X + cx)
     for (const [i, imgs] of this.chunks) {
-      if (i < first || i > last) {
+      if (!want.has(i)) {
         for (const img of imgs) {
           this.spinning.delete(img)
           img.setActive(false).setVisible(false)
@@ -1080,7 +1276,7 @@ export class WorldScene extends Phaser.Scene {
         this.chunks.delete(i)
       }
     }
-    for (let i = first; i <= last; i++) {
+    for (const i of want) {
       if (this.chunks.has(i)) continue
       const imgs = this.world.decos[i].map((d: Deco) => {
         const img = this.takeImage(`deco-${d.kind}`)
@@ -1122,7 +1318,7 @@ export class WorldScene extends Phaser.Scene {
     if (this.race) {
       this.updateRace(time)
       this.updateIce()
-    }
+    } else if (this.onis.length) this.updateOnis(time, dtMs)
     const down = (ks: Phaser.Input.Keyboard.Key[]) => ks.some((k) => k.isDown)
     const locked = this.controls.locked || this.frozenUntil > this.time.now
     let dir = locked ? 0 : (down(this.keys.right) ? 1 : 0) - (down(this.keys.left) ? 1 : 0)
@@ -1243,16 +1439,21 @@ export class WorldScene extends Phaser.Scene {
 
     // zone + underground → HUD banner and sky colour
     const col = Phaser.Math.Clamp(Math.floor(this.player.x / TILE), 0, this.world.surface.length - 1)
-    const zone = zoneAt(col)
-    const under = this.player.y > (this.world.surface[col] + 3) * TILE
+    const row = Math.floor(this.player.y / TILE)
+    const zone = zoneAt(col, row)
+    // the sky islands are above the ground, the treasure valley is a world of its own (not "underground")
+    const under = zone.key !== 'treasure' && zone.key !== 'sky' && this.player.y > (this.world.surface[col] + 3) * TILE
     const bg = this.scene.get('bg') as BackgroundScene
     this.fx.update(time, zone.key, under)
     this.sfx.setZone(zone.key, under)
 
-    // Home Door: walking in opens the fill-in screen (once per visit)
+    // Home Door: standing in it shows a "tap to open" button (it no longer
+    // opens by itself, so jumping around the door never gets you stuck)
     const inDoor = this.door.contains(this.player.x, this.player.y)
-    if (inDoor && !this.atDoor) this.events.emit('door')
-    this.atDoor = inDoor
+    if (inDoor !== this.atDoor) {
+      this.atDoor = inDoor
+      this.events.emit('doorNear', inDoor)
+    }
     this.updateHint(time)
     for (const c of this.chests) if (c.hold && Phaser.Math.Distance.Between(this.player.x, this.player.y, c.x, c.y - 21) > 80) c.hold = false
     if (zone.key !== this.zoneKey || under !== this.wasUnder) {

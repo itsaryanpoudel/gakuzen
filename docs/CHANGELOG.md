@@ -2,6 +2,80 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-14 — Game World: Home Door opens with a button
+
+- Standing at the 🏠 Home Door now shows a yellow "🏠 Tap here to open the
+  door" button (on a computer also the E or Enter key). The fill-in box opens
+  only when you press it, not by itself, so jumping around the door never
+  traps you in the box. The button hides while a box is open and when you
+  walk away.
+
+## 2026-12-14 — Game World: magic flies twice as far
+
+- Magic now flies about 1,170 px (about 23 tiles) instead of 585, so far
+  chests and oni are easier to hit.
+- Freeze attacks in a race keep the old reach (about one screen): a magic
+  ball only freezes another racer in its first 0.65 s. So nobody can be
+  frozen by a player they cannot see, and races stay fair.
+
+## 2026-12-14 — Game World: animated How to Play
+
+- ❓ How to Play on the start menu now has 4 cards, each with a small moving
+  demo made from the game's own pictures:
+  1. run to a chest, it opens, the word flies into the 🎒 bag;
+  2. run to the 🏠 Home Door, the blank fills in, ⭐⭐⭐;
+  3. run into an 👹 oni: flash, back home, the bag is empty again;
+  4. shoot ✨ magic 3 times: the oni's hearts go, it falls, the chest opens.
+- It opens by itself the first time someone opens the game on a device;
+  after that only from the ❓ button. (Remembered in the browser.)
+- The demos stop as soon as the box closes. The in-game menu is unchanged.
+
+## 2026-12-14 — Game World: 🌏 whole-world view
+
+- When you start a game (not a race), the whole world shows on one screen
+  for a moment, then it zooms into your hero and the game begins. Tap during
+  the picture to skip it. The round's quest opens after the zoom.
+- New 🌏 button (next to 🗺️, key O) shows the whole world any time: your
+  hero ("You are here"), unopened chests, oni and the 🏠 Home Door.
+  Tap anywhere to go back.
+- It is light: the world is drawn once as a small picture (1 pixel per tile,
+  700 × 160) and only scaled up, so the game never has to draw every tile.
+- The 🗺️ map (the area close to you) is unchanged.
+
+## 2026-12-14 — Game World: 👹 oni guards (solo play only)
+
+- Each round, a few red oni (2 to 6, more on later rounds) stand next to
+  chests holding a katana in a guard pose. At least one guards a chest with
+  a right word. They never appear in a Treasure Race.
+- A guarded chest will not open. Hit the oni with magic 3 times (hearts
+  ❤❤❤ above it show how many hits are left). A defeated oni never comes
+  back, and its chest then opens as normal.
+- Touching an oni before it is defeated sends you home, every word in your
+  backpack goes back into its chest, and you start collecting again.
+  After that you are safe from oni for 3 seconds.
+- Oni are alive on guard: each one paces a short stretch beside its chest
+  with heavy, stomping steps, stops to look around (and turns to watch you
+  when you come close), and breathes hard, with puffs of breath.
+
+## 2026-12-14 — Game World: taller, shorter map (700 × 160)
+
+- The world is now 700 tiles wide and 160 tall (35,000 × 8,000 px; was
+  1,000 × 80). Left to right the areas stay in the same order; empty
+  stretches of the forest, mountains, harbor and castle grounds were cut.
+- **Sky Islands** now float high in the sky above the caves and harbor.
+  Cloud steps lead up from the crystal island and from the first castle tower.
+- **Treasure Valley** is now a big cavern deep underground under the river
+  and mountains. Two sloping tunnels lead down: one from the forest's
+  underground pool, one from the start of the long cave passage.
+- Decorations are kept only near the screen in both directions
+  (20 × 20-tile chunks); tiles were already drawn only where the camera looks.
+- Chests: one place per 20 columns on the main level, plus one in the sky or
+  deep valley above/below it.
+- Fixes found by the world check: two cave planks were too wide to drop past,
+  the crystal-mesa ruin had no way in, the deep caverns' high planks had no
+  steps, and the mountain peak got a step out of its lake.
+- Magic now hits another racer even if a slow device skips frames.
+
 ## 2026-12-14 — Game World: "Quit the game?" check
 
 - The **← Home** button in Game World now asks **Quit the game?** first

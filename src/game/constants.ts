@@ -3,15 +3,22 @@
 
 /** One tile is 50 × 50 world pixels. */
 export const TILE = 50
-/** The world is 50,000 × 4,000 pixels = 1,000 × 80 tiles. */
-export const WORLD_COLS = 1000
-export const WORLD_ROWS = 80
+/** The world is 35,000 × 8,000 pixels = 700 × 160 tiles. */
+export const WORLD_COLS = 700
+export const WORLD_ROWS = 160
 export const WORLD_W = WORLD_COLS * TILE
 export const WORLD_H = WORLD_ROWS * TILE
-/** Decorations are created/destroyed per chunk of 20 columns (1,000 px). */
+/** Decorations are created/destroyed per chunk of 20 columns × 20 rows (1,000 × 1,000 px). */
 export const CHUNK_COLS = 20
+export const CHUNK_ROWS = 20
 /** Ground level (row of the surface) in flat places. */
-export const BASE_ROW = 56
+export const BASE_ROW = 96
+/**
+ * The areas are first built on a long "drawing board" (1,000 × 120 tiles,
+ * ground at row 56), then cut and stacked into the real world: the sky
+ * islands go up into the sky, the treasure valley deep underground.
+ */
+export const GEN = { COLS: 1000, ROWS: 120, BASE_ROW: 56 } as const
 
 /** Tile numbers in the tileset (0 = nothing). */
 export const T = {
@@ -69,6 +76,7 @@ export type GameLabels = Record<`zone_${ZoneKey}`, string> & {
   backpack: string
   backpackEmpty: string
   homeDoor: string
+  doorOpen: string
   warpHome: string
   round: string // {n}
   findWords: string
@@ -99,8 +107,11 @@ export type GameLabels = Record<`zone_${ZoneKey}`, string> & {
   how1: string
   how2: string
   how3: string
+  how4: string
   map: string
   youAreHere: string
+  worldView: string
+  worldTap: string
   lockTitle: string
   lockAsk: string
   lockWrong: string
@@ -109,6 +120,9 @@ export type GameLabels = Record<`zone_${ZoneKey}`, string> & {
   iceFree: string
   doorTitle: string
   lockWait: string
+  oniGuard: string
+  oniCaught: string
+  oniDown: string
   character: string
   chooseHero: string
   hero_explorer: string

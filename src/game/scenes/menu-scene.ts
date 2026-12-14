@@ -28,6 +28,8 @@ export class MenuScene extends Phaser.Scene {
   /** the hero picker was opened by ▶ Start (so it shows ▶ instead of ✕) */
   private pickThenStart = false
   private leaving = false
+  /** the How to Play demos' timers and moving parts (stopped when the panel closes) */
+  private demo: { timers: Phaser.Time.TimerEvent[]; objs: Phaser.GameObjects.GameObject[] } = { timers: [], objs: [] }
 
   constructor() {
     super('menu')
@@ -83,6 +85,15 @@ export class MenuScene extends Phaser.Scene {
     // fade in
     this.root.setAlpha(0)
     this.tweens.add({ targets: this.root, alpha: 1, duration: 500 })
+    // ❓ How to Play opens by itself the first time on this device
+    let seen = true
+    try {
+      seen = localStorage.getItem('gakuzen.game.howSeen') === '1'
+      if (!seen) localStorage.setItem('gakuzen.game.howSeen', '1')
+    } catch {
+      seen = true
+    }
+    if (!seen) this.openPanel('how')
   }
 
   /** a rounded button: colour block + label (white button = dark text) */
@@ -248,18 +259,20 @@ export class MenuScene extends Phaser.Scene {
   // ---------- panels ----------
   closePanel() {
     this.pickThenStart = false
+    this.stopDemos()
     this.panel?.destroy()
     this.panel = null
     this.panelKind = null
   }
 
   openPanel(kind: 'settings' | 'how' | 'hero') {
+    this.stopDemos()
     this.panel?.destroy()
     this.panelKind = kind
     const { width, height } = this.scale
     const L = this.opts.labels
     const pw = Math.min(width - 24, kind === 'settings' ? 540 : 760)
-    const ph = Math.min(height - 64, kind === 'settings' ? 370 : 420)
+    const ph = Math.min(height - 64, kind === 'settings' ? 370 : kind === 'how' ? 470 : 420)
     // a little lower than centre: the page's ← Home bar sits on top
     const p = this.add.container(width / 2, Math.max(height / 2, 52 + ph / 2)).setDepth(20)
     const block = this.add.rectangle(0, 0, width * 2, height * 2, 0x000000, 0.45).setInteractive()
@@ -385,45 +398,169 @@ export class MenuScene extends Phaser.Scene {
     })
   }
 
+  private stopDemos() {
+    for (const t of this.demo.timers) t.remove()
+    for (const o of this.demo.objs) this.tweens.killTweensOf(o)
+    this.demo = { timers: [], objs: [] }
+  }
+
+  /** ❓ How to Play: 4 cards, each with a little looping demo made from the
+   *  game's own pictures (hero, chest, Home Door, oni, magic). */
   private fillHow(p: Phaser.GameObjects.Container, pw: number, ph: number) {
     const L = this.opts.labels
-    const n = 3
-    const gap = 12
-    const cw = (pw - 40 - gap * (n - 1)) / n
-    const ch = ph - 190
-    const y0 = -ph / 2 + 60
-    const texts = [L.how1, L.how2, L.how3]
-    for (let i = 0; i < n; i++) {
-      const x = -pw / 2 + 20 + i * (cw + gap)
+    const four = pw >= 640
+    const cols = four ? 4 : 2
+    const rows = four ? 1 : 2
+    const gap = 10
+    const cw = (pw - 32 - gap * (cols - 1)) / cols
+    const avail = ph - 60 - 66
+    const tl = four ? 66 : 40 // room for the words under each picture
+    const ch = (avail - gap * (rows - 1)) / rows - tl
+    const y0 = -ph / 2 + 56
+    const texts = [L.how1, L.how2, L.how3, L.how4]
+    const hk = this.worldScene.heroKey
+    const k = Math.max(0.35, Math.min(1, cw / 190, ch / 150))
+    const T = (x: number, y: number, t: string, size: number, color = '#3b1f0b', bg?: string) =>
+      this.add.text(x, y, t, { fontFamily: FONT, fontSize: `${Math.round(size)}px`, fontStyle: 'bold', color, backgroundColor: bg, padding: bg ? { x: 4, y: 2 } : undefined }).setOrigin(0.5)
+    const loop = (ms: number, fn: () => void, objs: Phaser.GameObjects.GameObject[]) => {
+      this.demo.objs.push(...objs)
+      fn()
+      this.demo.timers.push(this.time.addEvent({ delay: ms, loop: true, callback: fn }))
+    }
+    const later = (ms: number, fn: () => void) => this.demo.timers.push(this.time.delayedCall(ms, fn))
+    for (let i = 0; i < 4; i++) {
+      const x = -pw / 2 + 16 + (i % cols) * (cw + gap)
+      const y = y0 + Math.floor(i / cols) * (ch + tl + gap)
       const g = this.add.graphics()
-      g.fillStyle(0xbfe3ff, 1).fillRoundedRect(x, y0, cw, ch, 14)
-      g.fillStyle(0x7ec850, 1).fillRect(x, y0 + ch * 0.5, cw, 8)
-      g.fillStyle(0x9a6b3f, 1).fillRoundedRect(x, y0 + ch * 0.5 + 8, cw, ch * 0.5 - 8, { tl: 0, tr: 0, bl: 14, br: 14 })
-      const num = this.add.circle(x + 18, y0 + 18, 14, 0xf76707).setStrokeStyle(2, 0xffffff)
-      const nt = this.add.text(x + 18, y0 + 18, String(i + 1), { fontFamily: FONT, fontSize: '16px', fontStyle: 'bold', color: '#ffffff' }).setOrigin(0.5)
-      const gy = y0 + ch * 0.5
-      const pics: Phaser.GameObjects.GameObject[] = []
-      const k = Math.min(1, cw / 220, ch / 170)
-      if (i === 0) {
-        pics.push(this.add.text(x + cw / 2, gy - 30 * k, '📜', { fontSize: `${Math.round(48 * k)}px` }).setOrigin(0.5))
-        pics.push(
-          this.add
-            .text(x + cw / 2, gy + 26, 'ねこ が ＿＿ 。', { fontFamily: FONT, fontSize: `${Math.round(18 * k)}px`, fontStyle: 'bold', color: '#3b1f0b', backgroundColor: '#fff8e7', padding: { x: 6, y: 3 } })
-            .setOrigin(0.5),
-        )
-      } else if (i === 1) {
-        pics.push(this.add.image(x + cw * 0.3, gy, 'chest-open').setOrigin(0.5, 1).setScale(1.4 * k))
-        pics.push(this.add.sprite(x + cw * 0.7, gy, this.worldScene.heroKey, 29).setOrigin(0.5, 1).setScale(0.8 * k).setFlipX(true))
-        pics.push(this.add.text(x + cw / 2, gy + 26, '🎒 ＋1', { fontFamily: FONT, fontSize: `${Math.round(20 * k)}px`, fontStyle: 'bold', color: '#fff3bf' }).setOrigin(0.5))
-      } else {
-        pics.push(this.add.image(x + cw * 0.35, gy, 'door').setOrigin(0.5, 1).setScale(0.65 * k))
-        pics.push(this.add.sprite(x + cw * 0.72, gy, this.worldScene.heroKey, 0).setOrigin(0.5, 1).setScale(0.8 * k).setFlipX(true))
-        pics.push(this.add.text(x + cw / 2, gy + 26, '⭐⭐⭐', { fontSize: `${Math.round(20 * k)}px` }).setOrigin(0.5))
-      }
+      g.fillStyle(0xbfe3ff, 1).fillRoundedRect(x, y, cw, ch, 12)
+      const gy = y + ch * 0.78 // the ground line
+      g.fillStyle(0x7ec850, 1).fillRect(x, gy, cw, 6)
+      g.fillStyle(0x9a6b3f, 1).fillRoundedRect(x, gy + 6, cw, y + ch - gy - 6, { tl: 0, tr: 0, bl: 12, br: 12 })
+      const num = this.add.circle(x + 15, y + 15, 12, 0xf76707).setStrokeStyle(2, 0xffffff)
+      const nt = T(x + 15, y + 15, String(i + 1), 14, '#ffffff')
       const txt = this.add
-        .text(x + cw / 2, y0 + ch + 8, texts[i], { fontFamily: FONT, fontSize: '14px', color: '#3b1f0b', align: 'center', wordWrap: { width: cw - 4 } })
+        .text(x + cw / 2, y + ch + 5, texts[i], { fontFamily: FONT, fontSize: four ? '13px' : '12px', color: '#3b1f0b', align: 'center', wordWrap: { width: cw - 2 } })
         .setOrigin(0.5, 0)
-      p.add([g, num, nt, ...pics, txt])
+      const parts: Phaser.GameObjects.GameObject[] = []
+      const hero = this.add.sprite(0, gy, hk, 0).setOrigin(0.5, 1).setScale(0.62 * k)
+      const flash = this.add.rectangle(x + cw / 2, y + ch / 2, cw, ch, 0xffffff, 0).setOrigin(0.5)
+      if (i === 0) {
+        // 1. run to a chest, it opens, the word flies into the bag
+        const cx = x + cw * 0.72
+        const chest = this.add.image(cx, gy, 'chest').setOrigin(0.5, 1).setScale(1.1 * k)
+        const word = T(cx, gy - 30 * k, 'ねこ', 17 * k, '#3b1f0b', '#fff8e7')
+        const bag = T(x + cw - 34, y + 16, '🎒 0/5', 14 * k, '#ffffff', 'rgba(0,0,0,0.35)')
+        parts.push(chest, hero, word, bag)
+        loop(3400, () => {
+          chest.setTexture('chest')
+          word.setAlpha(0).setPosition(cx, gy - 30 * k).setScale(1)
+          bag.setText('🎒 0/5')
+          hero.setPosition(x + cw * 0.15, gy).setFlipX(false).play('run')
+          this.tweens.add({
+            targets: hero, x: cx - 34 * k, duration: 1100,
+            onComplete: () => {
+              hero.play('cast')
+              chest.setTexture('chest-open')
+              word.setAlpha(1)
+              this.tweens.add({ targets: word, y: gy - 60 * k, duration: 350, ease: 'Back.Out' })
+              this.tweens.add({ targets: word, x: bag.x, y: bag.y, scale: 0.3, alpha: 0, delay: 650, duration: 450, onComplete: () => { bag.setText('🎒 1/5'); this.tweens.add({ targets: bag, scale: { from: 1.3, to: 1 }, duration: 250 }) } })
+              later(700, () => hero.play('idle'))
+            },
+          })
+        }, [hero, chest, word, bag])
+      } else if (i === 1) {
+        // 2. run home with the word, the blank fills, stars
+        const dx = x + cw * 0.2
+        const door = this.add.image(dx, gy, 'door').setOrigin(0.5, 1).setScale(0.42 * k)
+        const line = T(x + cw * 0.6, y + 22 * k + 10, 'ねこ が ＿＿', 14 * k, '#3b1f0b', '#fff8e7')
+        const stars = T(x + cw * 0.6, y + 50 * k + 14, '⭐⭐⭐', 15 * k)
+        parts.push(door, hero, line, stars)
+        loop(3400, () => {
+          line.setText('ねこ が ＿＿').setColor('#3b1f0b')
+          stars.setAlpha(0)
+          hero.setPosition(x + cw * 0.85, gy).setFlipX(true).play('run')
+          this.tweens.add({
+            targets: hero, x: dx + 26 * k, duration: 1100,
+            onComplete: () => {
+              hero.play('idle')
+              line.setText('ねこ が [ねこ]').setColor('#2b8a3e')
+              this.tweens.add({ targets: line, scale: { from: 1.25, to: 1 }, duration: 300 })
+              this.tweens.add({ targets: stars, alpha: 1, scale: { from: 0.3, to: 1 }, delay: 350, duration: 400, ease: 'Back.Out' })
+            },
+          })
+        }, [hero, line, stars])
+      } else if (i === 2) {
+        // 3. run into an oni: flash, back home, the bag is empty again
+        const ox = x + cw * 0.72
+        const oni = this.add.image(ox, gy, 'oni').setOrigin(0.5, 1).setScale(0.42 * k).setFlipX(true)
+        const door = this.add.image(x + cw * 0.12, gy, 'door').setOrigin(0.5, 1).setScale(0.3 * k)
+        const bag = T(x + cw - 34, y + 16, '🎒 2/5', 14 * k, '#ffffff', 'rgba(0,0,0,0.35)')
+        const bang = T(ox - 26 * k, gy - 60 * k, '💥', 26 * k)
+        parts.push(door, oni, hero, bag, bang, flash)
+        this.tweens.add({ targets: oni, scaleY: oni.scaleY * 1.03, yoyo: true, repeat: -1, duration: 700 })
+        loop(3600, () => {
+          bang.setAlpha(0)
+          bag.setText('🎒 2/5').setColor('#ffffff')
+          hero.setAlpha(1).setPosition(x + cw * 0.28, gy).setFlipX(false).play('run')
+          this.tweens.add({
+            targets: hero, x: ox - 30 * k, duration: 1000,
+            onComplete: () => {
+              hero.play('fall')
+              bang.setAlpha(1)
+              flash.setFillStyle(0xff4040, 0.6)
+              this.tweens.add({ targets: flash, fillAlpha: 0, duration: 400 })
+              this.tweens.add({
+                targets: hero, alpha: 0, duration: 350, delay: 200,
+                onComplete: () => {
+                  bang.setAlpha(0)
+                  hero.setPosition(door.x + 22 * k, gy).play('idle')
+                  bag.setText('🎒 0/5').setColor('#ff8787')
+                  this.tweens.add({ targets: hero, alpha: 1, duration: 300 })
+                },
+              })
+            },
+          })
+        }, [hero, oni, bag, bang, flash])
+      } else {
+        // 4. magic: three shots, the hearts go, the oni falls, the chest is free
+        const ox = x + cw * 0.66
+        const chest = this.add.image(x + cw * 0.88, gy, 'chest').setOrigin(0.5, 1).setScale(0.9 * k)
+        const oni = this.add.image(ox, gy, 'oni').setOrigin(0.5, 1).setScale(0.42 * k).setFlipX(true)
+        const hearts = T(ox, gy - 66 * k, '❤❤❤', 13 * k, '#ff4d4d')
+        const orb = this.add.image(0, 0, 'orb').setScale(0.7 * k)
+        const key = T(x + cw - 34, y + 16, '✨ / F', 13 * k, '#ffffff', 'rgba(240,140,0,0.9)')
+        parts.push(chest, oni, hero, hearts, orb, key)
+        loop(4200, () => {
+          let hp = 3
+          chest.setTexture('chest')
+          oni.setAlpha(1).setAngle(0).setY(gy).clearTint()
+          hearts.setText('❤❤❤').setAlpha(1)
+          orb.setAlpha(0)
+          hero.setPosition(x + cw * 0.16, gy).setFlipX(false).play('idle')
+          const shoot = (n: number) => {
+            hero.play('cast')
+            this.tweens.add({ targets: key, scale: { from: 1.25, to: 1 }, duration: 200 })
+            orb.setAlpha(1).setPosition(hero.x + 20 * k, gy - 50 * k)
+            this.tweens.add({
+              targets: orb, x: ox - 10 * k, duration: 320,
+              onComplete: () => {
+                orb.setAlpha(0)
+                hp--
+                hearts.setText('❤'.repeat(hp) + '♡'.repeat(3 - hp))
+                oni.setTintFill(0xffffff)
+                later(90, () => oni.clearTint())
+                if (hp === 0) {
+                  hearts.setAlpha(0)
+                  this.tweens.add({ targets: oni, angle: 80, alpha: 0, y: gy + 10, duration: 500, onComplete: () => chest.setTexture('chest-open') })
+                  hero.play('idle')
+                } else if (n < 3) later(380, () => shoot(n + 1))
+              },
+            })
+          }
+          later(500, () => shoot(1))
+        }, [hero, oni, hearts, orb, key, chest])
+      }
+      p.add([g, ...parts, flash, num, nt, txt])
     }
   }
 }

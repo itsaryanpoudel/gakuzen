@@ -1566,6 +1566,145 @@ export function makeTextures(scene: Phaser.Scene) {
     ctx.lineWidth = 4
     ctx.strokeRect(0, 0, 50, 200)
   })
+  // 👹 oni guard (faces right): red ogre with horns, tiger-striped cloth and a katana held up in front
+  canvasTex(scene, 'oni', 96, 136, (ctx) => {
+    const line = (w: number) => {
+      ctx.strokeStyle = '#3a0d0d'
+      ctx.lineWidth = w
+    }
+    // legs + feet
+    ctx.fillStyle = '#d63a2f'
+    ctx.fillRect(30, 100, 14, 30)
+    ctx.fillRect(54, 100, 14, 30)
+    ctx.fillStyle = '#8a1f17'
+    ctx.fillRect(27, 128, 19, 8)
+    ctx.fillRect(52, 128, 19, 8)
+    // body
+    ctx.fillStyle = '#e04434'
+    ctx.beginPath()
+    ctx.ellipse(49, 78, 27, 30, 0, 0, Math.PI * 2)
+    ctx.fill()
+    line(2.5)
+    ctx.stroke()
+    ctx.fillStyle = '#f07b68'
+    ctx.beginPath()
+    ctx.ellipse(49, 82, 15, 18, 0, 0, Math.PI * 2)
+    ctx.fill()
+    // tiger-striped cloth
+    ctx.fillStyle = '#f5b82e'
+    ctx.fillRect(24, 94, 50, 14)
+    ctx.fillStyle = '#2b1a0f'
+    for (const x of [28, 38, 48, 58, 68]) {
+      ctx.beginPath()
+      ctx.moveTo(x, 94)
+      ctx.lineTo(x + 4, 101)
+      ctx.lineTo(x, 108)
+      ctx.lineTo(x + 2, 101)
+      ctx.closePath()
+      ctx.fill()
+    }
+    // arms: the back one on the hip, the front one holding the sword
+    ctx.fillStyle = '#d63a2f'
+    ctx.beginPath()
+    ctx.ellipse(24, 80, 8, 16, 0.3, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.beginPath()
+    ctx.ellipse(68, 80, 9, 14, -0.6, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = '#c8322a'
+    ctx.beginPath()
+    ctx.arc(71, 90, 7, 0, Math.PI * 2)
+    ctx.fill()
+    // head: wild hair, horns, angry face, fangs
+    ctx.fillStyle = '#1f1a24'
+    ctx.beginPath()
+    ctx.arc(49, 34, 25, Math.PI * 0.95, Math.PI * 2.05)
+    ctx.fill()
+    for (const x of [26, 34, 64, 72]) {
+      ctx.beginPath()
+      ctx.moveTo(x - 5, 30)
+      ctx.lineTo(x, 18)
+      ctx.lineTo(x + 5, 30)
+      ctx.fill()
+    }
+    ctx.fillStyle = '#e04434'
+    ctx.beginPath()
+    ctx.ellipse(49, 40, 21, 20, 0, 0, Math.PI * 2)
+    ctx.fill()
+    line(2.5)
+    ctx.stroke()
+    ctx.fillStyle = '#fff4d6'
+    for (const [x, d] of [
+      [37, -1],
+      [61, 1],
+    ]) {
+      ctx.beginPath()
+      ctx.moveTo(x - 5, 24)
+      ctx.quadraticCurveTo(x + d * 2, 10, x + d * 7, 2)
+      ctx.lineTo(x + 5, 24)
+      ctx.closePath()
+      ctx.fill()
+      line(1.5)
+      ctx.stroke()
+    }
+    // brows + eyes
+    line(3.5)
+    ctx.beginPath()
+    ctx.moveTo(36, 32)
+    ctx.lineTo(46, 36)
+    ctx.moveTo(62, 32)
+    ctx.lineTo(52, 36)
+    ctx.stroke()
+    ctx.fillStyle = '#ffe066'
+    ctx.beginPath()
+    ctx.arc(42, 40, 4, 0, Math.PI * 2)
+    ctx.arc(56, 40, 4, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = '#1b1b1b'
+    ctx.beginPath()
+    ctx.arc(43, 40, 2, 0, Math.PI * 2)
+    ctx.arc(57, 40, 2, 0, Math.PI * 2)
+    ctx.fill()
+    // mouth with two fangs
+    ctx.fillStyle = '#5a0d0d'
+    ctx.beginPath()
+    ctx.ellipse(49, 51, 9, 4, 0, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = '#ffffff'
+    ctx.beginPath()
+    ctx.moveTo(42, 48)
+    ctx.lineTo(45, 48)
+    ctx.lineTo(43.5, 54)
+    ctx.moveTo(53, 48)
+    ctx.lineTo(56, 48)
+    ctx.lineTo(54.5, 54)
+    ctx.fill()
+    // katana held up in front: long steel blade, gold guard, wrapped handle
+    ctx.save()
+    ctx.translate(74, 96)
+    ctx.rotate(0.18)
+    ctx.fillStyle = '#e9ecef'
+    ctx.beginPath()
+    ctx.moveTo(-3, -8)
+    ctx.lineTo(3, -8)
+    ctx.lineTo(3, -82)
+    ctx.quadraticCurveTo(2, -90, -3, -92)
+    ctx.closePath()
+    ctx.fill()
+    ctx.fillStyle = '#adb5bd'
+    ctx.fillRect(1, -84, 2, 76)
+    ctx.fillStyle = '#f2c94c'
+    ctx.fillRect(-8, -10, 16, 5)
+    ctx.fillStyle = '#2b2b3a'
+    ctx.fillRect(-3, -5, 6, 26)
+    ctx.fillStyle = '#c9a227'
+    for (let y = -2; y < 20; y += 6) ctx.fillRect(-3, y, 6, 2)
+    ctx.restore()
+    ctx.fillStyle = '#c8322a'
+    ctx.beginPath()
+    ctx.arc(74, 92, 7, 0, Math.PI * 2)
+    ctx.fill()
+  })
   // effect pictures: dust, petal, leaf, coin, glow, water drop, bird (2 frames)
   const blob = (key: string, r: number, inner: string, outer: string) =>
     canvasTex(scene, key, r * 2, r * 2, (ctx) => {

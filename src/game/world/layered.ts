@@ -3,7 +3,10 @@
 // bridges, waterfalls into ponds, old ruins and gold coins. Deterministic
 // plain data (no Phaser), built into the tile grid by generateWorld().
 
-import { BASE_ROW, T, TILE, WORLD_COLS, WORLD_ROWS } from '../constants'
+import { GEN, T, TILE } from '../constants'
+const BASE_ROW = GEN.BASE_ROW
+const WORLD_COLS = GEN.COLS
+const WORLD_ROWS = GEN.ROWS
 import type { Deco, DecoKind, Door, Water, Waterfall } from './generate'
 
 /** surface row per column range [from, to) — the rest uses gentle hills */
