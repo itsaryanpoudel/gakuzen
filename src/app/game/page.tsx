@@ -77,6 +77,7 @@ export default async function GamePage() {
     how1: t('game.how1'),
     how2: t('game.how2'),
     how3: t('game.how3'),
+    how4: t('game.how4'),
     map: t('game.map'),
     youAreHere: t('game.youAreHere'),
     worldView: t('game.worldView'),

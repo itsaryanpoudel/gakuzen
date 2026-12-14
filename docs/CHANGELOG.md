@@ -2,6 +2,18 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-14 — Game World: animated How to Play
+
+- ❓ How to Play on the start menu now has 4 cards, each with a small moving
+  demo made from the game's own pictures:
+  1. run to a chest, it opens, the word flies into the 🎒 bag;
+  2. run to the 🏠 Home Door, the blank fills in, ⭐⭐⭐;
+  3. run into an 👹 oni: flash, back home, the bag is empty again;
+  4. shoot ✨ magic 3 times: the oni's hearts go, it falls, the chest opens.
+- It opens by itself the first time someone opens the game on a device;
+  after that only from the ❓ button. (Remembered in the browser.)
+- The demos stop as soon as the box closes. The in-game menu is unchanged.
+
 ## 2026-12-14 — Game World: 🌏 whole-world view
 
 - When you start a game (not a race), the whole world shows on one screen
