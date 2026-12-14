@@ -367,3 +367,18 @@ Add to what you know about Gakuzen:
 - Changes to anything described earlier: oni are no longer only next to
   chests, and their places change every game.
 ```
+
+```
+Gakuzen Update 11 (2026-12-14) — Game World: ← Menu button
+Add to what you know about Gakuzen:
+- What students see:
+  - While playing the Treasure Hunt, the button at the top left says
+    "← Menu". It asks "Back to the menu?" and, with Menu, goes back to the
+    game's start menu (the game in progress stops; in a race you leave the
+    race). Keep playing closes the box.
+  - On the start menu the same button says "← Home" and asks "Quit the
+    game?" before going back to Gakuzen.
+- What the admin sees: nothing new. No SQL to run.
+- Changes to anything described earlier: the top-left button no longer
+  leaves the game straight from a game in progress.
+```

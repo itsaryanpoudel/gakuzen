@@ -2,6 +2,13 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-14 — Game World: ← Menu goes back to the start menu
+
+- While playing, the top-left button now says "← Menu". It asks "Back to
+  the menu?" (Keep playing / Menu) and goes back to the game's start menu
+  instead of leaving the game. On the start menu the button is "← Home" as
+  before and asks "Quit the game?" before going back to Gakuzen.
+
 ## 2026-12-14 — Game World: random oni + 🥷 jutsu
 
 - Oni are in new places every game (before, round 1 always looked the
