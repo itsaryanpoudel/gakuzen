@@ -100,8 +100,14 @@ with two sloping tunnels to it. `ZONES` with `rows` are the stacked areas;
   from chests, home and other oni, patrolling ±140 px.
 - **🥷 Jutsu** (`jutsu()` in world-scene, `JUTSU` = 8 tiles, 8 s): finds
   the farthest clear spot (no solid non-one-way tile over the hero's body,
-  no lava, inside the world, before a shut Kanji door), smoke + leaves +
-  fading afterimage. Input: `controls.jutsuTaps` (C key, HUD `jutsuBtn`).
+  no lava, inside the world, before a shut Kanji door). Input:
+  `controls.jutsuTaps` (C key, HUD `jutsuBtn`).
+- **Jutsu looks** (`src/game/jutsu-fx.ts`, list in `jutsu-styles.ts`):
+  `dash` (default), `smoke`, `log`, `leaves`, `shadow`, picked in ⚙️
+  Settings (`settings.jutsu`, localStorage). `playJutsu` moves the body at
+  once, hides the hero, plays stand-in pictures with tweens, then shows the
+  hero again (0.25–0.8 s; `jutsuBusy` locks moving meanwhile; a 1.5 s
+  safety timer always brings the hero back).
 - **Home Door**: world-scene sets `atDoor` and emits `doorNear`; the HUD
   shows `doorBtn` ("Tap here to open the door", E/Enter) and `openDoor()`
   opens the fill-in box. It never opens by itself.

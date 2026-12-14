@@ -16,6 +16,7 @@ import type { Controls } from '../controls'
 import type { GameSettings } from '../settings'
 import type { GameSound } from '../sound'
 import { Effects } from '../effects'
+import { playJutsu } from '../jutsu-fx'
 import type { BackgroundScene } from './background-scene'
 
 export interface GameOptions {
@@ -103,7 +104,7 @@ const ICE = { ms: 5000, shieldMs: 3000, coolMs: 8000 }
 // freeze only counts in the first 0.65 s (the old reach, about one screen),
 // so nobody can freeze a racer they cannot see.
 const MAGIC = { speed: 900, lifeMs: 1300, cooldownMs: 350, freezeMs: 650 }
-// 🥷 jutsu: vanish in smoke and reappear up to 8 tiles ahead (through thin
+// 🥷 jutsu: vanish (animation chosen in Settings) and reappear up to 8 tiles ahead (through thin
 // walls or past an oni), then wait 8 s before the next one
 export const JUTSU = { tiles: 8, cooldownMs: 8000 }
 
@@ -146,6 +147,8 @@ export class WorldScene extends Phaser.Scene {
   door!: Phaser.Geom.Rectangle
   /** 🥷 the next jutsu is ready at this time (scene time) */
   jutsuReadyAt = 0
+  /** 🥷 in the middle of a jutsu animation: no moving */
+  jutsuBusy = false
   /** standing in the Home Door (the HUD shows a button to open it) */
   atDoor = false
   private spots: ChestSpot[] = []
@@ -971,13 +974,13 @@ export class WorldScene extends Phaser.Scene {
     }
   }
 
-  /** 🥷 Jutsu: the hero vanishes in a puff of smoke and reappears up to
+  /** 🥷 Jutsu: the hero vanishes (in the style chosen in Settings) and reappears up to
    *  8 tiles ahead in the way they face. It can pass a thin wall or an oni,
    *  but never lands inside rock, in lava, outside the world, or past a shut
    *  Kanji door. If there is no room at all, nothing happens (no wait). */
   jutsu(): boolean {
     const now = this.time.now
-    if (this.attract || this.warping || this.frozenUntil > now) return false
+    if (this.attract || this.warping || this.jutsuBusy || this.frozenUntil > now) return false
     if (now < this.jutsuReadyAt) {
       this.events.emit('jutsuWait', Math.ceil((this.jutsuReadyAt - now) / 1000))
       return false
@@ -1021,34 +1024,12 @@ export class WorldScene extends Phaser.Scene {
       return false
     }
     this.jutsuReadyAt = now + JUTSU.cooldownMs
-    const from = { x: this.player.x, y: this.player.y }
-    const to = this.player.x + dir * land
+    this.jutsuBusy = true
     this.sfx.play('whoosh')
-    // a fading shadow of the hero stays behind for a moment
-    const ghost = this.add.image(from.x, from.y, this.player.texture.key, this.player.frame.name).setOrigin(this.player.originX, this.player.originY).setFlipX(this.player.flipX).setAlpha(0.55).setTint(0x7048e8).setDepth(2)
-    this.tweens.add({ targets: ghost, alpha: 0, scaleX: 1.3, duration: 450, onComplete: () => ghost.destroy() })
-    this.smoke(from.x, from.y)
-    this.player.setAlpha(0)
-    this.nameTag.setAlpha(0)
-    body.reset(to, this.player.y)
-    this.smoke(to, this.player.y)
-    this.tweens.add({ targets: [this.player, this.nameTag], alpha: 1, delay: 120, duration: 220 })
+    const style = (this.registry.get('settings') as GameSettings).jutsu
+    playJutsu(this, this.player, this.nameTag, style, this.player.x + dir * land, () => (this.jutsuBusy = false))
     this.events.emit('jutsu', JUTSU.cooldownMs)
     return true
-  }
-
-  /** a ninja puff: a burst of white-grey smoke balls and a few leaves */
-  private smoke(x: number, y: number) {
-    for (let i = 0; i < 14; i++) {
-      const a = (i / 14) * Math.PI * 2
-      const r = 16 + (i % 3) * 5
-      const c = this.add.circle(x + Math.cos(a) * 8, y - 42 + Math.sin(a) * 22, r, i % 2 ? 0xf1f3f5 : 0xced4da, 1).setDepth(6)
-      this.tweens.add({ targets: c, x: c.x + Math.cos(a) * 50, y: c.y + Math.sin(a) * 40 - 16, scale: 1.9, alpha: 0, duration: 800, ease: 'Quad.Out', onComplete: () => c.destroy() })
-    }
-    for (let i = 0; i < 5; i++) {
-      const l = this.add.image(x, y - 40, 'leaf').setDepth(6).setScale(1.4)
-      this.tweens.add({ targets: l, x: x + (Math.random() - 0.5) * 140, y: y - 40 + Math.random() * 70, angle: Math.random() * 360, alpha: 0, duration: 900, onComplete: () => l.destroy() })
-    }
   }
 
   /** A magic orb hits an oni: 3 hits and it falls and disappears for good. */
@@ -1445,7 +1426,7 @@ export class WorldScene extends Phaser.Scene {
       this.updateIce()
     } else if (this.onis.length) this.updateOnis(time, dtMs)
     const down = (ks: Phaser.Input.Keyboard.Key[]) => ks.some((k) => k.isDown)
-    const locked = this.controls.locked || this.frozenUntil > this.time.now
+    const locked = this.controls.locked || this.frozenUntil > this.time.now || this.jutsuBusy
     let dir = locked ? 0 : (down(this.keys.right) ? 1 : 0) - (down(this.keys.left) ? 1 : 0)
     if (!locked && dir === 0 && Math.abs(this.controls.touchX) > 0.2) dir = this.controls.touchX
     const jumpDown = !locked && (down(this.keys.jump) || this.controls.touchJump)

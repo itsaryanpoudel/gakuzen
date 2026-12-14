@@ -4,6 +4,7 @@
 
 import Phaser from 'phaser'
 import { saveSettings, type GameSettings } from '../settings'
+import { JUTSU_ICON, JUTSU_STYLES, type JutsuStyle } from '../jutsu-styles'
 import type { GameSound } from '../sound'
 import { HERO_KINDS, type HeroKind } from '../constants'
 import { HERO_H } from '../textures'
@@ -271,11 +272,13 @@ export class MenuScene extends Phaser.Scene {
     this.panelKind = kind
     const { width, height } = this.scale
     const L = this.opts.labels
-    const pw = Math.min(width - 24, kind === 'settings' ? 540 : 760)
-    const ph = Math.min(height - 64, kind === 'settings' ? 370 : kind === 'how' ? 470 : 420)
+    // Settings is drawn at full size and shrunk to fit small screens
+    const fit = kind === 'settings' ? Math.min(1, (width - 24) / 540, (height - 64) / 470) : 1
+    const pw = kind === 'settings' ? 540 : Math.min(width - 24, 760)
+    const ph = kind === 'settings' ? 470 : Math.min(height - 64, kind === 'how' ? 470 : 420)
     // a little lower than centre: the page's ← Home bar sits on top
-    const p = this.add.container(width / 2, Math.max(height / 2, 52 + ph / 2)).setDepth(20)
-    const block = this.add.rectangle(0, 0, width * 2, height * 2, 0x000000, 0.45).setInteractive()
+    const p = this.add.container(width / 2, Math.max(height / 2, 52 + (ph * fit) / 2)).setDepth(20).setScale(fit)
+    const block = this.add.rectangle(0, 0, (width * 2) / fit, (height * 2) / fit, 0x000000, 0.45).setInteractive()
     block.on('pointerdown', () => this.closePanel())
     const bg = this.add.graphics()
     bg.fillStyle(0xfff8e7, 1).fillRoundedRect(-pw / 2, -ph / 2, pw, ph, 20)
@@ -351,22 +354,40 @@ export class MenuScene extends Phaser.Scene {
         p.add(t)
       }
     }
-    row(-92, `🔊 ${L.sound}`, [this.chip(L.on, st.sound, () => this.setSetting('sound', true)), this.chip(L.off, !st.sound, () => this.setSetting('sound', false))])
+    row(-140, `🔊 ${L.sound}`, [this.chip(L.on, st.sound, () => this.setSetting('sound', true)), this.chip(L.off, !st.sound, () => this.setSetting('sound', false))])
     const vol = this.add.text(0, 0, `${Math.round(st.music * 100)}%`, { fontFamily: FONT, fontSize: '20px', fontStyle: 'bold', color: '#3b1f0b' }).setOrigin(0.5)
-    row(-34, `🎵 ${L.music}`, [
+    row(-82, `🎵 ${L.music}`, [
       this.chip('−', false, () => this.setSetting('music', Math.max(0, Math.round(st.music * 10 - 1) / 10))),
       vol,
       this.chip('+', false, () => this.setSetting('music', Math.min(1, Math.round(st.music * 10 + 1) / 10))),
     ])
-    row(24, `🎮 ${L.controls}`, [
+    row(-24, `🎮 ${L.controls}`, [
       this.chip(L.normal, st.controls === 'normal', () => this.setSetting('controls', 'normal')),
       this.chip(L.easy, st.controls === 'easy', () => this.setSetting('controls', 'easy')),
     ])
     p.add(
       this.add
-        .text(0, 60, L.easyHelp, { fontFamily: FONT, fontSize: '14px', color: '#6b4f2a', align: 'center', wordWrap: { width: pw - 40 } })
+        .text(0, 12, L.easyHelp, { fontFamily: FONT, fontSize: '14px', color: '#6b4f2a', align: 'center', wordWrap: { width: pw - 40 } })
         .setOrigin(0.5, 0),
     )
+    // 🥷 how the jutsu looks: 5 picture chips + the chosen style's name
+    const names: Record<JutsuStyle, string> = {
+      dash: L.jutsuDash,
+      smoke: L.jutsuSmoke,
+      log: L.jutsuLog,
+      leaves: L.jutsuLeaves,
+      shadow: L.jutsuShadow,
+    }
+    const jy = 100
+    p.add(this.add.text(lx, jy, `🥷 ${L.jutsuStyle}`, { fontFamily: FONT, fontSize: '18px', fontStyle: 'bold', color: '#3b1f0b' }).setOrigin(0, 0.5))
+    const step = Math.min(62, (pw - 190) / JUTSU_STYLES.length)
+    JUTSU_STYLES.forEach((k, i) => {
+      const c = this.chip(JUTSU_ICON[k], st.jutsu === k, () => this.setSetting('jutsu', k))
+      c.setName(`jutsu-${k}`)
+      c.setPosition(pw / 2 - 28 - c.width / 2 - (JUTSU_STYLES.length - 1 - i) * step, jy)
+      p.add(c)
+    })
+    p.add(this.add.text(pw / 2 - 28, jy + 34, names[st.jutsu], { fontFamily: FONT, fontSize: '15px', fontStyle: 'bold', color: '#7048e8' }).setOrigin(1, 0.5))
   }
 
   /** 4 hero cards, each running in place; the chosen one is highlighted. */

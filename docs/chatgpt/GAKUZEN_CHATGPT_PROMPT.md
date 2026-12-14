@@ -356,10 +356,13 @@ Add to what you know about Gakuzen:
   - Oni are in different places every game. Some guard random chests
     (always one with a right word) and 2–3 more roam random spots in the
     world (paths, caves, islands) without guarding anything.
-  - New 🥷 jutsu button (on a computer: the C key). The hero vanishes in a
-    puff of smoke and reappears up to 8 tiles ahead, even through a thin
-    wall or past an oni. Then you wait 8 seconds before the next one. It
-    cannot pass a shut Kanji door. It works in Treasure Races too.
+  - New 🥷 jutsu button (on a computer: the C key). The hero vanishes and
+    reappears up to 8 tiles ahead, even through a thin wall or past an oni.
+    Then you wait 8 seconds before the next one. It cannot pass a shut
+    Kanji door. It works in Treasure Races too.
+  - The jutsu has 5 looks: 💨 Speed dash (the default), ☁️ Smoke puff,
+    🪵 Log swap, 🍃 Leaf whirlwind and 🌑 Shadow sink. Each player picks one
+    in the game's ⚙️ Settings → 🥷 Jutsu (remembered on that device).
 - What the admin sees: nothing new. No SQL to run.
 - Changes to anything described earlier: oni are no longer only next to
   chests, and their places change every game.
