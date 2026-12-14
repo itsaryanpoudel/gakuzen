@@ -10,7 +10,7 @@ import type { Controls } from '../controls'
 import { saveSettings, type GameSettings } from '../settings'
 import type { GameSound } from '../sound'
 import { BAG_SIZE, splitBlank, type GameWord, type Round } from '../puzzles'
-import type { GameOptions, WorldScene } from './world-scene'
+import { JUTSU, type GameOptions, type WorldScene } from './world-scene'
 import { RACE_EMOJI, type RaceState } from '../race'
 
 /** tile colours for the maps */
@@ -36,6 +36,10 @@ export class HudScene extends Phaser.Scene {
   private stickKnob?: Phaser.GameObjects.Arc
   private jumpBtn?: Phaser.GameObjects.Container
   private magicBtn?: Phaser.GameObjects.Container
+  /** 🥷 jutsu button (touch: above ✨; computer: bottom right, or the C key) */
+  jutsuBtn!: Phaser.GameObjects.Container
+  private jutsuShade!: Phaser.GameObjects.Graphics
+  private jutsuNum!: Phaser.GameObjects.Text
   private stickPointer: number | null = null
   private jumpPointer: number | null = null
   private magicPointer: number | null = null
@@ -128,6 +132,15 @@ export class HudScene extends Phaser.Scene {
     kb?.on('keydown-ESC', () => this.modalKind !== 'done' && this.modalKind !== 'race' && this.close())
     RACE_EMOJI.forEach((e, i) => kb?.on(`keydown-${['ONE', 'TWO', 'THREE', 'FOUR', 'FIVE'][i]}`, () => this.world.race && this.world.sendEmoji(e)))
 
+    // 🥷 jutsu button: a round purple button with a cooldown shade and seconds
+    const jc = this.add.circle(0, 0, 34, 0x7048e8, 0.9).setStrokeStyle(4, 0xffffff, 0.9)
+    const jl = this.add.text(0, 0, '🥷', { fontSize: '28px' }).setOrigin(0.5)
+    this.jutsuShade = this.add.graphics()
+    this.jutsuNum = this.add.text(0, 0, '', { fontFamily: FONT, fontSize: '20px', fontStyle: 'bold', color: '#ffffff', stroke: '#1b1b2f', strokeThickness: 4 }).setOrigin(0.5)
+    this.jutsuBtn = this.add.container(0, 0, [jc, jl, this.jutsuShade, this.jutsuNum]).setDepth(4)
+    if (!this.sys.game.device.input.touch) {
+      jc.setInteractive({ useHandCursor: true }).on('pointerdown', () => this.controls.jutsuTaps++)
+    }
     if (!this.sys.game.device.input.touch) {
       this.help = this.add
         .text(0, 0, opts.labels.help, { fontFamily: FONT, fontSize: '16px', color: '#ffffff', backgroundColor: 'rgba(0,0,0,0.45)', padding: { x: 10, y: 6 } })
@@ -147,6 +160,8 @@ export class HudScene extends Phaser.Scene {
       ['oniGuard', () => this.say(opts.labels.oniGuard)],
       ['oniCaught', () => this.say(opts.labels.oniCaught)],
       ['oniDown', () => this.say(opts.labels.oniDown)],
+      ['jutsuWait', (n: number) => this.say(`🥷 ${opts.labels.jutsuWait.replace('{n}', String(n))}`)],
+      ['jutsu', () => this.tweens.add({ targets: this.jutsuBtn, scale: { from: 1.25 * this.btnScale, to: this.btnScale }, duration: 250 })],
       [
         'iceEnd',
         () => {
@@ -812,6 +827,10 @@ export class HudScene extends Phaser.Scene {
       const { width } = this.scale
       if (this.modal || this.bag.getBounds().contains(p.x, p.y) || this.questBtn.getBounds().contains(p.x, p.y) || this.mapBtn.getBounds().contains(p.x, p.y) || this.worldBtn.getBounds().contains(p.x, p.y) || (this.doorBtn.visible && this.doorBtn.getBounds().contains(p.x, p.y)) || this.soundBtn.getBounds().contains(p.x, p.y)) return
       const m = this.magicBtn!
+      if (Phaser.Math.Distance.Between(p.x, p.y, this.jutsuBtn.x, this.jutsuBtn.y) < 46 * this.btnScale) {
+        this.controls.jutsuTaps++
+        return
+      }
       if (Phaser.Math.Distance.Between(p.x, p.y, m.x, m.y) < 58 * this.btnScale && this.magicPointer === null) {
         this.magicPointer = p.id
         this.controls.touchMagic = true
@@ -866,6 +885,8 @@ export class HudScene extends Phaser.Scene {
     }
     this.jumpBtn?.setPosition(width - 100, height - 100)
     this.magicBtn?.setPosition(width - 100 - 115 * this.btnScale, height - 70)
+    if (this.magicBtn) this.jutsuBtn?.setPosition(width - 100 - 115 * this.btnScale, height - 70 - 92 * this.btnScale).setScale(this.btnScale)
+    else this.jutsuBtn?.setPosition(width - 56, height - 64)
     this.bag?.setPosition(width - 12, 10)
     this.questBtn?.setPosition(width - 24 - (this.bag?.width ?? 80), 10)
     this.mapBtn?.setPosition(width - 36 - (this.bag?.width ?? 80) - (this.questBtn?.width ?? 40), 10)
@@ -880,6 +901,14 @@ export class HudScene extends Phaser.Scene {
   update() {
     const world = this.world
     if (!world.player) return
+    // 🥷 cooldown: a dark slice that shrinks, and the seconds left
+    const left = world.jutsuReadyAt - world.time.now
+    this.jutsuShade.clear()
+    if (left > 0) {
+      const f = left / JUTSU.cooldownMs
+      this.jutsuShade.fillStyle(0x000000, 0.55).slice(0, 0, 34, -Math.PI / 2, -Math.PI / 2 + f * Math.PI * 2, false).fillPath()
+      this.jutsuNum.setText(String(Math.ceil(left / 1000)))
+    } else this.jutsuNum.setText('')
     const st = world.race?.state
     if (st?.status === 'playing' && st.start && !world.raceOver) {
       const s = Math.ceil((st.start - world.race!.now()) / 1000)

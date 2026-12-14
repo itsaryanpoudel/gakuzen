@@ -2,6 +2,21 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-14 — Game World: random oni + 🥷 jutsu
+
+- Oni are in new places every game (before, round 1 always looked the
+  same). Guards stand by random chests (always one with a right word), and
+  2–3 more oni now roam random spots anywhere in the world — paths, caves,
+  islands — away from home and the chests.
+- New 🥷 jutsu button (touch: above ✨; computer: bottom right or the C
+  key). The hero vanishes and reappears up to 8 tiles ahead, even through a
+  thin wall or past an oni. Then it needs 8 seconds (the button shows the
+  seconds). It never lands inside rock, in lava, outside the world, or past
+  a shut Kanji door. Works in races too.
+- The jutsu has 5 looks. 💨 Speed dash is the default; ⚙️ Settings → 🥷
+  Jutsu lets each player pick ☁️ Smoke puff, 🪵 Log swap, 🍃 Leaf whirlwind
+  or 🌑 Shadow sink instead (remembered on that device).
+
 ## 2026-12-14 — Game World: Home Door opens with a button
 
 - Standing at the 🏠 Home Door now shows a yellow "🏠 Tap here to open the

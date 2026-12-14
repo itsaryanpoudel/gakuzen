@@ -2,6 +2,7 @@
 // (localStorage). Nothing here is sent anywhere.
 
 import { HERO_KINDS, type HeroKind } from './constants'
+import { DEFAULT_JUTSU, JUTSU_STYLES, type JutsuStyle } from './jutsu-styles'
 
 export interface GameSettings {
   /** sound effects + zone sounds on/off */
@@ -14,10 +15,12 @@ export interface GameSettings {
   hero: HeroKind
   /** the hero was picked once (otherwise Start asks first) */
   heroChosen: boolean
+  /** 🥷 how the jutsu looks (speed dash unless changed) */
+  jutsu: JutsuStyle
 }
 
 const KEY = 'gakuzen-game-settings'
-export const DEFAULT_SETTINGS: GameSettings = { sound: true, music: 0.4, controls: 'normal', hero: 'explorer', heroChosen: false }
+export const DEFAULT_SETTINGS: GameSettings = { sound: true, music: 0.4, controls: 'normal', hero: 'explorer', heroChosen: false, jutsu: DEFAULT_JUTSU }
 
 export function loadSettings(): GameSettings {
   try {
@@ -28,6 +31,7 @@ export function loadSettings(): GameSettings {
       controls: s.controls === 'easy' ? 'easy' : 'normal',
       hero: HERO_KINDS.includes(s.hero as HeroKind) ? (s.hero as HeroKind) : 'explorer',
       heroChosen: s.heroChosen === true,
+      jutsu: JUTSU_STYLES.includes(s.jutsu as JutsuStyle) ? (s.jutsu as JutsuStyle) : DEFAULT_JUTSU,
     }
   } catch {
     return { ...DEFAULT_SETTINGS }

@@ -348,3 +348,22 @@ Add to what you know about Gakuzen:
 - Changes to anything described earlier: the map size, magic distance, the
   How to Play box, and the Home Door no longer opens by itself.
 ```
+
+```
+Gakuzen Update 10 (2026-12-14) — Game World: random oni + ninja jutsu
+Add to what you know about Gakuzen:
+- What students see:
+  - Oni are in different places every game. Some guard random chests
+    (always one with a right word) and 2–3 more roam random spots in the
+    world (paths, caves, islands) without guarding anything.
+  - New 🥷 jutsu button (on a computer: the C key). The hero vanishes and
+    reappears up to 8 tiles ahead, even through a thin wall or past an oni.
+    Then you wait 8 seconds before the next one. It cannot pass a shut
+    Kanji door. It works in Treasure Races too.
+  - The jutsu has 5 looks: 💨 Speed dash (the default), ☁️ Smoke puff,
+    🪵 Log swap, 🍃 Leaf whirlwind and 🌑 Shadow sink. Each player picks one
+    in the game's ⚙️ Settings → 🥷 Jutsu (remembered on that device).
+- What the admin sees: nothing new. No SQL to run.
+- Changes to anything described earlier: oni are no longer only next to
+  chests, and their places change every game.
+```
