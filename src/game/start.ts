@@ -26,13 +26,17 @@ export interface GameControl {
 export function startGame(parent: HTMLElement, opts: GameOptions): GameControl {
   const settings = loadSettings()
   // a tap on Save would also press the menu button under it
+  // each open box (name, race lobby) holds the pause; taps come back when all close
+  let holds = 0
   const pause = (on: boolean) => {
+    holds = Math.max(0, holds + (on ? 1 : -1))
     if (on) {
       game.input.enabled = false
       if (game.input.keyboard) game.input.keyboard.enabled = false
     } else
       // let the finishing tap end first
       window.setTimeout(() => {
+        if (holds > 0) return
         game.input.enabled = true
         if (game.input.keyboard) game.input.keyboard.enabled = true
       }, 150)

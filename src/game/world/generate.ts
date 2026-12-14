@@ -61,6 +61,13 @@ export interface Deco {
   tint?: number
 }
 
+/** A Kanji door: a gate in a tunnel that opens after a right answer (a shortcut, never the only way). */
+export interface Door {
+  col: number
+  row: number // top row
+  rows: number
+}
+
 export interface WorldData {
   tiles: number[][] // [row][col] solid / one-way layer
   back: number[][] // [row][col] background layer (no collision)
@@ -73,6 +80,7 @@ export interface WorldData {
   decos: Deco[][] // per chunk
   /** gold coins: centre positions, world px */
   coins: { x: number; y: number }[]
+  doors: Door[]
   spawn: { x: number; y: number }
 }
 
@@ -292,7 +300,8 @@ export function generateWorld(seed = 7): WorldData {
   }
   const coins: { x: number; y: number }[] = []
   const lava: Water[] = []
-  const ctx = { set, setBack, tiles, back, surface, water, waterfalls, lava, coins, addDeco, R }
+  const doors: Door[] = []
+  const ctx = { set, setBack, tiles, back, surface, water, waterfalls, lava, coins, doors, addDeco, R }
   buildLayered(ctx)
   buildLayered2(ctx)
   // mountains: helper ledges
@@ -389,6 +398,7 @@ export function generateWorld(seed = 7): WorldData {
     lava,
     decos,
     coins,
+    doors,
     spawn: { x: 6 * 50, y: (surface[6] - 2) * 50 },
   }
 }

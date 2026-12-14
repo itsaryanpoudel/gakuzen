@@ -15,6 +15,10 @@ export interface RacePlayer {
   place: number | null
   /** how many of the 3 right words they hold */
   words: number
+  /** freeze attacks (0049): froze others / was frozen / when last frozen (ms) */
+  froze?: number
+  frozen?: number
+  fz?: number | null
 }
 
 export interface RaceState {
@@ -32,6 +36,8 @@ export interface RaceState {
   /** when the winner finished (ms) */
   first: number | null
   players: RacePlayer[]
+  /** host turned on ❄️ freeze attacks (undefined = migration 0049 not run) */
+  freeze?: boolean
   /** [chest number, slot of the player who took it] */
   chests: [number, number][]
 }
@@ -143,6 +149,22 @@ export class RaceNet {
   async drop(chest: number) {
     await this.call('game_drop_chest', { p_chest: chest })
     this.channel?.send({ type: 'broadcast', event: 'sync', payload: {} })
+  }
+
+  /** host: ❄️ freeze attacks on/off (before the start) */
+  async setFreeze(on: boolean) {
+    const r = await this.call('game_set_room_freeze', { p_on: on })
+    if (r.ok) this.channel?.send({ type: 'broadcast', event: 'sync', payload: {} })
+    await this.refresh()
+    return r
+  }
+
+  /** my orb hit the hero in this slot (the server checks cooldown and shield) */
+  async freeze(slot: number) {
+    const r = await this.call('game_freeze_player', { p_slot: slot })
+    if (r.ok) this.channel?.send({ type: 'broadcast', event: 'sync', payload: {} })
+    await this.refresh()
+    return r
   }
 
   async finish() {

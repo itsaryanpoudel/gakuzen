@@ -2,6 +2,20 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-14 — Game World: ❄️ freeze attacks + 🚪 Kanji doors
+
+- **Freeze attacks** (Treasure Race only): the host turns ❄️ Freeze attacks
+  On or Off in the lobby (Off by default). Magic that hits another hero
+  freezes them in ice for 5 seconds; answering a word question right breaks
+  the ice early. After a hit you wait 8 s before the next one, and a hero who
+  just thawed is safe for 3 s. Results show ❄️ froze / 🧊 frozen counts.
+  All checks are on the server (migration 0049).
+- **Kanji doors**: two tunnel shortcuts (forest mesa A, crystal mesa) have a
+  wooden 漢 gate. Answer a word question to open it (wrong = wait 5 s). From
+  the far side the gate opens by itself, so it never traps anyone.
+- Fixed: after typing a hero name, taps on the race lobby could also press
+  the game menu button behind it (e.g. "Back to Gakuzen").
+
 ## 2026-12-14 — Game World: no more getting stuck
 
 - Fixed places where a hero could fall in and not get out: the Sakura Cliff

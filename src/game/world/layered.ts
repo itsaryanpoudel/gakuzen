@@ -4,7 +4,7 @@
 // plain data (no Phaser), built into the tile grid by generateWorld().
 
 import { BASE_ROW, T, TILE, WORLD_COLS, WORLD_ROWS } from '../constants'
-import type { Deco, DecoKind, Water, Waterfall } from './generate'
+import type { Deco, DecoKind, Door, Water, Waterfall } from './generate'
 
 /** surface row per column range [from, to) — the rest uses gentle hills */
 export const LAYERED: [number, number, number][] = [
@@ -35,6 +35,7 @@ export interface Ctx {
   waterfalls: Waterfall[]
   lava: Water[]
   coins: { x: number; y: number }[]
+  doors: Door[]
   addDeco: (kind: DecoKind, col: number, opts?: Partial<Deco>) => void
   R: () => number
 }
@@ -182,6 +183,7 @@ export function buildLayered(k: Ctx) {
   planks(B - 6, 179, 3)
   planks(B - 9, 182, 3)
   hollow(B - 4, B - 1, 186, 211)
+  k.doors.push({ col: 186, row: B - 4, rows: 4 }) // Kanji door: tunnel shortcut (the stairs go over the top)
   for (const c of [189, 198, 207]) addDeco('torch', c, { y: B * TILE, flip: false })
   for (const c of [193, 203]) addDeco('crystal', c, { y: B * TILE, scale: 0.8 })
   coinRow(188, 22, B)

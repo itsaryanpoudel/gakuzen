@@ -124,6 +124,17 @@ export class HudScene extends Phaser.Scene {
       ['lock', () => this.open('lock')],
       ['lockWait', () => this.say(`🔒 ${opts.labels.lockWait}`)],
       [
+        'iceEnd',
+        () => {
+          if (this.modalKind !== 'lock') return
+          this.modal?.destroy()
+          this.modal = null
+          this.modalKind = null
+          this.controls.locked = false
+          this.say(`❄️ ${opts.labels.iceFree}`)
+        },
+      ],
+      [
         'coins',
         (n: number) => {
           this.coinText.setText(`🪙 ${n}`)
@@ -377,7 +388,7 @@ export class HudScene extends Phaser.Scene {
         this.controls.locked = false
         return
       }
-      title(`🔒 ${L.lockTitle}`)
+      title(q.ice ? `❄️ ${L.iceTitle}` : q.door !== undefined ? `🚪 ${L.doorTitle}` : `🔒 ${L.lockTitle}`)
       text(width / 2, q.word.jp, fs * 3, '#ffffff', true).setOrigin(0.5, 0)
       y += fs * 3 + 14
       text(width / 2, L.lockAsk, fs, '#c5c9d6').setOrigin(0.5, 0)
@@ -432,7 +443,8 @@ export class HudScene extends Phaser.Scene {
       const rows = [...(st?.players ?? [])].sort((a, b) => (a.place ?? 9) - (b.place ?? 9))
       for (const p of rows) {
         const me = p.slot === st?.me
-        const t = text(width / 2, `${MEDAL[(p.place ?? 4) - 1] ?? '·'}  ${HERO_ICON[p.hero] ?? ''} ${p.name}   ${'●'.repeat(p.words)}${'○'.repeat(3 - p.words)}${p.left ? '  ↩' : ''}`, fs + 2, me ? '#ffd43b' : '#ffffff', me)
+        const ice = st?.freeze ? `   ❄️${p.froze ?? 0} 🧊${p.frozen ?? 0}` : ''
+        const t = text(width / 2, `${MEDAL[(p.place ?? 4) - 1] ?? '·'}  ${HERO_ICON[p.hero] ?? ''} ${p.name}   ${'●'.repeat(p.words)}${'○'.repeat(3 - p.words)}${ice}${p.left ? '  ↩' : ''}`, fs + 2, me ? '#ffd43b' : '#ffffff', me)
         t.setOrigin(0.5, 0)
         y += fs + 16
       }
@@ -576,12 +588,14 @@ export class HudScene extends Phaser.Scene {
   // actions (also used by tests)
   /** Pick a reading on the lock screen. */
   answerLock(i: number) {
+    const ice = !!this.world.lockQ?.ice
     const ok = this.world.answerLock(i)
     this.modal?.destroy()
     this.modal = null
     this.modalKind = null
     this.controls.locked = false
-    if (!ok) this.say(`🔒 ${this.opts.labels.lockWrong}`)
+    if (ice) this.say(ok ? `❄️ ${this.opts.labels.iceFree}` : `❄️ ${this.opts.labels.iceWrong}`)
+    else if (!ok) this.say(`🔒 ${this.opts.labels.lockWrong}`)
   }
   selectWord(i: number) {
     this.selected = this.selected === i ? null : i
