@@ -1550,6 +1550,8 @@ export const ne: Partial<Dict> = {
   'game.help': "A / D वा ← → हिँड्ने · Space उफ्रने · F लालटिन · B झोला · Q खोज · M नक्सा · N आवाज",
   'game.map': "नक्सा",
   'game.youAreHere': "तपाईं यहाँ हुनुहुन्छ",
+  'game.worldView': "पूरै संसार",
+  'game.worldTap': "फर्कन जहाँ पनि ट्याप गर्नुहोस्",
   'game.lockTitle': "तालाबन्द बाकस",
   'game.lockAsk': "यसलाई कसरी पढिन्छ?",
   'game.lockWrong': "गलत पढाइ! ५ सेकेन्ड ताला खुल्दैन।",

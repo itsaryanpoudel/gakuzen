@@ -2,6 +2,18 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-14 — Game World: 🌏 whole-world view
+
+- When you start a game (not a race), the whole world shows on one screen
+  for a moment, then it zooms into your hero and the game begins. Tap during
+  the picture to skip it. The round's quest opens after the zoom.
+- New 🌏 button (next to 🗺️, key O) shows the whole world any time: your
+  hero ("You are here"), unopened chests, oni and the 🏠 Home Door.
+  Tap anywhere to go back.
+- It is light: the world is drawn once as a small picture (1 pixel per tile,
+  700 × 160) and only scaled up, so the game never has to draw every tile.
+- The 🗺️ map (the area close to you) is unchanged.
+
 ## 2026-12-14 — Game World: 👹 oni guards (solo play only)
 
 - Each round, a few red oni (2 to 6, more on later rounds) stand next to

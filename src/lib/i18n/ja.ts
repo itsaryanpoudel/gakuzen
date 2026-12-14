@@ -1796,6 +1796,8 @@ export const ja: Partial<Dict> = {
   'game.help': "A / D・← → 移動・スペース ジャンプ・F ランタン・B かばん・Q クエスト・M 地図・N 音",
   'game.map': "地図",
   'game.youAreHere': "現在地",
+  'game.worldView': "世界全体",
+  'game.worldTap': "どこかをタップしてもどる",
   'game.lockTitle': "カギつきの たからばこ",
   'game.lockAsk': "よみかたは どれ？",
   'game.lockWrong': "ちがいます！5びょう あきません。",

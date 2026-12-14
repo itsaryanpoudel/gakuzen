@@ -79,6 +79,8 @@ export default async function GamePage() {
     how3: t('game.how3'),
     map: t('game.map'),
     youAreHere: t('game.youAreHere'),
+    worldView: t('game.worldView'),
+    worldTap: t('game.worldTap'),
     lockTitle: t('game.lockTitle'),
     lockAsk: t('game.lockAsk'),
     lockWrong: t('game.lockWrong'),
