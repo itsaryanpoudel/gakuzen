@@ -82,6 +82,10 @@ export default async function GamePage() {
     lockTitle: t('game.lockTitle'),
     lockAsk: t('game.lockAsk'),
     lockWrong: t('game.lockWrong'),
+    iceTitle: t('game.iceTitle'),
+    iceWrong: t('game.iceWrong'),
+    iceFree: t('game.iceFree'),
+    doorTitle: t('game.doorTitle'),
     lockWait: t('game.lockWait'),
     character: t('game.character'),
     chooseHero: t('game.chooseHero'),
@@ -132,6 +136,10 @@ export default async function GamePage() {
               errFull: t('game.raceErrFull'),
               errStarted: t('game.raceErrStarted'),
               errNet: t('game.raceErrNet'),
+              freeze: t('game.raceFreeze'),
+              freezeHelp: t('game.raceFreezeHelp'),
+              on: t('game.raceOn'),
+              off: t('game.raceOff'),
             }
           : null
       }

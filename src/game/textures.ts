@@ -1514,6 +1514,58 @@ export function makeTextures(scene: Phaser.Scene) {
     ctx.fillStyle = g
     ctx.fillRect(0, 0, 28, 28)
   })
+  // ❄️ ice block around a frozen hero (race freeze attacks)
+  canvasTex(scene, 'ice', 72, 104, (ctx) => {
+    const g = ctx.createLinearGradient(0, 0, 72, 104)
+    g.addColorStop(0, 'rgba(230,248,255,0.78)')
+    g.addColorStop(0.5, 'rgba(150,215,255,0.55)')
+    g.addColorStop(1, 'rgba(110,180,240,0.7)')
+    ctx.fillStyle = g
+    ctx.beginPath()
+    ctx.moveTo(10, 4)
+    ctx.lineTo(62, 2)
+    ctx.lineTo(70, 30)
+    ctx.lineTo(68, 96)
+    ctx.lineTo(56, 102)
+    ctx.lineTo(8, 100)
+    ctx.lineTo(2, 70)
+    ctx.lineTo(4, 20)
+    ctx.closePath()
+    ctx.fill()
+    ctx.strokeStyle = 'rgba(255,255,255,0.95)'
+    ctx.lineWidth = 3
+    ctx.stroke()
+    ctx.strokeStyle = 'rgba(255,255,255,0.8)'
+    ctx.lineWidth = 4
+    ctx.beginPath()
+    ctx.moveTo(14, 14)
+    ctx.lineTo(24, 40)
+    ctx.moveTo(52, 60)
+    ctx.lineTo(60, 84)
+    ctx.stroke()
+  })
+  // 🚪 Kanji door (50 × 200): a wooden gate with iron bands and a 漢 plate
+  canvasTex(scene, 'kdoor', 50, 200, (ctx) => {
+    ctx.fillStyle = '#8a5a2b'
+    ctx.fillRect(0, 0, 50, 200)
+    ctx.fillStyle = '#6f4520'
+    for (const x of [12, 25, 38]) ctx.fillRect(x - 1, 0, 2, 200)
+    ctx.fillStyle = '#495057'
+    for (const y of [22, 100, 176]) ctx.fillRect(0, y, 50, 8)
+    ctx.fillStyle = '#ffd43b'
+    ctx.fillRect(7, 44, 36, 36)
+    ctx.strokeStyle = '#5a3416'
+    ctx.lineWidth = 3
+    ctx.strokeRect(7, 44, 36, 36)
+    ctx.fillStyle = '#c92a2a'
+    ctx.font = 'bold 28px sans-serif'
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillText('漢', 25, 63)
+    ctx.strokeStyle = '#3b2412'
+    ctx.lineWidth = 4
+    ctx.strokeRect(0, 0, 50, 200)
+  })
   // effect pictures: dust, petal, leaf, coin, glow, water drop, bird (2 frames)
   const blob = (key: string, r: number, inner: string, outer: string) =>
     canvasTex(scene, key, r * 2, r * 2, (ctx) => {

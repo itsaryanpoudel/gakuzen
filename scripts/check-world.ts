@@ -22,10 +22,14 @@ const grid = (rs: { col: number; row: number; cols: number; rows: number }[]) =>
   return g
 }
 const water = grid(w.water)
+// Kanji doors: walls when going out (every chest must be reachable without
+// answering), open on the way home (from the far side they open by themselves)
+let doorsShut = true
+const doors = grid(w.doors.map((d) => ({ col: d.col, row: d.row, cols: 1, rows: d.rows })))
 const lava = grid(w.lava)
 const id = (r: number, c: number) => r * W + c
 const tile = (r: number, c: number) => (r < 0 ? -1 : r >= H || c < 0 || c >= W ? 99 : w.tiles[r][c])
-const solid = (r: number, c: number) => tile(r, c) >= 0 && !ONE_WAY.has(tile(r, c))
+const solid = (r: number, c: number) => (tile(r, c) >= 0 && !ONE_WAY.has(tile(r, c))) || (doorsShut && r >= 0 && r < H && c >= 0 && c < W && doors[id(r, c)] === 1)
 const free = (r: number, c: number) => !solid(r, c) && !(r >= 0 && r < H && lava[id(r, c)])
 const wet = (r: number, c: number) => r >= 0 && r < H && c >= 0 && c < W && water[id(r, c)] === 1
 const fits = (r: number, c: number) => free(r, c) && free(r - 1, c)
@@ -39,6 +43,7 @@ const fall = (r: number, c: number) => {
 }
 
 // every move from every spot where the hero can stand or swim
+const buildEdges = () => {
 const edges: number[][] = Array.from({ length: H * W }, () => [])
 for (let r = 1; r < H - 1; r++)
   for (let c = 0; c < W; c++) {
@@ -61,6 +66,8 @@ for (let r = 1; r < H - 1; r++)
       if (side < RUN) for (const s of [-1, 1]) if (fits(ar, ac + s)) q.push([ar, ac + s, up, side + 1])
     }
   }
+return edges
+}
 
 const flood = (start: number, adj: number[][]) => {
   const seen = new Uint8Array(H * W)
@@ -72,9 +79,10 @@ const flood = (start: number, adj: number[][]) => {
 const sc = Math.floor(w.spawn.x / 50)
 let start = -1
 for (let r = Math.floor(w.spawn.y / 50) - 2; r < H && start < 0; r++) if (stands(r, sc)) start = id(r, sc)
-const reach = flood(start, edges)
+const reach = flood(start, buildEdges())
+doorsShut = false
 const back: number[][] = Array.from({ length: H * W }, () => [])
-edges.forEach((es, n) => es.forEach((m) => back[m].push(n)))
+buildEdges().forEach((es, n) => es.forEach((m) => back[m].push(n)))
 const home = flood(start, back)
 
 let bad = 0

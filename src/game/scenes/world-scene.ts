@@ -64,7 +64,21 @@ interface Ghost {
   tag: Phaser.GameObjects.Text
   tx: number
   ty: number
+  /** frozen until (this device's time, ms) and the ice on them */
+  iceUntil?: number
+  ice?: Phaser.GameObjects.Image
 }
+
+/** A Kanji door in the world: answer to open (from the far side it opens by itself). */
+interface KDoor {
+  img: Phaser.GameObjects.Image
+  x: number
+  open: boolean
+  until: number
+}
+
+/** freeze attacks: 5 s frozen, then 3 s shield; one shot every 8 s */
+const ICE = { ms: 5000, shieldMs: 3000, coolMs: 8000 }
 
 const MAGIC = { speed: 900, lifeMs: 650, cooldownMs: 350 }
 
@@ -111,7 +125,16 @@ export class WorldScene extends Phaser.Scene {
   private arrow!: Phaser.GameObjects.Image
   private lastFullMsg = 0
   /** the open lock question (the HUD shows it) */
-  lockQ: (LockQuestion & { chest: number }) | null = null
+  lockQ: (LockQuestion & { chest?: number; door?: number; ice?: boolean }) | null = null
+  /** Kanji doors (tests read them) */
+  doors: KDoor[] = []
+  /** race freeze: I am frozen until (scene time) / shielded until */
+  frozenUntil = 0
+  private shieldUntil = 0
+  private myIce?: Phaser.GameObjects.Image
+  private nextShot = 0
+  /** last freeze time (server ms) seen per slot, so each freeze shows once */
+  private iceSeen = new Map<number, number>()
   private orbs!: Phaser.Physics.Arcade.Group
   private lastMagic = -1e9
   private castUntil = 0
@@ -253,6 +276,17 @@ export class WorldScene extends Phaser.Scene {
     })
     this.physics.add.collider(this.orbs, layer, (o) => this.popOrb(o as Phaser.GameObjects.Image))
 
+    // ---- Kanji doors: tunnel shortcuts that open after a right answer ----
+    this.doors = []
+    for (const d of this.world.doors) {
+      const img = this.physics.add.staticImage(d.col * TILE + TILE / 2, (d.row + d.rows) * TILE, 'kdoor').setOrigin(0.5, 1).setDepth(1)
+      img.setDisplaySize(TILE, d.rows * TILE).refreshBody()
+      const i = this.doors.length
+      this.doors.push({ img, x: img.x, open: false, until: 0 })
+      this.physics.add.collider(this.player, img, () => this.touchDoor(i))
+      this.physics.add.collider(this.orbs, img, (o) => this.popOrb(o as Phaser.GameObjects.Image))
+    }
+
     // ---- the Home Door (village, left of the start): bring words here ----
     const doorX = 3 * TILE + 25
     const doorY = this.world.surface[3] * TILE
@@ -391,6 +425,7 @@ export class WorldScene extends Phaser.Scene {
   private applyRace(s: RaceState) {
     if (!this.race) return
     if (s.start) this.raceGo = Date.now() + (s.start - s.now)
+    this.seeIce(s)
     const by = new Map(s.chests)
     for (const c of this.chests) {
       const who = c.sid === undefined ? undefined : by.get(c.sid)
@@ -449,6 +484,7 @@ export class WorldScene extends Phaser.Scene {
     if (!g) return
     g.look.destroy()
     g.tag.destroy()
+    g.ice?.destroy()
     this.ghosts.delete(slot)
     this.bubbles.get(slot)?.destroy()
     this.bubbles.delete(slot)
@@ -511,8 +547,136 @@ export class WorldScene extends Phaser.Scene {
     for (const slot of [...this.ghosts.keys()]) this.removeGhost(slot)
     for (const b of this.bubbles.values()) b.destroy()
     this.bubbles.clear()
+    this.unfreezeMe()
+    this.iceSeen.clear()
     this.controls.locked = false
     this.startRound(0)
+  }
+
+  // ---------- Kanji doors ----------
+  private touchDoor(i: number) {
+    const door = this.doors[i]
+    if (door.open || this.lockQ || this.attract) return
+    // from the far side (east) it just opens: a door never traps anyone
+    if (this.player.x > door.x) return this.openDoor(i)
+    if (this.time.now < door.until) {
+      if (this.time.now - this.lastFullMsg > 1500) {
+        this.lastFullMsg = this.time.now
+        this.sfx.play('thud')
+        this.events.emit('lockWait')
+      }
+      return
+    }
+    this.lockQ = { ...lockQuestion(Math.random, ''), door: i }
+    this.sfx.play('tick')
+    this.events.emit('lock', this.lockQ)
+  }
+
+  openDoor(i: number) {
+    const door = this.doors[i]
+    if (door.open) return
+    door.open = true
+    ;(door.img.body as Phaser.Physics.Arcade.StaticBody).enable = false
+    this.sfx.play('creak')
+    this.tweens.add({ targets: door.img, y: door.img.y - door.img.displayHeight + 12, alpha: 0.35, duration: 700, ease: 'Cubic.Out' })
+  }
+
+  // ---------- race freeze attacks ----------
+  /** my orb flew into another hero: ask the server (it checks cooldown and shield) */
+  private hitGhost(orb: Phaser.GameObjects.Image, slot: number) {
+    this.popOrb(orb)
+    const net = this.race
+    if (!net || this.time.now < this.nextShot) return
+    this.nextShot = this.time.now + ICE.coolMs
+    net.freeze(slot).then((r) => {
+      if (!r.ok && r.error !== 'cooldown') this.nextShot = 0 // shielded / no target: shoot again soon
+    })
+  }
+
+  /** room state says someone was frozen (once per freeze) */
+  private seeIce(s: RaceState) {
+    for (const p of s.players) {
+      if (!p.fz || this.iceSeen.get(p.slot) === p.fz) continue
+      const first = !this.iceSeen.has(p.slot) && !this.raceLive
+      this.iceSeen.set(p.slot, p.fz)
+      const left = ICE.ms - (s.now - p.fz)
+      if (first || left < 300) continue
+      if (p.slot === s.me) this.freezeMe(left)
+      else this.iceGhost(p.slot, left)
+    }
+  }
+
+  private iceGhost(slot: number, ms: number) {
+    const g = this.ghosts.get(slot)
+    if (!g) return
+    g.ice?.destroy()
+    g.iceUntil = Date.now() + ms
+    g.ice = this.add.image(g.look.x, g.look.y, 'ice').setOrigin(0.5, 1).setDepth(2.5)
+    this.tweens.add({ targets: g.ice, scale: { from: 1.4, to: 1 }, duration: 200, ease: 'Back.Out' })
+    this.fx.splash(g.look.x, g.look.y - HERO_H / 2)
+    this.sfx.play('thud')
+  }
+
+  private thawGhost(g: Ghost) {
+    if (!g.ice) return
+    this.fx.splash(g.look.x, g.look.y - HERO_H / 2)
+    g.ice.destroy()
+    g.ice = undefined
+  }
+
+  /** I was hit: frozen in ice; a right answer breaks it early. */
+  freezeMe(ms: number = ICE.ms) {
+    const now = this.time.now
+    if (this.frozenUntil > now) return
+    this.frozenUntil = now + ms
+    const body = this.player.body as Phaser.Physics.Arcade.Body
+    body.setVelocityX(0).setAccelerationX(0)
+    this.myIce?.destroy()
+    this.myIce = this.add.image(this.player.x, this.player.y + HERO_H / 2, 'ice').setOrigin(0.5, 1).setDepth(4.5)
+    this.tweens.add({ targets: this.myIce, scale: { from: 1.4, to: 1 }, duration: 200, ease: 'Back.Out' })
+    this.cameras.main.flash(250, 160, 220, 255)
+    this.sfx.play('thud')
+    if (this.lockQ && !this.lockQ.ice) this.cancelLock()
+    this.lockQ = { ...lockQuestion(Math.random, ''), ice: true }
+    this.events.emit('lock', this.lockQ)
+  }
+
+  unfreezeMe() {
+    if (!this.frozenUntil) return
+    this.frozenUntil = 0
+    this.shieldUntil = this.time.now + ICE.shieldMs
+    this.fx.splash(this.player.x, this.player.y)
+    this.sfx.play('splash')
+    this.myIce?.destroy()
+    this.myIce = undefined
+    this.player.setTint(0x9fe3ff)
+    this.time.delayedCall(ICE.shieldMs, () => this.player.clearTint())
+    if (this.lockQ?.ice) {
+      this.lockQ = null
+      this.events.emit('iceEnd')
+    }
+  }
+
+  /** each frame in a race: orbs hitting heroes, ice timing */
+  private updateIce() {
+    const now = this.time.now
+    if (this.frozenUntil && now >= this.frozenUntil) this.unfreezeMe()
+    if (this.myIce) this.myIce.setPosition(this.player.x, this.player.y + HERO_H / 2)
+    const st = this.race?.state
+    for (const [slot, g] of this.ghosts) {
+      if (g.ice) {
+        if (Date.now() >= (g.iceUntil ?? 0)) this.thawGhost(g)
+        else g.ice.setPosition(g.look.x, g.look.y)
+      }
+      if (!st?.freeze || !this.raceLive || this.raceFinished || g.ice) continue
+      if (st.players.find((p) => p.slot === slot)?.done) continue
+      for (const o of this.orbs.getChildren() as Phaser.GameObjects.Image[]) {
+        if (o.active && Math.abs(o.x - g.look.x) < 30 && o.y > g.look.y - HERO_H && o.y < g.look.y) {
+          this.hitGhost(o, slot)
+          break
+        }
+      }
+    }
   }
 
   /** Touched lava: a flash, a puff of sparks, back to the last safe ground. */
@@ -674,7 +838,27 @@ export class WorldScene extends Phaser.Scene {
     const q = this.lockQ
     if (!q) return false
     this.lockQ = null
-    const chest = this.chests[q.chest]
+    if (q.ice) {
+      if (choice === q.correct) {
+        this.sfx.play('ok')
+        this.unfreezeMe()
+        return true
+      }
+      this.sfx.play('wrong')
+      return false
+    }
+    if (q.door !== undefined) {
+      const door = this.doors[q.door]
+      if (choice === q.correct) {
+        this.sfx.play('ok')
+        this.openDoor(q.door)
+        return true
+      }
+      door.until = this.time.now + 5000
+      this.sfx.play('wrong')
+      return false
+    }
+    const chest = this.chests[q.chest!]
     if (choice === q.correct) {
       chest.locked = false
       chest.img.setTexture('chest')
@@ -690,15 +874,17 @@ export class WorldScene extends Phaser.Scene {
 
   /** Lock question closed without answering: a short pause before it asks again. */
   cancelLock() {
-    if (!this.lockQ) return
-    this.chests[this.lockQ.chest].lockUntil = this.time.now + 1500
+    const q = this.lockQ
+    if (!q) return
+    if (q.door !== undefined) this.doors[q.door].until = this.time.now + 1500
+    else if (q.chest !== undefined) this.chests[q.chest].lockUntil = this.time.now + 1500
     this.lockQ = null
   }
 
   /** Open a chest: lid opens, its word floats up and flies into the bag. */
   openChest(id: number) {
     const chest = this.chests[id]
-    if (!chest || chest.opened || chest.pending) return
+    if (!chest || chest.opened || chest.pending || this.frozenUntil > this.time.now) return
     if (this.race && (chest.other || !this.raceLive || this.raceFinished)) {
       if (chest.other && this.time.now - this.lastFullMsg > 2000) {
         this.lastFullMsg = this.time.now
@@ -933,9 +1119,12 @@ export class WorldScene extends Phaser.Scene {
       cam.scrollY += ((this.player.y - cam.height * 0.62) - cam.scrollY) * 0.05
     }
     const opts = this.registry.get('opts') as GameOptions
-    if (this.race) this.updateRace(time)
+    if (this.race) {
+      this.updateRace(time)
+      this.updateIce()
+    }
     const down = (ks: Phaser.Input.Keyboard.Key[]) => ks.some((k) => k.isDown)
-    const locked = this.controls.locked
+    const locked = this.controls.locked || this.frozenUntil > this.time.now
     let dir = locked ? 0 : (down(this.keys.right) ? 1 : 0) - (down(this.keys.left) ? 1 : 0)
     if (!locked && dir === 0 && Math.abs(this.controls.touchX) > 0.2) dir = this.controls.touchX
     const jumpDown = !locked && (down(this.keys.jump) || this.controls.touchJump)
@@ -980,7 +1169,7 @@ export class WorldScene extends Phaser.Scene {
     this.jumpWasDown = jumpDown
 
     // magic: one shot per press (holding repeats after the cooldown)
-    const magicDown = down(this.keys.magic) || this.controls.touchMagic
+    const magicDown = !locked && (down(this.keys.magic) || this.controls.touchMagic)
     if (this.controls.magicTaps > 0 || (magicDown && time - this.lastMagic > MAGIC.cooldownMs * 2)) {
       if (time - this.lastMagic >= MAGIC.cooldownMs) {
         this.controls.magicTaps = 0

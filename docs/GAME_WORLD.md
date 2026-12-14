@@ -100,6 +100,25 @@ while it is open.
 - If the other heroes never appear on the live site: Supabase → Project
   Settings → Realtime → make sure public channels are allowed.
 
+### Freeze attacks (0049)
+- Host switch in the lobby: `game_set_room_freeze` (host, waiting room
+  only). `game_room_state` then has `freeze`, and per player `froze`,
+  `frozen`, `fz` (time of the last freeze in ms). If 0049 is not run yet,
+  `freeze` is missing and the lobby hides the switch.
+- A magic orb that touches another hero calls `game_freeze_player`; the
+  server checks: freeze on, race playing, neither hero finished, 8 s
+  shooter cooldown, target not frozen/shielded (5 s ice + 3 s shield).
+  A `sync` broadcast makes everyone read the room; each new `fz` is shown
+  once (`seeIce` in world-scene). The frozen hero gets a word question
+  (lock modal, ❄️ title); right answer = free early.
+
+### Kanji doors
+`WorldData.doors` (col, row, rows). Two doors close the tunnel shortcuts
+at col 186 (forest mesa A) and col 516 (crystal mesa). Touching one from
+the west asks a word question (wrong = 5 s wait); from the east it opens by
+itself, because the tunnels are also the way home. `check-world.ts` treats
+doors as shut going forward and open on the way back.
+
 ## Tests
 `e2e_game.mjs` (scratchpad suite): start menu shows first (HUD off, player
 locked), How to Play + Settings panels, Easy is saved, real click on Start

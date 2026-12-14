@@ -104,6 +104,7 @@ export function buildLayered2(k: Ctx) {
   planks(B - 6, 512, 3)
   planks(B - 9, 509, 3)
   hollow(B - 7, B - 4, 516, 539)
+  k.doors.push({ col: 516, row: B - 7, rows: 4 }) // Kanji door: tunnel shortcut (the stairs go over the top)
   for (const c of [519, 528, 537]) deco('torch', c, B - 3)
   for (const c of [522, 525, 532, 535]) deco('crystal', c, B - 3, { scale: 0.7 + k.R() * 0.8 })
   coinRow(518, 20, B - 3)

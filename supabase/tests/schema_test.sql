@@ -4862,4 +4862,69 @@ do $$ begin
   raise notice 'OK 0048: race rooms (name needed, 4-letter code, host starts with 2+, one taker per chest, one copy per word, bag of 5, drop frees a chest, server-checked finish and places, 60 s after the winner, leave passes host)';
 end $$;
 
+-- ---------------------------------------------------------------------
+-- 0049: Treasure Race freeze attacks
+-- ---------------------------------------------------------------------
+\ir ../migrations/0049_game_freeze.sql
+\ir ../migrations/0049_game_freeze.sql
+select pg_temp.as_user('00000000-0000-0000-0000-000000000382');
+set role authenticated;
+do $$ declare r jsonb; begin
+  r := public.game_create_room('fox');
+  insert into race values ('room3', r ->> 'room'), ('code3', r ->> 'code');
+  assert (public.game_room_state((r ->> 'room')::uuid) ->> 'freeze')::boolean = false, 'off by default';
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000461');
+set role authenticated;
+do $$ declare v_room uuid := (select v from race where k = 'room3'); begin
+  assert public.game_join_room((select v from race where k = 'code3'), 'ninja') ->> 'ok' = 'true';
+  assert public.game_set_room_freeze(v_room, true) ->> 'error' = 'not_host';
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000382');
+set role authenticated;
+do $$ declare v_room uuid := (select v from race where k = 'room3'); r jsonb; begin
+  assert public.game_freeze_player(v_room, 2) ->> 'error' = 'freeze_off';
+  assert public.game_set_room_freeze(v_room, true) ->> 'ok' = 'true';
+  assert (public.game_room_state(v_room) ->> 'freeze')::boolean, 'host turned it on';
+  assert public.game_freeze_player(v_room, 2) ->> 'error' = 'not_playing', 'not before the start';
+  assert public.game_start_room(v_room) ->> 'ok' = 'true';
+  assert public.game_set_room_freeze(v_room, false) ->> 'error' = 'room_started';
+  reset role;
+  update public.game_rooms set started_at = now() - interval '1 second' where id = v_room;
+  set role authenticated;
+  assert public.game_freeze_player(v_room, 1) ->> 'error' = 'no_target', 'cannot freeze yourself';
+  assert public.game_freeze_player(v_room, 3) ->> 'error' = 'no_target';
+  assert public.game_freeze_player(v_room, 2) ->> 'ok' = 'true';
+  assert public.game_freeze_player(v_room, 2) ->> 'error' = 'cooldown', 'once every 8 s';
+  r := public.game_room_state(v_room);
+  assert (r -> 'players' -> 0 ->> 'froze')::int = 1 and (r -> 'players' -> 1 ->> 'frozen')::int = 1
+    and (r -> 'players' -> 1 ->> 'fz') is not null, r::text;
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000461');
+set role authenticated;
+do $$ declare v_room uuid := (select v from race where k = 'room3'); begin
+  assert public.game_freeze_player(v_room, 1) ->> 'ok' = 'true', 'the frozen one can still shoot back later';
+end $$;
+reset role;
+-- shooter 1 cools down, but player 2 still has a shield
+update public.game_room_players set shot_at = now() - interval '9 seconds' where slot = 1 and room_id = (select v from race where k = 'room3')::uuid;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000382');
+set role authenticated;
+do $$ declare v_room uuid := (select v from race where k = 'room3'); begin
+  assert public.game_freeze_player(v_room, 2) ->> 'error' = 'shielded', '5 s frozen + 3 s shield';
+  reset role;
+  update public.game_room_players set frozen_at = now() - interval '9 seconds' where slot = 2 and room_id = v_room;
+  set role authenticated;
+  assert public.game_freeze_player(v_room, 2) ->> 'ok' = 'true';
+  assert (public.game_room_state(v_room) -> 'players' -> 0 ->> 'froze')::int = 2;
+  perform pg_temp.expect_error('select froze from public.game_room_players', 'permission denied');
+end $$;
+reset role;
+do $$ begin
+  raise notice 'OK 0049: freeze attacks (off by default, host-only switch before start, not yourself, 8 s cooldown, 3 s shield after 5 s, counts in room state)';
+end $$;
+
 \echo 'ALL TESTS PASSED'

@@ -24,6 +24,10 @@ export type RaceText = {
   errFull: string
   errStarted: string
   errNet: string
+  freeze: string
+  freezeHelp: string
+  on: string
+  off: string
 }
 
 const ICON: Record<string, string> = { explorer: '🧭', ninja: '🥷', robot: '🤖', fox: '🦊' }
@@ -82,6 +86,14 @@ export function RaceLobby({ text, onBegin, onClose }: { text: RaceText; onBegin:
     if (!net || busy) return
     setBusy(true)
     const r = await net.start()
+    setBusy(false)
+    if (!r.ok) setErr(errText(r.error))
+  }
+
+  async function toggleFreeze() {
+    if (!net || busy || !st) return
+    setBusy(true)
+    const r = await net.setFreeze(!st.freeze)
     setBusy(false)
     if (!r.ok) setErr(errText(r.error))
   }
@@ -163,6 +175,30 @@ export function RaceLobby({ text, onBegin, onClose }: { text: RaceText; onBegin:
                 </li>
               ))}
             </ul>
+            {st?.freeze !== undefined && (
+              <div className="mt-3 flex items-center gap-2 rounded-lg bg-white px-3 py-2" data-testid="race-freeze">
+                <div className="flex-1">
+                  <p className="font-bold">❄️ {text.freeze}</p>
+                  <p className="text-xs leading-snug text-[#33507a]">{text.freezeHelp}</p>
+                </div>
+                {isHost ? (
+                  <button
+                    type="button"
+                    onClick={toggleFreeze}
+                    disabled={busy}
+                    aria-pressed={st.freeze}
+                    className={`min-w-16 rounded-full px-4 py-1.5 font-bold text-white disabled:opacity-50 ${st.freeze ? 'bg-[#1c7ed6]' : 'bg-[#adb5bd]'}`}
+                    data-testid="race-freeze-toggle"
+                  >
+                    {st.freeze ? text.on : text.off}
+                  </button>
+                ) : (
+                  <span className={`rounded-full px-3 py-1 text-sm font-bold ${st.freeze ? 'bg-[#d0ebff]' : 'bg-[#e9ecef]'}`} data-testid="race-freeze-state">
+                    {st.freeze ? text.on : text.off}
+                  </span>
+                )}
+              </div>
+            )}
             <p className="mt-2 text-center text-sm text-[#33507a]">{text.waiting}</p>
             <div className="mt-3 flex gap-2">
               <button type="button" onClick={leave} className="flex-1 rounded-xl bg-[#dee2e6] py-2 font-bold" data-testid="race-leave">

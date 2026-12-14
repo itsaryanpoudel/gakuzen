@@ -290,3 +290,21 @@ Gakuzen Update 6 (2026-12-14) — Game World: no more getting stuck
 - What the admin sees: nothing new.
 - Changes to anything described earlier: none.
 ```
+
+```
+Gakuzen Update 7 (2026-12-14) — Game World: freeze attacks + Kanji doors
+- What students see: in a Treasure Race lobby the host can turn
+  "❄️ Freeze attacks" On or Off (Off by default). When On, magic that hits
+  another hero freezes them in ice for 5 seconds. The frozen player gets a
+  word question; the right answer breaks the ice early. After hitting
+  someone you must wait 8 seconds before the next hit, and a player who just
+  got free is safe for 3 seconds. The results list shows ❄️ how many times
+  you froze others and 🧊 how many times you were frozen.
+  Kanji doors: two tunnel shortcuts have a wooden gate with 漢 on it. Answer
+  a word question to open it (wrong answer = wait 5 seconds). Coming back
+  from the other side, the gate opens by itself.
+- What the admin sees: nothing new. The admin must run SQL file
+  0049_game_freeze.sql once in Supabase; until then the freeze switch is
+  hidden and races work as before.
+- Changes to anything described earlier: none.
+```
