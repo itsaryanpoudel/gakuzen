@@ -319,3 +319,29 @@ Add to what you know about Gakuzen:
 - Changes to anything described earlier: the Home button no longer leaves
   the game straight away.
 ```
+
+```
+Gakuzen Update 9 (2026-12-14) — Game World: bigger map, oni, world view, How to Play, longer magic
+Add to what you know about Gakuzen:
+- What students see:
+  - The Game World map is now 700 tiles wide and 160 tall. Sky Islands
+    float high above the caves and harbor (cloud steps lead up). Treasure
+    Valley is a big cavern deep underground, reached by two sloping tunnels.
+  - Oni (solo games only, never in a Treasure Race): red ogres with a katana
+    stand next to some chests, always including one with a right word. A
+    guarded chest will not open. Hit the oni with magic 3 times (❤❤❤ above
+    it) to beat it; it does not come back, and its chest opens as normal.
+    Touching an oni before beating it sends you home, all words in your
+    backpack go back into their chests, and you collect again.
+  - At the start of a game, the whole world shows for a moment, then it
+    zooms into your hero. The new 🌏 button shows the whole world any time
+    (your hero, unopened chests, oni, the Home Door). Tap to go back.
+  - ❓ How to Play on the start menu has 4 small moving demos: collecting
+    words, bringing them home, what an oni does, and how to use magic. It
+    opens by itself the first time on a device.
+  - Magic flies twice as far (about 23 tiles). In a race, freeze attacks
+    still only work at the old distance (about one screen).
+- What the admin sees: nothing new. No SQL to run.
+- Changes to anything described earlier: the map size, magic distance, and
+  the How to Play box.
+```

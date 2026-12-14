@@ -93,6 +93,28 @@ treasure valley (`DEEP`) is put in a cavern under the river and mountains,
 with two sloping tunnels to it. `ZONES` with `rows` are the stacked areas;
 `zoneAt(col, row)`. Decorations live in 20 × 20 chunks (`chunkOf`).
 
+## Oni, whole-world view, How to Play, magic
+- **Oni** (solo only, never in a race): `placeOnis` in world-scene puts
+  min(6, 2 + round) oni next to chests (always one on a right-word chest),
+  on ground with 3 free tiles above, not in water/lava. A guarded chest
+  will not open (`guarded(id)`); magic orbs fly past the chest to the oni.
+  3 orb hits (`hitOni`) defeat it for the rest of the round. Touching a
+  live oni (`touchOni`) closes every opened chest, empties the backpack and
+  warps home; then 3 s safe time (`oniSafeUntil`). Picture: 'oni' canvas
+  texture in `textures.ts`.
+- **🌏 Whole-world view**: `showWorld(intro)` in hud-scene. The world is
+  painted once into a 700 × 160 texture ('worldmap', 1 px per tile,
+  `paintWorld`) and scaled; the game never draws all tiles. At Start Game
+  (not a race) it shows ~1.6 s, then zooms into the hero's screen spot and
+  fades; then the quest opens. The 🌏 button / O key opens it any time.
+- **How to Play** (start menu): `fillHow` in menu-scene, 4 cards with
+  looping demos (timers kept in `demo`, stopped on close). Opens by itself
+  once per device (localStorage `gakuzen.game.howSeen`).
+- **Magic**: `MAGIC` in world-scene — 900 px/s for 1.3 s (~1,170 px,
+  doubled). In a race a freeze only counts while the orb is younger than
+  `freezeMs` (0.65 s, the old ~585 px reach), so racers off screen cannot
+  be frozen.
+
 ## Treasure Race (multiplayer)
 - Database (0048): `game_rooms`, `game_room_players`, `game_room_chests`,
   closed to direct reads; functions `game_create_room`, `game_join_room`,

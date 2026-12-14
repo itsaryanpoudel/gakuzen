@@ -90,7 +90,10 @@ interface KDoor {
 /** freeze attacks: 5 s frozen, then 3 s shield; one shot every 8 s */
 const ICE = { ms: 5000, shieldMs: 3000, coolMs: 8000 }
 
-const MAGIC = { speed: 900, lifeMs: 650, cooldownMs: 350 }
+// magic flies 900 px/s for 1.3 s (about 23 tiles; was 0.65 s). In a race a
+// freeze only counts in the first 0.65 s (the old reach, about one screen),
+// so nobody can freeze a racer they cannot see.
+const MAGIC = { speed: 900, lifeMs: 1300, cooldownMs: 350, freezeMs: 650 }
 
 export class WorldScene extends Phaser.Scene {
   world!: WorldData
@@ -694,6 +697,7 @@ export class WorldScene extends Phaser.Scene {
         const px = (o.getData('px') as number | undefined) ?? o.x
         const lo = Math.min(px, o.x) - 30
         const hi = Math.max(px, o.x) + 30
+        if (now - ((o.getData('born') as number | undefined) ?? now) > MAGIC.freezeMs) continue // too far to freeze
         if (o.active && g.look.x > lo && g.look.x < hi && o.y > g.look.y - HERO_H && o.y < g.look.y) {
           this.hitGhost(o, slot)
           break
@@ -743,7 +747,7 @@ export class WorldScene extends Phaser.Scene {
     this.castUntil = time + 220
     const dir = this.player.flipX ? -1 : 1
     const orb = this.orbs.create(this.player.x + dir * 34, this.player.y + 18, 'orb') as Phaser.Physics.Arcade.Image
-    orb.setDepth(4).setBlendMode(Phaser.BlendModes.ADD)
+    orb.setDepth(4).setBlendMode(Phaser.BlendModes.ADD).setData('born', this.time.now)
     ;(orb.body as Phaser.Physics.Arcade.Body).setCircle(10, 4, 4).setVelocityX(dir * MAGIC.speed)
     this.tweens.add({ targets: orb, scale: { from: 0.8, to: 1.25 }, yoyo: true, repeat: -1, duration: 120 })
     this.fx.orbTrail(orb)

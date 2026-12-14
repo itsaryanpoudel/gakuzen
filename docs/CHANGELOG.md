@@ -2,6 +2,14 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-14 — Game World: magic flies twice as far
+
+- Magic now flies about 1,170 px (about 23 tiles) instead of 585, so far
+  chests and oni are easier to hit.
+- Freeze attacks in a race keep the old reach (about one screen): a magic
+  ball only freezes another racer in its first 0.65 s. So nobody can be
+  frozen by a player they cannot see, and races stay fair.
+
 ## 2026-12-14 — Game World: animated How to Play
 
 - ❓ How to Play on the start menu now has 4 cards, each with a small moving
