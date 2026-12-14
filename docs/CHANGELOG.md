@@ -2,6 +2,14 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-14 — Game World: sideways from the start on phones
+
+- On a phone held upright the game no longer shows "Turn your phone
+  sideways to play". It is drawn sideways straight away and fills the
+  screen, like other phone games: just turn the phone and play. Touches,
+  buttons and the joystick work the same. A phone already held sideways
+  (or a computer/iPad) shows the game as before.
+
 ## 2026-12-14 — Game World: jutsu fix, slower magic, 🎯 charge shot
 
 - During the 🥷 jutsu animation the hero now really disappears (before, the

@@ -1796,7 +1796,6 @@ export const ja: Partial<Dict> = {
   'game.backMenuHelp': "この宝さがしは終わって、スタートメニューにもどります。レース中ならレースからぬけます。",
   'game.backMenuYes': "メニューへ",
   'game.loading': "ワールドを読み込み中…",
-  'game.rotate': "スマホを横にして遊んでください",
   'game.help': "A / D・← → 移動・スペース ジャンプ・F ランタン（長押しで大玉）・C 忍術・B かばん・Q クエスト・M 地図・N 音",
   'game.map': "地図",
   'game.youAreHere': "現在地",

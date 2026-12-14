@@ -9,7 +9,10 @@ Route: `/game` (login required; MENU → 🗺️ Game World). Phaser **3.90.0**
   player name + colour. Renders `GameWorld`.
 - `src/components/game/game-world.tsx` — client component. Loads Phaser
   only in the browser with `import('@/game/start')`, destroys the game when
-  the page closes. Full-screen, Home button, "turn your phone sideways".
+  the page closes. Full-screen, Home button. On an upright phone the
+  whole game is drawn turned sideways (`turned` in game-world.tsx: box
+  rotated 90°; start.ts maps touches back and measures the box by its own
+  size), so the player just turns the phone — no "turn your phone" box.
 - `src/game/` — all game code (TypeScript, no React):
   - `constants.ts` — sizes (tile 50 px; world 1,000 × 80 tiles =
     **50,000 × 4,000 px**), physics numbers, tile ids, label types.
