@@ -342,7 +342,9 @@ Add to what you know about Gakuzen:
     opens by itself the first time on a device.
   - Magic flies twice as far (about 23 tiles). In a race, freeze attacks
     still only work at the old distance (about one screen).
+  - At the 🏠 Home Door a yellow "Tap here to open the door" button appears
+    (or press E). The fill-in box opens only when you press it.
 - What the admin sees: nothing new. No SQL to run.
-- Changes to anything described earlier: the map size, magic distance, and
-  the How to Play box.
+- Changes to anything described earlier: the map size, magic distance, the
+  How to Play box, and the Home Door no longer opens by itself.
 ```

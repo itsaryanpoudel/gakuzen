@@ -2,6 +2,14 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-14 — Game World: Home Door opens with a button
+
+- Standing at the 🏠 Home Door now shows a yellow "🏠 Tap here to open the
+  door" button (on a computer also the E or Enter key). The fill-in box opens
+  only when you press it, not by itself, so jumping around the door never
+  traps you in the box. The button hides while a box is open and when you
+  walk away.
+
 ## 2026-12-14 — Game World: magic flies twice as far
 
 - Magic now flies about 1,170 px (about 23 tiles) instead of 585, so far

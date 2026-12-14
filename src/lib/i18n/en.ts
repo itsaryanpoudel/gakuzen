@@ -1887,6 +1887,7 @@ export const en = {
   'game.gateEnter': "Enter",
   'game.gateWrong': "Wrong password. Try again.",
   'game.homeDoor': "🏠 Home Door",
+  'game.doorOpen': "Tap here to open the door",
   'game.warpHome': "🏠 Stuck? Back to the Home Door",
   'game.round': "Round {n}",
   'game.findWords': "Find the missing words!",

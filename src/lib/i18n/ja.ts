@@ -1859,6 +1859,7 @@ export const ja: Partial<Dict> = {
   'game.gateEnter': "入る",
   'game.gateWrong': "パスワードが違います。もう一度どうぞ。",
   'game.homeDoor': "🏠 おうちのドア",
+  'game.doorOpen': "ここをタップしてドアを開ける",
   'game.warpHome': "🏠 うごけない？ おうちのドアへ もどる",
   'game.round': "ラウンド {n}",
   'game.findWords': "足りない言葉を探そう！",

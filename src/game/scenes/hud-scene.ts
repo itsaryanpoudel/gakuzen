@@ -41,6 +41,8 @@ export class HudScene extends Phaser.Scene {
   private magicPointer: number | null = null
   private bag!: Phaser.GameObjects.Text
   private questBtn!: Phaser.GameObjects.Text
+  /** 🏠 "tap here to open" button, shown while standing in the Home Door */
+  doorBtn!: Phaser.GameObjects.Text
   private mapBtn!: Phaser.GameObjects.Text
   private worldBtn!: Phaser.GameObjects.Text
   private mapPulse?: Phaser.Tweens.Tween
@@ -103,6 +105,13 @@ export class HudScene extends Phaser.Scene {
     this.questBtn = this.add.text(0, 0, '📜', btn).setOrigin(1, 0).setInteractive({ useHandCursor: true }).on('pointerdown', () => this.toggle('quest'))
     this.mapBtn = this.add.text(0, 0, '🗺️', btn).setOrigin(1, 0).setInteractive({ useHandCursor: true }).on('pointerdown', () => this.toggle('map'))
     this.worldBtn = this.add.text(0, 0, '🌏', btn).setOrigin(1, 0).setInteractive({ useHandCursor: true }).on('pointerdown', () => this.toggle('world'))
+    this.doorBtn = this.add
+      .text(0, 0, '', { fontFamily: FONT, fontSize: '22px', fontStyle: 'bold', color: '#3b1f0b', backgroundColor: '#ffd43b', padding: { x: 18, y: 10 } })
+      .setOrigin(0.5)
+      .setDepth(5)
+      .setVisible(false)
+      .setInteractive({ useHandCursor: true })
+      .on('pointerdown', () => this.openDoor())
     this.toast = this.add
       .text(0, 0, '', { fontFamily: FONT, fontSize: '20px', fontStyle: 'bold', color: '#fff3bf', backgroundColor: 'rgba(95,61,196,0.9)', padding: { x: 14, y: 8 }, align: 'center' })
       .setOrigin(0.5, 0)
@@ -113,6 +122,8 @@ export class HudScene extends Phaser.Scene {
     kb?.on('keydown-Q', () => this.toggle('quest'))
     kb?.on('keydown-M', () => this.toggle('map'))
     kb?.on('keydown-O', () => this.toggle('world'))
+    kb?.on('keydown-E', () => this.openDoor())
+    kb?.on('keydown-ENTER', () => this.openDoor())
     kb?.on('keydown-N', () => this.toggleSound())
     kb?.on('keydown-ESC', () => this.modalKind !== 'done' && this.modalKind !== 'race' && this.close())
     RACE_EMOJI.forEach((e, i) => kb?.on(`keydown-${['ONE', 'TWO', 'THREE', 'FOUR', 'FIVE'][i]}`, () => this.world.race && this.world.sendEmoji(e)))
@@ -174,7 +185,7 @@ export class HudScene extends Phaser.Scene {
           this.time.delayedCall(600, () => this.open('race'))
         },
       ],
-      ['door', () => !this.modal && this.open('fill')],
+      ['doorNear', () => this.updateDoorBtn()],
       [
         'roundDone',
         (info: { stars: number; ms: number }) => {
@@ -286,6 +297,23 @@ export class HudScene extends Phaser.Scene {
     this.time.delayedCall(900, () => !this.modal && this.open('quest'))
   }
 
+  /** Show the 🏠 button while standing in the Home Door and no box is open. */
+  private updateDoorBtn() {
+    if (!this.doorBtn) return
+    const show = this.world.atDoor && !this.modal
+    if (show && !this.doorBtn.visible) {
+      const touch = !!this.stickBase
+      this.doorBtn.setText(`🏠 ${this.opts.labels.doorOpen}${touch ? '' : '  (E)'}`).setVisible(true)
+      this.tweens.add({ targets: this.doorBtn, scale: { from: 0.6, to: 1 }, duration: 250, ease: 'Back.Out' })
+    } else if (!show) this.doorBtn.setVisible(false)
+  }
+
+  /** 🏠 pressed (button, E or Enter) while at the Home Door: the fill-in screen. */
+  openDoor() {
+    if (!this.world.atDoor || this.modal) return
+    this.open('fill')
+  }
+
   // ---------- screens ----------
   private toggle(kind: Modal) {
     if (this.modalKind === kind) this.close()
@@ -301,6 +329,7 @@ export class HudScene extends Phaser.Scene {
     this.modalKind = null
     this.selected = null
     this.controls.locked = false
+    this.updateDoorBtn()
   }
 
   /** Builds (or rebuilds) a screen in the middle. */
@@ -310,6 +339,7 @@ export class HudScene extends Phaser.Scene {
     this.mapPulse = undefined
     this.modal?.destroy()
     this.modalKind = kind
+    this.doorBtn?.setVisible(false)
     this.controls.locked = true
     this.controls.touchX = 0
     this.controls.touchJump = false
@@ -780,7 +810,7 @@ export class HudScene extends Phaser.Scene {
 
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
       const { width } = this.scale
-      if (this.modal || this.bag.getBounds().contains(p.x, p.y) || this.questBtn.getBounds().contains(p.x, p.y) || this.mapBtn.getBounds().contains(p.x, p.y) || this.worldBtn.getBounds().contains(p.x, p.y) || this.soundBtn.getBounds().contains(p.x, p.y)) return
+      if (this.modal || this.bag.getBounds().contains(p.x, p.y) || this.questBtn.getBounds().contains(p.x, p.y) || this.mapBtn.getBounds().contains(p.x, p.y) || this.worldBtn.getBounds().contains(p.x, p.y) || (this.doorBtn.visible && this.doorBtn.getBounds().contains(p.x, p.y)) || this.soundBtn.getBounds().contains(p.x, p.y)) return
       const m = this.magicBtn!
       if (Phaser.Math.Distance.Between(p.x, p.y, m.x, m.y) < 58 * this.btnScale && this.magicPointer === null) {
         this.magicPointer = p.id
@@ -842,6 +872,7 @@ export class HudScene extends Phaser.Scene {
     this.worldBtn?.setPosition(width - 48 - (this.bag?.width ?? 80) - (this.questBtn?.width ?? 40) - (this.mapBtn?.width ?? 40), 10)
     this.soundBtn?.setPosition(width - 60 - (this.bag?.width ?? 80) - (this.questBtn?.width ?? 40) - (this.mapBtn?.width ?? 40) - (this.worldBtn?.width ?? 40), 10)
     this.toast?.setPosition(width / 2, 120)
+    this.doorBtn?.setPosition(width / 2, height - (this.stickBase ? 150 : 120))
     const ew = 46
     this.emojiRow.forEach((b, i) => b.setPosition(width / 2 + (i - 2) * ew, height - (this.stickBase ? 74 : 56)))
   }

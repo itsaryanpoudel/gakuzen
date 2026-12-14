@@ -141,7 +141,8 @@ export class WorldScene extends Phaser.Scene {
   mistakes = 0
   roundStart = 0
   door!: Phaser.Geom.Rectangle
-  private atDoor = false
+  /** standing in the Home Door (the HUD shows a button to open it) */
+  atDoor = false
   private spots: ChestSpot[] = []
   private chestGroup!: Phaser.Physics.Arcade.StaticGroup
   private arrow!: Phaser.GameObjects.Image
@@ -1446,10 +1447,13 @@ export class WorldScene extends Phaser.Scene {
     this.fx.update(time, zone.key, under)
     this.sfx.setZone(zone.key, under)
 
-    // Home Door: walking in opens the fill-in screen (once per visit)
+    // Home Door: standing in it shows a "tap to open" button (it no longer
+    // opens by itself, so jumping around the door never gets you stuck)
     const inDoor = this.door.contains(this.player.x, this.player.y)
-    if (inDoor && !this.atDoor) this.events.emit('door')
-    this.atDoor = inDoor
+    if (inDoor !== this.atDoor) {
+      this.atDoor = inDoor
+      this.events.emit('doorNear', inDoor)
+    }
     this.updateHint(time)
     for (const c of this.chests) if (c.hold && Phaser.Math.Distance.Between(this.player.x, this.player.y, c.x, c.y - 21) > 80) c.hold = false
     if (zone.key !== this.zoneKey || under !== this.wasUnder) {

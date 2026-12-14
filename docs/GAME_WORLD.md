@@ -94,6 +94,9 @@ with two sloping tunnels to it. `ZONES` with `rows` are the stacked areas;
 `zoneAt(col, row)`. Decorations live in 20 × 20 chunks (`chunkOf`).
 
 ## Oni, whole-world view, How to Play, magic
+- **Home Door**: world-scene sets `atDoor` and emits `doorNear`; the HUD
+  shows `doorBtn` ("Tap here to open the door", E/Enter) and `openDoor()`
+  opens the fill-in box. It never opens by itself.
 - **Oni** (solo only, never in a race): `placeOnis` in world-scene puts
   min(6, 2 + round) oni next to chests (always one on a right-word chest),
   on ground with 3 free tiles above, not in water/lava. A guarded chest

@@ -1613,6 +1613,7 @@ export const ne: Partial<Dict> = {
   'game.gateEnter': "प्रवेश",
   'game.gateWrong': "पासवर्ड मिलेन। फेरि प्रयास गर्नुहोस्।",
   'game.homeDoor': "🏠 घरको ढोका",
+  'game.doorOpen': "ढोका खोल्न यहाँ ट्याप गर्नुहोस्",
   'game.warpHome': "🏠 अड्कियो? घरको ढोकामा फर्कनुहोस्",
   'game.round': "राउन्ड {n}",
   'game.findWords': "छुटेका शब्दहरू खोज्नुहोस्!",
