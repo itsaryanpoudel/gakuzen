@@ -2,6 +2,11 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-14 — Game World: "Quit the game?" check
+
+- The **← Home** button in Game World now asks **Quit the game?** first
+  (Keep playing / Quit), so a stray tap no longer ends a round or a race.
+
 ## 2026-12-14 — Game World: ❄️ freeze attacks + 🚪 Kanji doors
 
 - **Freeze attacks** (Treasure Race only): the host turns ❄️ Freeze attacks

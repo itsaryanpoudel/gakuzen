@@ -111,6 +111,7 @@ export default async function GamePage() {
       labels={labels}
       lang={getLang()}
       back={t('game.back')}
+      quitText={{ title: t('game.quitTitle'), help: t('game.quitHelp'), no: t('game.quitNo'), yes: t('game.quitYes') }}
       loading={t('game.loading')}
       rotate={t('game.rotate')}
       heroName={heroName}

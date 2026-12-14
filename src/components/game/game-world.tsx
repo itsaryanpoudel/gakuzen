@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import type { GameLabels } from '@/game/constants'
 import { setHeroNameAction } from '@/app/game/actions'
@@ -20,6 +19,7 @@ export function GameWorld({
   labels,
   lang,
   back,
+  quitText,
   loading,
   rotate,
   heroName,
@@ -32,6 +32,7 @@ export function GameWorld({
   labels: GameLabels
   lang: 'en' | 'ja' | 'ne'
   back: string
+  quitText: { title: string; help: string; no: string; yes: string }
   loading: string
   rotate: string
   heroName: string | null
@@ -52,6 +53,17 @@ export function GameWorld({
   const ctl = useRef<GameControl | null>(null)
   const [raceOpen, setRaceOpen] = useState(false)
   const raceOn = !!raceText
+  // "Quit the game?" box for the Home button
+  const [quit, setQuit] = useState(false)
+  function askQuit() {
+    if (quit) return
+    ctl.current?.pause(true)
+    setQuit(true)
+  }
+  function stay() {
+    setQuit(false)
+    ctl.current?.pause(false)
+  }
 
   useEffect(() => {
     let game: GameControl | null = null
@@ -118,13 +130,14 @@ export function GameWorld({
         <div className="absolute inset-0 flex items-center justify-center font-heading text-xl text-white drop-shadow">{loading}</div>
       )}
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between p-2">
-        <Link
-          href="/dashboard"
+        <button
+          type="button"
+          onClick={askQuit}
           className="pointer-events-auto rounded-full bg-white/90 px-4 py-2 text-sm font-bold text-ink shadow"
           data-testid="game-back"
         >
           ← {back}
-        </Link>
+        </button>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/brand/logo-mark.png" alt="Gakuzen" className="h-8 w-auto drop-shadow" onError={(e) => (e.currentTarget.style.display = 'none')} />
         <span className="w-20" />
@@ -142,6 +155,22 @@ export function GameWorld({
             ctl.current?.startRace(net)
           }}
         />
+      )}
+      {quit && (
+        <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/50 p-3" data-testid="game-quit">
+          <div className="w-full max-w-sm rounded-2xl border-4 border-[#8a5a2b] bg-[#fff8e7] p-4 text-center text-[#3b1f0b] shadow-xl">
+            <h2 className="font-heading text-xl font-bold">🚪 {quitText.title}</h2>
+            <p className="mt-1 text-sm leading-snug text-[#6b4a2b]">{quitText.help}</p>
+            <div className="mt-4 flex gap-2">
+              <button type="button" onClick={stay} autoFocus className="flex-1 rounded-xl bg-[#2f9e44] py-2 font-bold text-white" data-testid="game-quit-no">
+                {quitText.no}
+              </button>
+              <button type="button" onClick={() => router.push('/dashboard')} className="flex-1 rounded-xl bg-[#ead9b8] py-2 font-bold" data-testid="game-quit-yes">
+                {quitText.yes}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
       {ask && (
         <div className="absolute inset-0 z-10 flex items-start justify-center overflow-y-auto bg-black/50 p-3 pt-14 sm:items-center sm:pt-3" data-testid="hero-name">

@@ -308,3 +308,14 @@ Gakuzen Update 7 (2026-12-14) — Game World: freeze attacks + Kanji doors
   hidden and races work as before.
 - Changes to anything described earlier: none.
 ```
+
+```
+Gakuzen Update 8 (2026-12-14) — Game World: "Quit the game?" check
+Add to what you know about Gakuzen:
+- What students see: tapping "← Home" in Game World now asks "Quit the
+  game?" with two buttons: Keep playing (the game goes on) and Quit (back
+  to the dashboard). In a race, quitting also leaves the race.
+- What the admin sees: nothing new.
+- Changes to anything described earlier: the Home button no longer leaves
+  the game straight away.
+```
