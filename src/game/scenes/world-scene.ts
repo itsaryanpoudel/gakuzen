@@ -34,6 +34,8 @@ export interface GameOptions {
   lang: 'en' | 'ja' | 'ne'
   /** leave the game (← Back to Gakuzen in the start menu) */
   exit?: () => void
+  /** told when a game starts (the page's top button then means ← Menu) */
+  onPlay?: () => void
 }
 
 /** 👹 An oni guarding a chest (solo only): 3 magic hits and it is gone for the round. */
@@ -383,6 +385,7 @@ export class WorldScene extends Phaser.Scene {
     this.cameras.main.startFollow(this.player, true, 0.08, 0.08)
     this.roundStart = this.time.now
     this.scene.launch('hud')
+    ;(this.registry.get('opts') as GameOptions).onPlay?.()
   }
 
   /** Fit about 800 world px of height and 1,150 px of width, so a turned

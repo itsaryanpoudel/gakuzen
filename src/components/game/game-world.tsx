@@ -20,6 +20,7 @@ export function GameWorld({
   lang,
   back,
   quitText,
+  menuText,
   loading,
   rotate,
   heroName,
@@ -33,6 +34,8 @@ export function GameWorld({
   lang: 'en' | 'ja' | 'ne'
   back: string
   quitText: { title: string; help: string; no: string; yes: string }
+  /** during a game the top button is ← Menu: back to the start menu */
+  menuText: { back: string; title: string; help: string; yes: string }
   loading: string
   rotate: string
   heroName: string | null
@@ -53,8 +56,18 @@ export function GameWorld({
   const ctl = useRef<GameControl | null>(null)
   const [raceOpen, setRaceOpen] = useState(false)
   const raceOn = !!raceText
-  // "Quit the game?" box for the Home button
+  // "Quit the game?" box for the Home button (on the start menu), or
+  // "Back to the menu?" while a game is being played
   const [quit, setQuit] = useState(false)
+  const [playing, setPlaying] = useState(false)
+  // bumping this rebuilds the game from the start menu
+  const [run, setRun] = useState(0)
+  function toMenu() {
+    setQuit(false)
+    setPlaying(false)
+    setReady(false)
+    setRun((n) => n + 1)
+  }
   function askQuit() {
     if (quit) return
     ctl.current?.pause(true)
@@ -91,6 +104,7 @@ export function GameWorld({
         lang,
         seed: 7,
         exit: () => router.push('/dashboard'),
+        onPlay: () => setPlaying(true),
       })
       setReady(true)
     })
@@ -104,7 +118,7 @@ export function GameWorld({
       ctl.current = null
       html.style.overflow = prev
     }
-  }, [name, color, labels, lang, namesReady, raceOn])
+  }, [name, color, labels, lang, namesReady, raceOn, run])
 
   async function save(e: React.FormEvent) {
     e.preventDefault()
@@ -136,7 +150,7 @@ export function GameWorld({
           className="pointer-events-auto rounded-full bg-white/90 px-4 py-2 text-sm font-bold text-ink shadow"
           data-testid="game-back"
         >
-          ← {back}
+          ← {playing ? menuText.back : back}
         </button>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/brand/logo-mark.png" alt="Gakuzen" className="h-8 w-auto drop-shadow" onError={(e) => (e.currentTarget.style.display = 'none')} />
@@ -159,14 +173,19 @@ export function GameWorld({
       {quit && (
         <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/50 p-3" data-testid="game-quit">
           <div className="w-full max-w-sm rounded-2xl border-4 border-[#8a5a2b] bg-[#fff8e7] p-4 text-center text-[#3b1f0b] shadow-xl">
-            <h2 className="font-heading text-xl font-bold">🚪 {quitText.title}</h2>
-            <p className="mt-1 text-sm leading-snug text-[#6b4a2b]">{quitText.help}</p>
+            <h2 className="font-heading text-xl font-bold">{playing ? `🏯 ${menuText.title}` : `🚪 ${quitText.title}`}</h2>
+            <p className="mt-1 text-sm leading-snug text-[#6b4a2b]">{playing ? menuText.help : quitText.help}</p>
             <div className="mt-4 flex gap-2">
               <button type="button" onClick={stay} autoFocus className="flex-1 rounded-xl bg-[#2f9e44] py-2 font-bold text-white" data-testid="game-quit-no">
                 {quitText.no}
               </button>
-              <button type="button" onClick={() => router.push('/dashboard')} className="flex-1 rounded-xl bg-[#ead9b8] py-2 font-bold" data-testid="game-quit-yes">
-                {quitText.yes}
+              <button
+                type="button"
+                onClick={() => (playing ? toMenu() : router.push('/dashboard'))}
+                className="flex-1 rounded-xl bg-[#ead9b8] py-2 font-bold"
+                data-testid="game-quit-yes"
+              >
+                {playing ? menuText.yes : quitText.yes}
               </button>
             </div>
           </div>

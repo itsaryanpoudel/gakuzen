@@ -108,6 +108,11 @@ with two sloping tunnels to it. `ZONES` with `rows` are the stacked areas;
   once, hides the hero, plays stand-in pictures with tweens, then shows the
   hero again (0.25–0.8 s; `jutsuBusy` locks moving meanwhile; a 1.5 s
   safety timer always brings the hero back).
+- **Top-left page button** (`game-world.tsx`): world-scene `begin()` calls
+  `opts.onPlay`, so during a game the button reads "← Menu" and the box
+  asks "Back to the menu?"; yes rebuilds the Phaser game (the `run`
+  counter in the effect) so it opens on the start menu. On the start menu
+  it is "← Home" with the "Quit the game?" box (→ /dashboard).
 - **Home Door**: world-scene sets `atDoor` and emits `doorNear`; the HUD
   shows `doorBtn` ("Tap here to open the door", E/Enter) and `openDoor()`
   opens the fill-in box. It never opens by itself.
