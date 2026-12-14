@@ -1870,6 +1870,7 @@ export const en = {
   'game.gateEnter': "Enter",
   'game.gateWrong': "Wrong password. Try again.",
   'game.homeDoor': "🏠 Home Door",
+  'game.warpHome': "🏠 Stuck? Back to the Home Door",
   'game.round': "Round {n}",
   'game.findWords': "Find the missing words!",
   'game.bagFull': "Bag is full (5). Open 🎒 and drop a word.",

@@ -120,3 +120,16 @@ lobby, bad code refused, host-only Start, same 18 chests on both screens,
 3-2-1 lock, live hero with name, 👋 arrives, first taker wins a chest, the
 other sees it empty, drop closes it again, one copy per word, places 1st and
 2nd from the server, results on both screens, OK → playing alone again.
+
+### World check (no traps)
+`npx tsx scripts/check-world.ts` scans the whole map: every spot you can
+reach must have a way back, and every chest must be reachable. Run it after
+any map change. It found and we fixed (Dec 2026): the Sakura Cliff cave and
+the forest cavern (carving the room erased the lowest steps), the drop east
+of forest mesa B (new door into the mesa), the drop out of the mountain
+tunnel (new step), the castle gate (steps stood in front of it; towers now
+open to the roof), lids on the underground shafts, the temple pillars (now
+arches), and the steps to the high sky and treasure-valley islands.
+Safety net: a jump at the top of the water is 1.3× (so you can leave a pool),
+and the map has **🏠 Stuck? Back to the Home Door** (`warpHome()`: controls
+wait 1.2 s, 5 s in a race).
