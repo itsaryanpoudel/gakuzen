@@ -431,3 +431,26 @@ Add to what you know about Gakuzen:
 - Changes to anything described earlier: the map is no longer the same
   every game.
 ```
+
+```
+Gakuzen Update 15 (2026-12-15) — Game World: chest popup, bag-full steps, 50 backgrounds
+Add to what you know about Gakuzen:
+- What students see:
+  - Treasure chests are bigger. Touching a chest (or hitting it with magic)
+    opens an "Inside the chest" popup showing the word, its reading and
+    meaning, with two buttons: 🎒 Put in bag or ✋ Leave it. When playing
+    alone the game waits while the popup is open; in a race it does not.
+  - If the bag is full (5 words), the popup lists the 5 words. Step 1: tap
+    🗑 on a word you don't need (it goes back to its own chest). Step 2:
+    the new word goes into the bag.
+  - 50 background themes, for example sunset, starry night, cherry blossom,
+    rainy day, thunderstorm, snowy winter, autumn maple, fireworks night,
+    northern lights, underwater, volcano, galaxy and neon city. Each has
+    its own colours and weather (petals, rain, snow, fireworks, bubbles…).
+    A new theme every game, and everyone in a race sees the same one. A
+    message at the start says "Today: <theme name>".
+- What the admin sees: nothing new. No SQL to run.
+- Changes to anything described earlier: chests no longer put the word in
+  the bag straight away — the player chooses in the popup; a full bag now
+  offers to throw a word away instead of just saying "bag full".
+```

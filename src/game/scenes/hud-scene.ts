@@ -45,6 +45,8 @@ export class HudScene extends Phaser.Scene {
   private jumpPointer: number | null = null
   private magicPointer: number | null = null
   private bag!: Phaser.GameObjects.Text
+  /** "word went back to its chest" waiting to be shown with the next +1 */
+  private thrown = ''
   private questBtn!: Phaser.GameObjects.Text
   /** 🏠 "tap here to open" button, shown while standing in the Home Door */
   doorBtn!: Phaser.GameObjects.Text
@@ -164,7 +166,14 @@ export class HudScene extends Phaser.Scene {
           this.say(`🏃 ${opts.labels.raceTaken}`)
         },
       ],
-      ['threw', (w: GameWord) => this.say(`🗑 ${opts.labels.threwAway.replace('{w}', this.wordText(w))}`)],
+      [
+        'threw',
+        (w: GameWord) => {
+          // shown together with the "+1" of the new word
+          this.thrown = `🗑 ${opts.labels.threwAway.replace('{w}', this.wordText(w))}`
+          this.say(this.thrown)
+        },
+      ],
       ['lock', () => this.open('lock')],
       ['lockWait', () => this.say(`🔒 ${opts.labels.lockWait}`)],
       ['oniGuard', () => this.say(opts.labels.oniGuard)],
@@ -313,7 +322,8 @@ export class HudScene extends Phaser.Scene {
   }
   private onCollect(w: GameWord) {
     const m = this.meaning(w)
-    this.say(`🎒 +1   ${this.wordText(w)}${m ? '  ' + m : ''}`)
+    this.say(`${this.thrown ? this.thrown + '\n' : ''}🎒 +1   ${this.wordText(w)}${m ? '  ' + m : ''}`)
+    this.thrown = ''
     this.tweens.add({ targets: this.bag, scale: { from: 1.3, to: 1 }, duration: 300, ease: 'Back.Out' })
   }
   private updateBag() {
@@ -468,6 +478,9 @@ export class HudScene extends Phaser.Scene {
       }
       const word = chest.word
       const full = w.backpack.length >= BAG_SIZE
+      // a message bubble would sit on top of the card
+      this.tweens.killTweensOf(this.toast)
+      this.toast.setAlpha(0)
       const m = this.meaning(word)
       // a soft gold glow behind the card, a bobbing chest and sparkles
       const glow = this.add.rectangle(width / 2, 0, W + 14, 10, 0xffd43b, 0.22).setOrigin(0.5, 0)
@@ -481,7 +494,6 @@ export class HudScene extends Phaser.Scene {
       const big = this.add
         .text(width / 2, y, word.jp, { fontFamily: FONT, fontSize: `${full ? fs * 2 : fs * 3}px`, fontStyle: 'bold', color: '#fff3bf', stroke: '#7048e8', strokeThickness: 6 })
         .setOrigin(0.5, 0)
-        .setShadow(0, 0, '#b197fc', 16, true, true)
       items.push(big)
       this.tweens.add({ targets: big, scale: { from: 0.4, to: 1 }, duration: 380, ease: 'Back.Out' })
       y += big.height + 4

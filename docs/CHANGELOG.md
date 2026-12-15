@@ -2,6 +2,19 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-15 — Game World: chest popup, bag-full steps, 50 backgrounds
+
+- Chests are 30% bigger. Touching one (or hitting it with magic) opens an
+  "Inside the chest" popup with the word, its reading and meaning, and two
+  buttons: 🎒 Put in bag or ✋ Leave it. Alone, the game waits while it is
+  open; in a race it does not.
+- When the bag is full the popup shows two steps: tap 🗑 on a word you do
+  not need (it goes back to its chest), then the new word goes in.
+- 50 background themes (sunset, starry night, cherry blossom, rain and
+  thunder, snow, fireworks, northern lights, underwater, volcano, galaxy …),
+  each with its own colours and weather. A new one every game; racers share
+  it. "Today: <theme>" shows at the start.
+
 ## 2026-12-14 — Game World: a new random map every game
 
 - The Treasure Hunt map is different every game. The village always comes

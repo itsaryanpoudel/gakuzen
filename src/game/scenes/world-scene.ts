@@ -1326,11 +1326,20 @@ export class WorldScene extends Phaser.Scene {
     // show what is inside: the player chooses (bag full → choose a word to throw away)
     if (this.peek !== null || this.lockQ) return
     this.peek = id
-    this.sfx.play('creak')
+    this.sfx.play(this.backpack.length >= BAG_SIZE ? 'thud' : 'creak')
     this.tweens.add({ targets: chest.img, scaleX: { from: 1.15, to: 1 }, scaleY: { from: 0.9, to: 1 }, duration: 240, ease: 'Back.Out' })
     // alone the world waits while you choose; in a race the others keep going
     if (!this.race) this.scene.pause()
     this.events.emit('peek', chest)
+  }
+
+  /** The popup closed: the world runs again. (A pause asked for in the same
+   *  moment can land after this, so look once more right after.) */
+  private wake() {
+    this.scene.resume()
+    setTimeout(() => {
+      if (this.sys?.settings && this.peek === null && this.scene.isPaused()) this.scene.resume()
+    }, 0)
   }
 
   /** Popup: close it without taking the word (walk away and back to see it again). */
@@ -1340,7 +1349,7 @@ export class WorldScene extends Phaser.Scene {
     this.peek = null
     const chest = this.chests[id]
     if (chest) chest.hold = true
-    if (this.scene.isPaused()) this.scene.resume()
+    this.wake()
   }
 
   /** Popup: put the word in the bag. With `drop`, that bag word is thrown
@@ -1349,7 +1358,7 @@ export class WorldScene extends Phaser.Scene {
     const id = this.peek
     if (id === null) return false
     this.peek = null
-    if (this.scene.isPaused()) this.scene.resume()
+    this.wake()
     const chest = this.chests[id]
     if (!chest || chest.opened || chest.other !== undefined) return false
     if (drop !== undefined && this.backpack[drop]) {

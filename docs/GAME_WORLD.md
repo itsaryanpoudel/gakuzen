@@ -46,9 +46,15 @@ Route: `/game` (login required; MENU → 🗺️ Game World). Phaser **3.90.0**
     stars rule. `world/chests.ts` — chest places (one per 1,000 px chunk).
   - Round (world-scene): 9 chests; right words in the first 10 + 4n spots
     (farther each round), wrong words a little beyond. Walking into a chest
-    or hitting it with lantern light (F / X / amber button) opens it; the
-    word goes into the bag (5 max, a full bag keeps the chest shut). A
-    dropped word goes back into its chest. The 🏠 Home Door (village) opens
+    or hitting it with lantern light (F / X / amber button) opens the
+    "Inside the chest" popup (`peek`; chests are drawn 57 × 55, 30% bigger):
+    the word, its reading and meaning, 🎒 Put in bag / ✋ Leave it. Solo, the
+    world scene pauses while it is open; in a race it does not (if another
+    racer takes the chest the popup closes). Leave it sets `hold` (no popup
+    again until you walk 80 px away). Bag full (5): the popup lists the 5
+    bag words with 🗑 — tap one: it goes back into its chest
+    (`takePeek(i)`; in a race the drop reaches the server before the take),
+    then the new word goes in. A dropped word goes back into its chest. The 🏠 Home Door (village) opens
     the fill screen: tap a bag word, then a blank. Compass arrow after
     2 min (Easy: 30 s) points at the nearest needed chest, then the door.
   - `scenes/menu-scene.ts` — start menu over the drifting world (the world
@@ -170,6 +176,21 @@ the pick again** (about 10 minutes) and commit the new `seeds.ts`.
   (`data big`, ×2.2 size, ×0.8 speed, same reach, 2 oni hp, taller hit
   box, freeze window `freezeMs / 0.8`), then `restMs` 1.5 s rest. Let go
   early or tap → normal orb.
+
+## 🎨 Background themes
+
+`src/game/themes.ts` holds 50 themes (times of day, seasons and weather,
+Japan, fantasy, colour moods). `themeFor(seed)` picks one from the map seed,
+so each game looks different and racers in one room share it. A theme
+changes only the background scene: a sky gradient over the area's own sky
+colour (`a` = how strongly; theme 0 "Classic sky" = no change), sun or moon,
+twinkling stars, tints for mountains / forest / hills / clouds, and its own
+weather (`fx`: petals, leaves, ginkgo, snow, blizzard, rain, storm with
+lightning, fireflies, lanterns, fireworks, embers, bubbles, aurora, mist,
+rainbow, sparkle, wisps, sand). A theme with weather turns off the area's
+weather. Underground the theme fades away. The HUD says "Today: <theme>"
+at the start (names in i18n `game.theme.<key>`). Test: `e2e_themes.mjs`
+(SHOTS=dir saves a picture of every theme).
 
 ## Treasure Race (multiplayer)
 - Database (0048): `game_rooms`, `game_room_players`, `game_room_chests`,
