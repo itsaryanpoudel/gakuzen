@@ -223,3 +223,7 @@ before/after pictures for every visual change.
 
 - 2026-12-15: first version (owner request: premium 2.5D, no pixel art,
   rules for all current and future games).
+- 2026-12-15: ⛩️ Energy Gates (4 coloured stone arches with a floating
+  crystal, runes, mist, energy barrier) and colour guard oni checked against
+  §11: painted once at 2× (`gate-art.ts`), top-left light, soft outlines,
+  additive glows, no per-frame drawing, no placeholder shapes.

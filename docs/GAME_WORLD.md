@@ -57,9 +57,9 @@ Route: `/game` (login required; MENU → 🗺️ Game World). Phaser **3.90.0**
     right after Leave it can't reopen it by accident. Bag full (5): the popup lists the 5
     bag words with 🗑 — tap one: it goes back into its chest
     (`takePeek(i)`; in a race the drop reaches the server before the take),
-    then the new word goes in. A dropped word goes back into its chest. The 🏠 Home Door (village) opens
+    then the new word goes in. A dropped word goes back into its chest. Any open ⛩️ Energy Gate opens
     the fill screen: tap a bag word, then a blank. Compass arrow after
-    2 min (Easy: 30 s) points at the nearest needed chest, then the door.
+    2 min (Easy: 30 s) points at the nearest needed chest, then the nearest open gate.
   - `scenes/menu-scene.ts` — start menu over the drifting world (the world
     waits with controls locked); Start Game calls `world.begin()` and
     launches the HUD. Settings in `settings.ts` (localStorage
@@ -146,9 +146,10 @@ the pick again** (about 10 minutes) and commit the new `seeds.ts`.
   asks "Back to the menu?"; yes rebuilds the Phaser game (the `run`
   counter in the effect) so it opens on the start menu. On the start menu
   it is "← Home" with the "Quit the game?" box (→ /dashboard).
-- **Home Door**: world-scene sets `atDoor` and emits `doorNear`; the HUD
-  shows `doorBtn` ("Tap here to open the door", E/Enter) and `openDoor()`
-  opens the fill-in box. It never opens by itself.
+- **Energy Gates** (replaced the Home Door): standing in an *open* gate,
+  world-scene sets `atDoor` and emits `doorNear`; the HUD shows `doorBtn`
+  ("⛩️ Tap here to answer", E/Enter) and `openDoor()` opens the fill-in box.
+  It never opens by itself. A guarded gate emits `gateSealed` instead.
 - **Oni** (solo only, never in a race): `placeOnis` in world-scene puts
   min(6, 2 + round) oni next to chests (always one on a right-word chest),
   on ground with 3 free tiles above, not in water/lava. A guarded chest
@@ -179,6 +180,38 @@ the pick again** (about 10 minutes) and commit the new `seeds.ts`.
   (`data big`, ×2.2 size, ×0.8 speed, same reach, 2 oni hp, taller hit
   box, freeze window `freezeMs / 0.8`), then `restMs` 1.5 s rest. Let go
   early or tap → normal orb.
+
+## ⛩️ Energy Gates and guard oni
+
+- `world/gates.ts` `placeGates(world)` (no Phaser): 4 spots near columns
+  34, 175, 345, 545, on flat open ground (wide first, then narrower), at
+  least 26 columns from the start (so the guards never reach the first steps) and 30 from each other, never in or next
+  to water or lava. Same world = same places for every racer.
+- `gate-art.ts` paints every gate picture once at 2× in the boot scene
+  (`makeGateTextures`): the stone arch (shared), per colour the glowing
+  runes, dim and lit mist, 2 barrier frames, the crystal with its kanji, the
+  energy ball; white ring/puff/halo/mote pieces are tinted. `EnergyGate`
+  places the layers and moves them (`power` 0..1: dim + barrier → bright,
+  rings from the crystal, motes down the rune groove, rising mist puffs,
+  ground mist); it only works while on screen. `miniGate` is the still gate
+  in How to Play.
+- `world-scene.ts`: `gates: Gate[]` (`spot`, `art`, `rect` doorway,
+  `open`, `label`). `placeOnis` adds 2 guards per gate last (`gate` index,
+  `max`/`hp` = `GUARD.hp` 4, texture `oni` / `oni-water` / `oni-forest` /
+  `oni-thunder`, facing out). `guardShoot`: within `GUARD.range` 460 px, an
+  energy ball grows in the hand for 0.55 s, then flies at the hero
+  (`GUARD.ballSpeed` 250, lives 3.2 s, pops on rock; magic orbs knock it
+  out). A hit while throwing cancels the ball. Both guards beaten →
+  `openGate` (1.5 s power-up, flash, `gateOpen`). Touching a guard costs a
+  heart (chest oni and roamers still send you home and empty the bag).
+- Hero hearts: `heroHp` (`HERO_HEARTS` 2), `hurtHero(fromX)`: knock-back,
+  1.5 s blinking safe time, `hearts` event; at 1 heart `lastChance` (HUD:
+  see-through red note + soft red edge glow, fades by itself, never takes
+  taps); at 0 `heroDown` + `warpHome()`, bag kept, hearts refill. No hurt
+  while a popup is open or during a warp. `startRound` re-guards every gate
+  and refills the hearts. Race: no guards, gates open, hearts hidden.
+- Chests and roaming oni keep away from the gates (`nearGate`).
+- Test: `e2e_gates.mjs` (scratchpad suite).
 
 ## ✨ Shiny popups (Art Bible §8)
 
@@ -271,7 +304,7 @@ doors as shut going forward and open on the way back.
 locked), How to Play + Settings panels, Easy is saved, real click on Start
 Game; world is 50,000 × 4,000, camera follows, jump + land, stands in 8
 zones; round 1 = 3 sentences with ＿＿ and 9 chests; lantern shot opens a
-chest from 260 px; collect 3 right + 1 wrong, drop the wrong one; Home Door
+chest from 260 px; collect 3 right + 1 wrong, drop the wrong one; Energy Gate
 fill screen (1 wrong try, 3 right) → done screen; round 2 has new words;
 full bag keeps the 6th chest shut; every sound kind played, background
 sound on, 🔇 mutes and is saved; phone joystick, Jump and lantern buttons;
@@ -299,5 +332,5 @@ tunnel (new step), the castle gate (steps stood in front of it; towers now
 open to the roof), lids on the underground shafts, the temple pillars (now
 arches), and the steps to the high sky and treasure-valley islands.
 Safety net: a jump at the top of the water is 1.3× (so you can leave a pool),
-and the map has **🏠 Stuck? Back to the Home Door** (`warpHome()`: controls
+and the map has **🏠 Stuck? Back to the start** (`warpHome()`: controls
 wait 1.2 s, 5 s in a race).

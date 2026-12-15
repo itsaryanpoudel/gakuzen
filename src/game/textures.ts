@@ -1341,6 +1341,14 @@ export const DECO_SIZE: Record<DecoKind, [number, number]> = {
   rail: [50, 44],
 }
 
+/** oni colours: the red roaming oni, and the guards of the 4 Energy Gates */
+const ONI_COLORS: [string, { body: string; limb: string; belly: string; boot: string; hand: string; line: string; mouth: string }][] = [
+  ['oni', { body: '#e04434', limb: '#d63a2f', belly: '#f07b68', boot: '#8a1f17', hand: '#c8322a', line: '#3a0d0d', mouth: '#5a0d0d' }],
+  ['oni-water', { body: '#3d7bd9', limb: '#346fc9', belly: '#86b6f2', boot: '#1d3f7a', hand: '#2f63b5', line: '#0d1f3a', mouth: '#0d2a5a' }],
+  ['oni-forest', { body: '#3fa65a', limb: '#379650', belly: '#8ed6a0', boot: '#1d5a2c', hand: '#2f8445', line: '#0d2a14', mouth: '#0d3a1a' }],
+  ['oni-thunder', { body: '#8a5ad9', limb: '#7c4ec9', belly: '#c3a6f2', boot: '#43207a', hand: '#6f45b5', line: '#22103a', mouth: '#2f0d5a' }],
+]
+
 export function makeTextures(scene: Phaser.Scene) {
   // tileset atlas: one row of tiles
   // tileset atlas with a 1 px copied border around every tile ("extruded"),
@@ -1637,21 +1645,22 @@ export function makeTextures(scene: Phaser.Scene) {
     ctx.strokeRect(0, 0, 50, 200)
   })
   // 👹 oni guard (faces right): red ogre with horns, tiger-striped cloth and a katana held up in front
-  canvasTex(scene, 'oni', 96, 136, (ctx) => {
+  // red oni (and the fire-gate guards); blue, green and purple guard the other Energy Gates
+  for (const [key, p] of ONI_COLORS) canvasTex(scene, key, 96, 136, (ctx) => {
     const line = (w: number) => {
-      ctx.strokeStyle = '#3a0d0d'
+      ctx.strokeStyle = p.line
       ctx.lineWidth = w
     }
     // legs + feet
-    tube(ctx, 37, 102, 37, 126, 14, '#d63a2f')
-    tube(ctx, 61, 102, 61, 126, 14, '#d63a2f')
-    boot(ctx, 27, 127, 20, 9, '#8a1f17')
-    boot(ctx, 51, 127, 20, 9, '#8a1f17')
+    tube(ctx, 37, 102, 37, 126, 14, p.limb)
+    tube(ctx, 61, 102, 61, 126, 14, p.limb)
+    boot(ctx, 27, 127, 20, 9, p.boot)
+    boot(ctx, 51, 127, 20, 9, p.boot)
     // body
-    sphere(ctx, 49, 78, 27, 30, '#e04434')
+    sphere(ctx, 49, 78, 27, 30, p.body)
     line(2.5)
     ctx.stroke()
-    sphere(ctx, 49, 82, 15, 18, '#f07b68')
+    sphere(ctx, 49, 82, 15, 18, p.belly)
     // tiger-striped cloth
     ctx.fillStyle = '#f5b82e'
     ctx.fillRect(24, 94, 50, 14)
@@ -1666,9 +1675,9 @@ export function makeTextures(scene: Phaser.Scene) {
       ctx.fill()
     }
     // arms: the back one on the hip, the front one holding the sword
-    tube(ctx, 26, 68, 21, 92, 15, '#d63a2f')
-    tube(ctx, 64, 70, 72, 88, 16, '#d63a2f')
-    sphere(ctx, 71, 90, 7, 7, '#c8322a')
+    tube(ctx, 26, 68, 21, 92, 15, p.limb)
+    tube(ctx, 64, 70, 72, 88, 16, p.limb)
+    sphere(ctx, 71, 90, 7, 7, p.hand)
     // head: wild hair, horns, angry face, fangs
     ctx.fillStyle = '#1f1a24'
     ctx.beginPath()
@@ -1681,7 +1690,7 @@ export function makeTextures(scene: Phaser.Scene) {
       ctx.lineTo(x + 5, 30)
       ctx.fill()
     }
-    sphere(ctx, 49, 40, 21, 20, '#e04434')
+    sphere(ctx, 49, 40, 21, 20, p.body)
     line(2.5)
     ctx.stroke()
     ctx.fillStyle = '#fff4d6'
@@ -1717,7 +1726,7 @@ export function makeTextures(scene: Phaser.Scene) {
     ctx.arc(57, 40, 2, 0, Math.PI * 2)
     ctx.fill()
     // mouth with two fangs
-    ctx.fillStyle = '#5a0d0d'
+    ctx.fillStyle = p.mouth
     ctx.beginPath()
     ctx.ellipse(49, 51, 9, 4, 0, 0, Math.PI * 2)
     ctx.fill()
@@ -1751,7 +1760,7 @@ export function makeTextures(scene: Phaser.Scene) {
     ctx.fillStyle = '#c9a227'
     for (let y = -2; y < 20; y += 6) ctx.fillRect(-3, y, 6, 2)
     ctx.restore()
-    ctx.fillStyle = '#c8322a'
+    ctx.fillStyle = p.hand
     ctx.beginPath()
     ctx.arc(74, 92, 7, 0, Math.PI * 2)
     ctx.fill()

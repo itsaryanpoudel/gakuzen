@@ -8,6 +8,7 @@ import { JUTSU_ICON, JUTSU_STYLES, type JutsuStyle } from '../jutsu-styles'
 import type { GameSound } from '../sound'
 import { HERO_KINDS, type HeroKind } from '../constants'
 import { HERO_H } from '../textures'
+import { miniGate } from '../gate-art'
 import type { GameOptions, WorldScene } from './world-scene'
 import type { RaceNet } from '../race'
 
@@ -426,7 +427,7 @@ export class MenuScene extends Phaser.Scene {
   }
 
   /** ❓ How to Play: 4 cards, each with a little looping demo made from the
-   *  game's own pictures (hero, chest, Home Door, oni, magic). */
+   *  game's own pictures (hero, chest, Energy Gate, oni, magic). */
   private fillHow(p: Phaser.GameObjects.Container, pw: number, ph: number) {
     const L = this.opts.labels
     const four = pw >= 640
@@ -490,9 +491,9 @@ export class MenuScene extends Phaser.Scene {
           })
         }, [hero, chest, word, bag])
       } else if (i === 1) {
-        // 2. run home with the word, the blank fills, stars
+        // 2. run to an Energy Gate with the word, the blank fills, stars
         const dx = x + cw * 0.2
-        const door = this.add.image(dx, gy, 'door').setOrigin(0.5, 1).setScale(0.42 * k)
+        const door = miniGate(this, 'water', dx, gy, 0.26 * k)
         const line = T(x + cw * 0.6, y + 22 * k + 10, 'ねこ が ＿＿', 14 * k, '#3b1f0b', '#fff8e7')
         const stars = T(x + cw * 0.6, y + 50 * k + 14, '⭐⭐⭐', 15 * k)
         parts.push(door, hero, line, stars)
@@ -514,10 +515,10 @@ export class MenuScene extends Phaser.Scene {
         // 3. run into an oni: flash, back home, the bag is empty again
         const ox = x + cw * 0.72
         const oni = this.add.image(ox, gy, 'oni').setOrigin(0.5, 1).setScale(0.42 * k).setFlipX(true)
-        const door = this.add.image(x + cw * 0.12, gy, 'door').setOrigin(0.5, 1).setScale(0.3 * k)
+        const door = { x: x + cw * 0.12 } // the start
         const bag = T(x + cw - 34, y + 16, '🎒 2/5', 14 * k, '#ffffff', 'rgba(0,0,0,0.35)')
         const bang = T(ox - 26 * k, gy - 60 * k, '💥', 26 * k)
-        parts.push(door, oni, hero, bag, bang, flash)
+        parts.push(oni, hero, bag, bang, flash)
         this.tweens.add({ targets: oni, scaleY: oni.scaleY * 1.03, yoyo: true, repeat: -1, duration: 700 })
         loop(3600, () => {
           bang.setAlpha(0)

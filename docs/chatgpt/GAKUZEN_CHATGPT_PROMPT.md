@@ -474,3 +474,35 @@ Add to what you know about Gakuzen:
   before any game art changes.
 - Changes to anything described earlier: only the look of the Game World.
 ```
+
+```
+Gakuzen Update 17 (2026-12-15) — Game World: 4 Energy Gates with guard oni
+Add to what you know about Gakuzen:
+- What students see:
+  - The single Home Door is gone. Four glowing Energy Gates stand along
+    the Treasure Hunt land: 炎 Fire Gate (red), 水 Water Gate (blue),
+    森 Forest Gate (green) and 雷 Thunder Gate (purple). Each is a stone
+    arch with a floating crystal showing its kanji, glowing runes and
+    coloured mist. Students bring their words to ANY open gate and fill in
+    the 3 sentences there.
+  - Playing alone, every gate is guarded by 2 oni in the gate's colour.
+    Each guard has 4 hearts. When the student comes near, the guards throw
+    glowing energy balls (dodge them, or knock them out with magic). Beat
+    both guards with magic and the gate powers up and opens. Each new round
+    guards the gates again.
+  - The hero has 2 hearts (shown under the coins). After one hit, a
+    see-through "Last chance!" note appears and fades by itself; it never
+    stops the game. After a second hit the hero goes back to the start but
+    keeps every word in the bag, and the hearts refill.
+  - Touching a guard also costs a heart. Other oni (guarding chests or
+    walking around) still send the hero home and put the words back.
+  - In a Treasure Race there are no oni: all 4 gates are open and there
+    are no hearts.
+  - Also since Update 16: after "Leave it" on a chest, that chest stays
+    shut for 5 seconds with a small countdown; and all game popups are now
+    shiny rounded cards with glossy answer buttons.
+- What the admin sees: nothing new. No SQL to run.
+- Changes to anything described earlier: "Bring the words to the Home
+  Door" is now "bring them to any Energy Gate"; "Stuck? Back to the Home
+  Door" is now "Stuck? Back to the start".
+```

@@ -2,13 +2,15 @@
 // waterfall, decorations created per chunk near the camera, the player with
 // gravity / jumping, the following camera, the magic shot, and the sentence
 // puzzle: each round hides the 3 missing words (+ wrong words) in chests;
-// bring them in the bag to the Home Door.
+// bring them in the bag to any of the 4 Energy Gates (beat its 2 guard oni first).
 
 import Phaser from 'phaser'
 import { CHUNK_COLS, CHUNK_ROWS, HERO_KINDS, ONE_WAY, PLAYER, TILE, WORLD_H, WORLD_W, type GameLabels } from '../constants'
 import { DECO_SIZE, HERO_H, HERO_W, makeHero } from '../textures'
 import { CHUNKS_X, CHUNKS_Y, generateWorld, zoneAt, type Deco, type WorldData } from '../world/generate'
 import { placeChests, type ChestSpot } from '../world/chests'
+import { placeGates, type GateSpot } from '../world/gates'
+import { EnergyGate, GATE_COLORS, GATE_DOOR } from '../gate-art'
 import { BAG_SIZE, HINT_AFTER_MS, buildRound, lockQuestion, starsFor, type GameWord, type LockQuestion, type Round } from '../puzzles'
 import { rng } from '../world/generate'
 import { RACE_EMOJI, type GhostPos, type RaceMagic, type RaceNet, type RaceState } from '../race'
@@ -40,13 +42,21 @@ export interface GameOptions {
   onPlay?: () => void
 }
 
-/** 👹 An oni guarding a chest (solo only): 3 magic hits and it is gone for the round. */
+/** 👹 An oni (solo only): guards a chest or an Energy Gate, or roams. Magic hits defeat it for the round. */
 export interface Oni {
   img: Phaser.Physics.Arcade.Image
   pips: Phaser.GameObjects.Text
-  /** the chest it guards */
+  /** the chest it guards (-1 = none) */
   chest: number
+  /** the Energy Gate it guards (-1 = none): gate guards throw energy balls */
+  gate: number
   hp: number
+  /** full hearts (3 for chest oni and roamers, 4 for gate guards) */
+  max: number
+  /** gate guards: the next energy ball (scene time) and the one growing in its hand */
+  nextShot: number
+  charge: Phaser.GameObjects.Image | null
+  chargeAt: number
   dead: boolean
   /** patrol: walks between minX and maxX beside its chest */
   minX: number
@@ -58,6 +68,20 @@ export interface Oni {
   stunUntil: number
   nextPuff: number
 }
+
+/** ⛩️ An Energy Gate: fill in the sentences here once its 2 guards are beaten (always open in a race). */
+export interface Gate {
+  spot: GateSpot
+  art: EnergyGate
+  /** the doorway: stand in it to answer */
+  rect: Phaser.Geom.Rectangle
+  open: boolean
+  label: Phaser.GameObjects.Text
+}
+
+/** ❤️ hero hearts (solo); gate guards: hearts, energy-ball speed, how near you must be */
+export const HERO_HEARTS = 2
+export const GUARD = { hp: 4, ballSpeed: 250, range: 460, chargeMs: 550, gapMs: 2300, ballLifeMs: 3200, hurtSafeMs: 1500 }
 
 /** A chest in this round (tests read x / y / opened / word). */
 export interface Chest {
@@ -161,12 +185,19 @@ export class WorldScene extends Phaser.Scene {
   filled = [false, false, false]
   mistakes = 0
   roundStart = 0
-  door!: Phaser.Geom.Rectangle
+  /** ⛩️ the 4 Energy Gates (tests read them) */
+  gates: Gate[] = []
+  /** ❤️ the hero's hearts (solo): an energy ball takes one, 0 = back to the start */
+  heroHp = HERO_HEARTS
+  private hurtUntil = 0
+  private balls!: Phaser.Physics.Arcade.Group
+  /** the guarded gate the player is standing in (-1 = none) */
+  private inSealed = -1
   /** 🥷 the next jutsu is ready at this time (scene time) */
   jutsuReadyAt = 0
   /** 🥷 in the middle of a jutsu animation: no moving */
   jutsuBusy = false
-  /** standing in the Home Door (the HUD shows a button to open it) */
+  /** standing in an open Energy Gate (the HUD shows a button to answer) */
   atDoor = false
   private spots: ChestSpot[] = []
   private chestGroup!: Phaser.Physics.Arcade.StaticGroup
@@ -372,17 +403,30 @@ export class WorldScene extends Phaser.Scene {
       this.physics.add.collider(this.orbs, img, (o) => this.popOrb(o as Phaser.GameObjects.Image))
     }
 
-    // ---- the Home Door (village, left of the start): bring words here ----
-    const doorX = 3 * TILE + 25
-    const doorY = this.world.surface[3] * TILE
-    const dglow = this.add.image(doorX, doorY - 60, 'glow').setScale(1.8).setDepth(-1.5).setBlendMode(Phaser.BlendModes.ADD)
-    this.tweens.add({ targets: dglow, alpha: { from: 0.4, to: 0.9 }, yoyo: true, repeat: -1, duration: 1200, ease: 'Sine.InOut' })
-    this.add.image(doorX, doorY, 'door').setOrigin(0.5, 1).setDepth(-1)
-    this.add
-      .text(doorX, doorY - 140, opts.labels.homeDoor, { fontFamily: 'sans-serif', fontSize: '16px', fontStyle: 'bold', color: '#ffffff', stroke: '#5a3416', strokeThickness: 5 })
-      .setOrigin(0.5, 1)
-      .setDepth(3)
-    this.door = new Phaser.Geom.Rectangle(doorX - 50, doorY - 132, 100, 132)
+    // ---- ⛩️ the 4 Energy Gates: bring words to any of them ----
+    this.gates = placeGates(this.world).map((spot) => {
+      const art = new EnergyGate(this, spot.key, spot.x, spot.y)
+      const name = opts.labels[`gate_${spot.key}`]
+      const label = this.add
+        .text(spot.x, spot.y - 238, `${GATE_COLORS[spot.key].kanji} ${name}`, { fontFamily: 'sans-serif', fontSize: '16px', fontStyle: 'bold', color: '#ffffff', stroke: GATE_COLORS[spot.key].deep, strokeThickness: 5 })
+        .setOrigin(0.5, 1)
+        .setDepth(3)
+      const rect = new Phaser.Geom.Rectangle(spot.x - GATE_DOOR.w / 2, spot.y - GATE_DOOR.h, GATE_DOOR.w, GATE_DOOR.h)
+      return { spot, art, rect, open: true, label }
+    })
+    // 🔮 the gate guards' energy balls: one hit = one heart; your magic can knock them out of the air
+    this.balls = this.physics.add.group({ allowGravity: false })
+    this.physics.add.overlap(this.player, this.balls, (_p, b) => {
+      const ball = b as Phaser.Physics.Arcade.Image
+      if (!ball.active) return
+      this.popBall(ball)
+      this.hurtHero(ball.x)
+    })
+    this.physics.add.overlap(this.orbs, this.balls, (o, b) => {
+      this.popBall(b as Phaser.Physics.Arcade.Image)
+      this.popOrb(o as Phaser.GameObjects.Image)
+    })
+    this.physics.add.collider(this.balls, layer, (b) => this.popBall(b as Phaser.Physics.Arcade.Image))
     this.arrow = this.add.image(0, 0, 'arrow').setDepth(7).setVisible(false)
     this.tweens.add({ targets: this.arrow, scale: { from: 0.9, to: 1.15 }, yoyo: true, repeat: -1, duration: 400 })
     this.nameTag = this.add
@@ -794,7 +838,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private warping = false
-  /** Stuck? Go back to the Home Door (you wait a moment first, longer in a race). */
+  /** Stuck? Go back to the start (you wait a moment first, longer in a race). */
   warpHome() {
     if (this.attract || this.warping) return
     this.warping = true
@@ -953,7 +997,7 @@ export class WorldScene extends Phaser.Scene {
     const R = rng(race ? race.seed : n * 7919 + 3)
     const far = Math.min(this.spots.length - 1, 10 + n * 4 + (copies - 1) * 4)
     const pick = (from: number, to: number, ok: (s: ChestSpot) => boolean) =>
-      this.spots.slice(from, to + 1).filter(ok).sort(() => R() - 0.5)
+      this.spots.slice(from, to + 1).filter((s) => ok(s) && !this.nearGate(s.x, s.y)).sort(() => R() - 0.5)
     const taken = new Set<number>()
     const answers = pick(1, far, (s) => s.open).slice(0, 3 * copies)
     answers.forEach((s) => taken.add(s.id))
@@ -975,8 +1019,22 @@ export class WorldScene extends Phaser.Scene {
       this.chests.push({ id, x: spot.x, y: spot.y, word, opened: false, img, glow, locked, sid })
     })
     this.placeOnis(n, R)
+    // ⛩️ a gate is open when nobody guards it (always in a race); hearts refill
+    this.gates.forEach((g, i) => {
+      g.open = !this.onis.some((o) => o.gate === i && !o.dead)
+      g.art.setPower(g.open ? 1 : 0)
+    })
+    this.inSealed = -1
+    this.heroHp = HERO_HEARTS
+    this.events.emit('hearts', this.heroHp)
+    for (const b of this.balls.getChildren().slice() as Phaser.Physics.Arcade.Image[]) b.destroy()
     this.events.emit('round', this.round)
     this.events.emit('bag')
+  }
+
+  /** Is this place in front of (or right beside) an Energy Gate? Chests and roaming oni keep away. */
+  private nearGate(x: number, y: number) {
+    return this.gates.some((g) => Math.abs(g.spot.x - x) < 170 && Math.abs(g.spot.y - y) < 180)
   }
 
   // ---------- 👹 oni guards (solo only, never in a Treasure Race) ----------
@@ -985,6 +1043,7 @@ export class WorldScene extends Phaser.Scene {
       this.tweens.killTweensOf(o.img)
       o.img.destroy()
       o.pips.destroy()
+      o.charge?.destroy()
     }
     this.onis = []
   }
@@ -1003,20 +1062,21 @@ export class WorldScene extends Phaser.Scene {
       const c = Math.floor(px / TILE)
       return tiles[row]?.[c] >= 0 && free(row - 1, c) && free(row - 2, c) && free(row - 3, c) && !hazard(px, row * TILE)
     }
-    const add = (x: number, row: number, minX: number, maxX: number, chest: number, flip: boolean) => {
+    const add = (x: number, row: number, minX: number, maxX: number, chest: number, flip: boolean, gate = -1) => {
       const y = row * TILE
       const i = this.onis.length
-      const img = this.oniGroup.create(x, y, 'oni') as Phaser.Physics.Arcade.Image
+      const max = gate >= 0 ? GUARD.hp : 3
+      const img = this.oniGroup.create(x, y, gate >= 0 ? GATE_COLORS[this.gates[gate].spot.key].oni : 'oni') as Phaser.Physics.Arcade.Image
       img.setOrigin(0.5, 1).setDepth(1.5).setFlipX(flip).setData('i', i)
       img.refreshBody()
       ;(img.body as Phaser.Physics.Arcade.StaticBody).setSize(46, 112).setOffset(25, 24)
       // heavy breathing: the chest heaves up and the body squashes a little
       this.tweens.add({ targets: img, scaleY: { from: 0.97, to: 1.07 }, scaleX: { from: 1.03, to: 0.97 }, yoyo: true, repeat: -1, duration: 650, ease: 'Sine.InOut' })
       const pips = this.add
-        .text(x, y - 142, '❤❤❤', { fontFamily: 'sans-serif', fontSize: '16px', color: '#ff4d4d', stroke: '#ffffff', strokeThickness: 3 })
+        .text(x, y - 142, '❤'.repeat(max), { fontFamily: 'sans-serif', fontSize: '16px', color: '#ff4d4d', stroke: '#ffffff', strokeThickness: 3 })
         .setOrigin(0.5, 1)
         .setDepth(3)
-      this.onis.push({ img, pips, chest, hp: 3, dead: false, minX, maxX, dir: R() < 0.5 ? -1 : 1, waitUntil: R() * 1500, stunUntil: 0, nextPuff: 0 })
+      this.onis.push({ img, pips, chest, gate, hp: max, max, nextShot: 0, charge: null, chargeAt: 0, dead: false, minX, maxX, dir: R() < 0.5 ? -1 : 1, waitUntil: R() * 1500, stunUntil: 0, nextPuff: 0 })
     }
 
     // 1) guards: next to random chests (always one with a right word)
@@ -1050,7 +1110,7 @@ export class WorldScene extends Phaser.Scene {
     const sp = this.world.spawn
     const far = (x: number, y: number) =>
       Math.hypot(x - sp.x, y - sp.y) > 900 &&
-      !this.door.contains(x, y - 10) &&
+      !this.gates.some((g) => Math.abs(g.spot.x - x) < 450 && Math.abs(g.spot.y - y) < 220) &&
       this.chests.every((c) => Math.abs(c.x - x) > 200 || Math.abs(c.y - y) > 150) &&
       this.onis.every((o) => Math.abs(o.img.x - x) > 500 || Math.abs(o.img.y - y) > 200)
     let tries = 0
@@ -1072,6 +1132,22 @@ export class WorldScene extends Phaser.Scene {
       add(x, row, a, b, -1, R() < 0.5)
       made++
     }
+
+    // 3) ⛩️ 2 guards at every Energy Gate, one on each side, in the gate's colour
+    this.gates.forEach((g, gi) => {
+      const row = Math.round(g.spot.y / TILE)
+      for (const sd of [-1, 1]) {
+        let x = g.spot.x + sd * 120
+        // nearer the gate if the ground runs out
+        while (!okAt(x, row) && Math.abs(x - g.spot.x) > 80) x -= sd * 10
+        if (!okAt(x, row)) x = g.spot.x + sd * 90
+        let a = x
+        let b = x
+        while (Math.abs(a - sd * 10 - g.spot.x) >= 85 && okAt(a - sd * 10, row)) a -= sd * 10
+        while (Math.abs(b + sd * 10 - g.spot.x) <= 210 && okAt(b + sd * 10, row)) b += sd * 10
+        add(x, row, Math.min(a, b), Math.max(a, b), -1, sd < 0, gi) // facing out, watching for you
+      }
+    })
   }
 
   /** Oni on guard: they pace beside their chest with heavy, stomping steps,
@@ -1084,6 +1160,7 @@ export class WorldScene extends Phaser.Scene {
       const img = o.img
       const near = Math.abs(this.player.x - img.x) < 420 && Math.abs(this.player.y - img.y) < 200
       if (time < o.stunUntil) continue
+      if (o.gate >= 0 && this.guardShoot(o, time)) continue
       if (time < o.waitUntil || o.maxX - o.minX < 20) {
         // on guard: stand still, watch the player when close
         if (near) img.setFlipX(this.player.x < img.x)
@@ -1170,7 +1247,116 @@ export class WorldScene extends Phaser.Scene {
     return true
   }
 
-  /** A magic orb hits an oni: 3 hits and it falls and disappears for good. */
+  /** ⛩️ A gate guard near the hero: an energy ball grows in its hand, then flies at
+   *  the hero. Returns true while it is busy throwing (it stands still). */
+  private guardShoot(o: Oni, time: number): boolean {
+    const img = o.img
+    const dx = this.player.x - img.x
+    const can = !this.attract && !this.race && !this.warping && !this.controls.locked && Math.abs(dx) < GUARD.range && Math.abs(this.player.y - img.y) < 240
+    const key = this.gates[o.gate].spot.key
+    if (o.charge) {
+      const f = img.flipX ? -1 : 1
+      const hx = img.x + f * 30
+      const hy = img.y - 96
+      o.charge.setPosition(hx, hy)
+      if (!can) {
+        o.charge.destroy()
+        o.charge = null
+        o.nextShot = time + 800
+        return false
+      }
+      if (time < o.chargeAt) return true
+      // throw: aimed at where the hero is now (you can dodge, or shoot it down)
+      o.charge.destroy()
+      o.charge = null
+      o.nextShot = time + GUARD.gapMs + Math.random() * 900
+      const ball = this.balls.create(hx, hy, `eball-${key}`) as Phaser.Physics.Arcade.Image
+      ball.setScale(0.5).setDepth(4).setBlendMode(Phaser.BlendModes.ADD).setData('born', time).setData('tint', GATE_COLORS[key].tint)
+      ;(ball.body as Phaser.Physics.Arcade.Body).setCircle(18, 22, 22)
+      const a = Phaser.Math.Angle.Between(hx, hy, this.player.x, this.player.y)
+      ;(ball.body as Phaser.Physics.Arcade.Body).setVelocity(Math.cos(a) * GUARD.ballSpeed, Math.sin(a) * GUARD.ballSpeed)
+      this.tweens.add({ targets: ball, scale: { from: 0.44, to: 0.56 }, yoyo: true, repeat: -1, duration: 160 })
+      this.tweens.add({ targets: img, angle: f * 8, yoyo: true, duration: 120 })
+      this.sfx.play('whoosh')
+      return false
+    }
+    if (!can || time < o.nextShot) return false
+    // first sight: a short pause before the first throw
+    if (o.nextShot === 0) {
+      o.nextShot = time + 500 + Math.random() * 1200
+      return false
+    }
+    img.setFlipX(dx < 0).setAngle(0)
+    o.chargeAt = time + GUARD.chargeMs
+    const f = dx < 0 ? -1 : 1
+    o.charge = this.add.image(img.x + f * 30, img.y - 96, `eball-${key}`).setBlendMode(Phaser.BlendModes.ADD).setDepth(4).setScale(0.1)
+    this.tweens.add({ targets: o.charge, scale: 0.5, duration: GUARD.chargeMs, ease: 'Quad.In' })
+    return true
+  }
+
+  /** An energy ball ends: a small coloured burst. */
+  private popBall(ball: Phaser.Physics.Arcade.Image) {
+    if (!ball.active) return
+    const fx = this.add.image(ball.x, ball.y, 'gate-halo').setTint(ball.getData('tint') ?? 0xffffff).setBlendMode(Phaser.BlendModes.ADD).setDepth(4).setScale(0.15)
+    this.tweens.add({ targets: fx, scale: 0.6, alpha: { from: 0.9, to: 0 }, duration: 260, onComplete: () => fx.destroy() })
+    this.tweens.killTweensOf(ball)
+    ball.destroy()
+  }
+
+  /** Energy balls fade out after a while, leaving a short glowing trail. */
+  private updateBalls(time: number) {
+    for (const b of this.balls.getChildren().slice() as Phaser.Physics.Arcade.Image[]) {
+      if (time - (b.getData('born') as number) > GUARD.ballLifeMs) {
+        this.popBall(b)
+        continue
+      }
+      if (time > ((b.getData('trail') as number) ?? 0)) {
+        b.setData('trail', time + 60)
+        const t = this.add.image(b.x, b.y, 'gate-mote').setTint(b.getData('tint')).setBlendMode(Phaser.BlendModes.ADD).setDepth(3.9).setScale(1.6)
+        this.tweens.add({ targets: t, alpha: 0, scale: 0.4, duration: 300, onComplete: () => t.destroy() })
+      }
+    }
+  }
+
+  /** ❤️ The hero is hit (energy ball or a gate guard): one heart less. With one
+   *  heart left a see-through "last chance" note shows; at 0 hearts the hero goes
+   *  back to the start, keeps every word in the bag, and the hearts refill. */
+  hurtHero(fromX: number) {
+    const now = this.time.now
+    if (this.race || this.attract || this.warping || this.controls.locked || now < this.hurtUntil) return
+    this.hurtUntil = now + GUARD.hurtSafeMs
+    this.heroHp = Math.max(0, this.heroHp - 1)
+    this.sfx.play('thud')
+    this.cameras.main.shake(200, 0.008)
+    this.cameras.main.flash(160, 255, 80, 80)
+    const body = this.player.body as Phaser.Physics.Arcade.Body
+    body.setVelocity((this.player.x < fromX ? -1 : 1) * 260, -260)
+    this.events.emit('hearts', this.heroHp)
+    if (this.heroHp === 1) this.events.emit('lastChance')
+    if (this.heroHp > 0) return
+    this.sfx.play('wrong')
+    this.events.emit('heroDown')
+    this.warpHome()
+    this.time.delayedCall(450, () => {
+      this.heroHp = HERO_HEARTS
+      this.events.emit('hearts', this.heroHp)
+    })
+  }
+
+  /** ⛩️ Both guards beaten: the gate powers up and opens. */
+  private openGate(i: number) {
+    const g = this.gates[i]
+    if (!g || g.open) return
+    this.sfx.play('chime')
+    g.art.powerUp(() => {
+      g.open = true
+      this.sfx.play('ok')
+      this.fx.splash(g.spot.x, g.spot.y - 90)
+      this.events.emit('gateOpen', g.spot.key)
+    })
+  }
+
+  /** A magic orb hits an oni: 3 hits (4 for a gate guard) and it falls and disappears for good. */
   private hitOni(orb: Phaser.GameObjects.Image, i: number) {
     const o = this.onis[i]
     if (!orb.active || !o || o.dead) return
@@ -1181,23 +1367,35 @@ export class WorldScene extends Phaser.Scene {
     o.img.setTintFill(0xffffff)
     this.time.delayedCall(90, () => o.img.active && o.img.clearTint())
     o.stunUntil = this.time.now + 450
+    if (o.charge) {
+      // hit while throwing: the energy ball fizzles out
+      o.charge.destroy()
+      o.charge = null
+      o.nextShot = this.time.now + 900
+    }
     o.img.setFlipX(orb.x < o.img.x) // turns to face the magic
     this.tweens.add({ targets: o.img, angle: orb.x < o.img.x ? 6 : -6, yoyo: true, duration: 90 })
-    o.pips.setText('❤'.repeat(o.hp) + '♡'.repeat(3 - o.hp))
+    o.pips.setText('❤'.repeat(o.hp) + '♡'.repeat(o.max - o.hp))
     if (o.hp > 0) return
     o.dead = true
     ;(o.img.body as Phaser.Physics.Arcade.StaticBody).enable = false
     this.sfx.play('ok')
-    this.events.emit('oniDown')
+    if (o.gate >= 0) {
+      const left = this.onis.filter((q) => q.gate === o.gate && !q.dead).length
+      this.events.emit('guardDown', left)
+      if (!left) this.openGate(o.gate)
+    } else this.events.emit('oniDown')
     this.tweens.killTweensOf(o.img)
     this.tweens.add({ targets: [o.img, o.pips], alpha: 0, duration: 700, delay: 150, onComplete: () => (o.img.setVisible(false), o.pips.setVisible(false)) })
     this.tweens.add({ targets: o.img, angle: o.img.flipX ? -90 : 90, y: o.img.y + 6, duration: 450, ease: 'Quad.In' })
     this.fx.splash(o.img.x, o.img.y - 50)
   }
 
-  /** Touching a living oni: back to the Home Door, every word goes back into its chest, the round starts over. */
+  /** Touching a living chest oni or roamer: back to the start, every word goes back into its chest, the round starts over. */
   private touchOni(i: number) {
     const o = this.onis[i]
+    // a gate guard's touch costs one heart (like its energy balls)
+    if (o && !o.dead && o.gate >= 0) return this.hurtHero(o.img.x)
     if (!o || o.dead || this.race || this.attract || this.warping || this.time.now < this.oniSafeUntil) return
     this.oniSafeUntil = this.time.now + 3000
     this.sfx.play('wrong')
@@ -1505,7 +1703,7 @@ export class WorldScene extends Phaser.Scene {
     this.events.emit('bag')
   }
 
-  /** After 2 minutes: an arrow points to the nearest needed word (or the door). */
+  /** After 2 minutes: an arrow points to the nearest needed word (or the nearest gate). */
   private updateHint(time: number) {
     const easy = (this.registry.get('settings') as GameSettings).controls === 'easy'
     if (this.attract || time - this.roundStart < (easy ? HINT_AFTER_MS / 4 : HINT_AFTER_MS) || this.filled.every(Boolean)) {
@@ -1515,8 +1713,11 @@ export class WorldScene extends Phaser.Scene {
     const need = this.round.sentences
       .filter((s, i) => !this.filled[i] && !this.backpack.some((w) => w.jp === s.answer.jp))
       .map((s) => s.answer.jp)
-    let tx = this.door.centerX
-    let ty = this.door.centerY
+    // the nearest open gate (any gate while all are guarded), unless a needed word is nearer
+    const open = this.gates.filter((g) => g.open)
+    const gate = (open.length ? open : this.gates).reduce((a, g) => (Math.abs(g.spot.x - this.player.x) < Math.abs(a.spot.x - this.player.x) ? g : a))
+    let tx = gate.rect.centerX
+    let ty = gate.rect.centerY
     let best = Infinity
     for (const c of this.chests) {
       if (c.opened || c.other || !need.includes(c.word.jp)) continue
@@ -1785,12 +1986,28 @@ export class WorldScene extends Phaser.Scene {
     this.fx.update(time, zone.key, under, THEMES[this.themeIndex].fx !== '')
     this.sfx.setZone(zone.key, under)
 
-    // Home Door: standing in it shows a "tap to open" button (it no longer
-    // opens by itself, so jumping around the door never gets you stuck)
-    const inDoor = this.door.contains(this.player.x, this.player.y)
+    // ⛩️ standing in an open Energy Gate shows a "tap to answer" button (it
+    // never opens by itself, so jumping around a gate never gets you stuck);
+    // a guarded gate says to beat its guards first
+    const view = this.cameras.main.worldView
+    for (const g of this.gates) g.art.update(time, dtMs, view)
+    const at = this.gates.findIndex((g) => g.rect.contains(this.player.x, this.player.y))
+    const inDoor = at >= 0 && this.gates[at].open
     if (inDoor !== this.atDoor) {
       this.atDoor = inDoor
       this.events.emit('doorNear', inDoor)
+    }
+    const sealed = at >= 0 && !this.gates[at].open ? at : -1
+    if (sealed !== this.inSealed) {
+      this.inSealed = sealed
+      if (sealed >= 0 && !this.attract) this.events.emit('gateSealed')
+    }
+    this.updateBalls(time)
+    // ❤️ just hit: the hero blinks while safe for a moment
+    if (time < this.hurtUntil && !this.jutsuBusy) this.look.setAlpha(Math.floor(time / 90) % 2 ? 0.35 : 1)
+    else if (this.hurtUntil && !this.jutsuBusy) {
+      this.hurtUntil = 0
+      this.look.setAlpha(1)
     }
     this.updateHint(time)
     this.tickLeaveTags(time)

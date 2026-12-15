@@ -9,6 +9,7 @@
 // 1 tile from deeper down) and never steps into lava.
 import { generateWorld } from '../src/game/world/generate'
 import { placeChests } from '../src/game/world/chests'
+import { placeGates } from '../src/game/world/gates'
 import { ONE_WAY } from '../src/game/constants'
 import { writeFileSync } from 'node:fs'
 
@@ -115,6 +116,13 @@ function check(seed: number): number {
     const r = Math.floor((s.y - 1) / 50)
     if (![c - 1, c, c + 1].some((cc) => reach[id(r, cc)])) console.log(`seed ${seed} CHEST out of reach:`, `x=${s.x} y=${s.y}`), bad++
   }
+  // ⛩️ the 4 Energy Gates: on reachable ground, away from the start
+  const gates = placeGates(w)
+  for (const g of gates) {
+    const r = Math.floor((g.y - 1) / 50)
+    if (![g.col - 1, g.col, g.col + 1].some((cc) => reach[id(r, cc)])) console.log(`seed ${seed} GATE out of reach:`, g.key, `x=${g.x} y=${g.y}`), bad++
+  }
+  if (new Set(gates.map((g) => g.col)).size !== 4) console.log(`seed ${seed} GATES overlap`), bad++
   if (bad) console.log(`seed ${seed}: ${bad} problem(s)`)
   return bad
 }
@@ -160,5 +168,5 @@ else {
 }
 let failed = 0
 for (const seed of seeds) if (check(seed)) failed++
-console.log(failed ? `${failed} of ${seeds.length} maps have problems` : `OK: ${seeds.length} maps, no traps, every chest reachable`)
+console.log(failed ? `${failed} of ${seeds.length} maps have problems` : `OK: ${seeds.length} maps, no traps, every chest and gate reachable`)
 process.exit(failed ? 1 : 0)

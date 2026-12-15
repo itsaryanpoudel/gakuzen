@@ -70,12 +70,16 @@ export type HeroKind = 'explorer' | 'ninja' | 'robot' | 'fox'
 export const HERO_KINDS: HeroKind[] = ['explorer', 'ninja', 'robot', 'fox']
 
 /** Labels the page passes in (translated). */
-export type GameLabels = Record<`zone_${ZoneKey}`, string> & Partial<Record<`theme_${string}`, string>> & {
+export type GameLabels = Record<`zone_${ZoneKey}`, string> & Record<`gate_${'fire' | 'water' | 'forest' | 'thunder'}`, string> & Partial<Record<`theme_${string}`, string>> & {
   underground: string
   help: string
   backpack: string
   backpackEmpty: string
-  homeDoor: string
+  gateSealed: string
+  gateOpen: string // {g}
+  guardDown: string
+  lastChance: string
+  heroDown: string
   doorOpen: string
   jutsuWait: string
   jutsuStyle: string
