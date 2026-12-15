@@ -4,6 +4,7 @@
 // Magic buttons.
 
 import Phaser from 'phaser'
+import { BUTTON_LIP, CARD_PAD, UI_SCALE, buttonTexture, cardTexture } from '../ui-art'
 import { T, TILE, WORLD_COLS, WORLD_ROWS } from '../constants'
 import { zoneAt } from '../world/generate'
 import type { Controls } from '../controls'
@@ -482,9 +483,7 @@ export class HudScene extends Phaser.Scene {
       this.tweens.killTweensOf(this.toast)
       this.toast.setAlpha(0)
       const m = this.meaning(word)
-      // a soft gold glow behind the card, a bobbing chest and sparkles
-      const glow = this.add.rectangle(width / 2, 0, W + 14, 10, 0xffd43b, 0.22).setOrigin(0.5, 0)
-      items.splice(1, 0, glow)
+      // a bobbing chest and sparkles (the shiny card is drawn for every popup)
       bg.setFillStyle(0x2a1f55, 0.97)
       const icon = text(width / 2, '🧰', fs * 2.2).setOrigin(0.5, 0)
       this.tweens.add({ targets: icon, angle: { from: -6, to: 6 }, yoyo: true, repeat: -1, duration: 600, ease: 'Sine.InOut' })
@@ -552,22 +551,33 @@ export class HudScene extends Phaser.Scene {
         return
       }
       title(q.ice ? `❄️ ${L.iceTitle}` : q.door !== undefined ? `🚪 ${L.doorTitle}` : `🔒 ${L.lockTitle}`)
-      text(width / 2, q.word.jp, fs * 3, '#ffffff', true).setOrigin(0.5, 0)
-      y += fs * 3 + 14
-      text(width / 2, L.lockAsk, fs, '#c5c9d6').setOrigin(0.5, 0)
-      y += fs + 16
+      bg.setFillStyle(q.ice ? 0x1c3a63 : 0x2a1f55, 0.97)
+      const big = text(width / 2, q.word.jp, fs * 3, '#ffffff', true).setOrigin(0.5, 0)
+      big.setStroke(q.ice ? '#1971c2' : '#7048e8', 8).setShadow(0, 4, 'rgba(0,0,0,0.45)', 6, true, true)
+      this.tweens.add({ targets: big, scale: { from: 0.5, to: 1 }, duration: 420, ease: 'Back.Out' })
+      y += fs * 3 + 16
+      text(width / 2, L.lockAsk, fs, '#d0d4f0').setOrigin(0.5, 0)
+      y += fs + 18
       const bw = Math.min(220, (W - 60) / 3)
+      const bh = Math.round(fs * 2.4)
+      const tex = buttonTexture(this, bw, bh, q.ice ? 0x228be6 : 0x6741d9)
       q.choices.forEach((c, i) => {
         const bx = width / 2 + (i - 1) * (bw + 12)
-        const b = this.add
-          .rectangle(bx, y, bw, fs * 2.4, 0x343a55)
-          .setOrigin(0.5, 0)
-          .setStrokeStyle(2, 0xffd43b)
-          .setInteractive({ useHandCursor: true })
-          .on('pointerdown', () => this.answerLock(i))
-        items.push(b, this.add.text(bx, y + fs * 1.2, c, { fontFamily: FONT, fontSize: `${fs + 2}px`, color: '#ffffff', fontStyle: 'bold' }).setOrigin(0.5))
+        const b = this.add.image(bx, y, tex).setOrigin(0.5, 0).setScale(UI_SCALE).setInteractive({ useHandCursor: true })
+        const label = this.add.text(bx, y + bh / 2, c, { fontFamily: FONT, fontSize: `${fs + 2}px`, color: '#ffffff', fontStyle: 'bold' }).setOrigin(0.5).setShadow(0, 2, 'rgba(0,0,0,0.35)', 2, true, true)
+        // pressed: the button sinks onto its lip
+        const sink = (d: number) => { b.y += d; label.y += d }
+        b.on('pointerover', () => b.setTint(0xe6e0ff))
+          .on('pointerout', () => b.clearTint())
+          .on('pointerdown', () => {
+            if (b.getData('down')) return
+            b.setData('down', true)
+            sink(3)
+            this.time.delayedCall(90, () => { if (this.modalKind === 'lock' && this.world.lockQ === q) this.answerLock(i) })
+          })
+        items.push(b, label)
       })
-      y += fs * 2.4 + 18
+      y += bh + BUTTON_LIP + 18
     } else if (kind === 'map') {
       y = this.buildMap(items, y, W, fs)
       const home = text(width / 2, L.warpHome, fs, '#1b1b2f', true)
@@ -649,10 +659,15 @@ export class HudScene extends Phaser.Scene {
       items.push(x)
     }
     bg.setSize(W, y + 6)
+    // the shiny card (Art Bible §8) drawn behind everything; `bg` stays as
+    // the card's size and colour but is not drawn itself
+    const card = this.add.image(width / 2 - W / 2 - CARD_PAD, -CARD_PAD, cardTexture(this, W, y + 6, bg.fillColor)).setOrigin(0).setScale(UI_SCALE)
+    bg.setVisible(false)
+    items.splice(items.indexOf(bg), 0, card)
     const top = Math.max(6, (height - (y + 6)) / 2)
     for (const o of items) if (o !== shade) (o as unknown as Phaser.GameObjects.Components.Transform).y += top
     this.modal = this.add.container(0, 0, items).setDepth(10)
-    if (kind === 'peek') {
+    if (kind === 'peek' || kind === 'lock') {
       // pop in from the middle; gold sparkles around the card
       const card = items.filter((o) => o !== shade)
       for (const o of card) {
