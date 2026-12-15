@@ -5,13 +5,14 @@
 
 import Phaser from 'phaser'
 import { T, TILE, WORLD_COLS, WORLD_ROWS } from '../constants'
-import { ZONES, zoneAt } from '../world/generate'
+import { zoneAt } from '../world/generate'
 import type { Controls } from '../controls'
 import { saveSettings, type GameSettings } from '../settings'
 import type { GameSound } from '../sound'
 import { BAG_SIZE, splitBlank, type GameWord, type Round } from '../puzzles'
 import { JUTSU, type GameOptions, type WorldScene } from './world-scene'
 import { RACE_EMOJI, type RaceState } from '../race'
+import { THEMES } from '../themes'
 
 /** tile colours for the maps */
 const MAP_COL: Record<number, number> = {
@@ -20,7 +21,7 @@ const MAP_COL: Record<number, number> = {
   [T.ROCK]: 0x8f7a62, [T.RUIN]: 0x9a9d88, [T.ROCK2]: 0x6e5f50,
 }
 
-type Modal = 'quest' | 'bag' | 'fill' | 'done' | 'map' | 'lock' | 'race' | 'world'
+type Modal = 'quest' | 'bag' | 'fill' | 'done' | 'map' | 'lock' | 'race' | 'world' | 'peek'
 
 const HERO_ICON: Record<string, string> = { explorer: '🧭', ninja: '🥷', robot: '🤖', fox: '🦊' }
 const MEDAL = ['🥇', '🥈', '🥉', '4️⃣']
@@ -44,6 +45,8 @@ export class HudScene extends Phaser.Scene {
   private jumpPointer: number | null = null
   private magicPointer: number | null = null
   private bag!: Phaser.GameObjects.Text
+  /** "word went back to its chest" waiting to be shown with the next +1 */
+  private thrown = ''
   private questBtn!: Phaser.GameObjects.Text
   /** 🏠 "tap here to open" button, shown while standing in the Home Door */
   doorBtn!: Phaser.GameObjects.Text
@@ -155,6 +158,22 @@ export class HudScene extends Phaser.Scene {
       ['collect', this.onCollect],
       ['bag', this.updateBag],
       ['bagFull', () => this.say(`🎒 ${opts.labels.bagFull}`)],
+      ['peek', () => this.open('peek')],
+      [
+        'peekGone',
+        () => {
+          if (this.modalKind === 'peek') this.close()
+          this.say(`🏃 ${opts.labels.raceTaken}`)
+        },
+      ],
+      [
+        'threw',
+        (w: GameWord) => {
+          // shown together with the "+1" of the new word
+          this.thrown = `🗑 ${opts.labels.threwAway.replace('{w}', this.wordText(w))}`
+          this.say(this.thrown)
+        },
+      ],
       ['lock', () => this.open('lock')],
       ['lockWait', () => this.say(`🔒 ${opts.labels.lockWait}`)],
       ['oniGuard', () => this.say(opts.labels.oniGuard)],
@@ -218,6 +237,10 @@ export class HudScene extends Phaser.Scene {
     this.layout()
     // a quick look at the whole world, then zoom into the hero (not in a race)
     if (!this.world.race) this.showWorld(true)
+    // 🎨 today's background theme
+    const th = THEMES[w.themeIndex]
+    const thName = th && opts.labels[`theme_${th.key}`]
+    if (thName) this.time.delayedCall(w.race ? 1500 : 4200, () => this.say(`${th.emoji} ${opts.labels.themeToday.replace('{t}', thName)}`))
     this.updateBag()
     if (w.round) this.onRound(w.round)
     if (w.race?.state) this.onRace(w.race.state)
@@ -299,7 +322,8 @@ export class HudScene extends Phaser.Scene {
   }
   private onCollect(w: GameWord) {
     const m = this.meaning(w)
-    this.say(`🎒 +1   ${this.wordText(w)}${m ? '  ' + m : ''}`)
+    this.say(`${this.thrown ? this.thrown + '\n' : ''}🎒 +1   ${this.wordText(w)}${m ? '  ' + m : ''}`)
+    this.thrown = ''
     this.tweens.add({ targets: this.bag, scale: { from: 1.3, to: 1 }, duration: 300, ease: 'Back.Out' })
   }
   private updateBag() {
@@ -337,6 +361,7 @@ export class HudScene extends Phaser.Scene {
 
   close() {
     if (this.modalKind === 'lock') this.world.cancelLock()
+    if (this.modalKind === 'peek') this.world.leavePeek()
     this.mapPulse?.remove()
     this.mapPulse = undefined
     this.modal?.destroy()
@@ -349,6 +374,8 @@ export class HudScene extends Phaser.Scene {
 
   /** Builds (or rebuilds) a screen in the middle. */
   open(kind: Modal) {
+    // another screen over the chest popup: the chest stays shut
+    if (this.modalKind === 'peek' && kind !== 'peek') this.world.leavePeek()
     if (kind === 'world') return this.showWorld(false)
     this.mapPulse?.remove()
     this.mapPulse = undefined
@@ -440,6 +467,81 @@ export class HudScene extends Phaser.Scene {
       } else {
         text(width / 2, L.goDoor, fs - 3, '#c5c9d6').setOrigin(0.5, 0)
         y += fs + 6
+      }
+    } else if (kind === 'peek') {
+      const chest = w.peek !== null ? w.chests[w.peek] : null
+      if (!chest) {
+        for (const o of items) o.destroy()
+        this.modalKind = null
+        this.controls.locked = false
+        return
+      }
+      const word = chest.word
+      const full = w.backpack.length >= BAG_SIZE
+      // a message bubble would sit on top of the card
+      this.tweens.killTweensOf(this.toast)
+      this.toast.setAlpha(0)
+      const m = this.meaning(word)
+      // a soft gold glow behind the card, a bobbing chest and sparkles
+      const glow = this.add.rectangle(width / 2, 0, W + 14, 10, 0xffd43b, 0.22).setOrigin(0.5, 0)
+      items.splice(1, 0, glow)
+      bg.setFillStyle(0x2a1f55, 0.97)
+      const icon = text(width / 2, '🧰', fs * 2.2).setOrigin(0.5, 0)
+      this.tweens.add({ targets: icon, angle: { from: -6, to: 6 }, yoyo: true, repeat: -1, duration: 600, ease: 'Sine.InOut' })
+      y += fs * 2.2 + 8
+      text(width / 2, L.chestInside, fs, '#ffd43b', true).setOrigin(0.5, 0)
+      y += fs + 8
+      const big = this.add
+        .text(width / 2, y, word.jp, { fontFamily: FONT, fontSize: `${full ? fs * 2 : fs * 3}px`, fontStyle: 'bold', color: '#fff3bf', stroke: '#7048e8', strokeThickness: 6 })
+        .setOrigin(0.5, 0)
+      items.push(big)
+      this.tweens.add({ targets: big, scale: { from: 0.4, to: 1 }, duration: 380, ease: 'Back.Out' })
+      y += big.height + 4
+      const sub = [word.kana !== word.jp ? word.kana : '', m].filter(Boolean).join('  ·  ')
+      if (sub) {
+        text(width / 2, sub, fs - 1, '#c5c9d6').setOrigin(0.5, 0)
+        y += fs + 10
+      }
+      const button = (x: number, label: string, fill: string, color: string, onTap: () => void) => {
+        const b = text(x, label, fs, color, true)
+          .setOrigin(0.5, 0)
+          .setBackgroundColor(fill)
+          .setPadding(18, 10, 18, 10)
+          .setInteractive({ useHandCursor: true })
+          .on('pointerdown', onTap)
+        return b
+      }
+      if (!full) {
+        y += 6
+        const take = button(width / 2 - 10, `🎒 ${L.putInBag}`, '#ffd43b', '#1b1b2f', () => this.takePeek())
+        take.setOrigin(1, 0)
+        button(width / 2 + 10, `✋ ${L.leaveIt}`, '#495057', '#ffffff', () => this.close()).setOrigin(0, 0)
+        y += take.height + 14
+      } else {
+        // the bag is full: step 1 throw a word away, step 2 the new word goes in
+        text(width / 2, `🎒 ${L.bagFullStep1.split('{n}').join(String(BAG_SIZE))}`, fs - 3, '#ffa8a8', true).setOrigin(0.5, 0).setWordWrapWidth(W - 40).setAlign('center')
+        y += fs + 12
+        const rowW = Math.min(W - 40, 460)
+        w.backpack.forEach((bw, i) => {
+          const row = this.add.rectangle(width / 2, y, rowW, fs + 18, 0xffffff, 0.08).setOrigin(0.5, 0)
+          items.push(row)
+          const bm = this.meaning(bw)
+          text(width / 2 - rowW / 2 + 12, `${this.wordText(bw)}${bm ? '  ·  ' + bm : ''}`, fs - 2).setY(y + 8)
+          const bin = text(width / 2 + rowW / 2 - 10, '🗑', fs - 2, '#ffffff', true)
+            .setOrigin(1, 0)
+            .setY(y + 4)
+            .setBackgroundColor('#e03131')
+            .setPadding(10, 4, 10, 4)
+            .setInteractive({ useHandCursor: true })
+            .on('pointerdown', () => this.takePeek(i))
+          row.setInteractive({ useHandCursor: true }).on('pointerdown', () => this.takePeek(i))
+          void bin
+          y += fs + 24
+        })
+        text(width / 2, L.bagFullStep2.replace('{w}', word.jp), fs - 4, '#c5c9d6').setOrigin(0.5, 0).setWordWrapWidth(W - 40).setAlign('center')
+        y += fs + 12
+        const leave = button(width / 2, `✋ ${L.leaveIt}`, '#495057', '#ffffff', () => this.close())
+        y += leave.height + 14
       }
     } else if (kind === 'lock') {
       const q = w.lockQ
@@ -550,6 +652,32 @@ export class HudScene extends Phaser.Scene {
     const top = Math.max(6, (height - (y + 6)) / 2)
     for (const o of items) if (o !== shade) (o as unknown as Phaser.GameObjects.Components.Transform).y += top
     this.modal = this.add.container(0, 0, items).setDepth(10)
+    if (kind === 'peek') {
+      // pop in from the middle; gold sparkles around the card
+      const card = items.filter((o) => o !== shade)
+      for (const o of card) {
+        const t = o as unknown as Phaser.GameObjects.Components.Transform & Phaser.GameObjects.Components.Alpha
+        const oy = t.y
+        t.y = oy + 24
+        t.setAlpha?.(0)
+        this.tweens.add({ targets: o, y: oy, alpha: 1, duration: 260, ease: 'Back.Out' })
+      }
+      if (this.textures.exists('spark')) {
+        const sp = this.add.particles(width / 2, top + 40, 'spark', { speed: { min: 60, max: 200 }, lifespan: 700, scale: { start: 1, end: 0 }, tint: [0xffd43b, 0xffffff, 0xb197fc], emitting: false })
+        this.modal.add(sp)
+        sp.explode(26)
+      }
+    }
+  }
+
+  /** Chest popup: put the word in the bag (throwing away bag word `drop` first if the bag is full). */
+  takePeek(drop?: number) {
+    this.modal?.destroy()
+    this.modal = null
+    this.modalKind = null
+    this.controls.locked = false
+    this.world.takePeek(drop)
+    this.updateDoorBtn()
   }
 
   /** 🌏 The whole world on one screen, drawn once from the tile data at
@@ -754,7 +882,7 @@ export class HudScene extends Phaser.Scene {
     // whole world strip: the 10 areas, a marker where you are
     const sw = cols * p
     const sh = fs < 20 ? 14 : 18
-    for (const z of ZONES) {
+    for (const z of data.zones as { key: string; from: number; to: number; sky: number; rows?: unknown }[]) {
       if (z.rows) continue // sky islands / treasure valley are above / below the strip
       const zx = mx + (z.from / WORLD_COLS) * sw
       const zw = ((z.to - z.from) / WORLD_COLS) * sw
@@ -772,11 +900,15 @@ export class HudScene extends Phaser.Scene {
   /** Pick a reading on the lock screen. */
   answerLock(i: number) {
     const ice = !!this.world.lockQ?.ice
+    const was = this.modal
     const ok = this.world.answerLock(i)
-    this.modal?.destroy()
-    this.modal = null
-    this.modalKind = null
-    this.controls.locked = false
+    // a right answer on a locked chest opens its "what's inside" popup straight away
+    if (this.modal === was) {
+      this.modal?.destroy()
+      this.modal = null
+      this.modalKind = null
+      this.controls.locked = false
+    }
     if (ice) this.say(ok ? `❄️ ${this.opts.labels.iceFree}` : `❄️ ${this.opts.labels.iceWrong}`)
     else if (!ok) this.say(`🔒 ${this.opts.labels.lockWrong}`)
   }

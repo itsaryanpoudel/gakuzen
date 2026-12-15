@@ -1486,9 +1486,16 @@ export function makeTextures(scene: Phaser.Scene) {
     ctx.lineWidth = 2
     ctx.strokeRect(2, 18, 40, 22)
   }
-  canvasTex(scene, 'chest', 44, 42, (ctx) => chest(ctx, false))
-  canvasTex(scene, 'chest-open', 44, 42, (ctx) => chest(ctx, true))
-  canvasTex(scene, 'chest-lock', 44, 42, (ctx) => {
+  // drawn on a 44 × 42 grid, shown 30% bigger (57 × 55)
+  const big = (draw: (ctx: Ctx) => void) => (ctx: Ctx) => {
+    ctx.save()
+    ctx.scale(1.3, 1.3)
+    draw(ctx)
+    ctx.restore()
+  }
+  canvasTex(scene, 'chest', 57, 55, big((ctx) => chest(ctx, false)))
+  canvasTex(scene, 'chest-open', 57, 55, big((ctx) => chest(ctx, true)))
+  canvasTex(scene, 'chest-lock', 57, 55, big((ctx) => {
     chest(ctx, false)
     // iron bands and a big padlock
     ctx.fillStyle = '#5c6470'
@@ -1505,7 +1512,7 @@ export function makeTextures(scene: Phaser.Scene) {
     ctx.strokeRect(15, 22, 14, 13)
     ctx.fillStyle = '#3b3f46'
     ctx.fillRect(21, 26, 2, 5)
-  })
+  }))
   canvasTex(scene, 'orb', 28, 28, (ctx) => {
     const g = ctx.createRadialGradient(14, 14, 2, 14, 14, 14)
     g.addColorStop(0, '#ffffff')

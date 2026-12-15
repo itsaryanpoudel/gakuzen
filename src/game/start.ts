@@ -143,6 +143,13 @@ export function startGame(parent: HTMLElement, opts: GameOptions): GameControl {
   return {
     stop,
     pause,
-    startRace: (net) => (game.scene.getScene('menu') as MenuScene).startRace(net),
+    // (the map may still be building if the room's map was just made: wait for the menu)
+    startRace: (net) => {
+      const go = () => {
+        if (game.scene.isActive('menu')) (game.scene.getScene('menu') as MenuScene).startRace(net)
+        else window.setTimeout(go, 100)
+      }
+      go()
+    },
   }
 }

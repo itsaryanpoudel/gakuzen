@@ -36,7 +36,18 @@ const ICON: Record<string, string> = { explorer: '🧭', ninja: '🥷', robot: '
  * 👥 Multiplayer race lobby (migration 0048): make a room or join with a
  * 4-letter code, see who is in, the host starts. Then the game takes over.
  */
-export function RaceLobby({ text, onBegin, onClose }: { text: RaceText; onBegin: (net: RaceNet) => void; onClose: () => void }) {
+export function RaceLobby({
+  text,
+  onBegin,
+  onClose,
+  onSeed,
+}: {
+  text: RaceText
+  onBegin: (net: RaceNet) => void
+  onClose: () => void
+  /** the room's seed: the game builds the room's map while everyone waits */
+  onSeed?: (seed: number) => void
+}) {
   const sb = useMemo(() => createGameClient(), [])
   const [net, setNet] = useState<RaceNet | null>(null)
   const [st, setSt] = useState<RaceState | null>(null)
@@ -61,6 +72,12 @@ export function RaceLobby({ text, onBegin, onClose }: { text: RaceText; onBegin:
     n.poll(1000)
     setNet(n)
   }
+
+  // in a room: every racer gets the same map (built from the room's seed)
+  const roomSeed = st?.seed
+  useEffect(() => {
+    if (roomSeed !== undefined) onSeed?.(roomSeed)
+  }, [roomSeed, onSeed])
 
   // the host pressed Start: hand the room to the game
   useEffect(() => {
