@@ -5,6 +5,7 @@ import { GameWorld } from '@/components/game/game-world'
 import { GameGate } from '@/components/game/game-gate'
 import { hasGamePass } from '@/lib/game-pass'
 import type { GameLabels, ZoneKey } from '@/game/constants'
+import { THEMES } from '@/game/themes'
 
 export const dynamic = 'force-dynamic'
 // like a real game: no pinch / double-tap zoom, the game fits the screen itself
@@ -42,6 +43,8 @@ export default async function GamePage() {
   const raceReady = namesReady && !!raceErr && raceErr.message.includes('not_in_room')
   const labels = {
     ...Object.fromEntries(ZONES.map((z) => [`zone_${z}`, t(`game.zone.${z}`)])),
+    ...Object.fromEntries(THEMES.map((th) => [`theme_${th.key}`, t(`game.theme.${th.key}` as Parameters<typeof t>[0])])),
+    themeToday: t('game.themeToday'),
     underground: t('game.underground'),
     help: t('game.help'),
     backpack: t('game.backpack'),
@@ -91,6 +94,12 @@ export default async function GamePage() {
     worldView: t('game.worldView'),
     worldTap: t('game.worldTap'),
     lockTitle: t('game.lockTitle'),
+    chestInside: t('game.chestInside'),
+    putInBag: t('game.putInBag'),
+    leaveIt: t('game.leaveIt'),
+    bagFullStep1: t('game.bagFullStep1'),
+    bagFullStep2: t('game.bagFullStep2'),
+    threwAway: t('game.threwAway'),
     lockAsk: t('game.lockAsk'),
     lockWrong: t('game.lockWrong'),
     iceTitle: t('game.iceTitle'),

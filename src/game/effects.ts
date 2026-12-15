@@ -145,10 +145,11 @@ export class Effects {
   }
 
   /** Weather + fireflies follow the camera; birds now and then. */
-  update(time: number, zone: ZoneKey, under: boolean) {
+  /** `themeWeather`: the background theme has its own weather, so the area's is off */
+  update(time: number, zone: ZoneKey, under: boolean, themeWeather = false) {
     const v = this.scene.cameras.main.worldView
     this.weatherRect.setTo(v.x - 100, v.y - 40, v.width + 300, 20)
-    const kind = under ? 'none' : (WEATHER[zone] ?? 'none')
+    const kind = under || themeWeather ? 'none' : (WEATHER[zone] ?? 'none')
     for (const [k, e] of Object.entries(this.weather)) {
       const on = k === kind
       if (on !== e.emitting) on ? e.start() : e.stop()

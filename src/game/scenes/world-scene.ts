@@ -16,6 +16,7 @@ import type { Controls } from '../controls'
 import type { GameSettings } from '../settings'
 import type { GameSound } from '../sound'
 import { Effects } from '../effects'
+import { THEMES, themeFor } from '../themes'
 import { playJutsu } from '../jutsu-fx'
 import type { BackgroundScene } from './background-scene'
 
@@ -105,6 +106,8 @@ const ICE = { ms: 5000, shieldMs: 3000, coolMs: 8000 }
 // magic flies 450 px/s for 2.6 s (about 23 tiles), slow enough to see it
 // coming and dodge. In a race a freeze only counts in the first 1.3 s
 // (about one screen), so nobody can freeze a racer they cannot see.
+/** chests are drawn 57 × 55: their middle sits this far above the ground */
+const CHEST_UP = 27
 const MAGIC = { speed: 450, lifeMs: 2600, cooldownMs: 350, freezeMs: 1300 }
 // 🎯 charge shot: hold the magic button; after `fullMs` a big orb is ready
 // (twice as big, a bit slower, same reach, 2 hits on an oni, harder to jump
@@ -164,6 +167,10 @@ export class WorldScene extends Phaser.Scene {
   private lastFullMsg = 0
   /** the open lock question (the HUD shows it) */
   lockQ: (LockQuestion & { chest?: number; door?: number; ice?: boolean }) | null = null
+  /** 🎨 background theme (index into THEMES) */
+  themeIndex = 0
+  /** the chest whose "what's inside" popup is open (nothing is taken yet) */
+  peek: number | null = null
   /** Kanji doors (tests read them) */
   doors: KDoor[] = []
   /** race freeze: I am frozen until (scene time) / shielded until */
@@ -228,6 +235,10 @@ export class WorldScene extends Phaser.Scene {
     this.controls = this.registry.get('controls') as Controls
     for (const k of HERO_KINDS) makeHero(this, `hero-${k}`, opts.color, k)
     this.world = generateWorld(opts.seed)
+    // 🎨 the background theme comes from the same seed (racers share it)
+    this.themeIndex = themeFor(opts.seed)
+    const bgScene = this.scene.get('bg') as BackgroundScene
+    bgScene.setTheme(this.themeIndex)
 
     // ---- tilemaps (background walls, then the solid layer) ----
     const backMap = this.make.tilemap({ data: this.world.back, tileWidth: TILE, tileHeight: TILE })
@@ -502,8 +513,13 @@ export class WorldScene extends Phaser.Scene {
   /** Someone else has this chest: open and empty for you. */
   private markOther(c: Chest, slot: number) {
     c.other = slot
+    // someone took the chest whose popup I have open
+    if (this.peek === c.id) {
+      this.peek = null
+      this.events.emit('peekGone')
+    }
     this.tweens.killTweensOf(c.img)
-    c.img.setTexture('chest-open').setAlpha(0.5).setY(c.y - 21)
+    c.img.setTexture('chest-open').setAlpha(0.5).setY(c.y - CHEST_UP)
     c.glow.setVisible(false)
   }
 
@@ -692,6 +708,7 @@ export class WorldScene extends Phaser.Scene {
     this.cameras.main.flash(250, 160, 220, 255)
     this.sfx.play('thud')
     if (this.lockQ && !this.lockQ.ice) this.cancelLock()
+    this.leavePeek()
     this.lockQ = { ...lockQuestion(Math.random, ''), ice: true }
     this.events.emit('lock', this.lockQ)
   }
@@ -927,9 +944,10 @@ export class WorldScene extends Phaser.Scene {
     const lockSet = new Set<number>([Math.floor(R() * 3)])
     while (lockSet.size < Math.round(words.length / 3)) lockSet.add(3 + Math.floor(R() * (words.length - 3)))
     this.lockQ = null
+    this.peek = null
     words.forEach(([spot, word, sid], id) => {
       const locked = lockSet.has(id)
-      const img = this.chestGroup.create(spot.x, spot.y - 21, locked ? 'chest-lock' : 'chest') as Phaser.Physics.Arcade.Image
+      const img = this.chestGroup.create(spot.x, spot.y - CHEST_UP, locked ? 'chest-lock' : 'chest') as Phaser.Physics.Arcade.Image
       img.setDepth(1).setData('id', id)
       const glow = this.fx.chestIdle(img)
       this.chests.push({ id, x: spot.x, y: spot.y, word, opened: false, img, glow, locked, sid })
@@ -1207,17 +1225,19 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /** Take a word out of the bag: it goes back into its chest. */
-  dropWord(bagIndex: number) {
+  dropWord(bagIndex: number): Promise<void> | undefined {
+    let sent: Promise<void> | undefined
     const [word] = this.backpack.splice(bagIndex, 1)
     const chest = this.chests.find((c) => c.opened && c.word === word)
     if (chest) {
-      if (this.race && chest.sid !== undefined) this.race.drop(chest.sid)
+      if (this.race && chest.sid !== undefined) sent = this.race.drop(chest.sid)
       chest.opened = false
       chest.hold = true
       chest.img.setTexture('chest').setScale(1)
       chest.glow = this.fx.chestIdle(chest.img)
     }
     this.events.emit('bag')
+    return sent
   }
 
   /** Answer the lock question: right → the chest opens; wrong → shut for 5 s. */
@@ -1303,15 +1323,61 @@ export class WorldScene extends Phaser.Scene {
       this.events.emit('lock', this.lockQ)
       return
     }
-    if (this.backpack.length >= BAG_SIZE) {
-      if (this.time.now - this.lastFullMsg > 2000) {
-        this.lastFullMsg = this.time.now
-        this.events.emit('bagFull')
-        this.sfx.play('thud')
-        this.tweens.add({ targets: chest.img, angle: { from: -8, to: 8 }, yoyo: true, repeat: 2, duration: 60, onComplete: () => chest.img.setAngle(0) })
+    // show what is inside: the player chooses (bag full → choose a word to throw away)
+    if (this.peek !== null || this.lockQ) return
+    this.peek = id
+    this.sfx.play('creak')
+    this.tweens.add({ targets: chest.img, scaleX: { from: 1.15, to: 1 }, scaleY: { from: 0.9, to: 1 }, duration: 240, ease: 'Back.Out' })
+    // alone the world waits while you choose; in a race the others keep going
+    if (!this.race) this.scene.pause()
+    this.events.emit('peek', chest)
+  }
+
+  /** Popup: close it without taking the word (walk away and back to see it again). */
+  leavePeek() {
+    const id = this.peek
+    if (id === null) return
+    this.peek = null
+    const chest = this.chests[id]
+    if (chest) chest.hold = true
+    if (this.scene.isPaused()) this.scene.resume()
+  }
+
+  /** Popup: put the word in the bag. With `drop`, that bag word is thrown
+   *  away first (it goes back into its own chest). */
+  takePeek(drop?: number): boolean {
+    const id = this.peek
+    if (id === null) return false
+    this.peek = null
+    if (this.scene.isPaused()) this.scene.resume()
+    const chest = this.chests[id]
+    if (!chest || chest.opened || chest.other !== undefined) return false
+    if (drop !== undefined && this.backpack[drop]) {
+      const thrown = this.backpack[drop]
+      const sent = this.dropWord(drop)
+      this.events.emit('threw', thrown)
+      if (sent) {
+        // race: the server must hear about the thrown word before the new one
+        chest.pending = true
+        sent.then(() => {
+          chest.pending = false
+          if (this.race && !chest.opened && chest.other === undefined) this.take(chest)
+        })
+        return true
       }
-      return
     }
+    if (this.backpack.length >= BAG_SIZE) {
+      this.events.emit('bagFull')
+      this.sfx.play('thud')
+      chest.hold = true
+      return false
+    }
+    this.take(chest)
+    return true
+  }
+
+  /** The word goes into the bag (in a race: if the server says it is still there). */
+  private take(chest: Chest) {
     if (this.race && chest.sid !== undefined) {
       // first to the server gets it
       chest.pending = true
@@ -1336,7 +1402,7 @@ export class WorldScene extends Phaser.Scene {
   private reveal(chest: Chest) {
     chest.opened = true
     chest.img.setTexture('chest-open')
-    this.fx.chestOpen(chest.img, chest.glow, chest.y - 21)
+    this.fx.chestOpen(chest.img, chest.glow, chest.y - CHEST_UP)
     this.sfx.play('creak')
     this.time.delayedCall(260, () => this.sfx.play('chime'))
     this.backpack.push(chest.word)
@@ -1661,7 +1727,7 @@ export class WorldScene extends Phaser.Scene {
     // the sky islands are above the ground, the treasure valley is a world of its own (not "underground")
     const under = zone.key !== 'treasure' && zone.key !== 'sky' && this.player.y > (this.world.surface[col] + 3) * TILE
     const bg = this.scene.get('bg') as BackgroundScene
-    this.fx.update(time, zone.key, under)
+    this.fx.update(time, zone.key, under, THEMES[this.themeIndex].fx !== '')
     this.sfx.setZone(zone.key, under)
 
     // Home Door: standing in it shows a "tap to open" button (it no longer
@@ -1672,11 +1738,11 @@ export class WorldScene extends Phaser.Scene {
       this.events.emit('doorNear', inDoor)
     }
     this.updateHint(time)
-    for (const c of this.chests) if (c.hold && Phaser.Math.Distance.Between(this.player.x, this.player.y, c.x, c.y - 21) > 80) c.hold = false
+    for (const c of this.chests) if (c.hold && Phaser.Math.Distance.Between(this.player.x, this.player.y, c.x, c.y - CHEST_UP) > 80) c.hold = false
     if (zone.key !== this.zoneKey || under !== this.wasUnder) {
       this.zoneKey = zone.key
       this.wasUnder = under
-      bg.setSky(under ? 0x2b2438 : zone.sky)
+      bg.setSky(under ? 0x2b2438 : zone.sky, under)
       this.events.emit('zone', under ? opts.labels.underground : opts.labels[`zone_${zone.key}`])
     }
   }
