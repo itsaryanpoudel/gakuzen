@@ -2,6 +2,27 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-15 — Game World: 4 Energy Gates with guard oni
+
+- The single 🏠 Home Door is gone. Four glowing **Energy Gates** stand
+  along the land (near the start, then spread out): ⛩️ 炎 Fire (red),
+  水 Water (blue), 森 Forest (green) and 雷 Thunder (purple). Fill in the
+  sentences at any of them.
+- Each gate is a stone arch with a floating energy crystal and its kanji,
+  glowing runes down both pillars and coloured mist inside. While guarded it
+  is dim with a crackling energy barrier; when opened it powers up, flashes
+  white and the mist glows.
+- Solo: every gate has 2 guard oni in its colour, 4 hearts each. When you
+  come near they throw glowing energy balls (you can dodge them or knock
+  them out of the air with magic). Beat both guards with magic and the gate
+  opens. A new round guards every gate again.
+- The hero has ❤❤ 2 hearts. One hit shows a see-through "💔 Last chance!"
+  note that fades by itself (it never stops the game). At 0 hearts the hero
+  goes back to the start, keeps every word in the bag, and the hearts refill.
+- Treasure Race: no oni, every gate is open, no hearts.
+- "Stuck? Back to the start" replaces "Back to the Home Door". The maps show
+  the 4 gates as coloured gems (faded while guarded).
+
 ## 2026-12-15 — Game World: shiny popups
 
 - Every game popup is now a rounded card with a soft shadow, a purple

@@ -4,6 +4,7 @@
 import Phaser from 'phaser'
 import { makeTextures } from '../textures'
 import { makeTerrainTextures } from '../terrain-art'
+import { makeGateTextures } from '../gate-art'
 
 export class BootScene extends Phaser.Scene {
   constructor() {
@@ -13,6 +14,7 @@ export class BootScene extends Phaser.Scene {
   create() {
     makeTextures(this)
     makeTerrainTextures(this)
+    makeGateTextures(this)
     this.scene.launch('bg')
     this.scene.launch('world')
   }

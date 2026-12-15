@@ -11,7 +11,8 @@ import type { Controls } from '../controls'
 import { saveSettings, type GameSettings } from '../settings'
 import type { GameSound } from '../sound'
 import { BAG_SIZE, splitBlank, type GameWord, type Round } from '../puzzles'
-import { JUTSU, type GameOptions, type WorldScene } from './world-scene'
+import { HERO_HEARTS, JUTSU, type Gate, type GameOptions, type WorldScene } from './world-scene'
+import { GATE_COLORS } from '../gate-art'
 import { RACE_EMOJI, type RaceState } from '../race'
 import { THEMES } from '../themes'
 
@@ -49,8 +50,13 @@ export class HudScene extends Phaser.Scene {
   /** "word went back to its chest" waiting to be shown with the next +1 */
   private thrown = ''
   private questBtn!: Phaser.GameObjects.Text
-  /** 🏠 "tap here to open" button, shown while standing in the Home Door */
+  /** ⛩️ "tap here to answer" button, shown while standing in an open Energy Gate */
   doorBtn!: Phaser.GameObjects.Text
+  /** ❤️ the hero's hearts (solo) */
+  private hearts!: Phaser.GameObjects.Text
+  /** 💔 the see-through "last chance" note */
+  private lastNote?: Phaser.GameObjects.Text
+  private lastEdge?: Phaser.GameObjects.Graphics
   private mapBtn!: Phaser.GameObjects.Text
   private worldBtn!: Phaser.GameObjects.Text
   private mapPulse?: Phaser.Tweens.Tween
@@ -108,6 +114,10 @@ export class HudScene extends Phaser.Scene {
     this.coinText = this.add
       .text(12, 58, '🪙 0', { fontFamily: FONT, fontSize: '20px', fontStyle: 'bold', color: '#ffe066', stroke: '#3b1f0b', strokeThickness: 5 })
       .setOrigin(0, 0)
+    this.hearts = this.add
+      .text(12, 92, '', { fontFamily: 'sans-serif', fontSize: '24px', color: '#ff4d6d', stroke: '#ffffff', strokeThickness: 4 })
+      .setOrigin(0, 0)
+    this.showHearts(this.world.heroHp)
     this.soundBtn = this.add.text(0, 0, '', btn).setOrigin(1, 0).setInteractive({ useHandCursor: true }).on('pointerdown', () => this.toggleSound())
     this.updateSoundBtn()
     this.questBtn = this.add.text(0, 0, '📜', btn).setOrigin(1, 0).setInteractive({ useHandCursor: true }).on('pointerdown', () => this.toggle('quest'))
@@ -180,6 +190,12 @@ export class HudScene extends Phaser.Scene {
       ['oniGuard', () => this.say(opts.labels.oniGuard)],
       ['oniCaught', () => this.say(opts.labels.oniCaught)],
       ['oniDown', () => this.say(opts.labels.oniDown)],
+      ['guardDown', (left: number) => left > 0 && this.say(opts.labels.guardDown)],
+      ['gateSealed', () => this.say(opts.labels.gateSealed)],
+      ['gateOpen', (key: 'fire' | 'water' | 'forest' | 'thunder') => this.say(opts.labels.gateOpen.replace('{g}', opts.labels[`gate_${key}`]))],
+      ['hearts', (n: number) => this.showHearts(n)],
+      ['lastChance', () => this.lastChance()],
+      ['heroDown', () => this.say(opts.labels.heroDown)],
       ['jutsuWait', (n: number) => this.say(`🥷 ${opts.labels.jutsuWait.replace('{n}', String(n))}`)],
       ['jutsu', () => this.tweens.add({ targets: this.jutsuBtn, scale: { from: 1.25 * this.btnScale, to: this.btnScale }, duration: 250 })],
       [
@@ -337,18 +353,50 @@ export class HudScene extends Phaser.Scene {
     this.time.delayedCall(900, () => !this.modal && this.open('quest'))
   }
 
-  /** Show the 🏠 button while standing in the Home Door and no box is open. */
+  /** ❤️ hearts left (hidden in a race: no guards there) */
+  private showHearts(n: number) {
+    if (!this.hearts) return
+    const max = HERO_HEARTS
+    this.hearts.setText('❤'.repeat(n) + '♡'.repeat(Math.max(0, max - n))).setVisible(!this.world.race)
+    this.tweens.add({ targets: this.hearts, scale: { from: 1.35, to: 1 }, duration: 260, ease: 'Back.Out' })
+  }
+
+  /** 💔 One heart left: a see-through note that fades by itself. It never
+   *  blocks taps or stops the game, and a soft red glow pulses at the edges. */
+  private lastChance() {
+    const { width, height } = this.scale
+    if (!this.lastNote) {
+      this.lastNote = this.add
+        .text(0, 0, '', { fontFamily: FONT, fontSize: '19px', fontStyle: 'bold', color: '#ffffff', stroke: '#5c0a1e', strokeThickness: 4, backgroundColor: 'rgba(200,30,60,0.32)', padding: { x: 14, y: 8 }, align: 'center' })
+        .setOrigin(0.5)
+        .setDepth(19)
+        .setAlpha(0)
+      this.lastEdge = this.add.graphics().setDepth(18).setAlpha(0)
+    }
+    const note = this.lastNote
+    const edge = this.lastEdge!
+    note.setText(this.opts.labels.lastChance).setPosition(width / 2, Math.round(height * 0.3)).setWordWrapWidth(Math.min(width - 40, 520))
+    edge.clear().lineStyle(16, 0xff2b4a, 1).strokeRect(0, 0, width, height)
+    this.tweens.killTweensOf([note, edge])
+    note.setAlpha(0).setScale(0.9)
+    this.tweens.add({ targets: note, alpha: 1, scale: 1, duration: 220, ease: 'Back.Out' })
+    this.tweens.add({ targets: note, alpha: 0, delay: 2300, duration: 700 })
+    edge.setAlpha(0)
+    this.tweens.add({ targets: edge, alpha: 0.35, yoyo: true, repeat: 1, duration: 380 })
+  }
+
+  /** Show the ⛩️ button while standing in an open Energy Gate and no box is open. */
   private updateDoorBtn() {
     if (!this.doorBtn) return
     const show = this.world.atDoor && !this.modal
     if (show && !this.doorBtn.visible) {
       const touch = !!this.stickBase
-      this.doorBtn.setText(`🏠 ${this.opts.labels.doorOpen}${touch ? '' : '  (E)'}`).setVisible(true)
+      this.doorBtn.setText(`⛩️ ${this.opts.labels.doorOpen}${touch ? '' : '  (E)'}`).setVisible(true)
       this.tweens.add({ targets: this.doorBtn, scale: { from: 0.6, to: 1 }, duration: 250, ease: 'Back.Out' })
     } else if (!show) this.doorBtn.setVisible(false)
   }
 
-  /** 🏠 pressed (button, E or Enter) while at the Home Door: the fill-in screen. */
+  /** ⛩️ pressed (button, E or Enter) while in an open Energy Gate: the fill-in screen. */
   openDoor() {
     if (!this.world.atDoor || this.modal) return
     this.open('fill')
@@ -726,7 +774,7 @@ export class HudScene extends Phaser.Scene {
     const ms = Math.max(5, k * 2.2)
     for (const c of w.chests) if (!c.opened) map.push(this.add.rectangle(sx(c.x), sy(c.y) - ms / 2, ms * 1.3, ms, 0xf0a830).setStrokeStyle(1, 0x5a3416))
     for (const o of w.onis) if (!o.dead) map.push(this.add.text(sx(o.img.x), sy(o.img.y), '👹', { fontSize: `${Math.round(ms * 1.8)}px` }).setOrigin(0.5))
-    map.push(this.add.text(sx(w.door.centerX), sy(w.door.bottom), '🏠', { fontFamily: FONT, fontSize: `${Math.round(ms * 2.4)}px` }).setOrigin(0.5, 1))
+    for (const g of w.gates) map.push(this.gateMark(sx(g.spot.x), sy(g.spot.y) - ms * 1.2, ms * 1.4, g))
     const hx = sx(w.player.x)
     const hy = sy(w.player.y)
     const ring = this.add.circle(hx, hy, ms * 1.6, 0xff3b3b, 0.35)
@@ -820,8 +868,17 @@ export class HudScene extends Phaser.Scene {
     tex.setFilter(Phaser.Textures.FilterMode.NEAREST)
   }
 
+  /** ⛩️ a gate on a map: a gem in the gate's colour (faded while guarded) */
+  private gateMark(x: number, y: number, size: number, g: Gate) {
+    return this.add
+      .rectangle(x, y, size, size, GATE_COLORS[g.spot.key].tint)
+      .setAngle(45)
+      .setStrokeStyle(2, 0xffffff)
+      .setAlpha(g.open ? 1 : 0.55)
+  }
+
   /** 🗺️ The mini map: the area around the player drawn tile by tile, with
-   *  "You are here", unopened chests, the Home Door and a whole-world strip. */
+   *  "You are here", unopened chests, the Energy Gates and a whole-world strip. */
   private buildMap(items: Phaser.GameObjects.GameObject[], y: number, W: number, fs: number) {
     const { width, height } = this.scale
     const w = this.world
@@ -878,8 +935,7 @@ export class HudScene extends Phaser.Scene {
       if (c.opened || !inView(c.x, c.y)) continue
       items.push(this.add.rectangle(sx(c.x), sy(c.y) - ms / 2, ms * 1.3, ms, 0xf0a830).setStrokeStyle(2, 0x5a3416))
     }
-    const d = w.door
-    if (inView(d.centerX, d.bottom - 1)) items.push(this.add.text(sx(d.centerX), sy(d.bottom), '🏠', { fontFamily: FONT, fontSize: `${Math.round(ms * 1.8)}px` }).setOrigin(0.5, 1))
+    for (const g of w.gates) if (inView(g.spot.x, g.spot.y - 1)) items.push(this.gateMark(sx(g.spot.x), sy(g.spot.y) - ms, ms * 1.2, g))
     // you are here
     const px = sx(w.player.x)
     const py = sy(w.player.y)
