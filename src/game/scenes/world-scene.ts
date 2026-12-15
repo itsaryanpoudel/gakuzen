@@ -74,6 +74,10 @@ export interface Chest {
   locked?: boolean
   /** wrong answer: stays shut until this time */
   lockUntil?: number
+  /** ✋ "Leave it" pressed: can't open again until this time (no accidental re-taps) */
+  leaveUntil?: number
+  /** the small countdown shown on the chest while it waits */
+  leaveTag?: Phaser.GameObjects.Text
   /** race: the chest's number on the server (right word w copy c = w*10+c, wrong words 100+) */
   sid?: number
   /** race: taken by another player (their slot) */
@@ -109,6 +113,8 @@ const ICE = { ms: 5000, shieldMs: 3000, coolMs: 8000 }
 // (about one screen), so nobody can freeze a racer they cannot see.
 /** chests are drawn 57 × 55: their middle sits this far above the ground */
 const CHEST_UP = 27
+/** ✋ after "Leave it" a chest stays shut this long */
+export const LEAVE_WAIT_MS = 5000
 const MAGIC = { speed: 450, lifeMs: 2600, cooldownMs: 350, freezeMs: 1300 }
 // 🎯 charge shot: hold the magic button; after `fullMs` a big orb is ready
 // (twice as big, a bit slower, same reach, 2 hits on an oni, harder to jump
@@ -1308,6 +1314,8 @@ export class WorldScene extends Phaser.Scene {
   openChest(id: number) {
     const chest = this.chests[id]
     if (!chest || chest.opened || chest.pending || this.frozenUntil > this.time.now) return
+    // just left: the chest stays shut for a few seconds (its countdown shows how long)
+    if (this.time.now < (chest.leaveUntil ?? 0)) return
     if (this.race && (chest.other || !this.raceLive || this.raceFinished)) {
       if (chest.other && this.time.now - this.lastFullMsg > 2000) {
         this.lastFullMsg = this.time.now
@@ -1364,8 +1372,30 @@ export class WorldScene extends Phaser.Scene {
     if (id === null) return
     this.peek = null
     const chest = this.chests[id]
-    if (chest) chest.hold = true
+    if (chest) {
+      chest.hold = true
+      chest.leaveUntil = this.time.now + LEAVE_WAIT_MS
+      chest.leaveTag?.destroy()
+      chest.leaveTag = this.add
+        .text(chest.x, chest.img.y - chest.img.displayHeight / 2 - 6, `⏳ ${Math.ceil(LEAVE_WAIT_MS / 1000)}`, { fontFamily: 'sans-serif', fontSize: '15px', fontStyle: 'bold', color: '#ffffff', backgroundColor: '#1b1b2fcc', padding: { x: 7, y: 2 } })
+        .setOrigin(0.5, 1)
+        .setDepth(6)
+    }
     this.wake()
+  }
+
+  /** Keeps the chest countdowns ticking and removes them when the wait is over. */
+  private tickLeaveTags(now: number) {
+    for (const c of this.chests) {
+      if (!c.leaveTag) continue
+      const left = (c.leaveUntil ?? 0) - now
+      if (left <= 0 || c.opened) {
+        c.leaveTag.destroy()
+        c.leaveTag = undefined
+        continue
+      }
+      c.leaveTag.setText(`⏳ ${Math.ceil(left / 1000)}`)
+    }
   }
 
   /** Popup: put the word in the bag. With `drop`, that bag word is thrown
@@ -1763,6 +1793,7 @@ export class WorldScene extends Phaser.Scene {
       this.events.emit('doorNear', inDoor)
     }
     this.updateHint(time)
+    this.tickLeaveTags(time)
     for (const c of this.chests) if (c.hold && Phaser.Math.Distance.Between(this.player.x, this.player.y, c.x, c.y - CHEST_UP) > 80) c.hold = false
     if (zone.key !== this.zoneKey || under !== this.wasUnder) {
       this.zoneKey = zone.key

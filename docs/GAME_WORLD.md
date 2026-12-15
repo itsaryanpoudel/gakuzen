@@ -51,7 +51,10 @@ Route: `/game` (login required; MENU → 🗺️ Game World). Phaser **3.90.0**
     the word, its reading and meaning, 🎒 Put in bag / ✋ Leave it. Solo, the
     world scene pauses while it is open; in a race it does not (if another
     racer takes the chest the popup closes). Leave it sets `hold` (no popup
-    again until you walk 80 px away). Bag full (5): the popup lists the 5
+    again until you walk 80 px away) and `leaveUntil` (+`LEAVE_WAIT_MS` =
+    5 s): the chest can't be opened at all, by touch or magic, while a
+    small ⏳ 5…1 countdown (`leaveTag`) sits on top of it, so a jump-tap
+    right after Leave it can't reopen it by accident. Bag full (5): the popup lists the 5
     bag words with 🗑 — tap one: it goes back into its chest
     (`takePeek(i)`; in a race the drop reaches the server before the take),
     then the new word goes in. A dropped word goes back into its chest. The 🏠 Home Door (village) opens

@@ -2,6 +2,13 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-15 — Game World: 5-second wait after "Leave it"
+
+- After pressing ✋ Leave it, that chest can't be opened for 5 seconds
+  (touching it or hitting it with magic does nothing), so an accidental
+  jump-tap can't reopen it. A small ⏳ countdown on the chest shows the
+  seconds left.
+
 ## 2026-12-15 — Game World: 3D-style characters
 
 - The four heroes and the oni are shaded to look rounded and 3D: limbs
