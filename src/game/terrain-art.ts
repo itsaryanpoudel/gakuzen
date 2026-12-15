@@ -716,6 +716,18 @@ function canvasTex(scene: Phaser.Scene, key: string, w: number, h: number, draw:
 
 /** Draw the painted tile atlas ('terrain') and the tuft atlas ('tufts'). */
 export function makeTerrainTextures(scene: Phaser.Scene) {
+  // soft oval contact shadow for heroes and enemies
+  canvasTex(scene, 'soft-shadow', 64, 20, (ctx) => {
+    ctx.save()
+    ctx.scale(1, 20 / 64)
+    const g = ctx.createRadialGradient(32, 32, 2, 32, 32, 32)
+    g.addColorStop(0, 'rgba(20,10,30,0.7)')
+    g.addColorStop(0.6, 'rgba(20,10,30,0.35)')
+    g.addColorStop(1, 'rgba(20,10,30,0)')
+    ctx.fillStyle = g
+    ctx.fillRect(0, 0, 64, 64)
+    ctx.restore()
+  })
   const [cell, cctx] = cellCanvas()
   canvasTex(scene, 'terrain', CELL * COLS_PER_TYPE, CELL * TILE_COUNT, (ctx) => {
     for (let type = 0; type < TILE_COUNT; type++)

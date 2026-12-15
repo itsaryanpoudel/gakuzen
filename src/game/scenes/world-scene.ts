@@ -317,8 +317,12 @@ export class WorldScene extends Phaser.Scene {
     this.fx = new Effects(this)
     this.player = this.physics.add.sprite(this.world.spawn.x, this.world.spawn.y, this.heroKey, 0).setVisible(false)
     this.look = this.add.sprite(this.player.x, this.player.y, this.heroKey, 0).setOrigin(0.5, 1).setDepth(2)
+    // soft contact shadow under the feet (2.5D look; fades when in the air)
+    const feetShadow = this.add.image(this.player.x, this.player.y, 'soft-shadow').setDepth(1.95)
     // after physics has moved the body: put the picture + name tag on it
     this.events.on('postupdate', () => {
+      const onGround = (this.player.body as Phaser.Physics.Arcade.Body).blocked.down
+      feetShadow.setPosition(this.player.x, this.player.y + HERO_H / 2 - 4).setAlpha(onGround && this.look.visible ? 0.5 : 0).setVisible(this.look.visible)
       this.look.setPosition(this.player.x, this.player.y + HERO_H / 2).setFlipX(this.player.flipX)
       this.nameTag.setPosition(this.player.x, this.player.y - HERO_H / 2 - 2)
     })

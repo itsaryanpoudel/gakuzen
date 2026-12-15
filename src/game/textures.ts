@@ -244,9 +244,70 @@ export const HERO_FRAMES = 30
 
 /** Lighter (amt > 0) or darker (amt < 0) version of a #rrggbb colour. */
 function shade(hex: string, amt: number): string {
-  const n = parseInt(hex.slice(1), 16)
+  let r: number, g: number, b: number
+  if (hex.startsWith('rgb')) [r, g, b] = hex.match(/\d+/g)!.map(Number)
+  else {
+    const n = parseInt(hex.slice(1), 16)
+    ;[r, g, b] = [n >> 16, (n >> 8) & 255, n & 255]
+  }
   const ch = (v: number) => Math.round(Math.min(255, Math.max(0, amt >= 0 ? v + (255 - v) * amt : v * (1 + amt))))
-  return `rgb(${ch(n >> 16)},${ch((n >> 8) & 255)},${ch(n & 255)})`
+  return `rgb(${ch(r)},${ch(g)},${ch(b)})`
+}
+
+/** A limb drawn as a lit cylinder: dark edge, base colour, highlight on the
+ *  side facing the light (upper left), so it reads as round, not flat. */
+function tube(ctx: Ctx, x1: number, y1: number, x2: number, y2: number, w: number, c: string) {
+  const dx = x2 - x1
+  const dy = y2 - y1
+  const L = Math.hypot(dx, dy) || 1
+  let nx = -dy / L
+  let ny = dx / L
+  if (nx + ny > 0) (nx = -nx), (ny = -ny)
+  ctx.lineCap = 'round'
+  const seg = (o: number, ww: number, col: string) => {
+    ctx.strokeStyle = col
+    ctx.lineWidth = ww
+    ctx.beginPath()
+    ctx.moveTo(x1 + nx * o, y1 + ny * o)
+    ctx.lineTo(x2 + nx * o, y2 + ny * o)
+    ctx.stroke()
+  }
+  seg(0, w, shade(c, -0.32))
+  seg(w * 0.1, w * 0.78, c)
+  seg(w * 0.24, w * 0.32, shade(c, 0.28))
+}
+
+/** A sphere-shaded ellipse (highlight upper left, shadow lower right). */
+function sphere(ctx: Ctx, x: number, y: number, rx: number, ry: number, c: string) {
+  const g = ctx.createRadialGradient(x - rx * 0.38, y - ry * 0.42, Math.min(rx, ry) * 0.1, x, y, Math.max(rx, ry) * 1.05)
+  g.addColorStop(0, shade(c, 0.32))
+  g.addColorStop(0.45, c)
+  g.addColorStop(1, shade(c, -0.3))
+  ctx.fillStyle = g
+  ctx.beginPath()
+  ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2)
+  ctx.fill()
+}
+
+/** Shiny eye highlight. */
+function glint(ctx: Ctx, x: number, y: number, r = 0.6) {
+  ctx.fillStyle = 'rgba(255,255,255,0.95)'
+  ctx.beginPath()
+  ctx.arc(x, y, r, 0, Math.PI * 2)
+  ctx.fill()
+}
+
+/** Boot / shoe with a rounded toe and a light top. */
+function boot(ctx: Ctx, x: number, y: number, w: number, h: number, c: string) {
+  const g = ctx.createLinearGradient(0, y, 0, y + h)
+  g.addColorStop(0, shade(c, 0.25))
+  g.addColorStop(1, shade(c, -0.3))
+  ctx.fillStyle = g
+  roundRect(ctx, x, y, w, h, h / 2)
+  ctx.fill()
+  ctx.fillStyle = 'rgba(255,255,255,0.25)'
+  roundRect(ctx, x + w * 0.45, y + 1, w * 0.4, 1.6, 0.8)
+  ctx.fill()
 }
 
 /** One pose: angles in radians from straight down, + = forward (right). */
@@ -341,23 +402,18 @@ function drawExplorer(ctx: Ctx, p: Pose, scarf: string) {
   const leg = ([h, k]: [number, number], dark: number) => {
     const [kx, ky] = ext(hipX, hipY, h, THIGH)
     const [fx, fy] = ext(kx, ky, h + k, SHIN)
-    line(hipX, hipY, kx, ky, 10, shade(PANTS, dark))
-    line(kx, ky, fx, fy, 8.5, shade(PANTS, dark))
+    tube(ctx, hipX, hipY, kx, ky, 10, shade(PANTS, dark))
+    tube(ctx, kx, ky, fx, fy, 8.5, shade(PANTS, dark))
     // boot (points forward)
-    ctx.fillStyle = shade('#4a2f1a', dark)
-    roundRect(ctx, fx - 5, fy - 6, 14, 8, 3)
-    ctx.fill()
-    line(fx - 4, fy - 6, fx + 4, fy - 6, 3, shade('#6b4423', dark))
+    boot(ctx, fx - 5, fy - 6, 14, 8, shade('#5a3a20', dark))
+    line(fx - 4, fy - 6, fx + 4, fy - 6, 2.5, shade('#6b4423', dark))
   }
   const arm = ([s, e]: [number, number], dark: number) => {
     const [ex, ey] = ext(shX, shY + 2, s, UPPER)
     const [hx, hy] = ext(ex, ey, s + e, FORE)
-    line(shX, shY + 2, ex, ey, 8.5, shade(SHIRT, dark - 0.05))
-    line(ex, ey, hx, hy, 6.5, shade(SKIN, dark))
-    ctx.fillStyle = shade(SKIN, dark)
-    ctx.beginPath()
-    ctx.arc(hx, hy, 3.6, 0, Math.PI * 2)
-    ctx.fill()
+    tube(ctx, shX, shY + 2, ex, ey, 8.5, shade(SHIRT, dark - 0.05))
+    tube(ctx, ex, ey, hx, hy, 6.5, shade(SKIN, dark))
+    sphere(ctx, hx, hy, 3.7, 3.7, shade(SKIN, dark))
     return [hx, hy] as [number, number]
   }
 
@@ -380,8 +436,9 @@ function drawExplorer(ctx: Ctx, p: Pose, scarf: string) {
   ctx.fillRect(hipX - nX * 13 - 6, hipY - 10 + nY * 3, 12, 4)
   // torso (shirt) with shading, pocket, buttons
   const g = ctx.createLinearGradient(hipX - 9, 0, hipX + 11, 0)
-  g.addColorStop(0, '#a8946c')
-  g.addColorStop(1, '#d8c59c')
+  g.addColorStop(0, '#8f7b54')
+  g.addColorStop(0.55, '#d8c59c')
+  g.addColorStop(1, '#b5a074')
   ctx.fillStyle = g
   ctx.beginPath()
   ctx.moveTo(shX - nX * 8, shY - nY * 8)
@@ -420,16 +477,13 @@ function drawExplorer(ctx: Ctx, p: Pose, scarf: string) {
   ctx.translate(hdX, hdY)
   ctx.rotate(tilt * 0.6)
   ctx.scale(look, 1)
-  ctx.fillStyle = SKIN
+  sphere(ctx, 0, 0, 9, 10.5, SKIN)
+  sphere(ctx, 9.6, 1, 2, 2.4, '#e0a47e') // nose
+  ctx.fillStyle = 'rgba(240,120,110,0.35)' // cheek
   ctx.beginPath()
-  ctx.ellipse(0, 0, 9, 10.5, 0, 0, Math.PI * 2)
+  ctx.ellipse(5, 3.6, 2.6, 1.6, 0, 0, Math.PI * 2)
   ctx.fill()
-  ctx.fillStyle = '#c98f6b'
-  ctx.fillRect(9, -1, 2.5, 4) // nose
-  ctx.fillStyle = '#4a2f1a' // hair at the back
-  ctx.beginPath()
-  ctx.ellipse(-4, -2, 6.5, 8, 0.2, 0, Math.PI * 2)
-  ctx.fill()
+  sphere(ctx, -4, -2, 6.5, 8, '#4a2f1a') // hair at the back
   ctx.fillStyle = '#d99a78' // ear
   ctx.beginPath()
   ctx.ellipse(-2, 1, 2.5, 3.2, 0, 0, Math.PI * 2)
@@ -445,6 +499,7 @@ function drawExplorer(ctx: Ctx, p: Pose, scarf: string) {
     ctx.beginPath()
     ctx.arc(6.4, -1.3, 1.3, 0, Math.PI * 2)
     ctx.fill()
+    glint(ctx, 6.9, -1.9, 0.55)
   }
   line(3, -4.6, 8, -4.2, 1.4, '#4a2f1a') // eyebrow
   if (p.mouth === 'open') {
@@ -463,13 +518,16 @@ function drawExplorer(ctx: Ctx, p: Pose, scarf: string) {
   }
   // wide-brim hat
   const hl = p.hatLift ?? 0
-  ctx.fillStyle = '#8a6a3a'
-  ctx.beginPath()
-  ctx.ellipse(1, -7 - hl, 15, 3.4, 0, 0, Math.PI * 2)
-  ctx.fill()
-  ctx.fillStyle = '#9c7a45'
-  roundRect(ctx, -7, -16 - hl, 16, 10, 4)
-  ctx.fill()
+  sphere(ctx, 1, -7 - hl, 15, 3.4, '#8a6a3a')
+  {
+    const hg = ctx.createLinearGradient(-7, 0, 9, 0)
+    hg.addColorStop(0, '#c49a5c')
+    hg.addColorStop(0.5, '#9c7a45')
+    hg.addColorStop(1, '#6e5230')
+    ctx.fillStyle = hg
+    roundRect(ctx, -7, -16 - hl, 16, 10, 4)
+    ctx.fill()
+  }
   ctx.fillStyle = '#4a2f1a'
   ctx.fillRect(-7, -9.5 - hl, 16, 2.5)
   ctx.restore()
@@ -561,6 +619,7 @@ function rig(ctx: Ctx, p: Pose) {
     ctx.ellipse(x, y, 2.3, 1.9, 0, 0, Math.PI * 2)
     ctx.fill()
     dot(x + 0.8, y + 0.1, 1.3, pupil)
+    glint(ctx, x + 1.3, y - 0.5, 0.55)
   }
   const mouth = (x: number, y: number, c = '#9a5544') => {
     if (p.mouth === 'open') {
@@ -629,20 +688,18 @@ function drawNinja(ctx: Ctx, p: Pose, accent: string) {
   R.line(hx0, hy0 - 4, hx0 - 9 - fl * 0.8, hy0 - 1 + Math.max(0, 6 - fl) * 0.8, 2.6, shade(accent, -0.1))
   R.line(hx0, hy0 - 3, hx0 - 7 - fl * 0.6, hy0 + 4 + Math.max(0, 6 - fl) * 0.6, 2.6, shade(accent, -0.25))
   const limb = (pts: ReturnType<typeof R.legPts>, dark: number) => {
-    R.line(R.hipX, R.hipY, pts.kx, pts.ky, 9, shade(SUIT, dark))
-    R.line(pts.kx, pts.ky, pts.fx, pts.fy, 7.5, shade(SUIT, dark))
+    tube(ctx, R.hipX, R.hipY, pts.kx, pts.ky, 9, shade(SUIT, dark))
+    tube(ctx, pts.kx, pts.ky, pts.fx, pts.fy, 7.5, shade(SUIT, dark))
     // wrapped shin + split-toe boot
-    R.line(pts.kx + (pts.fx - pts.kx) * 0.45, pts.ky + (pts.fy - pts.ky) * 0.45, pts.fx, pts.fy - 3, 7.5, shade('#d9d4c7', dark))
-    ctx.fillStyle = shade('#15151f', dark)
-    roundRect(ctx, pts.fx - 5, pts.fy - 5, 13, 6.5, 3)
-    ctx.fill()
+    tube(ctx, pts.kx + (pts.fx - pts.kx) * 0.45, pts.ky + (pts.fy - pts.ky) * 0.45, pts.fx, pts.fy - 3, 7.5, shade('#d9d4c7', dark))
+    boot(ctx, pts.fx - 5, pts.fy - 5, 13, 6.5, shade('#2a2a38', dark))
   }
   const arm = (a: [number, number], dark: number) => {
     const q = R.armPts(a)
-    R.line(R.shX, R.shY + 2, q.ex, q.ey, 8, shade(SUIT, dark))
-    R.line(q.ex, q.ey, q.hx, q.hy, 6.5, shade(SUIT, dark - 0.08))
-    R.line(q.ex + (q.hx - q.ex) * 0.5, q.ey + (q.hy - q.ey) * 0.5, q.hx, q.hy, 6.8, shade('#d9d4c7', dark))
-    R.dot(q.hx, q.hy, 3.4, shade(SKIN, dark))
+    tube(ctx, R.shX, R.shY + 2, q.ex, q.ey, 8, shade(SUIT, dark))
+    tube(ctx, q.ex, q.ey, q.hx, q.hy, 6.5, shade(SUIT, dark - 0.08))
+    tube(ctx, q.ex + (q.hx - q.ex) * 0.5, q.ey + (q.hy - q.ey) * 0.5, q.hx, q.hy, 6.8, shade('#d9d4c7', dark))
+    sphere(ctx, q.hx, q.hy, 3.5, 3.5, shade(SKIN, dark))
     return q
   }
   arm(p.armB, -0.3)
@@ -653,8 +710,9 @@ function drawNinja(ctx: Ctx, p: Pose, accent: string) {
   ctx.fill()
   R.line(R.shX - R.nX * 11, R.shY + 2, R.shX - R.nX * 11, R.shY + 18, 1.4, '#b5651d')
   const g = ctx.createLinearGradient(R.hipX - 9, 0, R.hipX + 11, 0)
-  g.addColorStop(0, shade(SUIT, -0.15))
-  g.addColorStop(1, shade(SUIT, 0.15))
+  g.addColorStop(0, shade(SUIT, -0.3))
+  g.addColorStop(0.55, shade(SUIT, 0.18))
+  g.addColorStop(1, shade(SUIT, -0.05))
   R.torso(g, 7.5, 7.5)
   // crossed collar + sash in the player's colour
   R.line(R.shX + R.nX * 6, R.shY + 1, R.shX + R.nX * 1, R.shY + 10, 2.5, '#d9d4c7')
@@ -663,7 +721,7 @@ function drawNinja(ctx: Ctx, p: Pose, accent: string) {
   limb(R.legPts(p.front), 0)
   R.line(R.shX, R.shY, R.hdX - Math.sin(R.tilt) * 2, R.hdY + 6, 5.5, shade(SKIN, -0.1))
   R.head(() => {
-    R.dot(0, 0, 9.6, SKIN)
+    sphere(ctx, 0, 0, 9.6, 9.6, SKIN)
     // hair: top, back and side bangs
     ctx.fillStyle = HAIR
     ctx.beginPath()
@@ -698,21 +756,19 @@ function drawRobot(ctx: Ctx, p: Pose, accent: string) {
   const METAL = '#9aa5b4'
   const DARK = '#5b6676'
   const limb = (pts: ReturnType<typeof R.legPts>, dark: number) => {
-    R.line(R.hipX, R.hipY, pts.kx, pts.ky, 6, shade(DARK, dark))
-    R.line(pts.kx, pts.ky, pts.fx, pts.fy, 6, shade(DARK, dark))
-    R.dot(pts.kx, pts.ky, 4, shade(METAL, dark))
-    ctx.fillStyle = shade(METAL, dark)
-    roundRect(ctx, pts.fx - 6, pts.fy - 6, 15, 7, 2.5)
-    ctx.fill()
+    tube(ctx, R.hipX, R.hipY, pts.kx, pts.ky, 6, shade(DARK, dark))
+    tube(ctx, pts.kx, pts.ky, pts.fx, pts.fy, 6, shade(DARK, dark))
+    sphere(ctx, pts.kx, pts.ky, 4, 4, shade(METAL, dark))
+    boot(ctx, pts.fx - 6, pts.fy - 6, 15, 7, shade(METAL, dark))
     ctx.fillStyle = shade(accent, dark)
     ctx.fillRect(pts.fx - 5, pts.fy - 1.5, 13, 1.6)
   }
   const arm = (a: [number, number], dark: number) => {
     const q = R.armPts(a)
-    R.line(R.shX, R.shY + 2, q.ex, q.ey, 5.5, shade(DARK, dark))
-    R.line(q.ex, q.ey, q.hx, q.hy, 5.5, shade(DARK, dark))
-    R.dot(q.ex, q.ey, 3.4, shade(METAL, dark))
-    R.dot(q.hx, q.hy, 4, shade(METAL, dark))
+    tube(ctx, R.shX, R.shY + 2, q.ex, q.ey, 5.5, shade(DARK, dark))
+    tube(ctx, q.ex, q.ey, q.hx, q.hy, 5.5, shade(DARK, dark))
+    sphere(ctx, q.ex, q.ey, 3.4, 3.4, shade(METAL, dark))
+    sphere(ctx, q.hx, q.hy, 4, 4, shade(METAL, dark))
     R.dot(q.hx + 1.5, q.hy + 1, 1.5, shade(DARK, dark))
     return q
   }
@@ -734,8 +790,10 @@ function drawRobot(ctx: Ctx, p: Pose, accent: string) {
   const cx = (R.shX + R.hipX) / 2
   const cy = (R.shY + R.hipY) / 2 + 1
   const g = ctx.createRadialGradient(cx + 3, cy - 4, 2, cx, cy, 16)
-  g.addColorStop(0, '#e3e8ee')
-  g.addColorStop(1, METAL)
+  g.addColorStop(0, '#ffffff')
+  g.addColorStop(0.25, '#d5dce5')
+  g.addColorStop(0.75, METAL)
+  g.addColorStop(1, '#6b7787')
   ctx.fillStyle = g
   ctx.beginPath()
   ctx.ellipse(cx, cy, 11.5, 15, R.lean, 0, Math.PI * 2)
@@ -754,7 +812,13 @@ function drawRobot(ctx: Ctx, p: Pose, accent: string) {
     const al = p.hatLift ?? 0
     R.line(-1, -9, -2, -17 - al, 1.6, DARK)
     R.dot(-2, -18 - al, 2.6, accent)
-    ctx.fillStyle = METAL
+    {
+      const hg = ctx.createRadialGradient(-4, -6, 1, 0, 0, 16)
+      hg.addColorStop(0, '#ffffff')
+      hg.addColorStop(0.3, '#d5dce5')
+      hg.addColorStop(1, '#6b7787')
+      ctx.fillStyle = hg
+    }
     roundRect(ctx, -10, -10, 21, 19, 6)
     ctx.fill()
     ctx.strokeStyle = DARK
@@ -803,20 +867,18 @@ function drawFox(ctx: Ctx, p: Pose, accent: string) {
   ctx.ellipse(tx - 18 - fl * 0.55, ty - 3 + Math.max(0, fl) * 0.15, 4.5, 3.5, -0.4, 0, Math.PI * 2)
   ctx.fill()
   const limb = (pts: ReturnType<typeof R.legPts>, dark: number) => {
-    R.line(R.hipX, R.hipY, pts.kx, pts.ky, 12, shade(HAKAMA, dark))
-    R.line(pts.kx, pts.ky, pts.fx, pts.fy - 2, 10, shade(HAKAMA, dark))
+    tube(ctx, R.hipX, R.hipY, pts.kx, pts.ky, 12, shade(HAKAMA, dark))
+    tube(ctx, pts.kx, pts.ky, pts.fx, pts.fy - 2, 10, shade(HAKAMA, dark))
     // fur paw + sandal
-    ctx.fillStyle = shade(FUR, dark)
-    roundRect(ctx, pts.fx - 4, pts.fy - 6, 11, 6, 3)
-    ctx.fill()
+    boot(ctx, pts.fx - 4, pts.fy - 6, 11, 6, shade(FUR, dark))
     ctx.fillStyle = shade('#6b4423', dark)
     ctx.fillRect(pts.fx - 5, pts.fy - 1, 14, 2)
   }
   const arm = (a: [number, number], dark: number) => {
     const q = R.armPts(a)
-    R.line(R.shX, R.shY + 2, q.ex, q.ey, 9.5, shade(CREAM, dark - 0.05))
-    R.line(q.ex, q.ey, q.hx, q.hy, 6, shade(FUR, dark))
-    R.dot(q.hx, q.hy, 3.8, shade(FUR, dark))
+    tube(ctx, R.shX, R.shY + 2, q.ex, q.ey, 9.5, shade(CREAM, dark - 0.08))
+    tube(ctx, q.ex, q.ey, q.hx, q.hy, 6, shade(FUR, dark))
+    sphere(ctx, q.hx, q.hy, 3.9, 3.9, shade(FUR, dark))
     return q
   }
   arm(p.armB, -0.3)
@@ -827,8 +889,9 @@ function drawFox(ctx: Ctx, p: Pose, accent: string) {
   R.line(kx + 10, R.hipY - 6, kx + 16, R.hipY - 8.5, 3, '#8a5a2b')
   R.dot(kx + 9.5, R.hipY - 6, 2.4, '#c9a227')
   const g = ctx.createLinearGradient(R.hipX - 9, 0, R.hipX + 11, 0)
-  g.addColorStop(0, '#d8dde3')
-  g.addColorStop(1, '#ffffff')
+  g.addColorStop(0, '#b9c0c9')
+  g.addColorStop(0.6, '#ffffff')
+  g.addColorStop(1, '#e3e7ec')
   R.torso(g, 8.5, 8)
   R.line(R.shX + R.nX * 7, R.shY, R.shX - R.nX * 1, R.shY + 12, 2.2, FUR)
   // obi belt in the player's colour
@@ -852,7 +915,7 @@ function drawFox(ctx: Ctx, p: Pose, accent: string) {
       ctx.lineTo(ex + 2.4 * sz, -13 * sz - al)
       ctx.fill()
     }
-    R.dot(0, 0, 9.5, FUR)
+    sphere(ctx, 0, 0, 9.5, 9.5, FUR)
     // long snout + cream cheeks
     ctx.fillStyle = CREAM
     ctx.beginPath()
@@ -868,7 +931,7 @@ function drawFox(ctx: Ctx, p: Pose, accent: string) {
     ctx.quadraticCurveTo(8, 0.5, 1, 2)
     ctx.closePath()
     ctx.fill()
-    R.dot(15, 2.6, 1.8, '#1f1a17')
+    sphere(ctx, 15, 2.6, 1.9, 1.9, '#3a302a')
     R.eyes(5, -2.6, '#fff8e1', '#2b1d14')
     R.line(2.8, -5.4, 7, -5.2, 1.2, '#7a3b12')
     if (p.mouth === 'open') R.dot(9.5, 6, 1.6, '#7a2e22')
@@ -1580,23 +1643,15 @@ export function makeTextures(scene: Phaser.Scene) {
       ctx.lineWidth = w
     }
     // legs + feet
-    ctx.fillStyle = '#d63a2f'
-    ctx.fillRect(30, 100, 14, 30)
-    ctx.fillRect(54, 100, 14, 30)
-    ctx.fillStyle = '#8a1f17'
-    ctx.fillRect(27, 128, 19, 8)
-    ctx.fillRect(52, 128, 19, 8)
+    tube(ctx, 37, 102, 37, 126, 14, '#d63a2f')
+    tube(ctx, 61, 102, 61, 126, 14, '#d63a2f')
+    boot(ctx, 27, 127, 20, 9, '#8a1f17')
+    boot(ctx, 51, 127, 20, 9, '#8a1f17')
     // body
-    ctx.fillStyle = '#e04434'
-    ctx.beginPath()
-    ctx.ellipse(49, 78, 27, 30, 0, 0, Math.PI * 2)
-    ctx.fill()
+    sphere(ctx, 49, 78, 27, 30, '#e04434')
     line(2.5)
     ctx.stroke()
-    ctx.fillStyle = '#f07b68'
-    ctx.beginPath()
-    ctx.ellipse(49, 82, 15, 18, 0, 0, Math.PI * 2)
-    ctx.fill()
+    sphere(ctx, 49, 82, 15, 18, '#f07b68')
     // tiger-striped cloth
     ctx.fillStyle = '#f5b82e'
     ctx.fillRect(24, 94, 50, 14)
@@ -1611,17 +1666,9 @@ export function makeTextures(scene: Phaser.Scene) {
       ctx.fill()
     }
     // arms: the back one on the hip, the front one holding the sword
-    ctx.fillStyle = '#d63a2f'
-    ctx.beginPath()
-    ctx.ellipse(24, 80, 8, 16, 0.3, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.beginPath()
-    ctx.ellipse(68, 80, 9, 14, -0.6, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.fillStyle = '#c8322a'
-    ctx.beginPath()
-    ctx.arc(71, 90, 7, 0, Math.PI * 2)
-    ctx.fill()
+    tube(ctx, 26, 68, 21, 92, 15, '#d63a2f')
+    tube(ctx, 64, 70, 72, 88, 16, '#d63a2f')
+    sphere(ctx, 71, 90, 7, 7, '#c8322a')
     // head: wild hair, horns, angry face, fangs
     ctx.fillStyle = '#1f1a24'
     ctx.beginPath()
@@ -1634,10 +1681,7 @@ export function makeTextures(scene: Phaser.Scene) {
       ctx.lineTo(x + 5, 30)
       ctx.fill()
     }
-    ctx.fillStyle = '#e04434'
-    ctx.beginPath()
-    ctx.ellipse(49, 40, 21, 20, 0, 0, Math.PI * 2)
-    ctx.fill()
+    sphere(ctx, 49, 40, 21, 20, '#e04434')
     line(2.5)
     ctx.stroke()
     ctx.fillStyle = '#fff4d6'
