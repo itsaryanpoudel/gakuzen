@@ -375,7 +375,7 @@ export class HudScene extends Phaser.Scene {
     }
     const note = this.lastNote
     const edge = this.lastEdge!
-    note.setText(this.opts.labels.lastChance).setPosition(width / 2, Math.round(height * 0.3)).setWordWrapWidth(Math.min(width - 40, 520))
+    note.setText(this.opts.labels.lastChance).setPosition(width / 2, Math.round(height * 0.7)).setWordWrapWidth(Math.min(width - 40, 520))
     edge.clear().lineStyle(16, 0xff2b4a, 1).strokeRect(0, 0, width, height)
     this.tweens.killTweensOf([note, edge])
     note.setAlpha(0).setScale(0.9)
