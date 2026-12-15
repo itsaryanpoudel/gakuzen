@@ -197,6 +197,9 @@ The art rules for every Gakuzen game are in `docs/GAKUZEN_ART_BIBLE.md`
   ground, and roots, moss drips and icicles under overhangs.
 - Background walls (caves, castle) use the same painted tiles, slightly
   darkened.
+- Heroes and oni (`textures.ts`) use `tube()` (lit cylinder limbs),
+  `sphere()` (heads, hands, bodies), `glint()` (eye shine) and `boot()`;
+  a `soft-shadow` image sits under the hero's feet.
 
 ## 🎨 Background themes
 

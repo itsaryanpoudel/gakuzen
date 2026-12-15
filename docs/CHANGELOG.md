@@ -2,6 +2,14 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-15 — Game World: 3D-style characters
+
+- The four heroes and the oni are shaded to look rounded and 3D: limbs
+  shaded like lit cylinders, heads and hands like spheres, shiny eyes,
+  shaded boots and hats (light from the upper left, per the Art Bible).
+- A soft shadow under the hero's feet (fades while jumping).
+- Gameplay is unchanged (same sizes and hitboxes).
+
 ## 2026-12-15 — Game World: painted ground + Gakuzen Art Bible
 
 - New `docs/GAKUZEN_ART_BIBLE.md`: the permanent art rules for every
