@@ -454,3 +454,23 @@ Add to what you know about Gakuzen:
   the bag straight away — the player chooses in the popup; a full bag now
   offers to throw a word away instead of just saying "bag full".
 ```
+
+```
+Gakuzen Update 16 (2026-12-15) — Game World: painted ground + 3D-style characters
+Add to what you know about Gakuzen:
+- What students see:
+  - The Treasure Hunt ground is now painted in high detail instead of
+    simple blocks: rounded edges, grass and flower tufts, snow caps,
+    sand, moss, icicles and hanging roots, with smooth shading and no
+    visible grid.
+  - The heroes (explorer, ninja, robot, fox) and the oni look closer to
+    3D models: rounded arms and legs with light and shadow, shiny eyes,
+    shaded boots, and a soft shadow under the hero's feet.
+  - Gameplay, controls and hitboxes are unchanged.
+- What the admin sees: nothing new. No SQL to run.
+- Behind the scenes: a "Gakuzen Art Bible" (docs/GAKUZEN_ART_BIBLE.md)
+  now sets the art rules for every Gakuzen game: smooth painted style,
+  no pixel art, no blocky placeholder art, and a checklist to follow
+  before any game art changes.
+- Changes to anything described earlier: only the look of the Game World.
+```
