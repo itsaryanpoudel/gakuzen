@@ -15,6 +15,10 @@ Key rules:
   the owner runs it in the Supabase SQL Editor before merging.
 - All interface text goes through `src/lib/i18n` (en/ja/ne).
 - Never put Supabase secret/service-role keys in the app.
+- Game art: BEFORE creating any new Gakuzen game or changing any game
+  artwork (Treasure Hunt, Kanji Fishing, any future game), read
+  `docs/GAKUZEN_ART_BIBLE.md` and check the work against its section 11
+  checklist. No pixel art, no blocky placeholder art.
 - ChatGPT prompt: when a feature ships, append a numbered "Gakuzen Update N"
   block to PART 2 of `docs/chatgpt/GAKUZEN_CHATGPT_PROMPT.md` (never rewrite
   PART 1) and give the owner that block to paste into ChatGPT.

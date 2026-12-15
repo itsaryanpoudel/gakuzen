@@ -16,6 +16,7 @@ import type { Controls } from '../controls'
 import type { GameSettings } from '../settings'
 import type { GameSound } from '../sound'
 import { Effects } from '../effects'
+import { terrainData, tuftData, HD } from '../terrain-art'
 import { THEMES, themeFor } from '../themes'
 import { playJutsu } from '../jutsu-fx'
 import type { BackgroundScene } from './background-scene'
@@ -241,16 +242,27 @@ export class WorldScene extends Phaser.Scene {
     bgScene.setTheme(this.themeIndex)
 
     // ---- tilemaps (background walls, then the solid layer) ----
-    const backMap = this.make.tilemap({ data: this.world.back, tileWidth: TILE, tileHeight: TILE })
-    const backSet = backMap.addTilesetImage('tiles', 'tiles', TILE, TILE, 1, 2)!
-    backMap.createLayer(0, backSet, 0, 0)!.setDepth(-5)
-    const map = this.make.tilemap({ data: this.world.tiles, tileWidth: TILE, tileHeight: TILE })
+    // The collision layer is invisible; painted 2× tiles are shown instead
+    // (terrain-art.ts), so the look never changes how the ground behaves.
+    const tiles = this.world.tiles
+    const hdLayer = (data: number[][], key: string, depth: number) => {
+      const m = this.make.tilemap({ data, tileWidth: HD, tileHeight: HD, insertNull: true })
+      return m.createLayer(0, m.addTilesetImage(key, key, HD, HD, 2, 4)!, 0, 0)!.setScale(TILE / HD).setDepth(depth)
+    }
+    hdLayer(terrainData(this.world.back, (r, c) => tiles[r][c] < 0), 'terrain', -5).forEachTile((t) => {
+      if (t && t.index >= 0) t.tint = 0xc9c4d2
+    })
+    const map = this.make.tilemap({ data: tiles, tileWidth: TILE, tileHeight: TILE })
     const set = map.addTilesetImage('tiles', 'tiles', TILE, TILE, 1, 2)!
-    const layer = map.createLayer(0, set, 0, 0)!.setDepth(0)
+    const layer = map.createLayer(0, set, 0, 0)!.setDepth(0).setVisible(false)
     layer.setCollisionByExclusion([-1], true)
     layer.forEachTile((t) => {
       if (ONE_WAY.has(t.index)) t.setCollision(false, false, true, false)
     })
+    hdLayer(terrainData(tiles), 'terrain', 0)
+    const wet = (r: number, c: number) =>
+      [...this.world.water, ...this.world.lava].some((w) => c >= w.col && c < w.col + w.cols && r >= w.row - 1 && r < w.row + w.rows)
+    hdLayer(tuftData(tiles, wet), 'tufts', 0.5)
 
     // ---- gold coins ----
     for (const c of this.world.coins) {

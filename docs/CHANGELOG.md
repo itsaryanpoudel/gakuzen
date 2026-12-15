@@ -2,6 +2,18 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-15 — Game World: painted ground + Gakuzen Art Bible
+
+- New `docs/GAKUZEN_ART_BIBLE.md`: the permanent art rules for every
+  Gakuzen game (premium 2.5D storybook style, no pixel art, quality
+  checklist). CLAUDE.md now says to read it before changing game art.
+- The Treasure Hunt ground is repainted at twice the resolution: rounded
+  edges, grass that spills over the top, thick snow, moss on rocks, smooth
+  wooden bridges, puffy clouds and tiled roofs, plus grass tufts, flowers,
+  roots and icicles along the edges. No more square blocks.
+- Gameplay is unchanged (the collision map is the same, only the picture
+  on top is new).
+
 ## 2026-12-15 — Game World: chest popup, bag-full steps, 50 backgrounds
 
 - Chests are 30% bigger. Touching one (or hitting it with magic) opens an
