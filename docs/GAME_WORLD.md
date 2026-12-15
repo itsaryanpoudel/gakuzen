@@ -177,6 +177,27 @@ the pick again** (about 10 minutes) and commit the new `seeds.ts`.
   box, freeze window `freezeMs / 0.8`), then `restMs` 1.5 s rest. Let go
   early or tap → normal orb.
 
+## 🖌️ Painted ground (Art Bible)
+
+The art rules for every Gakuzen game are in `docs/GAKUZEN_ART_BIBLE.md`
+(read it before changing any game art).
+
+- The ground is drawn by `src/game/terrain-art.ts` at **2× size** (100 px per
+  tile) and shown at 1×, so it is sharp on retina screens.
+- The collision tilemap (`tiles` atlas, 50 px) is still created but is
+  **invisible**. A separate visual tilemap (`terrain` atlas, scaled 0.5)
+  shows the painted tiles, so the art can never change how the ground
+  behaves.
+- Each ground tile picks a version by which sides touch air: rounded outer
+  corners, a grass / snow / moss / sand cap on top, a lit left side, a
+  shaded right side and bottom, and a soft outline only on the air sides.
+  Two versions of each, picked by position, so the ground doesn't repeat.
+- A third layer (`tufts` atlas, depth 0.5, behind chests and heroes) puts
+  grass blades and flowers, snow drifts, moss and pebbles on top of the
+  ground, and roots, moss drips and icicles under overhangs.
+- Background walls (caves, castle) use the same painted tiles, slightly
+  darkened.
+
 ## 🎨 Background themes
 
 `src/game/themes.ts` holds 50 themes (times of day, seasons and weather,
