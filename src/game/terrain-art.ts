@@ -686,17 +686,24 @@ function paintTuft(ctx: Ctx, i: number) {
   }
 }
 
-/** Copy a cell's outer pixels outwards (no seams when the camera zooms). */
-function extrude(ctx: Ctx, x: number, y: number) {
+/** Blit one painted cell (from its own small canvas) into the atlas with a
+ *  2 px copied border, so no seams show when the camera zooms. Copying from
+ *  a separate canvas avoids slow read-backs of the big atlas canvas. */
+function blit(ctx: Ctx, src: HTMLCanvasElement, x: number, y: number, extrudeEdges: boolean) {
   const s = HD
-  ctx.drawImage(ctx.canvas, x, y, 1, s, x - 1, y, 1, s)
-  ctx.drawImage(ctx.canvas, x, y, 1, s, x - 2, y, 1, s)
-  ctx.drawImage(ctx.canvas, x + s - 1, y, 1, s, x + s, y, 1, s)
-  ctx.drawImage(ctx.canvas, x + s - 1, y, 1, s, x + s + 1, y, 1, s)
-  ctx.drawImage(ctx.canvas, x - 2, y, s + 4, 1, x - 2, y - 1, s + 4, 1)
-  ctx.drawImage(ctx.canvas, x - 2, y, s + 4, 1, x - 2, y - 2, s + 4, 1)
-  ctx.drawImage(ctx.canvas, x - 2, y + s - 1, s + 4, 1, x - 2, y + s, s + 4, 1)
-  ctx.drawImage(ctx.canvas, x - 2, y + s - 1, s + 4, 1, x - 2, y + s + 1, s + 4, 1)
+  ctx.drawImage(src, x, y)
+  if (!extrudeEdges) return
+  ctx.drawImage(src, 0, 0, 1, s, x - 2, y, 2, s)
+  ctx.drawImage(src, s - 1, 0, 1, s, x + s, y, 2, s)
+  ctx.drawImage(src, 0, 0, s, 1, x, y - 2, s, 2)
+  ctx.drawImage(src, 0, s - 1, s, 1, x, y + s, s, 2)
+}
+
+function cellCanvas(): [HTMLCanvasElement, Ctx] {
+  const c = document.createElement('canvas')
+  c.width = HD
+  c.height = HD
+  return [c, c.getContext('2d')!]
 }
 
 function canvasTex(scene: Phaser.Scene, key: string, w: number, h: number, draw: (ctx: Ctx) => void) {
@@ -709,31 +716,25 @@ function canvasTex(scene: Phaser.Scene, key: string, w: number, h: number, draw:
 
 /** Draw the painted tile atlas ('terrain') and the tuft atlas ('tufts'). */
 export function makeTerrainTextures(scene: Phaser.Scene) {
+  const [cell, cctx] = cellCanvas()
   canvasTex(scene, 'terrain', CELL * COLS_PER_TYPE, CELL * TILE_COUNT, (ctx) => {
     for (let type = 0; type < TILE_COUNT; type++)
       for (let m = 0; m < 16; m++)
         for (let v = 0; v < VARIANTS; v++) {
-          const x = (m * VARIANTS + v) * CELL + 2
-          const y = type * CELL + 2
-          ctx.save()
-          ctx.translate(x, y)
-          ctx.beginPath()
-          ctx.rect(0, 0, HD, HD)
-          ctx.clip()
-          paintTile(ctx, type, m, v)
-          ctx.restore()
-          if (!ONE_WAY.has(type)) extrude(ctx, x, y)
+          cctx.clearRect(0, 0, HD, HD)
+          cctx.save()
+          paintTile(cctx, type, m, v)
+          cctx.restore()
+          blit(ctx, cell, (m * VARIANTS + v) * CELL + 2, type * CELL + 2, !ONE_WAY.has(type))
         }
   })
   canvasTex(scene, 'tufts', CELL * TUFT_COUNT, CELL, (ctx) => {
     for (let i = 0; i < TUFT_COUNT; i++) {
-      ctx.save()
-      ctx.translate(i * CELL + 2, 2)
-      ctx.beginPath()
-      ctx.rect(0, 0, HD, HD)
-      ctx.clip()
-      paintTuft(ctx, i)
-      ctx.restore()
+      cctx.clearRect(0, 0, HD, HD)
+      cctx.save()
+      paintTuft(cctx, i)
+      cctx.restore()
+      blit(ctx, cell, i * CELL + 2, 2, false)
     }
   })
 }
