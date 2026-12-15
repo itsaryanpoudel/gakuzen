@@ -180,6 +180,17 @@ the pick again** (about 10 minutes) and commit the new `seeds.ts`.
   box, freeze window `freezeMs / 0.8`), then `restMs` 1.5 s rest. Let go
   early or tap → normal orb.
 
+## ✨ Shiny popups (Art Bible §8)
+
+`src/game/ui-art.ts` paints popup art once on a small canvas at 2× and
+caches it by size: `cardTexture(w, h, colour)` (rounded card, soft shadow,
+gradient, top glow, faint stars, gold rim; only the last 4 sizes are kept)
+and `buttonTexture(w, h, colour)` (glossy rounded button with a darker lip).
+`HudScene.open` draws the card behind every popup (the old `bg` rectangle
+still holds the size and colour but is hidden). The reading question uses
+the glossy buttons (they sink 3 px when tapped, then answer) and pops in
+with sparkles like the chest popup.
+
 ## 🖌️ Painted ground (Art Bible)
 
 The art rules for every Gakuzen game are in `docs/GAKUZEN_ART_BIBLE.md`

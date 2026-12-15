@@ -2,6 +2,16 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-15 — Game World: shiny popups
+
+- Every game popup is now a rounded card with a soft shadow, a purple
+  gradient, a gold rim and faint sparkles (Art Bible §8), instead of a flat
+  dark box with a square yellow border.
+- The reading question (🔒 locked chest, 🚪 kanji door, ❄️ ice) pops in with
+  sparkles; the kanji is bigger-looking with a coloured outline; the three
+  answers are glossy rounded buttons that sink when tapped.
+- Gameplay unchanged.
+
 ## 2026-12-15 — Game World: 5-second wait after "Leave it"
 
 - After pressing ✋ Leave it, that chest can't be opened for 5 seconds
