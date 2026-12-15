@@ -184,8 +184,8 @@ the pick again** (about 10 minutes) and commit the new `seeds.ts`.
 ## ⛩️ Energy Gates and guard oni
 
 - `world/gates.ts` `placeGates(world)` (no Phaser): 4 spots near columns
-  24, 175, 345, 545, on flat open ground (wide first, then narrower), at
-  least 16 columns from the start and 30 from each other, never in or next
+  34, 175, 345, 545, on flat open ground (wide first, then narrower), at
+  least 26 columns from the start (so the guards never reach the first steps) and 30 from each other, never in or next
   to water or lava. Same world = same places for every racer.
 - `gate-art.ts` paints every gate picture once at 2× in the boot scene
   (`makeGateTextures`): the stone arch (shared), per colour the glowing

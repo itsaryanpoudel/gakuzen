@@ -18,9 +18,9 @@ export interface GateSpot {
 }
 
 /** Roughly where each gate goes: near the start, then spread along the land. */
-const TARGETS = [24, 175, 345, 545]
+const TARGETS = [34, 175, 345, 545]
 /** The start is at column 6: a gate keeps at least this far from it so its guards never reach the start. */
-const START_GAP = 16
+const START_GAP = 26
 
 export function placeGates(w: WorldData): GateSpot[] {
   const cols = w.surface.length
