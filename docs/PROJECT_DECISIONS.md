@@ -572,6 +572,11 @@ that hasn't seen the earlier discussion.
   person; 10 wrong tries an hour. Credits are spendable only.
 - **Roles/permissions/feature blocks**: designed (5 roles + tick table +
   per-person blocks) but put on hold by the owner (Dec 2026).
+- **Testing before merge** (owner, 2026-12-15): every change, however
+  small (game-only included), gets the FULL end-to-end suite (all 64
+  groups) before it is merged. No "game tests only" shortcut. A failure
+  that looks unrelated or random is rerun until it passes (or fixed) —
+  never merged around.
 
 ## Provisional — chosen during the overnight build (Nov 2026), please review
 
