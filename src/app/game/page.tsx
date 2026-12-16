@@ -124,6 +124,8 @@ export default async function GamePage() {
     lockWait: t('game.lockWait'),
     oniGuard: t('game.oniGuard'),
     oniCaught: t('game.oniCaught'),
+    oniGulp: t('game.oniGulp'),
+    oniBleh: t('game.oniBleh'),
     oniDown: t('game.oniDown'),
     character: t('game.character'),
     chooseHero: t('game.chooseHero'),

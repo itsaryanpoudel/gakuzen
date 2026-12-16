@@ -2,6 +2,21 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-16 — Game World: the oni eats the hero (and gets a tummy ache)
+
+- Touching a chest oni or a roaming oni no longer sends the hero back home.
+  The oni opens its mouth wide and swallows the hero ("GULP!"), pats its
+  full belly, then its face turns green, the whole oni turns green and
+  wobbles with a tummy ache (sweat drops), and it spits the hero out
+  ("BLEH!"). The hero tumbles out a short way from the oni, on the side
+  they came from (only onto safe ground), with dizzy stars, and can move
+  again after about 2.7 seconds. The oni stays sick a moment longer, so
+  there is time to run.
+- The penalty is the same as before: every word goes back into its chest
+  and the bag is emptied. Gate guards still cost a heart.
+- New sounds (gulp, bleh); "GULP!" / "BLEH!" and the message are in
+  English, Japanese and Nepali.
+
 ## 2026-12-16 — Game World: chests open with a "Tap to open" button
 
 - Walking up to a treasure chest no longer pops up the big "Inside the

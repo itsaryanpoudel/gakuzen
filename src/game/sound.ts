@@ -7,7 +7,7 @@
 import type { ZoneKey } from './constants'
 import type { GameSettings } from './settings'
 
-export type Sfx = 'step' | 'jump' | 'land' | 'whoosh' | 'creak' | 'chime' | 'splash' | 'ok' | 'wrong' | 'fanfare' | 'thud' | 'tick' | 'coin'
+export type Sfx = 'step' | 'jump' | 'land' | 'whoosh' | 'creak' | 'chime' | 'splash' | 'ok' | 'wrong' | 'fanfare' | 'thud' | 'tick' | 'coin' | 'gulp' | 'bleh'
 type Ambient = 'birds' | 'river' | 'wind' | 'drips' | 'none'
 
 const ZONE_AMBIENT: Record<ZoneKey | 'under', Ambient> = {
@@ -204,6 +204,18 @@ export class GameSound {
         break
       case 'tick':
         this.tone('sine', 1500, 1200, t, 0.04, 0.12)
+        break
+      case 'gulp':
+        // 👹 a big cartoon swallow: a wobbly low "glunk" sliding down
+        this.tone('sine', 420, 90, t, 0.32, 0.55)
+        this.tone('triangle', 210, 70, t + 0.05, 0.28, 0.25)
+        this.hiss('lowpass', 500, 150, 1, t, 0.2, 0.25)
+        break
+      case 'bleh':
+        // 👹🤢 spitting out: a buzzy "bleh" and a little puff of air
+        this.tone('sawtooth', 190, 120, t, 0.3, 0.12)
+        this.tone('square', 150, 95, t + 0.02, 0.26, 0.05)
+        this.hiss('bandpass', 1800, 700, 1.5, t, 0.22, 0.35)
         break
     }
   }
