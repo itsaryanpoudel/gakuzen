@@ -4,7 +4,7 @@ import { getLang, getT } from '@/lib/i18n-server'
 import { GameWorld } from '@/components/game/game-world'
 import { GameGate } from '@/components/game/game-gate'
 import { hasGamePass } from '@/lib/game-pass'
-import type { GameLabels, ZoneKey } from '@/game/constants'
+import type { BossNo, GameLabels, ZoneKey } from '@/game/constants'
 import { THEMES } from '@/game/themes'
 
 export const dynamic = 'force-dynamic'
@@ -127,6 +127,20 @@ export default async function GamePage() {
     oniGulp: t('game.oniGulp'),
     oniBleh: t('game.oniBleh'),
     oniDown: t('game.oniDown'),
+    guardCaught: t('game.guardCaught'),
+    bossComing: t('game.bossComing'),
+    bossRoar: t('game.bossRoar'),
+    bossQuiz: t('game.bossQuiz'),
+    bossRight: t('game.bossRight'),
+    bossWrong: t('game.bossWrong'),
+    bossBusy: t('game.bossBusy'),
+    bossLostTitle: t('game.bossLostTitle'),
+    bossLostHelp: t('game.bossLostHelp'),
+    bossTryAgain: t('game.bossTryAgain'),
+    bossContinue: t('game.bossContinue'),
+    bossCrown: t('game.bossCrown'),
+    bossNoCrown: t('game.bossNoCrown'),
+    ...(Object.fromEntries(([1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const).flatMap((n) => [[`boss_${n}`, t(`game.boss.${n}`)], [`bossAtk_${n}`, t(`game.bossAtk.${n}`)]])) as Record<`boss_${BossNo}` | `bossAtk_${BossNo}`, string>),
     character: t('game.character'),
     chooseHero: t('game.chooseHero'),
     hero_explorer: t('game.hero.explorer'),

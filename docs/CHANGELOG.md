@@ -2,6 +2,27 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-16 — Game World: Boss Oni after every round (bosses 1–5)
+
+- After you put the 3 words in at a gate, the round is not over yet: a
+  Boss Oni appears in its own arena. Each round has its own boss:
+  1 Kanabo King, 2 Thunder Drummer, 3 Scroll Sage, 4 Shogun Oni,
+  5 Golden Sun Oni. Rounds 6–10 bring them back, harder. (Bosses 6–10 come
+  in Part 2.)
+- The boss has 5 hearts. It roars out baby oni (1 heart each) that hop
+  toward you. Hit a baby with magic → a 5-second kanji question with this
+  round's words. Right answer = the boss loses a heart. Wrong or too slow =
+  the boss uses its special attack (shockwave, lightning, falling kanji
+  rocks, flying sword slashes, a sun beam you dodge on a floating island).
+- Win → a 👑 crown star on the round screen. Lose all your hearts → the
+  boss eats you, then you choose 🔁 Try again or ➡️ Continue (the round
+  still counts, just no crown).
+- Gate guards: when they take your last heart they now eat you (same
+  animation as the other oni) instead of sending you home. Your words stay
+  in the bag and your hearts refill. The "last chance" note now says
+  "One more hit and the oni eats you!".
+- All new text in English, Japanese and Nepali. No database change.
+
 ## 2026-12-16 — Game World: the oni eats the hero (and gets a tummy ache)
 
 - Touching a chest oni or a roaming oni no longer sends the hero back home.

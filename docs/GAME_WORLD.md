@@ -208,7 +208,10 @@ the pick again** (about 10 minutes) and commit the new `seeds.ts`.
 - Hero hearts: `heroHp` (`HERO_HEARTS` 2), `hurtHero(fromX)`: knock-back,
   1.5 s blinking safe time, `hearts` event; at 1 heart `lastChance` (HUD:
   see-through red note + soft red edge glow, fades by itself, never takes
-  taps); at 0 `heroDown` + `warpHome()`, bag kept, hearts refill. No hurt
+  taps); at 0 the nearest guard (within 1,200 px) eats the hero
+  (`eatHero(guard, false)`: same eat animation, no penalty, `guardCaught`
+  message), bag kept, hearts refill (fallback: `heroDown` + `warpHome()`
+  when no guard is near). No hurt
   while a popup is open or during a warp. `startRound` re-guards every gate
   and refills the hearts. Race: no guards, gates open, hearts hidden.
 - Chests and roaming oni keep away from the gates (`nearGate`).
@@ -256,6 +259,48 @@ with sparkles like the chest popup.
   so it shows on light skies; scale 0.7 with a 11 px hit circle; trail and
   burst use `EBALL_TINT`.
 - Test: `e2e_moves.mjs` (scratchpad suite); the balls by `e2e_gates.mjs`.
+
+## 👹 Boss stage (after every solo round)
+
+- When the 3rd word is placed (solo, not the attract demo), the round does
+  not end yet: fanfare, `bossComing` banner, then
+  `world.boss = new BossFight(world, round, result)` (`src/game/boss.ts`).
+  Race rounds have no boss.
+- Arena: past the world's right edge (`ARENA` x 36,200, 1,150 wide, floor
+  y 4,800). Physics bounds shrink to the arena, the camera stops following
+  and is centred each frame (touch screens: zoomed so the arena sits left
+  of the Jump/✨/🥷 buttons). Painted ground strip, torii, 2 lanterns and
+  2 floating islands (static zones, land from above only). Everything is
+  undone in `end()` (bounds, `fitCamera()`, follow, hero back where they
+  stood, hearts 2, textures removed).
+- Bosses (`boss-art.ts`, painted once at 2×, sheet of 6 poses: idle, blink,
+  roar, raise, strike, hurt): 1 Kanabo King (club-slam shockwave — jump),
+  2 Thunder Drummer (lightning at and beside the hero — move), 3 Scroll
+  Sage (岩石山 rocks fall from the sky — run), 4 Shogun Oni (two sword
+  slashes fly low — jump), 5 Golden Sun Oni (sun beam along the floor —
+  stand on an island). `bossFor(round)`: rounds 6–10 repeat 1–5 harder
+  (extra wave/bolt/rock, shorter warning); round 11+ repeats.
+- Fight loop (`BOSS`): boss has 5 hearts; every ~6.6 s it roars out up to 3
+  babies (1 heart, face and hop toward the hero), then does its special.
+  Touching the boss, a baby or an attack costs a heart. Magic on a baby →
+  dizzy baby, the boss clock and physics pause, HUD lock card (boss style,
+  5 s timer bar, no ✕) with `bossQuestion()` (a kanji word from this round,
+  a look-alike reading as a choice). Right → baby poofs, boss −1 heart.
+  Wrong / time up → baby wakes, boss attacks at once. Magic on the boss
+  itself does nothing.
+- Win (0 boss hearts): babies poof, the boss tips over, a 👑 flies to the
+  hero → round screen shows 👑 "Crown star". Lose (hero 0 hearts): the
+  boss eats the hero (GULP + belly wobble) → `bossLost` card:
+  🔁 Try again (fresh fight) or ➡️ Continue (round still counts, no crown,
+  ♔ shown). No database change: the crown is only shown on the round screen.
+- HUD: boss bar (name + eased red heart bar) at the bottom, map and world
+  view are blocked during the fight (`bossBusy`), the position text hides.
+- Test: `e2e_boss.mjs` (desktop and `PHONE=1`) — arena, real run/jump,
+  island landing, babies face the hero, a real magic hit → question from
+  the round's words, right answer, time-up attack, map blocked, every
+  attack of bosses 1–5 hurts a hero standing in it, the island dodges the
+  sun beam, eaten → Try again → eaten → Continue (no crown), a real win
+  (crown, world restored), next round.
 
 ## 😋 The oni eats the hero
 
