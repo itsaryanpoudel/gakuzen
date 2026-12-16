@@ -224,7 +224,7 @@ still holds the size and colour but is hidden). The reading question uses
 the glossy buttons (they sink 3 px when tapped, then answer) and pops in
 with sparkles like the chest popup.
 
-## 📜 Quest card, 🤸 jump tricks, 🪂 parachute
+## 📜 Quest card, 🤸 jump tricks, 🪂 parachute, 🔴 red energy balls
 
 - `HudScene.openQuest()` draws the quest as a three-step mission: three
   step discs (`questStepTexture`) that light up in turn every 0.95 s with
@@ -248,7 +248,13 @@ with sparkles like the chest popup.
   fast devices), steering is unchanged, and it folds away on landing, in
   water, jutsu or warp. The canopy is painted once at 2× and sways with
   the hero's speed; the name tag moves above it.
-- Test: `e2e_moves.mjs` (scratchpad suite).
+- Energy balls (all gates): `eball-red-0..2` in `gate-art.ts` (red ball, dark
+  rim, white-gold lightning; 3 bolt patterns). `eballKey(time)` picks the
+  picture, swapped every 70 ms for the thrown ball and the one charging in
+  the guard's hand, so the lightning flickers. Normal blend (not additive)
+  so it shows on light skies; scale 0.7 with a 11 px hit circle; trail and
+  burst use `EBALL_TINT`.
+- Test: `e2e_moves.mjs` (scratchpad suite); the balls by `e2e_gates.mjs`.
 
 ## 🖌️ Painted ground (Art Bible)
 

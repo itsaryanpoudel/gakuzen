@@ -508,7 +508,7 @@ Add to what you know about Gakuzen:
 ```
 
 ```
-Gakuzen Update 18 (2026-12-16) — Game World: Quest card, jump tricks, parachute
+Gakuzen Update 18 (2026-12-16) — Game World: Quest card, jump tricks, parachute, red energy balls
 Add to what you know about Gakuzen:
 - What students see:
   - The Quest popup (the 3 sentences of a round) is now a lively card:
@@ -524,7 +524,11 @@ Add to what you know about Gakuzen:
   - Falling from very high (about 8 tiles) opens a purple-and-gold
     parachute: the hero floats down slowly and can still steer left and
     right. It folds away on landing.
+  - The gate guards' energy balls are now bigger and red, with white-gold
+    lightning flickering around them (same for all 4 gates), so they are
+    easy to see.
 - What the admin sees: nothing new. No SQL to run.
-- Changes to anything described earlier: the Quest popup's look only.
+- Changes to anything described earlier: the Quest popup's look and the
+  energy balls' look (earlier they were the gate's colour).
 ```
 

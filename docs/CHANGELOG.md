@@ -2,7 +2,7 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
-## 2026-12-16 — Game World: new Quest card, jump tricks, parachute
+## 2026-12-16 — Game World: new Quest card, jump tricks, parachute, red energy balls
 
 - The 📜 Quest popup is now a "three-step mission" card: three big steps
   light up one after another (🧰 Open chests → 🎒 Collect 3 words →
@@ -19,6 +19,10 @@ Notable changes, newest first. Dates are when the change was made.
 - 🪂 Falling a long way (about 8 tiles) opens a purple-and-gold parachute:
   the hero floats down gently and can still steer left and right; it folds
   away on landing.
+- 🔴⚡ The gate guards' energy balls are now bigger, red with a dark rim and
+  white-gold lightning that flickers around them, for every gate — easy to
+  see on light and dark backgrounds. The hit area is about the same as
+  before.
 
 ## 2026-12-15 — Game World: 4 Energy Gates with guard oni
 

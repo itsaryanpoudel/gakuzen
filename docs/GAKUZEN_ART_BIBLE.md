@@ -231,3 +231,5 @@ before/after pictures for every visual change.
   pills, gold progress bar), jump tricks (eased turns, squash only on the
   picture) and the parachute canopy (soft panels, top-left light, outline)
   checked against §11: painted once at 2×, tweens only, gameplay unchanged.
+  Guard energy balls: red sphere with a dark rim and white-gold lightning,
+  3 pictures painted once at 2× and swapped (no per-frame drawing).

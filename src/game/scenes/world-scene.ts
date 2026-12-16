@@ -10,7 +10,7 @@ import { DECO_SIZE, HERO_H, HERO_W, makeHero } from '../textures'
 import { CHUNKS_X, CHUNKS_Y, generateWorld, zoneAt, type Deco, type WorldData } from '../world/generate'
 import { placeChests, type ChestSpot } from '../world/chests'
 import { placeGates, type GateSpot } from '../world/gates'
-import { EnergyGate, GATE_COLORS, GATE_DOOR } from '../gate-art'
+import { EBALL_TINT, EnergyGate, GATE_COLORS, GATE_DOOR, eballKey } from '../gate-art'
 import { BAG_SIZE, HINT_AFTER_MS, buildRound, lockQuestion, starsFor, type GameWord, type LockQuestion, type Round } from '../puzzles'
 import { rng } from '../world/generate'
 import { RACE_EMOJI, type GhostPos, type RaceMagic, type RaceNet, type RaceState } from '../race'
@@ -1269,12 +1269,11 @@ export class WorldScene extends Phaser.Scene {
     const img = o.img
     const dx = this.player.x - img.x
     const can = !this.attract && !this.race && !this.warping && !this.controls.locked && Math.abs(dx) < GUARD.range && Math.abs(this.player.y - img.y) < 240
-    const key = this.gates[o.gate].spot.key
     if (o.charge) {
       const f = img.flipX ? -1 : 1
       const hx = img.x + f * 30
       const hy = img.y - 96
-      o.charge.setPosition(hx, hy)
+      o.charge.setPosition(hx, hy).setTexture(eballKey(time))
       if (!can) {
         o.charge.destroy()
         o.charge = null
@@ -1286,12 +1285,12 @@ export class WorldScene extends Phaser.Scene {
       o.charge.destroy()
       o.charge = null
       o.nextShot = time + GUARD.gapMs + Math.random() * 900
-      const ball = this.balls.create(hx, hy, `eball-${key}`) as Phaser.Physics.Arcade.Image
-      ball.setScale(0.5).setDepth(4).setBlendMode(Phaser.BlendModes.ADD).setData('born', time).setData('tint', GATE_COLORS[key].tint)
-      ;(ball.body as Phaser.Physics.Arcade.Body).setCircle(18, 22, 22)
+      const ball = this.balls.create(hx, hy, eballKey(time)) as Phaser.Physics.Arcade.Image
+      ball.setScale(0.7).setDepth(4).setData('born', time).setData('tint', EBALL_TINT)
+      ;(ball.body as Phaser.Physics.Arcade.Body).setCircle(16, 40, 40)
       const a = Phaser.Math.Angle.Between(hx, hy, this.player.x, this.player.y)
       ;(ball.body as Phaser.Physics.Arcade.Body).setVelocity(Math.cos(a) * GUARD.ballSpeed, Math.sin(a) * GUARD.ballSpeed)
-      this.tweens.add({ targets: ball, scale: { from: 0.44, to: 0.56 }, yoyo: true, repeat: -1, duration: 160 })
+      this.tweens.add({ targets: ball, scale: { from: 0.64, to: 0.76 }, yoyo: true, repeat: -1, duration: 160 })
       this.tweens.add({ targets: img, angle: f * 8, yoyo: true, duration: 120 })
       this.sfx.play('whoosh')
       return false
@@ -1305,8 +1304,8 @@ export class WorldScene extends Phaser.Scene {
     img.setFlipX(dx < 0).setAngle(0)
     o.chargeAt = time + GUARD.chargeMs
     const f = dx < 0 ? -1 : 1
-    o.charge = this.add.image(img.x + f * 30, img.y - 96, `eball-${key}`).setBlendMode(Phaser.BlendModes.ADD).setDepth(4).setScale(0.1)
-    this.tweens.add({ targets: o.charge, scale: 0.5, duration: GUARD.chargeMs, ease: 'Quad.In' })
+    o.charge = this.add.image(img.x + f * 30, img.y - 96, eballKey(time)).setDepth(4).setScale(0.1)
+    this.tweens.add({ targets: o.charge, scale: 0.7, duration: GUARD.chargeMs, ease: 'Quad.In' })
     return true
   }
 
@@ -1326,6 +1325,7 @@ export class WorldScene extends Phaser.Scene {
         this.popBall(b)
         continue
       }
+      b.setTexture(eballKey(time))
       if (time > ((b.getData('trail') as number) ?? 0)) {
         b.setData('trail', time + 60)
         const t = this.add.image(b.x, b.y, 'gate-mote').setTint(b.getData('tint')).setBlendMode(Phaser.BlendModes.ADD).setDepth(3.9).setScale(1.6)

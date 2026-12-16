@@ -384,6 +384,95 @@ function drawCrystal(c: Ctx, col: GateColor) {
   c.restore()
 }
 
+export const EBALL_FRAMES = 3
+export const EBALL_TINT = 0xff2b2b
+const EBALL_BOX: Box = [-28, -28, 56, 56]
+/** The energy-ball picture to show at this moment (the lightning flickers). */
+export const eballKey = (time: number) => `eball-red-${Math.floor(time / 70) % EBALL_FRAMES}`
+
+/** 🔴⚡ A glowing red ball with a dark rim (so it shows on light skies) and
+ *  white-gold lightning bolts jumping out of it. `f` picks the bolt pattern. */
+function drawRedBall(c: Ctx, f: number) {
+  // soft red glow around everything
+  const glow = c.createRadialGradient(0, 0, 6, 0, 0, 27)
+  glow.addColorStop(0, 'rgba(255,40,40,0.75)')
+  glow.addColorStop(0.5, 'rgba(230,20,30,0.35)')
+  glow.addColorStop(1, 'rgba(200,0,20,0)')
+  c.fillStyle = glow
+  c.beginPath()
+  c.arc(0, 0, 27, 0, TAU)
+  c.fill()
+  // lightning bolts: jagged lines from the ball outwards
+  const bolts: [number, number][][] = []
+  for (let i = 0; i < 5; i++) {
+    const a = f * 0.9 + (i * TAU) / 5 + (rnd(f * 17 + i) - 0.5) * 0.7
+    const len = 20 + rnd(f * 31 + i) * 6
+    const pts: [number, number][] = []
+    for (let j = 0; j <= 4; j++) {
+      const r = 10 + ((len - 10) * j) / 4
+      const side = j === 0 ? 0 : (rnd(f * 53 + i * 7 + j) - 0.5) * 7
+      pts.push([Math.cos(a) * r - Math.sin(a) * side, Math.sin(a) * r + Math.cos(a) * side])
+    }
+    bolts.push(pts)
+  }
+  const line = (pts: [number, number][]) => {
+    c.beginPath()
+    pts.forEach(([x, y], j) => (j ? c.lineTo(x, y) : c.moveTo(x, y)))
+    c.stroke()
+  }
+  c.lineCap = 'round'
+  c.lineJoin = 'round'
+  c.strokeStyle = 'rgba(150,0,16,0.9)'
+  c.lineWidth = 3.4
+  bolts.forEach(line)
+  c.save()
+  c.shadowColor = '#ff4040'
+  c.shadowBlur = 6
+  c.strokeStyle = '#fff4c2'
+  c.lineWidth = 1.5
+  bolts.forEach(line)
+  c.restore()
+  // the ball: dark rim, then a hot red sphere with a white-gold heart
+  c.fillStyle = '#4a0008'
+  c.beginPath()
+  c.arc(0, 0, 12.5, 0, TAU)
+  c.fill()
+  const g = c.createRadialGradient(-2.5, -2.5, 0, 0, 0, 11.5)
+  g.addColorStop(0, '#ffffff')
+  g.addColorStop(0.18, '#fff1a8')
+  g.addColorStop(0.42, '#ff5a4a')
+  g.addColorStop(0.75, '#e3101f')
+  g.addColorStop(1, '#8c0012')
+  c.fillStyle = g
+  c.beginPath()
+  c.arc(0, 0, 11.5, 0, TAU)
+  c.fill()
+  // a little crackle across the ball
+  c.save()
+  c.beginPath()
+  c.arc(0, 0, 11, 0, TAU)
+  c.clip()
+  c.strokeStyle = 'rgba(255,250,220,0.85)'
+  c.lineWidth = 0.9
+  const a0 = f * 2.1
+  c.beginPath()
+  for (let j = 0; j <= 5; j++) {
+    const t = -10 + j * 4
+    const side = (rnd(f * 71 + j) - 0.5) * 5
+    const x = Math.cos(a0) * t - Math.sin(a0) * side
+    const y = Math.sin(a0) * t + Math.cos(a0) * side
+    if (j) c.lineTo(x, y)
+    else c.moveTo(x, y)
+  }
+  c.stroke()
+  c.restore()
+  // shine on the top left
+  c.fillStyle = 'rgba(255,255,255,0.7)'
+  c.beginPath()
+  c.ellipse(-4.5, -5, 3.2, 2, -0.6, 0, TAU)
+  c.fill()
+}
+
 /** Paint every gate picture once (called from the boot scene). */
 export function makeGateTextures(scene: Phaser.Scene) {
   boxTex(scene, 'gate-arch', ARCH_BOX, drawArch)
@@ -395,19 +484,11 @@ export function makeGateTextures(scene: Phaser.Scene) {
     boxTex(scene, `gate-barrier-${k}-0`, DOOR_BOX, (c) => drawBarrier(c, col, 1))
     boxTex(scene, `gate-barrier-${k}-1`, DOOR_BOX, (c) => drawBarrier(c, col, 2))
     boxTex(scene, `gate-crystal-${k}`, CRYSTAL_BOX, (c) => drawCrystal(c, col))
-    // 🔮 the guards' energy ball: white heart, coloured glow
-    boxTex(scene, `eball-${k}`, [-20, -20, 40, 40], (c) => {
-      const g = c.createRadialGradient(0, 0, 0, 0, 0, 20)
-      g.addColorStop(0, '#ffffff')
-      g.addColorStop(0.25, col.hi)
-      g.addColorStop(0.5, rgba(col.core, 0.9))
-      g.addColorStop(1, rgba(col.core, 0))
-      c.fillStyle = g
-      c.beginPath()
-      c.arc(0, 0, 20, 0, TAU)
-      c.fill()
-    })
   }
+  // 🔴⚡ the guards' energy ball: one red ball crackling with lightning for every
+  // gate (easy to see on any sky). 3 pictures with different bolts, swapped fast
+  // in the game so the lightning flickers.
+  for (let f = 0; f < EBALL_FRAMES; f++) boxTex(scene, `eball-red-${f}`, EBALL_BOX, (c) => drawRedBall(c, f))
   // white pieces, tinted in the game
   boxTex(scene, 'gate-ring', [-34, -18, 68, 36], (c) => {
     c.strokeStyle = '#ffffff'
