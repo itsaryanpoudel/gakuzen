@@ -256,6 +256,26 @@ with sparkles like the chest popup.
   burst use `EBALL_TINT`.
 - Test: `e2e_moves.mjs` (scratchpad suite); the balls by `e2e_gates.mjs`.
 
+## 🧰 Chests: "Tap to open"
+
+- Chests never open by touching them. `WorldScene.updateNearChest()` finds
+  the chest the hero stands at (within 62 px sideways, 80 px up/down; not
+  opened, not taken in a race, not in its ⏳ "Leave it" wait, no popup,
+  not frozen) and emits `'chestNear'`; a gold `gate-ring` pulses under it.
+- `HudScene.updateChestPill()` shows the gold **🧰 Tap to open** button
+  (`buttonTexture`, plus "(E)" without touch controls) at the bottom middle
+  (higher in a race, above the emoji row). Its taps never count as jump or
+  joystick. `updateChestDots()` moves 9 painted dots (`chestDotTexture`)
+  along a curve from the button to the chest every frame (moved, never
+  redrawn). Tap / E / Enter → `WorldScene.tapChest()` → `openChest()`.
+- `HudScene.openPeekCard()` is the chest card at the bottom: word, reading ·
+  meaning, "Found in the chest!", Put in bag / Leave it (glossy buttons that
+  sink when pressed). With a full bag the old centred popup with the 🗑 list
+  is used. Magic orbs still call `openChest()` directly.
+- `start.ts`: the name box holds the input pause only once, even if it is
+  asked for twice.
+- Test: `e2e_chestpill.mjs` (desktop + phone, real taps).
+
 ## 🖌️ Painted ground (Art Bible)
 
 The art rules for every Gakuzen game are in `docs/GAKUZEN_ART_BIBLE.md`

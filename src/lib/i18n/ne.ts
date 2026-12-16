@@ -1608,6 +1608,8 @@ export const ne: Partial<Dict> = {
   'game.theme.treasure': 'सुनौलो खजाना',
   'game.themeToday': 'आजको दृश्य: {t}',
   'game.chestInside': 'बाकसभित्र',
+  'game.chestTapOpen': 'खोल्न ट्याप गर्नुहोस्',
+  'game.chestFound': 'बाकसमा भेटियो!',
   'game.putInBag': 'झोलामा राख्नुहोस्',
   'game.leaveIt': 'छोडिदिनुहोस्',
   'game.bagFullStep1': 'तपाईंको झोला भरियो ({n}/{n})। चरण १: नचाहिने शब्दको 🗑 थिच्नुहोस्।',

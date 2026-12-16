@@ -108,6 +108,8 @@ export default async function GamePage() {
     worldTap: t('game.worldTap'),
     lockTitle: t('game.lockTitle'),
     chestInside: t('game.chestInside'),
+    chestTapOpen: t('game.chestTapOpen'),
+    chestFound: t('game.chestFound'),
     putInBag: t('game.putInBag'),
     leaveIt: t('game.leaveIt'),
     bagFullStep1: t('game.bagFullStep1'),

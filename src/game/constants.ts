@@ -131,6 +131,8 @@ export type GameLabels = Record<`zone_${ZoneKey}`, string> & Record<`gate_${'fir
   lockTitle: string
   themeToday: string
   chestInside: string
+  chestTapOpen: string
+  chestFound: string
   putInBag: string
   leaveIt: string
   bagFullStep1: string

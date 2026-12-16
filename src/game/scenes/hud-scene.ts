@@ -4,7 +4,7 @@
 // Magic buttons.
 
 import Phaser from 'phaser'
-import { BUTTON_LIP, CARD_PAD, UI_SCALE, buttonTexture, cardTexture, questBarTexture, questPillTexture, questRowTexture, questStepTexture } from '../ui-art'
+import { BUTTON_LIP, CARD_PAD, UI_SCALE, buttonTexture, cardTexture, chestDotTexture, questBarTexture, questPillTexture, questRowTexture, questStepTexture } from '../ui-art'
 import { T, TILE, WORLD_COLS, WORLD_ROWS } from '../constants'
 import { zoneAt } from '../world/generate'
 import type { Controls } from '../controls'
@@ -52,6 +52,10 @@ export class HudScene extends Phaser.Scene {
   private questBtn!: Phaser.GameObjects.Text
   /** ⛩️ "tap here to answer" button, shown while standing in an open Energy Gate */
   doorBtn!: Phaser.GameObjects.Text
+  /** 🧰 the gold "Tap to open" button (shows while the hero stands at a chest) */
+  private chestPill?: Phaser.GameObjects.Container
+  /** the dotted line from that button up to the chest */
+  private chestDots: Phaser.GameObjects.Image[] = []
   /** ❤️ the hero's hearts (solo) */
   private hearts!: Phaser.GameObjects.Text
   /** 💔 the see-through "last chance" note */
@@ -140,8 +144,8 @@ export class HudScene extends Phaser.Scene {
     kb?.on('keydown-Q', () => this.toggle('quest'))
     kb?.on('keydown-M', () => this.toggle('map'))
     kb?.on('keydown-O', () => this.toggle('world'))
-    kb?.on('keydown-E', () => this.openDoor())
-    kb?.on('keydown-ENTER', () => this.openDoor())
+    kb?.on('keydown-E', () => (this.world.atDoor ? this.openDoor() : this.tapChest()))
+    kb?.on('keydown-ENTER', () => (this.world.atDoor ? this.openDoor() : this.tapChest()))
     kb?.on('keydown-N', () => this.toggleSound())
     kb?.on('keydown-ESC', () => this.modalKind !== 'done' && this.modalKind !== 'race' && this.close())
     RACE_EMOJI.forEach((e, i) => kb?.on(`keydown-${['ONE', 'TWO', 'THREE', 'FOUR', 'FIVE'][i]}`, () => this.world.race && this.world.sendEmoji(e)))
@@ -170,6 +174,7 @@ export class HudScene extends Phaser.Scene {
       ['bag', this.updateBag],
       ['bagFull', () => this.say(`🎒 ${opts.labels.bagFull}`)],
       ['peek', () => this.open('peek')],
+      ['chestNear', () => this.updateChestPill()],
       [
         'peekGone',
         () => {
@@ -401,6 +406,45 @@ export class HudScene extends Phaser.Scene {
     } else if (!show) this.doorBtn.setVisible(false)
   }
 
+  /** 🧰 The gold "Tap to open" button: shows at the bottom while the hero
+   *  stands at a chest and no popup is open. Nothing opens by itself. */
+  private updateChestPill() {
+    const show = this.world.nearChest !== null && !this.modal && !this.modalKind
+    if (show && !this.chestPill) {
+      const touch = !!this.stickBase
+      const label = this.add
+        .text(0, -2, `🧰  ${this.opts.labels.chestTapOpen}${touch ? '' : '  (E)'}`, { fontFamily: FONT, fontSize: '21px', fontStyle: 'bold', color: '#ffffff' })
+        .setOrigin(0.5)
+        .setShadow(0, 2, 'rgba(120,50,0,0.6)', 3, true, true)
+      const pw = Math.round(label.width + 56)
+      const ph = 48
+      const face = this.add.image(0, 0, buttonTexture(this, pw, ph, 0xf59f00)).setScale(UI_SCALE).setOrigin(0.5, (ph / 2) / (ph + BUTTON_LIP))
+      face.setInteractive({ useHandCursor: true }).on('pointerdown', () => this.tapChest())
+      this.chestPill = this.add.container(0, 0, [face, label]).setDepth(8).setVisible(false)
+      for (let i = 0; i < 9; i++) this.chestDots.push(this.add.image(0, 0, chestDotTexture(this)).setScale(UI_SCALE).setDepth(7.9).setVisible(false))
+      this.layout()
+    }
+    const pill = this.chestPill
+    if (!pill) return
+    if (show && !pill.visible) {
+      this.tweens.killTweensOf(pill)
+      pill.setVisible(true).setScale(0.5).setAlpha(0)
+      this.tweens.add({ targets: pill, scale: 1, alpha: 1, duration: 260, ease: 'Back.Out' })
+      // a gentle "press me" pulse
+      this.tweens.add({ targets: pill, scale: { from: 1, to: 1.05 }, yoyo: true, repeat: -1, duration: 600, delay: 300, ease: 'Sine.InOut' })
+    } else if (!show && pill.visible) {
+      this.tweens.killTweensOf(pill)
+      pill.setVisible(false)
+      for (const d of this.chestDots) d.setVisible(false)
+    }
+  }
+
+  /** The "Tap to open" button (or E / Enter): the chest opens. */
+  tapChest() {
+    if (this.modal || this.world.nearChest === null) return
+    this.world.tapChest()
+  }
+
   /** ⛩️ pressed (button, E or Enter) while in an open Energy Gate: the fill-in screen. */
   openDoor() {
     if (!this.world.atDoor || this.modal) return
@@ -424,6 +468,7 @@ export class HudScene extends Phaser.Scene {
     this.selected = null
     this.controls.locked = false
     this.updateDoorBtn()
+    this.updateChestPill()
   }
 
   /** Builds (or rebuilds) a screen in the middle. */
@@ -436,10 +481,16 @@ export class HudScene extends Phaser.Scene {
     this.modal?.destroy()
     this.modalKind = kind
     this.doorBtn?.setVisible(false)
+    this.modal = null
+    this.updateChestPill()
     this.controls.locked = true
     this.controls.touchX = 0
     this.controls.touchJump = false
     if (kind === 'quest') return this.openQuest()
+    if (kind === 'peek') {
+      const chest = this.world.peek !== null ? this.world.chests[this.world.peek] : null
+      if (chest && this.world.backpack.length < BAG_SIZE) return this.openPeekCard(chest.word)
+    }
     const { width, height } = this.scale
     const fs = height < 500 ? 17 : 21
     const W = Math.min(820, width - 16)
@@ -732,6 +783,62 @@ export class HudScene extends Phaser.Scene {
         sp.explode(26)
       }
     }
+  }
+
+  /** 🧰 What is inside the chest, as a small card at the bottom of the screen
+   *  (the world above stays in view): the word, its reading and meaning,
+   *  "Put in bag" and "Leave it". (A full bag uses the bigger popup.) */
+  private openPeekCard(word: GameWord) {
+    const { width, height } = this.scale
+    const L = this.opts.labels
+    const fs = height < 500 ? 17 : 21
+    const W = Math.min(460, width - 24)
+    const pad = 18
+    const left = width / 2 - W / 2
+    // a message bubble would sit on top of the card
+    this.tweens.killTweensOf(this.toast)
+    this.toast.setAlpha(0)
+    const m = this.meaning(word)
+    const sub = [word.kana !== word.jp ? word.kana : '', m].filter(Boolean).join('  ·  ')
+    const found = this.add.text(0, 0, `✨ ${L.chestFound}`, { fontFamily: FONT, fontSize: `${fs - 5}px`, fontStyle: 'bold', color: '#ffd43b' }).setOrigin(1, 0)
+    const big = this.add.text(0, 0, word.jp, { fontFamily: FONT, fontSize: `${fs * 2}px`, fontStyle: 'bold', color: '#ffffff', stroke: '#7048e8', strokeThickness: 5 }).setOrigin(0, 0.5)
+    if (big.width > W * 0.5) big.setFontSize(Math.max(fs, Math.floor((fs * 2 * W * 0.5) / big.width)))
+    const subT = this.add
+      .text(0, 0, sub, { fontFamily: FONT, fontSize: `${fs - 2}px`, fontStyle: 'bold', color: '#e6e1ff', wordWrap: { width: Math.max(80, W - pad * 2 - big.width - 14) } })
+      .setOrigin(0, 0.5)
+    const rowH = Math.max(big.height, subT.height)
+    const bh = Math.round(fs * 2.1)
+    const bw = (W - pad * 2 - 12) / 2
+    const H = Math.round(12 + found.height + 2 + rowH + 10 + bh + BUTTON_LIP + 14)
+    const top = height - H - 12
+    const card = this.add.image(left - CARD_PAD, top - CARD_PAD, cardTexture(this, W, H, 0x2f2470)).setOrigin(0).setScale(UI_SCALE)
+    found.setPosition(left + W - pad, top + 10)
+    const rowY = top + 12 + found.height + 2 + rowH / 2
+    big.setPosition(left + pad, rowY)
+    subT.setPosition(left + pad + big.width + 14, rowY)
+    const items: Phaser.GameObjects.GameObject[] = [card, found, big, subT]
+    const by = rowY + rowH / 2 + 10
+    const button = (x: number, label: string, base: number, color: string, onTap: () => void) => {
+      const b = this.add.image(x, by, buttonTexture(this, bw, bh, base)).setOrigin(0).setScale(UI_SCALE).setInteractive({ useHandCursor: true })
+      const t = this.add.text(x + bw / 2, by + bh / 2, label, { fontFamily: FONT, fontSize: `${fs}px`, fontStyle: 'bold', color }).setOrigin(0.5)
+      if (t.width > bw - 12) t.setFontSize(Math.floor((fs * (bw - 12)) / t.width))
+      // pressed: the button sinks onto its lip
+      b.on('pointerdown', () => {
+        if (b.getData('down')) return
+        b.setData('down', true)
+        b.y += 3
+        t.y += 3
+        this.time.delayedCall(90, () => this.modalKind === 'peek' && onTap())
+      })
+      items.push(b, t)
+    }
+    button(left + pad, `🎒 ${L.putInBag}`, 0xf59f00, '#2b1600', () => this.takePeek())
+    button(left + pad + bw + 12, `✋ ${L.leaveIt}`, 0x495057, '#ffffff', () => this.close())
+    this.modal = this.add.container(0, 0, items).setDepth(10)
+    // slides up from the bottom; the word pops in
+    this.modal.y = H + 30
+    this.tweens.add({ targets: this.modal, y: 0, duration: 320, ease: 'Back.Out' })
+    this.tweens.add({ targets: big, scale: { from: 0.4, to: 1 }, duration: 380, delay: 140, ease: 'Back.Out' })
   }
 
   /** 📜 The quest card: 3 big steps that light up in turn (open chests →
@@ -1264,7 +1371,7 @@ export class HudScene extends Phaser.Scene {
 
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
       const { width } = this.scale
-      if (this.modal || this.bag.getBounds().contains(p.x, p.y) || this.questBtn.getBounds().contains(p.x, p.y) || this.mapBtn.getBounds().contains(p.x, p.y) || this.worldBtn.getBounds().contains(p.x, p.y) || (this.doorBtn.visible && this.doorBtn.getBounds().contains(p.x, p.y)) || this.soundBtn.getBounds().contains(p.x, p.y)) return
+      if (this.modal || this.bag.getBounds().contains(p.x, p.y) || this.questBtn.getBounds().contains(p.x, p.y) || this.mapBtn.getBounds().contains(p.x, p.y) || this.worldBtn.getBounds().contains(p.x, p.y) || (this.doorBtn.visible && this.doorBtn.getBounds().contains(p.x, p.y)) || (this.chestPill?.visible && this.chestPill.getBounds().contains(p.x, p.y)) || this.soundBtn.getBounds().contains(p.x, p.y)) return
       const m = this.magicBtn!
       if (Phaser.Math.Distance.Between(p.x, p.y, this.jutsuBtn.x, this.jutsuBtn.y) < 46 * this.btnScale) {
         this.controls.jutsuTaps++
@@ -1333,6 +1440,8 @@ export class HudScene extends Phaser.Scene {
     this.soundBtn?.setPosition(width - 60 - (this.bag?.width ?? 80) - (this.questBtn?.width ?? 40) - (this.mapBtn?.width ?? 40) - (this.worldBtn?.width ?? 40), 10)
     this.toast?.setPosition(width / 2, 120)
     this.doorBtn?.setPosition(width / 2, height - (this.stickBase ? 150 : 120))
+    // between the joystick and the buttons (above the race emoji row in a race)
+    this.chestPill?.setPosition(width / 2, height - (this.stickBase ? (this.world.race ? 140 : 96) : 84))
     const ew = 46
     this.emojiRow.forEach((b, i) => b.setPosition(width / 2 + (i - 2) * ew, height - (this.stickBase ? 74 : 56)))
   }
@@ -1354,5 +1463,30 @@ export class HudScene extends Phaser.Scene {
       if (s > 0 && s <= 3) this.showCount(String(s))
     }
     this.pos.setText(`${Math.round(world.player.x)} / ${WORLD_COLS * TILE}`)
+    this.updateChestDots()
+  }
+
+  /** The dotted line from the "Tap to open" button up to its chest: the dots
+   *  creep along a curve (only moved, never redrawn). */
+  private updateChestDots() {
+    const pill = this.chestPill
+    const id = this.world.nearChest
+    if (!pill?.visible || id === null) return
+    const c = this.world.chests[id]
+    const cam = this.world.cameras.main
+    const ex = (c.x - cam.worldView.x) * cam.zoom
+    const ey = (c.img.y + c.img.displayHeight / 2 - cam.worldView.y) * cam.zoom
+    const sx = pill.x
+    const sy = pill.y - 28
+    const cx = (sx + ex) / 2 + (ex > sx ? 40 : -40)
+    const cy = Math.min(sy, ey) - 30
+    const n = this.chestDots.length
+    const phase = (this.time.now / 700) % 1
+    this.chestDots.forEach((d, i) => {
+      const u = (i + phase) / n
+      const a = 1 - u
+      d.setPosition(a * a * sx + 2 * a * u * cx + u * u * ex, a * a * sy + 2 * a * u * cy + u * u * ey)
+      d.setAlpha(Math.min(1, u * 5, (1 - u) * 5) * 0.9).setVisible(true)
+    })
   }
 }

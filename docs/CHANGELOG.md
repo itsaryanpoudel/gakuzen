@@ -2,6 +2,23 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-16 — Game World: chests open with a "Tap to open" button
+
+- Walking up to a treasure chest no longer pops up the big "Inside the
+  chest" window. A gold ring glows under the chest and a gold
+  **🧰 Tap to open** button appears at the bottom of the screen (between the
+  joystick and the buttons), with moving gold dots pointing to the chest.
+  The game keeps running, so you can just walk past.
+- Tapping it (or E / Enter on a computer) opens the chest: sparkles, and a
+  small card slides up from the bottom with the word, its reading and
+  meaning, "Found in the chest!", and **🎒 Put in bag / ✋ Leave it**. The
+  world stays in view above it. A full bag still shows the bigger "throw a
+  word away" window. Locked chests ask their reading question after the tap.
+  Magic still opens a chest from a distance.
+- Fix: if the "name your hero" box was opened twice (Start tapped twice),
+  taps could stay switched off after saving the name. Now they always come
+  back when the box closes.
+
 ## 2026-12-16 — Game World: new Quest card, jump tricks, parachute, red energy balls
 
 - The 📜 Quest popup is now a "three-step mission" card: three big steps

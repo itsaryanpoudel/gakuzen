@@ -532,3 +532,21 @@ Add to what you know about Gakuzen:
   energy balls' look (earlier they were the gate's colour).
 ```
 
+```
+Gakuzen Update 19 (2026-12-16) — Game World: chests open with a "Tap to open" button
+Add to what you know about Gakuzen:
+- What students see:
+  - Walking up to a treasure chest no longer opens a big popup by itself.
+    A gold ring glows under the chest and a gold "🧰 Tap to open" button
+    appears at the bottom of the screen, with little gold dots pointing to
+    the chest. The game keeps running, so players can walk past.
+  - Tapping the button (or E / Enter on a computer) opens the chest: a small
+    card slides up from the bottom with the word, its reading and meaning,
+    "Found in the chest!", and "🎒 Put in bag" / "✋ Leave it". If the bag
+    is full, the bigger "throw a word away" window shows instead. Locked
+    chests ask their reading question after the tap. Magic still opens a
+    chest from a distance.
+- What the admin sees: nothing new. No SQL to run.
+- Changes to anything described earlier: chests used to open their popup
+  as soon as the hero touched them; now only after "Tap to open".
+```

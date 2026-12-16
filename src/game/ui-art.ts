@@ -264,3 +264,21 @@ export function questBarTexture(scene: Phaser.Scene, w: number, h: number, fill:
     }
   })
 }
+
+/** 🧰 One dot of the dotted line from the "Tap to open" button to its chest:
+ *  gold with a dark edge, so it shows on bright skies and dark caves. */
+export function chestDotTexture(scene: Phaser.Scene) {
+  return paint(scene, 'ui-chest-dot', 12, 12, (ctx) => {
+    const g = ctx.createRadialGradient(4.6, 4.6, 0.5, 6, 6, 5)
+    g.addColorStop(0, '#fffbe6')
+    g.addColorStop(0.5, '#ffd43b')
+    g.addColorStop(1, '#f08c00')
+    ctx.beginPath()
+    ctx.arc(6, 6, 4.4, 0, Math.PI * 2)
+    ctx.fillStyle = g
+    ctx.fill()
+    ctx.strokeStyle = 'rgba(92,40,0,0.85)'
+    ctx.lineWidth = 1.4
+    ctx.stroke()
+  })
+}

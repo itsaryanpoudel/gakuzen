@@ -220,6 +220,9 @@ export class WorldScene extends Phaser.Scene {
   themeIndex = 0
   /** the chest whose "what's inside" popup is open (nothing is taken yet) */
   peek: number | null = null
+  /** the chest the hero is standing at (its "Tap to open" button shows) */
+  nearChest: number | null = null
+  private nearRing!: Phaser.GameObjects.Image
   /** Kanji doors (tests read them) */
   doors: KDoor[] = []
   /** race freeze: I am frozen until (scene time) / shielded until */
@@ -387,14 +390,13 @@ export class WorldScene extends Phaser.Scene {
     this.physics.add.collider(this.player, layer)
     this.physics.world.setBounds(0, 0, WORLD_W, WORLD_H)
 
-    // ---- treasure chests: open by walking into them or hitting them with magic ----
+    // ---- treasure chests: standing next to one shows a "Tap to open" button
+    // (nothing pops up by itself); magic opens one from a distance ----
     const chestGroup = (this.chestGroup = this.physics.add.staticGroup())
     this.spots = placeChests(this.world, opts.seed)
     this.orbs = this.physics.add.group({ allowGravity: false })
-    this.physics.add.overlap(this.player, chestGroup, (_p, c) => {
-      const chest = this.chests[(c as Phaser.GameObjects.Image).getData('id')]
-      if (chest && !chest.hold) this.openChest(chest.id)
-    })
+    // a soft gold ring under the chest you are standing at
+    this.nearRing = this.add.image(0, 0, 'gate-ring').setTint(0xffd43b).setBlendMode(Phaser.BlendModes.ADD).setDepth(1.9).setVisible(false)
     this.physics.add.overlap(this.orbs, chestGroup, (o, c) => {
       const id = (c as Phaser.GameObjects.Image).getData('id') as number
       // a guarded chest lets magic fly past to the oni
@@ -1567,8 +1569,45 @@ export class WorldScene extends Phaser.Scene {
     this.sfx.play(this.backpack.length >= BAG_SIZE ? 'thud' : 'creak')
     this.tweens.add({ targets: chest.img, scaleX: { from: 1.15, to: 1 }, scaleY: { from: 0.9, to: 1 }, duration: 240, ease: 'Back.Out' })
     // alone the world waits while you choose; in a race the others keep going
+    this.fx.sparkle(chest.x, chest.img.y - 8, 14)
     if (!this.race) this.scene.pause()
     this.events.emit('peek', chest)
+  }
+
+  /** 🧰 Which chest the hero stands at, if any: its "Tap to open" button
+   *  shows at the bottom of the screen (the HUD listens for 'chestNear'). */
+  private updateNearChest() {
+    const now = this.time.now
+    let near: number | null = null
+    if (!this.attract && !this.warping && !this.jutsuBusy && this.peek === null && !this.lockQ && this.frozenUntil <= now && !(this.race && (!this.raceLive || this.raceFinished))) {
+      let best = Infinity
+      for (const c of this.chests) {
+        if (c.opened || c.pending || c.other !== undefined || now < (c.leaveUntil ?? 0)) continue
+        const dx = Math.abs(this.player.x - c.x)
+        const dy = Math.abs(this.player.y - c.img.y)
+        if (dx < 62 && dy < 80 && dx < best) {
+          best = dx
+          near = c.id
+        }
+      }
+    }
+    if (near === this.nearChest) return
+    this.nearChest = near
+    this.tweens.killTweensOf(this.nearRing)
+    if (near === null) this.nearRing.setVisible(false)
+    else {
+      const c = this.chests[near]
+      this.nearRing.setPosition(c.x, c.img.y + c.img.displayHeight / 2 - 4).setVisible(true).setAlpha(0.9)
+      this.tweens.add({ targets: this.nearRing, scaleX: { from: 1.15, to: 1.4 }, scaleY: { from: 0.9, to: 1.1 }, alpha: { from: 0.95, to: 0.55 }, yoyo: true, repeat: -1, duration: 650, ease: 'Sine.InOut' })
+    }
+    this.events.emit('chestNear', near)
+  }
+
+  /** The "Tap to open" button (or E / Enter): open the chest you stand at. */
+  tapChest() {
+    const id = this.nearChest
+    if (id === null || this.peek !== null || this.lockQ) return
+    this.openChest(id)
   }
 
   /** The popup closed: the world runs again. (A pause asked for in the same
@@ -2105,6 +2144,7 @@ export class WorldScene extends Phaser.Scene {
     }
     this.updateHint(time)
     this.tickLeaveTags(time)
+    this.updateNearChest()
     for (const c of this.chests) if (c.hold && Phaser.Math.Distance.Between(this.player.x, this.player.y, c.x, c.y - CHEST_UP) > 80) c.hold = false
     if (zone.key !== this.zoneKey || under !== this.wasUnder) {
       this.zoneKey = zone.key

@@ -42,11 +42,16 @@ export function startGame(parent: HTMLElement, opts: GameOptions): GameControl {
       }, 150)
   }
   const ask = opts.askName
+  // asked twice before the box closes (Start tapped twice): it holds the
+  // pause only once, so taps always come back when the box closes
+  let asking = false
   if (ask)
     opts.askName = (done) => {
-      pause(true)
+      if (!asking) pause(true)
+      asking = true
       ask((name) => {
-        pause(false)
+        if (asking) pause(false)
+        asking = false
         if (name) done(name)
       })
     }
