@@ -600,3 +600,23 @@ Add to what you know about Gakuzen:
   fight, not right after the 3 words; gate guards no longer send the hero
   back to the start.
 ```
+
+```
+Gakuzen Update 22 (2026-12-16) — Game World: Boss Oni 6–10
+Add to what you know about Gakuzen:
+- What students see:
+  - Treasure Hunt now has a different Boss Oni for every round from 1 to
+    10. The five new ones (rounds 6–10) and how to dodge them:
+    6 Shadow Ninja Oni throws spinning shuriken straight at the hero
+    (jump or step aside); 7 Snow Oni lobs big snowballs onto blue rings
+    (step away); 8 Sakura Oni's fan sends a petal gust along the floor
+    (jump); 9 Volcano Oni spits lava that leaves burning puddles (keep off
+    them); 10 Sea Oni sends a tidal wave across the arena (jump it or
+    stand on a floating island).
+  - From round 11 the bosses come back in order, harder.
+  - Names and attack callouts are in English, Japanese and Nepali.
+- What the admin sees: nothing new. No SQL to run.
+- Changes to anything described earlier: rounds 6–10 used to repeat bosses
+  1–5 (harder); now they have their own bosses, and the harder repeats
+  start at round 11.
+```

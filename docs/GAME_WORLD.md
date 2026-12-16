@@ -274,12 +274,18 @@ with sparkles like the chest popup.
   undone in `end()` (bounds, `fitCamera()`, follow, hero back where they
   stood, hearts 2, textures removed).
 - Bosses (`boss-art.ts`, painted once at 2×, sheet of 6 poses: idle, blink,
-  roar, raise, strike, hurt): 1 Kanabo King (club-slam shockwave — jump),
-  2 Thunder Drummer (lightning at and beside the hero — move), 3 Scroll
-  Sage (岩石山 rocks fall from the sky — run), 4 Shogun Oni (two sword
-  slashes fly low — jump), 5 Golden Sun Oni (sun beam along the floor —
-  stand on an island). `bossFor(round)`: rounds 6–10 repeat 1–5 harder
-  (extra wave/bolt/rock, shorter warning); round 11+ repeats.
+  roar, raise, strike, hurt), one per round 1–10, each with its own attack:
+  1 Kanabo King (club-slam shockwave — jump), 2 Thunder Drummer (lightning
+  at and beside the hero — move), 3 Scroll Sage (岩石山 rocks fall — run),
+  4 Shogun Oni (two low sword slashes — jump), 5 Golden Sun Oni (sun beam
+  along the floor — stand on an island), 6 Shadow Ninja Oni (shuriken
+  thrown straight at the hero — jump or step aside), 7 Snow Oni (snowballs
+  lobbed onto blue rings — step away), 8 Sakura Oni (petal gust along the
+  floor — jump; harder: a 2nd gust up high — stay on the ground), 9 Volcano
+  Oni (lava blobs that leave burning puddles for 1.8 s — keep off them),
+  10 Sea Oni (a tidal wave about 110 px tall rolls across — jump it or
+  stand on an island). `bossFor(round)`: round 11+ starts again at boss 1,
+  harder (`BOSS_ROUNDS` 10: extra shots/rocks/waves, shorter warnings).
 - Fight loop (`BOSS`): boss has 5 hearts; every ~6.6 s it roars out up to 3
   babies (1 heart, face and hop toward the hero), then does its special.
   Touching the boss, a baby or an attack costs a heart. Magic on a baby →
@@ -298,8 +304,9 @@ with sparkles like the chest popup.
 - Test: `e2e_boss.mjs` (desktop and `PHONE=1`) — arena, real run/jump,
   island landing, babies face the hero, a real magic hit → question from
   the round's words, right answer, time-up attack, map blocked, every
-  attack of bosses 1–5 hurts a hero standing in it, the island dodges the
-  sun beam, eaten → Try again → eaten → Continue (no crown), a real win
+  attack of bosses 1–10 hurts a hero standing in it, the island dodges the
+  sun beam and the tidal wave, rounds 1–10 each have their own boss and
+  round 11 starts again, eaten → Try again → eaten → Continue (no crown), a real win
   (crown, world restored), next round.
 
 ## 😋 The oni eats the hero

@@ -448,7 +448,7 @@ export class BossFight {
     if (label) this.w.comicWord(label, this.bx + 60, this.gy - 330, '#ffffff', '#1b1b2f', -4)
     const t0 = this.t
     const hard = this.round > BOSS_ROUNDS
-    const make = [this.clubSlam, this.thunderDrums, this.kanjiRain, this.doubleSlash, this.sunBeam][(n - 1) % 5]
+    const make = [this.clubSlam, this.thunderDrums, this.kanjiRain, this.doubleSlash, this.sunBeam, this.shuriken, this.snowballs, this.petalGust, this.lavaSpit, this.tidalWave][(n - 1) % 10]
     this.attack = { t0, ...make.call(this, hard) }
   }
 
@@ -608,6 +608,248 @@ export class BossFight {
         return tl > warnS + 1.1
       },
       destroy: () => beam.destroy(),
+    }
+  }
+
+  /** the boss's raised hand in the world (where things are thrown from) */
+  private get handPos() {
+    return { x: this.bx + 112 * BOSS.scale, y: this.gy - 230 * BOSS.scale }
+  }
+  private get mouthPos() {
+    return { x: this.bx + BOSS_MOUTH.x * BOSS.scale + 20, y: this.gy + BOSS_MOUTH.y * BOSS.scale }
+  }
+  /** a thrown thing left the arena (or hit the floor) */
+  private gone(x: number, y: number) {
+    return x > ARENA.x + ARENA.w + 60 || x < ARENA.x - 60 || y > this.gy + 10
+  }
+
+  /** 6 🌀 Shuriken: spinning stars thrown straight at the hero — jump or run aside */
+  private shuriken(hard: boolean) {
+    const w = this.w
+    const n = hard ? 5 : 3
+    const spread = [0, -0.13, 0.13, -0.26, 0.26]
+    const stars = Array.from({ length: n }, (_, i) => ({
+      at: 0.5 + i * 0.14,
+      img: w.add.image(0, 0, 'boss-shuriken').setScale(0.9 / BOSS_K).setDepth(3).setVisible(false),
+      x: 0,
+      y: 0,
+      vx: 0,
+      vy: 0,
+      fired: false,
+      alive: true,
+    }))
+    return {
+      update: (tl: number) => {
+        let done = true
+        stars.forEach((s, i) => {
+          if (!s.alive) return
+          done = false
+          if (tl < s.at) {
+            this.pose(BOSS_FRAME.raise, 0.1)
+            return
+          }
+          if (!s.fired) {
+            // aimed at where the hero is right now (the first one exactly)
+            s.fired = true
+            const h = this.handPos
+            const a = Math.atan2(w.player.y - h.y, w.player.x - h.x) + spread[i]
+            Object.assign(s, { x: h.x, y: h.y, vx: Math.cos(a) * 560, vy: Math.sin(a) * 560 })
+            s.img.setVisible(true)
+            this.pose(BOSS_FRAME.strike, 0.2)
+            w.sfx.play('whoosh')
+          }
+          const dt = Math.min(0.05, tl - (s.img.getData('tl') ?? s.at))
+          s.img.setData('tl', tl)
+          s.x += s.vx * dt
+          s.y += s.vy * dt
+          s.img.setPosition(s.x, s.y).setAngle(tl * 900)
+          if (this.heroHitCircle(s.x, s.y, 20)) this.hurt(this.bx)
+          if (this.gone(s.x, s.y)) {
+            s.alive = false
+            if (s.y > this.gy) w.fx.landPuff(s.x, this.gy, 0.4)
+            s.img.setVisible(false)
+          }
+        })
+        return done
+      },
+      destroy: () => stars.forEach((s) => s.img.destroy()),
+    }
+  }
+
+  /** 7 ❄️ Snowballs: big snowballs are lobbed to where the blue rings are — step away */
+  private snowballs(hard: boolean) {
+    const w = this.w
+    const lo = this.bx + 170
+    const hi = ARENA.x + ARENA.w - 50
+    const hx = w.player.x
+    const xs = [hx, hx - 210, hx + 210, ...(hard ? [hx - 420] : [])].map((x) => Phaser.Math.Clamp(x, lo, hi))
+    const flight = 0.95
+    const balls = xs.map((x, i) => ({
+      x,
+      at: 0.45 + i * 0.22,
+      img: w.add.image(0, 0, 'boss-snowball').setScale(1.3 / BOSS_K).setDepth(3).setVisible(false),
+      warn: w.add.image(x, this.gy + 2, 'boss-warn').setScale(0.9 / BOSS_K).setTint(0xa5d8ff).setDepth(1.2).setAlpha(0),
+      landed: false,
+    }))
+    return {
+      update: (tl: number) => {
+        if (tl < 0.45) this.pose(BOSS_FRAME.raise, 0.1)
+        const h = this.handPos
+        for (const b of balls) {
+          b.warn.setAlpha(tl < b.at + flight ? Math.min(1, tl / 0.25) * (0.55 + Math.sin(tl * 14) * 0.3) : 0)
+          if (tl < b.at || b.landed) continue
+          if (tl - b.at < 0.05) this.pose(BOSS_FRAME.strike, 0.2)
+          const p = Math.min(1, (tl - b.at) / flight)
+          // a high lob from the hand to the ring
+          const x = Phaser.Math.Linear(h.x, b.x, p)
+          const y = Phaser.Math.Linear(h.y, this.gy - 30, p) - Math.sin(p * Math.PI) * 260
+          b.img.setVisible(true).setPosition(x, y).setAngle(p * 540)
+          if (p > 0.5 && this.heroHitCircle(x, y, 30)) this.hurt(x)
+          if (p >= 1) {
+            b.landed = true
+            b.img.setVisible(false)
+            w.sfx.play('thud')
+            w.fx.landPuff(b.x, this.gy, 1.1)
+            w.fx.sparkle(b.x, this.gy - 24, 8)
+            // the splash hurts right next to it
+            if (Math.abs(w.player.x - b.x) < 46 && this.heroFeet > this.gy - 70) this.hurt(b.x)
+          }
+        }
+        return balls.every((b) => b.landed) && tl > balls[balls.length - 1].at + flight + 0.3
+      },
+      destroy: () => balls.forEach((b) => (b.img.destroy(), b.warn.destroy())),
+    }
+  }
+
+  /** 8 🌸 Petal gust: the fan sends a gust low along the floor (jump!), and
+   *  when harder a second one high up (stay on the ground!) */
+  private petalGust(hard: boolean) {
+    const w = this.w
+    const lanes = [{ at: 0.75, y: this.gy - 34, low: true }, ...(hard ? [{ at: 1.6, y: this.gy - 190, low: false }] : [])]
+    const gusts = lanes.map((l) => ({
+      ...l,
+      img: w.add.image(0, l.y, 'boss-gust').setOrigin(1, 0.5).setScale(1.3 / BOSS_K).setDepth(3).setVisible(false),
+      // swirling petals at the fan while it winds up
+      warn: w.add.image(this.bx + 150, l.y, 'boss-gust').setScale(0.35 / BOSS_K).setDepth(3).setAlpha(0),
+    }))
+    return {
+      update: (tl: number) => {
+        let done = true
+        for (const gu of gusts) {
+          const x = this.bx + 140 + (tl - gu.at) * 760
+          if (tl < gu.at) {
+            done = false
+            this.pose(BOSS_FRAME.raise, 0.1)
+            gu.warn.setAlpha(Math.min(1, (tl - gu.at + 0.6) / 0.3)).setAngle(tl * 400)
+            continue
+          }
+          gu.warn.setAlpha(0)
+          if (tl - gu.at < 0.05) {
+            this.pose(BOSS_FRAME.strike, 0.35)
+            w.sfx.play('whoosh')
+          }
+          if (x - 240 < ARENA.x + ARENA.w + 40) done = false
+          gu.img.setVisible(true).setX(x).setAlpha(Math.min(1, (tl - gu.at) / 0.15))
+          // the front of the gust sweeps over the hero
+          const px = w.player.x
+          const body = w.player.body as Phaser.Physics.Arcade.Body
+          const inLane = gu.low ? this.heroFeet > this.gy - 66 : body.top < this.gy - 120
+          if (px < x && px > x - 130 && inLane) this.hurt(this.bx)
+        }
+        return done
+      },
+      destroy: () => gusts.forEach((g) => (g.img.destroy(), g.warn.destroy())),
+    }
+  }
+
+  /** 9 🌋 Lava spit: blobs fly from the mouth and leave burning puddles — keep off them */
+  private lavaSpit(hard: boolean) {
+    const w = this.w
+    const lo = this.bx + 170
+    const hi = ARENA.x + ARENA.w - 60
+    const hx = w.player.x
+    const xs = [hx, hx + 160, hx - 160, ...(hard ? [hx + 320, hx - 320] : [])].map((x) => Phaser.Math.Clamp(x, lo, hi))
+    const flight = 0.75
+    const puddleS = 1.8
+    const blobs = xs.map((x, i) => ({
+      x,
+      at: 0.6 + i * 0.18,
+      img: w.add.image(0, 0, 'boss-lava').setScale(1.1 / BOSS_K).setDepth(3).setVisible(false),
+      pool: w.add.image(x, this.gy + 6, 'boss-puddle').setOrigin(0.5, 0.75).setScale(1 / BOSS_K).setDepth(1.3).setAlpha(0),
+      landed: -1,
+    }))
+    return {
+      update: (tl: number) => {
+        this.pose(tl < 0.6 ? BOSS_FRAME.roar : BOSS_FRAME.strike, 0.1)
+        const m = this.mouthPos
+        let done = true
+        for (const b of blobs) {
+          if (tl < b.at) {
+            done = false
+            continue
+          }
+          if (b.landed < 0) {
+            done = false
+            const p = Math.min(1, (tl - b.at) / flight)
+            const x = Phaser.Math.Linear(m.x, b.x, p)
+            const y = Phaser.Math.Linear(m.y, this.gy - 14, p) - Math.sin(p * Math.PI) * 170
+            b.img.setVisible(true).setPosition(x, y).setAngle(Math.atan2(this.gy - m.y, b.x - m.x) * 57 * p)
+            if (this.heroHitCircle(x, y, 24)) this.hurt(x)
+            if (p >= 1) {
+              b.landed = tl
+              b.img.setVisible(false)
+              w.sfx.play('thud')
+              w.fx.landPuff(b.x, this.gy, 0.6)
+            }
+            continue
+          }
+          // the puddle burns for a while, then cools down
+          const age = tl - b.landed
+          if (age < puddleS) {
+            done = false
+            b.pool.setAlpha(age < 0.15 ? age / 0.15 : age > puddleS - 0.4 ? (puddleS - age) / 0.4 : 0.85 + Math.sin(tl * 12) * 0.15)
+            if (Math.abs(w.player.x - b.x) < 50 && this.heroFeet > this.gy - 24) this.hurt(b.x)
+          } else b.pool.setAlpha(0)
+        }
+        return done
+      },
+      destroy: () => blobs.forEach((b) => (b.img.destroy(), b.pool.destroy())),
+    }
+  }
+
+  /** 10 🌊 Tidal wave: the trident calls a big wave that rolls across the
+   *  arena — jump it at the right moment or stand on an island */
+  private tidalWave(hard: boolean) {
+    const w = this.w
+    const times = hard ? [0.9, 2.0] : [0.9]
+    const waves = times.map((at) => ({ at, img: w.add.image(this.bx + 120, this.gy + 6, 'boss-tide').setOrigin(0.85, 1).setScale(0.2 / BOSS_K, 0.2 / BOSS_K).setDepth(3).setVisible(false), rose: false }))
+    return {
+      update: (tl: number) => {
+        let done = true
+        for (const v of waves) {
+          if (tl < v.at) {
+            done = false
+            if (tl > v.at - 0.7) this.pose(BOSS_FRAME.raise, 0.1)
+            continue
+          }
+          if (!v.rose) {
+            v.rose = true
+            this.pose(BOSS_FRAME.strike, 0.4)
+            w.sfx.play('whoosh')
+            w.cameras.main.shake(300, 0.006)
+          }
+          const age = tl - v.at
+          // it rises out of the floor, then rolls right
+          const grow = Math.min(1, age / 0.35)
+          const x = this.bx + 120 + Math.max(0, age - 0.2) * 400
+          v.img.setVisible(x < ARENA.x + ARENA.w + 200).setX(x).setScale((0.4 + grow * 0.6) / BOSS_K, grow / BOSS_K)
+          if (x < ARENA.x + ARENA.w + 200) done = false
+          // the front of the wave (about 110 px tall) hits what it meets
+          if (grow >= 1 && w.player.x < x && w.player.x > x - 70 && this.heroFeet > this.gy - 110) this.hurt(x)
+        }
+        return done
+      },
+      destroy: () => waves.forEach((v) => v.img.destroy()),
     }
   }
 
@@ -805,4 +1047,4 @@ export class BossFight {
 }
 
 /** bosses drawn so far (round 6 onward goes around again, harder) */
-export const BOSS_ROUNDS = 5
+export const BOSS_ROUNDS = 10
