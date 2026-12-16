@@ -1854,6 +1854,8 @@ export const ja: Partial<Dict> = {
   'game.theme.treasure': 'おうごんの たから',
   'game.themeToday': 'きょうの けしき：{t}',
   'game.chestInside': 'たからばこの なかみ',
+  'game.chestTapOpen': 'タップして あける',
+  'game.chestFound': 'たからばこに あった！',
   'game.putInBag': 'バッグに いれる',
   'game.leaveIt': 'やめておく',
   'game.bagFullStep1': 'バッグが いっぱい（{n}/{n}）。1. いらない ことばの 🗑 を タップ。',

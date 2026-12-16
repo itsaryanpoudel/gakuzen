@@ -1882,6 +1882,8 @@ export const en = {
   'game.theme.treasure': 'Golden treasure',
   'game.themeToday': 'Today: {t}',
   'game.chestInside': 'Inside the chest',
+  'game.chestTapOpen': 'Tap to open',
+  'game.chestFound': 'Found in the chest!',
   'game.putInBag': 'Put in bag',
   'game.leaveIt': 'Leave it',
   'game.bagFullStep1': "Your bag is full ({n}/{n}). Step 1: tap 🗑 on a word you don't need.",
