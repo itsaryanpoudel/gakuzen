@@ -185,6 +185,25 @@ export function lockQuestion(R: () => number, avoid: string): LockQuestion {
   return { word, choices, correct: choices.indexOf(word.kana) }
 }
 
+/** 👹 The boss's baby-oni question: how to read a kanji word from this
+ *  round (its answers and decoys), so the boss tests what the player just
+ *  saw. Words in `avoid` (already asked) are skipped while others are left;
+ *  a round without kanji words uses the general list. */
+export function bossQuestion(round: Round, R: () => number, avoid: string[] = []): LockQuestion {
+  const own = [...new Map([...round.sentences.map((s) => s.answer), ...round.decoys].filter((w) => KANJI.test(w.jp) && w.jp !== w.kana).map((w) => [w.jp, w])).values()]
+  const fresh = own.filter((w) => !avoid.includes(w.jp))
+  const pool = fresh.length ? fresh : KANJI_WORDS.filter((w) => !avoid.includes(w.jp))
+  const list = pool.length ? pool : KANJI_WORDS
+  const word = list[Math.floor(R() * list.length)]
+  const kanas = [...new Set([...own, ...KANJI_WORDS].map((w) => w.kana).filter((k) => k !== word.kana))]
+  // look-alike readings first (same first sound), so it is not too easy
+  const near = kanas.filter((k) => k[0] === word.kana[0]).sort(() => R() - 0.5)
+  const rest = kanas.filter((k) => k[0] !== word.kana[0]).sort(() => R() - 0.5)
+  const others = [...near.slice(0, 1), ...rest].slice(0, 2)
+  const choices = [word.kana, ...others].sort(() => R() - 0.5)
+  return { word, choices, correct: choices.indexOf(word.kana) }
+}
+
 const KINDS = [...new Set(SENTENCES.map((s) => s.kind))]
 const PER_KIND = SENTENCES.length / KINDS.length
 

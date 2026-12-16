@@ -70,7 +70,10 @@ export type HeroKind = 'explorer' | 'ninja' | 'robot' | 'fox'
 export const HERO_KINDS: HeroKind[] = ['explorer', 'ninja', 'robot', 'fox']
 
 /** Labels the page passes in (translated). */
-export type GameLabels = Record<`zone_${ZoneKey}`, string> & Record<`gate_${'fire' | 'water' | 'forest' | 'thunder'}`, string> & Partial<Record<`theme_${string}`, string>> & {
+/** boss numbers (one boss per round, rounds 1–10) */
+export type BossNo = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10
+export type GameLabels = Record<`zone_${ZoneKey}`, string> &
+  Record<`boss_${BossNo}` | `bossAtk_${BossNo}`, string> & Record<`gate_${'fire' | 'water' | 'forest' | 'thunder'}`, string> & Partial<Record<`theme_${string}`, string>> & {
   underground: string
   help: string
   backpack: string
@@ -147,6 +150,19 @@ export type GameLabels = Record<`zone_${ZoneKey}`, string> & Record<`gate_${'fir
   lockWait: string
   oniGuard: string
   oniCaught: string
+  guardCaught: string
+  bossComing: string
+  bossRoar: string
+  bossQuiz: string
+  bossRight: string
+  bossWrong: string
+  bossBusy: string
+  bossLostTitle: string
+  bossLostHelp: string
+  bossTryAgain: string
+  bossContinue: string
+  bossCrown: string
+  bossNoCrown: string
   oniGulp: string
   oniBleh: string
   oniDown: string

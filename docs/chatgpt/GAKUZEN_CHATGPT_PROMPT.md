@@ -570,3 +570,33 @@ Add to what you know about Gakuzen:
   send the hero back to the start; now the hero is spat out next to the
   oni.
 ```
+
+```
+Gakuzen Update 21 (2026-12-16) — Game World: Boss Oni after every round (Part 1)
+Add to what you know about Gakuzen:
+- What students see:
+  - In Treasure Hunt (playing alone), after the 3 words are put in at a
+    gate, a Boss Oni fight starts in its own arena. Each round has its own
+    boss: 1 Kanabo King, 2 Thunder Drummer, 3 Scroll Sage, 4 Shogun Oni,
+    5 Golden Sun Oni. Rounds 6–10 repeat them, harder; bosses 6–10 come
+    later (Part 2). Race games have no boss.
+  - The boss has 5 hearts and roars out baby oni (1 heart) that hop
+    toward the hero. Hitting a baby with magic opens a 5-second kanji
+    question using that round's words. A right answer takes one boss
+    heart. A wrong answer or running out of time makes the boss use its
+    special attack: a shockwave (jump), lightning (move away), falling
+    kanji rocks (run), flying sword slashes (jump), or a sun beam (stand
+    on a floating island).
+  - Beating the boss gives a 👑 crown star on the round screen. Losing all
+    hearts means the boss eats the hero; then "Try again" (fight again) or
+    "Continue" (the round still counts, but no crown).
+  - Gate guards that take the hero's last heart now eat the hero (same
+    eat animation) instead of sending them home; the words stay in the
+    bag and the hearts refill. The last-chance note says "One more hit
+    and the oni eats you!".
+  - All new text is in English, Japanese and Nepali.
+- What the admin sees: nothing new. No SQL to run (the crown is not saved).
+- Changes to anything described earlier: a round now ends after the boss
+  fight, not right after the 3 words; gate guards no longer send the hero
+  back to the start.
+```

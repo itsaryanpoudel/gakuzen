@@ -12,6 +12,7 @@ import { saveSettings, type GameSettings } from '../settings'
 import type { GameSound } from '../sound'
 import { BAG_SIZE, splitBlank, type GameWord, type Round } from '../puzzles'
 import { HERO_HEARTS, JUTSU, type Gate, type GameOptions, type WorldScene } from './world-scene'
+import { BOSS } from '../boss'
 import { GATE_COLORS } from '../gate-art'
 import { RACE_EMOJI, type RaceState } from '../race'
 import { THEMES } from '../themes'
@@ -23,7 +24,7 @@ const MAP_COL: Record<number, number> = {
   [T.ROCK]: 0x8f7a62, [T.RUIN]: 0x9a9d88, [T.ROCK2]: 0x6e5f50,
 }
 
-type Modal = 'quest' | 'bag' | 'fill' | 'done' | 'map' | 'lock' | 'race' | 'world' | 'peek'
+type Modal = 'quest' | 'bag' | 'fill' | 'done' | 'map' | 'lock' | 'race' | 'world' | 'peek' | 'bossLost'
 
 const HERO_ICON: Record<string, string> = { explorer: '🧭', ninja: '🥷', robot: '🤖', fox: '🦊' }
 const MEDAL = ['🥇', '🥈', '🥉', '4️⃣']
@@ -69,7 +70,13 @@ export class HudScene extends Phaser.Scene {
   modalKind: Modal | null = null
   private modal: Phaser.GameObjects.Container | null = null
   private selected: number | null = null
-  private doneInfo = { stars: 0, ms: 0 }
+  private doneInfo: { stars: number; ms: number; crown?: boolean } = { stars: 0, ms: 0 }
+  /** 👹 the boss's name + hearts at the bottom of the screen during a boss fight */
+  private bossBar?: Phaser.GameObjects.Container
+  private bossFill?: Phaser.GameObjects.Graphics
+  private bossHp = { hp: 0, max: 1, shown: 0 }
+  /** the boss question's 5-second timer */
+  private bossTimer?: Phaser.Time.TimerEvent
   /** race: who is where, the 3-2-1, the emoji buttons */
   private raceBar?: Phaser.GameObjects.Text
   private countdown?: Phaser.GameObjects.Text
@@ -147,7 +154,7 @@ export class HudScene extends Phaser.Scene {
     kb?.on('keydown-E', () => (this.world.atDoor ? this.openDoor() : this.tapChest()))
     kb?.on('keydown-ENTER', () => (this.world.atDoor ? this.openDoor() : this.tapChest()))
     kb?.on('keydown-N', () => this.toggleSound())
-    kb?.on('keydown-ESC', () => this.modalKind !== 'done' && this.modalKind !== 'race' && this.close())
+    kb?.on('keydown-ESC', () => this.modalKind !== 'done' && this.modalKind !== 'race' && this.modalKind !== 'bossLost' && !(this.modalKind === 'lock' && this.world.lockQ?.boss) && this.close())
     RACE_EMOJI.forEach((e, i) => kb?.on(`keydown-${['ONE', 'TWO', 'THREE', 'FOUR', 'FIVE'][i]}`, () => this.world.race && this.world.sendEmoji(e)))
 
     // 🥷 jutsu button: a round purple button with a cooldown shade and seconds
@@ -194,6 +201,17 @@ export class HudScene extends Phaser.Scene {
       ['lockWait', () => this.say(`🔒 ${opts.labels.lockWait}`)],
       ['oniGuard', () => this.say(opts.labels.oniGuard)],
       ['oniCaught', () => this.say(opts.labels.oniCaught)],
+      ['guardCaught', () => this.say(opts.labels.guardCaught)],
+      [
+        'bossComing',
+        () => {
+          if (this.modalKind === 'fill') this.close()
+          this.showBanner(`👹 ${opts.labels.bossComing}`)
+        },
+      ],
+      ['boss', (b: { n: number; hp: number; max: number; color: number; intro?: boolean }) => this.showBoss(b)],
+      ['bossEnd', () => this.hideBoss()],
+      ['bossLost', () => this.open('bossLost')],
       ['oniDown', () => this.say(opts.labels.oniDown)],
       ['guardDown', (left: number) => left > 0 && this.say(opts.labels.guardDown)],
       ['gateSealed', () => this.say(opts.labels.gateSealed)],
@@ -244,7 +262,7 @@ export class HudScene extends Phaser.Scene {
       ['doorNear', () => this.updateDoorBtn()],
       [
         'roundDone',
-        (info: { stars: number; ms: number }) => {
+        (info: { stars: number; ms: number; crown?: boolean }) => {
           this.doneInfo = info
           this.time.delayedCall(700, () => this.open('done'))
         },
@@ -453,11 +471,18 @@ export class HudScene extends Phaser.Scene {
 
   // ---------- screens ----------
   private toggle(kind: Modal) {
+    // 👹 in the boss arena: no map / world view, and nothing over a boss question
+    if (this.world.boss && (kind === 'map' || kind === 'world' || this.modalKind === 'lock' || this.modalKind === 'bossLost')) {
+      if (kind === 'map' || kind === 'world') this.say(`👹 ${this.opts.labels.bossBusy}`)
+      return
+    }
     if (this.modalKind === kind) this.close()
     else if (this.modalKind !== 'done' && this.modalKind !== 'race') this.open(kind)
   }
 
   close() {
+    this.bossTimer?.remove()
+    this.bossTimer = undefined
     if (this.modalKind === 'lock') this.world.cancelLock()
     if (this.modalKind === 'peek') this.world.leavePeek()
     this.mapPulse?.remove()
@@ -650,8 +675,33 @@ export class HudScene extends Phaser.Scene {
         this.controls.locked = false
         return
       }
-      title(q.ice ? `❄️ ${L.iceTitle}` : q.door !== undefined ? `🚪 ${L.doorTitle}` : `🔒 ${L.lockTitle}`)
-      bg.setFillStyle(q.ice ? 0x1c3a63 : 0x2a1f55, 0.97)
+      title(q.boss ? `👶👹 ${L.bossQuiz}` : q.ice ? `❄️ ${L.iceTitle}` : q.door !== undefined ? `🚪 ${L.doorTitle}` : `🔒 ${L.lockTitle}`)
+      bg.setFillStyle(q.ice ? 0x1c3a63 : q.boss ? 0x4a1630 : 0x2a1f55, 0.97)
+      if (q.boss) {
+        // ⏱ 5 seconds: a bar that runs down (orange, red at the end) + the seconds
+        const bw = Math.min(W - 80, 420)
+        const track = this.add.rectangle(width / 2, y, bw, 12, 0xffffff, 0.16).setOrigin(0.5, 0)
+        const bar = this.add.rectangle(width / 2 - bw / 2, y, bw, 12, 0xf59f00).setOrigin(0, 0)
+        const secs = text(width / 2 + bw / 2 + 10, String(BOSS.questionS), fs - 2, '#ffd43b', true).setOrigin(0, 0.3)
+        items.push(track, bar)
+        const t0 = this.time.now
+        this.bossTimer = this.time.addEvent({
+          delay: 50,
+          loop: true,
+          callback: () => {
+            const left = Math.max(0, BOSS.questionS * 1000 - (this.time.now - t0))
+            bar.width = (bw * left) / (BOSS.questionS * 1000)
+            bar.setFillStyle(left < 1600 ? 0xe03131 : 0xf59f00)
+            secs.setText(String(Math.ceil(left / 1000)))
+            if (left <= 0) {
+              this.bossTimer?.remove()
+              this.bossTimer = undefined
+              if (this.modalKind === 'lock' && this.world.lockQ === q) this.answerLock(-1)
+            }
+          },
+        })
+        y += 26
+      }
       const big = text(width / 2, q.word.jp, fs * 3, '#ffffff', true).setOrigin(0.5, 0)
       big.setStroke(q.ice ? '#1971c2' : '#7048e8', 8).setShadow(0, 4, 'rgba(0,0,0,0.45)', 6, true, true)
       this.tweens.add({ targets: big, scale: { from: 0.5, to: 1 }, duration: 420, ease: 'Back.Out' })
@@ -733,12 +783,43 @@ export class HudScene extends Phaser.Scene {
           this.onRace(null)
         })
       y += ok.height + 14
+    } else if (kind === 'bossLost') {
+      // 👹😋 eaten by the boss: try again, or go on without the crown
+      title(`👹 ${L.bossLostTitle}`)
+      bg.setFillStyle(0x4a1630, 0.97)
+      text(width / 2, L.bossLostHelp, fs - 2, '#ffd8e4').setOrigin(0.5, 0).setWordWrapWidth(W - 40).setAlign('center')
+      y += fs * 2 + 14
+      const bw = Math.min(240, (W - 60) / 2)
+      const bh = Math.round(fs * 2.4)
+      const choices: [string, number, () => void][] = [
+        [`🔁 ${L.bossTryAgain}`, 0xf59f00, () => this.bossChoice(true)],
+        [`➡️ ${L.bossContinue}`, 0x6741d9, () => this.bossChoice(false)],
+      ]
+      choices.forEach(([label, base, onTap], i) => {
+        const bx = width / 2 + (i - 0.5) * (bw + 14)
+        const b = this.add.image(bx, y, buttonTexture(this, bw, bh, base)).setOrigin(0.5, 0).setScale(UI_SCALE).setInteractive({ useHandCursor: true })
+        const lb = this.add.text(bx, y + bh / 2, label, { fontFamily: FONT, fontSize: `${fs}px`, color: '#ffffff', fontStyle: 'bold' }).setOrigin(0.5).setShadow(0, 2, 'rgba(0,0,0,0.35)', 2, true, true)
+        b.on('pointerdown', () => {
+          if (b.getData('down')) return
+          b.setData('down', true)
+          b.y += 3
+          lb.y += 3
+          this.time.delayedCall(90, onTap)
+        })
+        items.push(b, lb)
+      })
+      y += bh + BUTTON_LIP + 18
     } else {
       title(`🎉 ${L.roundDone}`)
-      const stars = text(width / 2, '⭐'.repeat(this.doneInfo.stars) + '☆'.repeat(3 - this.doneInfo.stars), fs + 18)
+      const crown = this.doneInfo.crown
+      const stars = text(width / 2, '⭐'.repeat(this.doneInfo.stars) + '☆'.repeat(3 - this.doneInfo.stars) + (crown === undefined ? '' : crown ? ' 👑' : ' ♔'), fs + 18)
       stars.setOrigin(0.5, 0)
       this.tweens.add({ targets: stars, scale: { from: 0.3, to: 1 }, duration: 500, ease: 'Back.Out' })
       y += fs + 30
+      if (crown !== undefined) {
+        text(width / 2, crown ? `👑 ${L.bossCrown}` : L.bossNoCrown, fs - 2, crown ? '#ffd43b' : '#c5c9d6', crown).setOrigin(0.5, 0).setWordWrapWidth(W - 40).setAlign('center')
+        y += fs + 12
+      }
       const s = Math.round(this.doneInfo.ms / 1000)
       text(width / 2, `⏱ ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`, fs, '#c5c9d6').setOrigin(0.5, 0)
       y += fs + 16
@@ -750,7 +831,7 @@ export class HudScene extends Phaser.Scene {
         .on('pointerdown', () => this.nextRound())
       y += next.height + 14
     }
-    if (kind !== 'done' && kind !== 'race') {
+    if (kind !== 'done' && kind !== 'race' && kind !== 'bossLost' && !(kind === 'lock' && w.lockQ?.boss)) {
       const x = this.add
         .text(width / 2 + W / 2 - 10, 10, '✕', { fontFamily: FONT, fontSize: `${fs + 6}px`, color: '#ffffff', fontStyle: 'bold' })
         .setOrigin(1, 0)
@@ -1313,7 +1394,10 @@ export class HudScene extends Phaser.Scene {
   // actions (also used by tests)
   /** Pick a reading on the lock screen. */
   answerLock(i: number) {
+    this.bossTimer?.remove()
+    this.bossTimer = undefined
     const ice = !!this.world.lockQ?.ice
+    const boss = !!this.world.lockQ?.boss
     const was = this.modal
     const ok = this.world.answerLock(i)
     // a right answer on a locked chest opens its "what's inside" popup straight away
@@ -1323,7 +1407,8 @@ export class HudScene extends Phaser.Scene {
       this.modalKind = null
       this.controls.locked = false
     }
-    if (ice) this.say(ok ? `❄️ ${this.opts.labels.iceFree}` : `❄️ ${this.opts.labels.iceWrong}`)
+    if (boss) this.say(ok ? `✨ ${this.opts.labels.bossRight}` : `💢 ${this.opts.labels.bossWrong}`)
+    else if (ice) this.say(ok ? `❄️ ${this.opts.labels.iceFree}` : `❄️ ${this.opts.labels.iceWrong}`)
     else if (!ok) this.say(`🔒 ${this.opts.labels.lockWrong}`)
   }
   selectWord(i: number) {
@@ -1346,6 +1431,67 @@ export class HudScene extends Phaser.Scene {
       }
     } else if (this.modalKind === 'fill') this.open('fill')
     return res
+  }
+
+  /** 👹 after being eaten: Try again (same boss) or Continue (no crown) */
+  bossChoice(again: boolean) {
+    if (this.modalKind !== 'bossLost') return
+    this.close()
+    const b = this.world.boss
+    if (!b) return
+    if (again) b.retry()
+    else b.giveUp()
+  }
+
+  /** a big centred line for a moment (the banner) */
+  private showBanner(text: string) {
+    this.tweens.killTweensOf(this.banner)
+    this.banner.setText(text).setAlpha(0).setScale(0.6)
+    this.tweens.add({ targets: this.banner, alpha: 1, scale: 1, duration: 300, ease: 'Back.Out' })
+    this.tweens.add({ targets: this.banner, alpha: 0, delay: 2200, duration: 500 })
+  }
+
+  /** 👹 the boss bar: name + a heart bar that slides down when hit */
+  private showBoss(b: { n: number; hp: number; max: number; color: number; intro?: boolean }) {
+    const L = this.opts.labels as Record<string, string>
+    const name = L[`boss_${b.n}`] ?? ''
+    if (!this.bossBar) {
+      const W = 270
+      const H = 52
+      const card = this.add.image(-W / 2 - CARD_PAD, -CARD_PAD, cardTexture(this, W, H, 0x1b1530)).setOrigin(0).setScale(UI_SCALE).setAlpha(0.92)
+      const tag = this.add.text(-W / 2 + 12, 7, 'BOSS', { fontFamily: FONT, fontSize: '13px', fontStyle: 'bold', color: '#ffd43b' })
+      const label = this.add.text(-W / 2 + 60, 6, '', { fontFamily: FONT, fontSize: '15px', fontStyle: 'bold', color: '#ffffff' }).setName('name')
+      const track = this.add.graphics()
+      track.fillStyle(0xffffff, 0.15).fillRoundedRect(-W / 2 + 12, 30, W - 24, 12, 6)
+      this.bossFill = this.add.graphics()
+      this.bossBar = this.add.container(0, 0, [card, tag, label, track, this.bossFill]).setDepth(6)
+      this.layout()
+    }
+    ;(this.bossBar.getByName('name') as Phaser.GameObjects.Text).setText(name)
+    this.bossBar.setVisible(true)
+    this.bossHp.hp = b.hp
+    this.bossHp.max = b.max
+    if (b.intro) {
+      this.bossHp.shown = b.hp
+      this.showBanner(`👹 ${name}`)
+      this.bossBar.setAlpha(0)
+      this.tweens.add({ targets: this.bossBar, alpha: 1, duration: 400 })
+    }
+    this.drawBossFill()
+  }
+  private drawBossFill() {
+    const g = this.bossFill
+    if (!g) return
+    const W = 270
+    const p = Phaser.Math.Clamp(this.bossHp.shown / this.bossHp.max, 0, 1)
+    g.clear()
+    if (p <= 0) return
+    const w = Math.max(12, (W - 24) * p)
+    g.fillStyle(0xff6b6b, 1).fillRoundedRect(-W / 2 + 12, 30, w, 12, 6)
+    g.fillStyle(0xffffff, 0.35).fillRoundedRect(-W / 2 + 14, 31, w - 4, 4, 2)
+  }
+  private hideBoss() {
+    this.bossBar?.setVisible(false)
   }
 
   nextRound() {
@@ -1439,6 +1585,7 @@ export class HudScene extends Phaser.Scene {
     this.worldBtn?.setPosition(width - 48 - (this.bag?.width ?? 80) - (this.questBtn?.width ?? 40) - (this.mapBtn?.width ?? 40), 10)
     this.soundBtn?.setPosition(width - 60 - (this.bag?.width ?? 80) - (this.questBtn?.width ?? 40) - (this.mapBtn?.width ?? 40) - (this.worldBtn?.width ?? 40), 10)
     this.toast?.setPosition(width / 2, 120)
+    this.bossBar?.setPosition(width / 2, height - (this.stickBase ? 74 : 92))
     this.doorBtn?.setPosition(width / 2, height - (this.stickBase ? 150 : 120))
     // between the joystick and the buttons (above the race emoji row in a race)
     this.chestPill?.setPosition(width / 2, height - (this.stickBase ? (this.world.race ? 140 : 96) : 84))
@@ -1449,6 +1596,12 @@ export class HudScene extends Phaser.Scene {
   update() {
     const world = this.world
     if (!world.player) return
+    // 👹 the boss bar slides down to the boss's hearts
+    if (this.bossBar?.visible && this.bossHp.shown !== this.bossHp.hp) {
+      const d = this.bossHp.hp - this.bossHp.shown
+      this.bossHp.shown = Math.abs(d) < 0.03 ? this.bossHp.hp : this.bossHp.shown + d * 0.12
+      this.drawBossFill()
+    }
     // 🥷 cooldown: a dark slice that shrinks, and the seconds left
     const left = world.jutsuReadyAt - world.time.now
     this.jutsuShade.clear()
@@ -1462,7 +1615,7 @@ export class HudScene extends Phaser.Scene {
       const s = Math.ceil((st.start - world.race!.now()) / 1000)
       if (s > 0 && s <= 3) this.showCount(String(s))
     }
-    this.pos.setText(`${Math.round(world.player.x)} / ${WORLD_COLS * TILE}`)
+    this.pos.setVisible(!world.boss).setText(`${Math.round(world.player.x)} / ${WORLD_COLS * TILE}`)
     this.updateChestDots()
   }
 

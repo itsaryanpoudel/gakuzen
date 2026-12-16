@@ -1950,14 +1950,21 @@ function mixHex(a: string, b: string, t: number) {
   const B = p(b)
   return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join('')
 }
-function drawOniPose(ctx: Ctx, pose: OniPose) {
-  const P = ONI_COLORS.find(([k]) => k === 'oni')![1]
+/** The "tummy ache" colours: green, except for the green forest oni, which
+ *  goes pale yellow instead (green on green would not show). */
+const SICK: Record<string, [string, string, string, string]> = {
+  default: ['#5fa84a', '#549a40', '#9fd88a', '#4a8a38'],
+  'oni-forest': ['#c9c25a', '#bab24e', '#ece79a', '#a8a044'],
+}
+function drawOniPose(ctx: Ctx, pose: OniPose, key = 'oni') {
+  const P = (ONI_COLORS.find(([k]) => k === key) ?? ONI_COLORS[0])[1]
+  const [sBody, sLimb, sBelly, sHand] = SICK[key] ?? SICK.default
   const { jaw = 0, belly = 0, green = 0, greenFace = 0, cheeks = 0, eyes = 'angry', armF = 'rest', armB = 'hip' } = pose
-  const body = mixHex(P.body, '#5fa84a', green)
-  const face = mixHex(P.body, '#5fa84a', Math.max(green, greenFace))
-  const limb = mixHex(P.limb, '#549a40', green)
-  const bel = mixHex(P.belly, '#9fd88a', green)
-  const hand = mixHex(P.hand, '#4a8a38', green)
+  const body = mixHex(P.body, sBody, green)
+  const face = mixHex(P.body, sBody, Math.max(green, greenFace))
+  const limb = mixHex(P.limb, sLimb, green)
+  const bel = mixHex(P.belly, sBelly, green)
+  const hand = mixHex(P.hand, sHand, green)
   const outline = (w: number) => {
     ctx.strokeStyle = P.line
     ctx.lineWidth = w
@@ -2198,20 +2205,25 @@ function drawOniPose(ctx: Ctx, pose: OniPose) {
     sphere(ctx, 71, 90, 7, 7, hand)
   }
 }
+/** The eating-oni texture for an oni colour: 'oni' → 'oni-eat', 'oni-water' → 'oni-water-eat' … */
+export const oniEatKey = (oniKey: string) => `${oniKey}-eat`
 export function makeOniEatTextures(scene: Phaser.Scene) {
   const { w, h, k, frames } = ONI_EAT
-  canvasTex(scene, 'oni-eat', w * k * frames, h * k, (ctx) => {
-    ONI_EAT_POSES.forEach((pose, f) => {
-      ctx.save()
-      ctx.translate(f * w * k, 0)
-      ctx.scale(k, k)
-      ctx.translate((w - 96) / 2, h - 136) // the oni's own 96 × 136 drawing, feet at the bottom
-      drawOniPose(ctx, pose)
-      ctx.restore()
+  for (const [key] of ONI_COLORS) {
+    const tk = oniEatKey(key)
+    canvasTex(scene, tk, w * k * frames, h * k, (ctx) => {
+      ONI_EAT_POSES.forEach((pose, f) => {
+        ctx.save()
+        ctx.translate(f * w * k, 0)
+        ctx.scale(k, k)
+        ctx.translate((w - 96) / 2, h - 136) // the oni's own 96 × 136 drawing, feet at the bottom
+        drawOniPose(ctx, pose, key)
+        ctx.restore()
+      })
     })
-  })
-  const tex = scene.textures.get('oni-eat')
-  if (!tex.has('0')) for (let f = 0; f < frames; f++) tex.add(f, 0, f * w * k, 0, w * k, h * k)
+    const tex = scene.textures.get(tk)
+    if (!tex.has('0')) for (let f = 0; f < frames; f++) tex.add(f, 0, f * w * k, 0, w * k, h * k)
+  }
   // ⭐ a small dizzy star (2×) and a sweat drop (2×)
   canvasTex(scene, 'dizzy-star', 28, 28, (ctx) => {
     const g = ctx.createRadialGradient(11, 10, 1, 14, 14, 13)
@@ -2248,3 +2260,6 @@ export function makeOniEatTextures(scene: Phaser.Scene) {
     ctx.fill()
   })
 }
+
+/** shared painting helpers (the boss oni art uses them too) */
+export { canvasTex, roundRect, shade, sphere, tube }

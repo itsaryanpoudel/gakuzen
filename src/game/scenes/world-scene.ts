@@ -6,7 +6,7 @@
 
 import Phaser from 'phaser'
 import { CHUNK_COLS, CHUNK_ROWS, HERO_KINDS, ONE_WAY, PLAYER, TILE, WORLD_H, WORLD_W, type GameLabels } from '../constants'
-import { DECO_SIZE, HERO_H, HERO_W, ONI_EAT, makeHero } from '../textures'
+import { DECO_SIZE, HERO_H, HERO_W, ONI_EAT, makeHero, oniEatKey } from '../textures'
 import { CHUNKS_X, CHUNKS_Y, generateWorld, zoneAt, type Deco, type WorldData } from '../world/generate'
 import { placeChests, type ChestSpot } from '../world/chests'
 import { placeGates, type GateSpot } from '../world/gates'
@@ -21,6 +21,7 @@ import { Effects } from '../effects'
 import { terrainData, tuftData, HD } from '../terrain-art'
 import { THEMES, themeFor } from '../themes'
 import { playJutsu } from '../jutsu-fx'
+import { BossFight } from '../boss'
 import { CHUTE, TRICK, makeParachuteTexture, pickTrick, trickPose, type Trick } from '../hero-moves'
 import type { BackgroundScene } from './background-scene'
 
@@ -157,11 +158,11 @@ export class WorldScene extends Phaser.Scene {
   player!: Phaser.Physics.Arcade.Sprite
   /** what you see: follows the physics body, squashes and stretches */
   look!: Phaser.GameObjects.Sprite
-  private fx!: Effects
+  fx!: Effects
   private wasGround = true
   private lastVy = 0
   // 🤸 a random trick on every full jump; 🪂 a parachute after a long fall
-  private trick: { kind: Trick; start: number; dir: number } | null = null
+  trick: { kind: Trick; start: number; dir: number } | null = null
   private lastTrick: Trick | null = null
   private jumpAt = -1e9
   private trickPending = false
@@ -173,7 +174,7 @@ export class WorldScene extends Phaser.Scene {
   private wasWater = false
   private nextDust = 0
   private nextBubble = 0
-  private nameTag!: Phaser.GameObjects.Text
+  nameTag!: Phaser.GameObjects.Text
   private keys!: {
     left: Phaser.Input.Keyboard.Key[]
     right: Phaser.Input.Keyboard.Key[]
@@ -202,7 +203,7 @@ export class WorldScene extends Phaser.Scene {
   gates: Gate[] = []
   /** ❤️ the hero's hearts (solo): an energy ball takes one, 0 = back to the start */
   heroHp = HERO_HEARTS
-  private hurtUntil = 0
+  hurtUntil = 0
   private balls!: Phaser.Physics.Arcade.Group
   /** the guarded gate the player is standing in (-1 = none) */
   private inSealed = -1
@@ -217,7 +218,9 @@ export class WorldScene extends Phaser.Scene {
   private arrow!: Phaser.GameObjects.Image
   private lastFullMsg = 0
   /** the open lock question (the HUD shows it) */
-  lockQ: (LockQuestion & { chest?: number; door?: number; ice?: boolean }) | null = null
+  lockQ: (LockQuestion & { chest?: number; door?: number; ice?: boolean; boss?: boolean }) | null = null
+  /** 👹 the boss fight after a solo round (null = none) */
+  boss: BossFight | null = null
   /** 🎨 background theme (index into THEMES) */
   themeIndex = 0
   /** the chest whose "what's inside" popup is open (nothing is taken yet) */
@@ -238,7 +241,7 @@ export class WorldScene extends Phaser.Scene {
   onis: Oni[] = []
   private oniGroup!: Phaser.Physics.Arcade.StaticGroup
   private oniSafeUntil = 0
-  private orbs!: Phaser.Physics.Arcade.Group
+  orbs!: Phaser.Physics.Arcade.Group
   private lastMagic = -1e9
   private castUntil = 0
   /** 🎯 when the magic button went down (0 = not held) */
@@ -257,7 +260,7 @@ export class WorldScene extends Phaser.Scene {
   private runSince = 0
   private stillSince = 0
   private fidget = 0
-  private controls!: Controls
+  controls!: Controls
   private lastGround = 0
   private jumpPressedAt = -1e9
   private jumpWasDown = false
@@ -497,7 +500,7 @@ export class WorldScene extends Phaser.Scene {
 
   /** Fit about 800 world px of height and 1,150 px of width, so a turned
    *  phone zooms out to show the same area (never the whole world). */
-  private fitCamera() {
+  fitCamera() {
     const cam = this.cameras.main
     const { width, height } = this.scale
     cam.setSize(width, height)
@@ -857,7 +860,7 @@ export class WorldScene extends Phaser.Scene {
     this.events.emit('burned')
   }
 
-  private warping = false
+  warping = false
   /** Stuck? Go back to the start (you wait a moment first, longer in a race). */
   warpHome() {
     if (this.attract || this.warping) return
@@ -939,7 +942,7 @@ export class WorldScene extends Phaser.Scene {
     } else if (k < 1 && Math.floor(held / 200) !== Math.floor((held - 17) / 200)) this.sfx.play('tick')
   }
 
-  private stopCharge() {
+  stopCharge() {
     this.chargeFrom = 0
     this.chargeFull = false
     this.chargeFx.forEach((o) => o.destroy())
@@ -975,7 +978,7 @@ export class WorldScene extends Phaser.Scene {
     })
   }
 
-  private popOrb(orb: Phaser.GameObjects.Image) {
+  popOrb(orb: Phaser.GameObjects.Image) {
     if (!orb.active) return
     const burst = this.add.particles(orb.x, orb.y, 'spark', {
       speed: { min: 60, max: 200 },
@@ -1226,7 +1229,8 @@ export class WorldScene extends Phaser.Scene {
     const r0 = Math.floor((body.y + 2) / TILE)
     const r1 = Math.floor((body.bottom - 2) / TILE)
     const clear = (left: number) => {
-      if (left < 4 || left + body.width > WORLD_W - 4) return false
+      const wb = this.physics.world.bounds // (the whole world, or the boss arena)
+      if (left < wb.x + 4 || left + body.width > wb.right - 4) return false
       const c0 = Math.floor(left / TILE)
       const c1 = Math.floor((left + body.width) / TILE)
       for (let r = r0; r <= r1; r++)
@@ -1355,12 +1359,33 @@ export class WorldScene extends Phaser.Scene {
     if (this.heroHp === 1) this.events.emit('lastChance')
     if (this.heroHp > 0) return
     this.sfx.play('wrong')
-    this.events.emit('heroDown')
-    this.warpHome()
-    this.time.delayedCall(450, () => {
+    if (this.boss) return this.boss.heroDown()
+    // the nearest gate guard eats the hero (words stay in the bag); far from
+    // every guard (should not happen) the hero goes back to the start instead
+    const guard = this.nearestGuard(1200)
+    if (guard) {
+      this.hurtUntil = now + ONI_EAT_MS.done + 1500
+      this.eatHero(guard, false)
+    } else {
+      this.events.emit('heroDown')
+      this.warpHome()
+    }
+    this.time.delayedCall(guard ? ONI_EAT_MS.land : 450, () => {
       this.heroHp = HERO_HEARTS
       this.events.emit('hearts', this.heroHp)
     })
+  }
+
+  /** The living gate guard closest to the hero (within `range` px), if any. */
+  private nearestGuard(range: number): Oni | null {
+    let best: Oni | null = null
+    let bd = range
+    for (const o of this.onis) {
+      if (o.dead || o.gate < 0) continue
+      const d = Phaser.Math.Distance.Between(o.img.x, o.img.y, this.player.x, this.player.y)
+      if (d < bd) (bd = d), (best = o)
+    }
+    return best
   }
 
   /** ⛩️ Both guards beaten: the gate powers up and opens. */
@@ -1458,7 +1483,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /** 😋 A comic word ("GULP!", "BLEH!") pops up over the oni and floats away. */
-  private comicWord(text: string, x: number, y: number, fill: string, stroke: string, tilt: number) {
+  comicWord(text: string, x: number, y: number, fill: string, stroke: string, tilt: number) {
     const t = this.add
       .text(x, y, text, { fontFamily: 'sans-serif', fontSize: '26px', fontStyle: '900', color: fill, stroke, strokeThickness: 7 })
       .setOrigin(0.5)
@@ -1472,8 +1497,9 @@ export class WorldScene extends Phaser.Scene {
   /** 👹😋🤢 The oni eats the hero: mouth opens wide, the hero spins in, GULP,
    *  a full happy belly, then it turns green with a tummy ache, BLEH, and the
    *  hero tumbles out next to it, dizzy. About 2.7 s; the oni stays sick for a
-   *  moment after so the hero can get away. */
-  private eatHero(o: Oni) {
+   *  moment after so the hero can get away. A chest oni or roamer sends every
+   *  word back into its chest (`penalty`); a gate guard does not. */
+  private eatHero(o: Oni, penalty = true) {
     const body = this.player.body as Phaser.Physics.Arcade.Body
     const T = ONI_EAT_MS
     this.warping = true
@@ -1486,9 +1512,13 @@ export class WorldScene extends Phaser.Scene {
     const oy = o.img.y
     o.stunUntil = this.time.now + T.done + 1500
     o.img.setFlipX(face < 0).setVisible(false)
+    if (o.charge) {
+      o.charge.destroy()
+      o.charge = null
+    }
     // the eating oni (drawn at 2×, shown at half size so it matches the oni)
     const actor = this.add
-      .sprite(ox, oy, 'oni-eat', 0)
+      .sprite(ox, oy, oniEatKey(o.img.texture.key), 0)
       .setOrigin(0.5, 1)
       .setScale(1 / ONI_EAT.k)
       .setFlipX(face < 0)
@@ -1512,7 +1542,7 @@ export class WorldScene extends Phaser.Scene {
       this.sfx.play('gulp')
       this.cameras.main.shake(140, 0.005)
       this.comicWord(labels.oniGulp, ox, oy - 188, '#ffd43b', '#5a0d0d', -8)
-      this.oniPenalty()
+      if (penalty) this.oniPenalty()
       // the full belly wobbles
       this.tweens.add({ targets: actor, scaleX: 1.08 / ONI_EAT.k, duration: 130, yoyo: true, repeat: 2, ease: 'Sine.InOut' })
     })
@@ -1559,7 +1589,7 @@ export class WorldScene extends Phaser.Scene {
       this.nameTag.setAlpha(1)
       this.sfx.play('land')
       this.fx.landPuff(landX, this.player.y + HERO_H / 2, 0.6)
-      this.events.emit('oniCaught')
+      this.events.emit(penalty ? 'oniCaught' : 'guardCaught')
       // dizzy stars circle the hero's head for a moment
       const stars = [0, 1, 2].map(() => this.add.image(landX, midY, 'dizzy-star').setScale(0.5).setDepth(3))
       const spin = { a: 0 }
@@ -1610,8 +1640,18 @@ export class WorldScene extends Phaser.Scene {
       this.race.finish().then((r) => this.events.emit('raceFinish', r.place ?? null))
     } else if (this.filled.every(Boolean)) {
       const ms = this.time.now - this.roundStart
-      this.events.emit('roundDone', { stars: starsFor(this.mistakes, ms), ms, mistakes: this.mistakes })
-      this.time.delayedCall(650, () => this.sfx.play('fanfare'))
+      const result = { stars: starsFor(this.mistakes, ms), ms, mistakes: this.mistakes }
+      if (this.attract || this.boss) this.events.emit('roundDone', result)
+      else {
+        // 👹 every solo round ends with that round's Boss Oni
+        this.sfx.play('fanfare')
+        this.events.emit('bossComing')
+        this.time.delayedCall(1200, () => {
+          if (this.boss || this.race) return
+          this.boss = new BossFight(this, this.round.number, result)
+          this.boss.start()
+        })
+      }
     }
     return 'ok'
   }
@@ -1637,6 +1677,11 @@ export class WorldScene extends Phaser.Scene {
     const q = this.lockQ
     if (!q) return false
     this.lockQ = null
+    if (q.boss) {
+      const ok = choice === q.correct
+      this.boss?.answer(ok)
+      return ok
+    }
     if (q.ice) {
       if (choice === q.correct) {
         this.sfx.play('ok')
@@ -1675,6 +1720,12 @@ export class WorldScene extends Phaser.Scene {
   cancelLock() {
     const q = this.lockQ
     if (!q) return
+    if (q.boss) {
+      // closing a boss question counts as a wrong answer
+      this.lockQ = null
+      this.boss?.answer(false)
+      return
+    }
     if (q.door !== undefined) this.doors[q.door].until = this.time.now + 1500
     else if (q.chest !== undefined) this.chests[q.chest].lockUntil = this.time.now + 1500
     this.lockQ = null
@@ -2118,6 +2169,16 @@ export class WorldScene extends Phaser.Scene {
     }
   }
 
+  /** ❤️ just hit: the hero blinks while safe for a moment */
+  private blinkHurt(time: number) {
+    if (this.warping) return
+    if (time < this.hurtUntil && !this.jutsuBusy) this.look.setAlpha(Math.floor(time / 90) % 2 ? 0.35 : 1)
+    else if (this.hurtUntil && !this.jutsuBusy) {
+      this.hurtUntil = 0
+      this.look.setAlpha(1)
+    }
+  }
+
   update(time: number, dtMs: number) {
     const body = this.player.body as Phaser.Physics.Arcade.Body
     if (this.attract) {
@@ -2129,7 +2190,7 @@ export class WorldScene extends Phaser.Scene {
     if (this.race) {
       this.updateRace(time)
       this.updateIce()
-    } else if (this.onis.length) this.updateOnis(time, dtMs)
+    } else if (this.onis.length && !this.boss) this.updateOnis(time, dtMs)
     const down = (ks: Phaser.Input.Keyboard.Key[]) => ks.some((k) => k.isDown)
     const locked = this.controls.locked || this.frozenUntil > this.time.now || this.jutsuBusy
     let dir = locked ? 0 : (down(this.keys.right) ? 1 : 0) - (down(this.keys.left) ? 1 : 0)
@@ -2262,6 +2323,13 @@ export class WorldScene extends Phaser.Scene {
     this.updateChunks()
     for (const b of this.spinning) b.rotation += dtMs * 0.0012
     this.updateCoins(time)
+    if (this.boss) {
+      // 👹 in the boss arena: no zones, gates, chests or hints
+      this.boss.update(time, dtMs)
+      this.updateBalls(time)
+      this.blinkHurt(time)
+      return
+    }
 
     // zone + underground → HUD banner and sky colour
     const col = Phaser.Math.Clamp(Math.floor(this.player.x / TILE), 0, this.world.surface.length - 1)
@@ -2290,12 +2358,7 @@ export class WorldScene extends Phaser.Scene {
       if (sealed >= 0 && !this.attract) this.events.emit('gateSealed')
     }
     this.updateBalls(time)
-    // ❤️ just hit: the hero blinks while safe for a moment
-    if (time < this.hurtUntil && !this.jutsuBusy) this.look.setAlpha(Math.floor(time / 90) % 2 ? 0.35 : 1)
-    else if (this.hurtUntil && !this.jutsuBusy) {
-      this.hurtUntil = 0
-      this.look.setAlpha(1)
-    }
+    this.blinkHurt(time)
     this.updateHint(time)
     this.tickLeaveTags(time)
     this.updateNearChest()

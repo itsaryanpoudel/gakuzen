@@ -241,3 +241,11 @@ before/after pictures for every visual change.
   at 2× from the oni's own shapes: open jaw, full belly, green face, all
   green, BLEH), dizzy star and sweat drop, checked against §11 (no
   per-frame drawing; colours change face-first so they never go muddy).
+- 2026-12-16: Boss stage Part 1 — bosses 1–5 (`boss-art.ts`: 6-pose sheet
+  painted once at 2× with soft shading, rim light and outlines; halo and
+  scrolls as separate pictures), baby oni (2 poses, facing the hero),
+  arena ground strip, floating islands, shockwave, lightning bolt + warning
+  ring, 岩石山 rocks, sword slash, sun beam, heart and crown — all painted
+  once and only moved/tinted/scaled; boss HUD bar uses `cardTexture`, the
+  Try again / Continue buttons use `buttonTexture`. Checked against §11
+  (no pixel or blocky art, no per-frame drawing, readable on a phone).
