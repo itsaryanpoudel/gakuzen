@@ -2,7 +2,7 @@
 // world opens the start menu, and Start Game opens the HUD.
 
 import Phaser from 'phaser'
-import { makeTextures } from '../textures'
+import { makeOniEatTextures, makeTextures } from '../textures'
 import { makeTerrainTextures } from '../terrain-art'
 import { makeGateTextures } from '../gate-art'
 
@@ -13,6 +13,7 @@ export class BootScene extends Phaser.Scene {
 
   create() {
     makeTextures(this)
+    makeOniEatTextures(this)
     makeTerrainTextures(this)
     makeGateTextures(this)
     this.scene.launch('bg')

@@ -550,3 +550,23 @@ Add to what you know about Gakuzen:
 - Changes to anything described earlier: chests used to open their popup
   as soon as the hero touched them; now only after "Tap to open".
 ```
+
+```
+Gakuzen Update 20 (2026-12-16) — Game World: the oni eats the hero
+Add to what you know about Gakuzen:
+- What students see:
+  - Touching a red oni (one guarding a chest, or a roaming one) no longer
+    sends the hero back home. The oni opens its mouth wide and swallows
+    the hero ("GULP!"), pats its full belly, then turns green with a
+    tummy ache (sweat drops, wobbling) and spits the hero out ("BLEH!").
+  - The hero tumbles out a short way from the oni, with dizzy stars, and
+    can move again after about 3 seconds. The oni stays sick for a moment
+    longer, so there is time to run away.
+  - The cost is the same as before: every word goes back into its chest
+    and the backpack is emptied. Gate guards still take one heart.
+  - "GULP!", "BLEH!" and the message are in English, Japanese and Nepali.
+- What the admin sees: nothing new. No SQL to run.
+- Changes to anything described earlier: being caught by an oni used to
+  send the hero back to the start; now the hero is spat out next to the
+  oni.
+```

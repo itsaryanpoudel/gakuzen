@@ -1912,3 +1912,339 @@ export function makeTextures(scene: Phaser.Scene) {
     ctx.fill()
   })
 }
+
+/** 👹😋 The red oni eating the hero ("tummy ache"): 7 poses drawn at 2× in the
+ *  same shapes as the oni above, shown at half size in place of the oni.
+ *  Each frame is 128 × 160 (the oni's 96 × 136 plus room for the open jaw and
+ *  the full belly); the feet sit at the bottom middle, like the oni.
+ *  0 mouth opening · 1 mouth wide · 2 full + happy · 3 turning green ·
+ *  4 green + sick · 5 BLEH (spits out) · 6 dizzy, getting better
+ *  ("turning green" starts with the face, so the colours never go muddy) */
+export const ONI_EAT = { w: 128, h: 160, k: 2, frames: 7 }
+interface OniPose {
+  jaw?: number
+  belly?: number
+  green?: number
+  /** only the face turns green */
+  greenFace?: number
+  cheeks?: number
+  eyes?: 'angry' | 'happy' | 'sick'
+  armF?: 'rest' | 'reach' | 'tummy'
+  armB?: 'hip' | 'tummy'
+}
+const ONI_EAT_POSES: OniPose[] = [
+  { jaw: 0.5, armF: 'reach' },
+  { jaw: 1, armF: 'reach' },
+  { belly: 1, eyes: 'happy', cheeks: 1, armF: 'tummy', armB: 'tummy' },
+  { belly: 1, greenFace: 1, eyes: 'sick', armF: 'tummy', armB: 'tummy' },
+  { belly: 1, green: 1, eyes: 'sick', cheeks: 0.4, armF: 'tummy', armB: 'tummy' },
+  { jaw: 1, belly: 0.3, green: 1, eyes: 'sick', armF: 'reach' },
+  { greenFace: 1, eyes: 'sick' },
+]
+function mixHex(a: string, b: string, t: number) {
+  const p = (h: string) => {
+    const n = parseInt(h.slice(1), 16)
+    return [n >> 16, (n >> 8) & 255, n & 255]
+  }
+  const A = p(a)
+  const B = p(b)
+  return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join('')
+}
+function drawOniPose(ctx: Ctx, pose: OniPose) {
+  const P = ONI_COLORS.find(([k]) => k === 'oni')![1]
+  const { jaw = 0, belly = 0, green = 0, greenFace = 0, cheeks = 0, eyes = 'angry', armF = 'rest', armB = 'hip' } = pose
+  const body = mixHex(P.body, '#5fa84a', green)
+  const face = mixHex(P.body, '#5fa84a', Math.max(green, greenFace))
+  const limb = mixHex(P.limb, '#549a40', green)
+  const bel = mixHex(P.belly, '#9fd88a', green)
+  const hand = mixHex(P.hand, '#4a8a38', green)
+  const outline = (w: number) => {
+    ctx.strokeStyle = P.line
+    ctx.lineWidth = w
+  }
+  // legs + feet
+  tube(ctx, 37, 102, 37, 126, 14, limb)
+  tube(ctx, 61, 102, 61, 126, 14, limb)
+  boot(ctx, 27, 127, 20, 9, P.boot)
+  boot(ctx, 51, 127, 20, 9, P.boot)
+  // back arm
+  if (armB === 'tummy') {
+    tube(ctx, 26, 68, 34, 92, 15, limb)
+    sphere(ctx, 38, 92, 7, 7, hand)
+  } else tube(ctx, 26, 68, 21, 92, 15, limb)
+  // body, fuller after a meal
+  sphere(ctx, 49 + belly * 4, 78 + belly * 2, 27 + belly * 9, 30 + belly * 5, body)
+  outline(2.5)
+  ctx.stroke()
+  sphere(ctx, 49 + belly * 6, 82 + belly * 2, 15 + belly * 9, 18 + belly * 6, bel)
+  // tiger-striped cloth (stretched over the belly)
+  const cy = 94 + belly * 4
+  ctx.fillStyle = '#f5b82e'
+  ctx.fillRect(24 - belly * 4, cy, 50 + belly * 12, 14)
+  ctx.fillStyle = '#2b1a0f'
+  for (const x0 of [28, 38, 48, 58, 68]) {
+    const x = x0 + belly * (x0 - 48) * 0.2
+    ctx.beginPath()
+    ctx.moveTo(x, cy)
+    ctx.lineTo(x + 4, cy + 7)
+    ctx.lineTo(x, cy + 14)
+    ctx.lineTo(x + 2, cy + 7)
+    ctx.closePath()
+    ctx.fill()
+  }
+  // head: the top tips back around the back of the jaw to open the mouth
+  const hx = 32
+  const hy = 49
+  const a = jaw * 1.05
+  const jb = jaw * 0.45
+  const L = 36
+  const head = (rx: number, ry: number) => {
+    sphere(ctx, 49, 40, rx, ry, face)
+    outline(2.5)
+    ctx.stroke()
+  }
+  ctx.save() // lower jaw
+  ctx.translate(hx, hy)
+  ctx.rotate(jb)
+  ctx.translate(-hx, -hy)
+  ctx.beginPath()
+  ctx.rect(0, hy, 96, 40)
+  ctx.clip()
+  head(21 + cheeks * 6, 20 + cheeks * 3)
+  ctx.restore()
+  if (jaw > 0.02) {
+    const U = [hx + Math.cos(-a) * L, hy + Math.sin(-a) * L]
+    const D = [hx + Math.cos(jb) * L, hy + Math.sin(jb) * L]
+    ctx.save()
+    ctx.fillStyle = P.mouth
+    ctx.beginPath()
+    ctx.moveTo(hx, hy)
+    ctx.lineTo(D[0], D[1])
+    ctx.quadraticCurveTo(hx + L * 0.72, (U[1] + D[1]) / 2, U[0], U[1])
+    ctx.closePath()
+    ctx.fill()
+    ctx.clip()
+    ctx.fillStyle = '#2a0505'
+    ctx.beginPath()
+    ctx.ellipse(hx + 4, hy - 2, 9 * jaw + 2, 12 * jaw + 2, 0, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.restore()
+    ctx.save() // tongue + lower teeth
+    ctx.translate(hx, hy)
+    ctx.rotate(jb)
+    ctx.translate(-hx, -hy)
+    ctx.fillStyle = '#e8606a'
+    ctx.beginPath()
+    ctx.ellipse(hx + 16, hy - 1, 13, 4 + jaw * 2, 0, Math.PI, 0)
+    ctx.fill()
+    ctx.fillStyle = '#ffffff'
+    for (const x of [hx + 14, hx + 22, hx + 30]) {
+      ctx.beginPath()
+      ctx.moveTo(x - 2.5, hy + 1)
+      ctx.lineTo(x + 2.5, hy + 1)
+      ctx.lineTo(x, hy - 3 - jaw * 3)
+      ctx.fill()
+    }
+    outline(2)
+    ctx.beginPath()
+    ctx.moveTo(hx + 2, hy)
+    ctx.lineTo(hx + L, hy)
+    ctx.stroke()
+    ctx.restore()
+  }
+  ctx.save() // top of the head
+  ctx.translate(hx, hy)
+  ctx.rotate(-a)
+  ctx.translate(-hx, -hy)
+  ctx.beginPath()
+  ctx.rect(-20, -20, 140, hy + 20)
+  ctx.clip()
+  ctx.fillStyle = '#1f1a24'
+  ctx.beginPath()
+  ctx.arc(49, 34, 25, Math.PI * 0.95, Math.PI * 2.05)
+  ctx.fill()
+  for (const x of [26, 34, 64, 72]) {
+    ctx.beginPath()
+    ctx.moveTo(x - 5, 30)
+    ctx.lineTo(x, 18)
+    ctx.lineTo(x + 5, 30)
+    ctx.fill()
+  }
+  head(21 + cheeks * 6, 20 + cheeks * 3)
+  ctx.fillStyle = '#fff4d6'
+  for (const [x, d] of [
+    [37, -1],
+    [61, 1],
+  ]) {
+    ctx.beginPath()
+    ctx.moveTo(x - 5, 24)
+    ctx.quadraticCurveTo(x + d * 2, 10, x + d * 7, 2)
+    ctx.lineTo(x + 5, 24)
+    ctx.closePath()
+    ctx.fill()
+    outline(1.5)
+    ctx.stroke()
+  }
+  // brows + eyes: angry, happy (closed smiles) or sick (spirals)
+  outline(3.5)
+  ctx.beginPath()
+  if (eyes === 'happy') {
+    ctx.moveTo(38, 36)
+    ctx.lineTo(46, 33)
+    ctx.moveTo(60, 36)
+    ctx.lineTo(52, 33)
+  } else if (eyes === 'sick') {
+    ctx.moveTo(36, 34)
+    ctx.lineTo(46, 31)
+    ctx.moveTo(62, 34)
+    ctx.lineTo(52, 31)
+  } else {
+    ctx.moveTo(36, 32)
+    ctx.lineTo(46, 36)
+    ctx.moveTo(62, 32)
+    ctx.lineTo(52, 36)
+  }
+  ctx.stroke()
+  if (eyes === 'happy') {
+    outline(2.5)
+    ctx.beginPath()
+    ctx.arc(42, 42, 4, Math.PI * 1.1, Math.PI * 1.9)
+    ctx.moveTo(52.4, 40.6)
+    ctx.arc(56, 42, 4, Math.PI * 1.1, Math.PI * 1.9)
+    ctx.stroke()
+  } else if (eyes === 'sick') {
+    outline(2)
+    for (const ex of [42, 56]) {
+      ctx.beginPath()
+      for (let i = 0; i < 9; i++) ctx.lineTo(ex + Math.cos(i * 0.9) * i * 0.55, 40 + Math.sin(i * 0.9) * i * 0.55)
+      ctx.stroke()
+    }
+  } else {
+    ctx.fillStyle = '#ffe066'
+    ctx.beginPath()
+    ctx.arc(42, 40, 4, 0, Math.PI * 2)
+    ctx.arc(56, 40, 4, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = '#1b1b1b'
+    ctx.beginPath()
+    ctx.arc(43, 40, 2, 0, Math.PI * 2)
+    ctx.arc(57, 40, 2, 0, Math.PI * 2)
+    ctx.fill()
+  }
+  if (cheeks > 0.1) {
+    ctx.fillStyle = `rgba(255,140,140,${cheeks * 0.6})`
+    ctx.beginPath()
+    ctx.arc(34, 46, 5, 0, Math.PI * 2)
+    ctx.arc(64, 46, 5, 0, Math.PI * 2)
+    ctx.fill()
+  }
+  if (jaw > 0.02) {
+    ctx.fillStyle = '#ffffff'
+    for (const x of [hx + 10, hx + 18, hx + 28]) {
+      ctx.beginPath()
+      ctx.moveTo(x - 2.5, hy - 1)
+      ctx.lineTo(x + 2.5, hy - 1)
+      ctx.lineTo(x, hy + 3 + jaw * 2)
+      ctx.fill()
+    }
+    outline(2)
+    ctx.beginPath()
+    ctx.moveTo(hx + 2, hy - 1)
+    ctx.lineTo(hx + L, hy - 1)
+    ctx.stroke()
+  } else {
+    ctx.fillStyle = P.mouth
+    ctx.beginPath()
+    ctx.ellipse(49, 50, 9, 3.5, 0, 0, Math.PI * 2)
+    ctx.fill()
+  }
+  ctx.fillStyle = '#ffffff'
+  ctx.beginPath()
+  ctx.moveTo(42, 47)
+  ctx.lineTo(45, 47)
+  ctx.lineTo(43.5, 53 + jaw * 3)
+  ctx.moveTo(53, 47)
+  ctx.lineTo(56, 47)
+  ctx.lineTo(54.5, 53 + jaw * 3)
+  ctx.fill()
+  ctx.restore()
+  // front arm: reaching, rubbing the tummy, or holding the katana
+  if (armF === 'reach') {
+    tube(ctx, 64, 70, 90, 72, 16, limb)
+    sphere(ctx, 93, 72, 8, 8, hand)
+  } else if (armF === 'tummy') {
+    tube(ctx, 64, 70, 62, 94, 16, limb)
+    sphere(ctx, 60, 95, 7, 7, hand)
+  } else {
+    tube(ctx, 64, 70, 72, 88, 16, limb)
+    ctx.save()
+    ctx.translate(74, 96)
+    ctx.rotate(0.18)
+    ctx.fillStyle = '#e9ecef'
+    ctx.beginPath()
+    ctx.moveTo(-3, -8)
+    ctx.lineTo(3, -8)
+    ctx.lineTo(3, -82)
+    ctx.quadraticCurveTo(2, -90, -3, -92)
+    ctx.closePath()
+    ctx.fill()
+    ctx.fillStyle = '#adb5bd'
+    ctx.fillRect(1, -84, 2, 76)
+    ctx.fillStyle = '#f2c94c'
+    ctx.fillRect(-8, -10, 16, 5)
+    ctx.fillStyle = '#2b2b3a'
+    ctx.fillRect(-3, -5, 6, 26)
+    ctx.restore()
+    sphere(ctx, 71, 90, 7, 7, hand)
+  }
+}
+export function makeOniEatTextures(scene: Phaser.Scene) {
+  const { w, h, k, frames } = ONI_EAT
+  canvasTex(scene, 'oni-eat', w * k * frames, h * k, (ctx) => {
+    ONI_EAT_POSES.forEach((pose, f) => {
+      ctx.save()
+      ctx.translate(f * w * k, 0)
+      ctx.scale(k, k)
+      ctx.translate((w - 96) / 2, h - 136) // the oni's own 96 × 136 drawing, feet at the bottom
+      drawOniPose(ctx, pose)
+      ctx.restore()
+    })
+  })
+  const tex = scene.textures.get('oni-eat')
+  if (!tex.has('0')) for (let f = 0; f < frames; f++) tex.add(f, 0, f * w * k, 0, w * k, h * k)
+  // ⭐ a small dizzy star (2×) and a sweat drop (2×)
+  canvasTex(scene, 'dizzy-star', 28, 28, (ctx) => {
+    const g = ctx.createRadialGradient(11, 10, 1, 14, 14, 13)
+    g.addColorStop(0, '#fff6bf')
+    g.addColorStop(0.5, '#ffd43b')
+    g.addColorStop(1, '#f59f00')
+    ctx.fillStyle = g
+    ctx.strokeStyle = '#a86a00'
+    ctx.lineWidth = 2
+    ctx.beginPath()
+    for (let i = 0; i < 10; i++) {
+      const an = -Math.PI / 2 + (i * Math.PI) / 5
+      const r = i % 2 ? 5.5 : 12
+      ctx.lineTo(14 + Math.cos(an) * r, 14 + Math.sin(an) * r)
+    }
+    ctx.closePath()
+    ctx.fill()
+    ctx.stroke()
+  })
+  canvasTex(scene, 'sweat-drop', 16, 24, (ctx) => {
+    const g = ctx.createLinearGradient(0, 0, 16, 24)
+    g.addColorStop(0, '#d0ebff')
+    g.addColorStop(1, '#4dabf7')
+    ctx.fillStyle = g
+    ctx.beginPath()
+    ctx.moveTo(8, 1)
+    ctx.quadraticCurveTo(15, 13, 14, 17)
+    ctx.arc(8, 17, 6, 0, Math.PI)
+    ctx.quadraticCurveTo(1, 13, 8, 1)
+    ctx.fill()
+    ctx.fillStyle = 'rgba(255,255,255,0.8)'
+    ctx.beginPath()
+    ctx.ellipse(6, 15, 1.6, 2.6, -0.3, 0, Math.PI * 2)
+    ctx.fill()
+  })
+}

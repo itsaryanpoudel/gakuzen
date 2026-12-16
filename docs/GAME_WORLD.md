@@ -155,8 +155,9 @@ the pick again** (about 10 minutes) and commit the new `seeds.ts`.
   on ground with 3 free tiles above, not in water/lava. A guarded chest
   will not open (`guarded(id)`); magic orbs fly past the chest to the oni.
   3 orb hits (`hitOni`) defeat it for the rest of the round. Touching a
-  live oni (`touchOni`) closes every opened chest, empties the backpack and
-  warps home; then 3 s safe time (`oniSafeUntil`). On guard they pace
+  live chest oni or roamer (`touchOni`) plays `eatHero` (see "😋 The oni
+  eats the hero" below): every opened chest closes and the backpack is
+  emptied, and the hero is spat out beside the oni (not sent home). On guard they pace
   45 px/s between `minX`/`maxX` (safe ground 55–160 px from the chest,
   same side), stop 1.2–2.6 s at each end (facing the player when close),
   stomp-rock while walking and pant (scale tween + breath puffs near the
@@ -203,7 +204,7 @@ the pick again** (about 10 minutes) and commit the new `seeds.ts`.
   (`GUARD.ballSpeed` 250, lives 3.2 s, pops on rock; magic orbs knock it
   out). A hit while throwing cancels the ball. Both guards beaten →
   `openGate` (1.5 s power-up, flash, `gateOpen`). Touching a guard costs a
-  heart (chest oni and roamers still send you home and empty the bag).
+  heart (chest oni and roamers still eat you and empty the bag).
 - Hero hearts: `heroHp` (`HERO_HEARTS` 2), `hurtHero(fromX)`: knock-back,
   1.5 s blinking safe time, `hearts` event; at 1 heart `lastChance` (HUD:
   see-through red note + soft red edge glow, fades by itself, never takes
@@ -255,6 +256,30 @@ with sparkles like the chest popup.
   so it shows on light skies; scale 0.7 with a 11 px hit circle; trail and
   burst use `EBALL_TINT`.
 - Test: `e2e_moves.mjs` (scratchpad suite); the balls by `e2e_gates.mjs`.
+
+## 😋 The oni eats the hero
+
+- `touchOni` → `eatHero(o)` (solo only; gate guards use `hurtHero`). While
+  it plays, `warping` and `controls.locked` are on (no touches, chests,
+  magic or jutsu; any trick or parachute ends), the body stops with no
+  gravity, the hero picture and name are hidden, and the real oni image is
+  hidden behind a stand-in sprite `oni-eat` (7 poses painted once at 2×,
+  `makeOniEatTextures` in textures.ts, shown at half size, feet at the
+  bottom like the oni).
+- Timeline `ONI_EAT_MS` (ms): 0 mouth opens (pose 0→1) and a copy of the
+  hero spins into the mouth · 380 GULP (pose 2, `gulp` sound, small shake,
+  `oniPenalty()` closes chests + empties the bag) · 1000 green face (3) ·
+  1350 all green + sway + `sweat-drop`s (4) · 1950 BLEH (5, `bleh` sound),
+  the hero copy tumbles out along an arc · 2400 hero lands (6): body reset
+  at `spitSpot(o)`, `oniCaught` message, 3 `dizzy-star`s circle the head ·
+  2700 controls back · 3200 the real oni comes back.
+- `spitSpot`: up to ~140 px from the oni on the side the hero came from,
+  only over solid ground with 2 free tiles above, not in water/lava, inside
+  the world; otherwise where the hero stood. `oniSafeUntil` = touch + 5.2 s
+  and the oni's `stunUntil` = touch + 4.2 s, so the hero can get away.
+- Words via `comicWord()` (labels `oniGulp`, `oniBleh`). Test: the oni
+  section of `e2e_oni.mjs` records every pose in order and checks the bag,
+  chests, landing spot, message, sounds and that a second touch is ignored.
 
 ## 🧰 Chests: "Tap to open"
 

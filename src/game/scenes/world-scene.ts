@@ -6,7 +6,7 @@
 
 import Phaser from 'phaser'
 import { CHUNK_COLS, CHUNK_ROWS, HERO_KINDS, ONE_WAY, PLAYER, TILE, WORLD_H, WORLD_W, type GameLabels } from '../constants'
-import { DECO_SIZE, HERO_H, HERO_W, makeHero } from '../textures'
+import { DECO_SIZE, HERO_H, HERO_W, ONI_EAT, makeHero } from '../textures'
 import { CHUNKS_X, CHUNKS_Y, generateWorld, zoneAt, type Deco, type WorldData } from '../world/generate'
 import { placeChests, type ChestSpot } from '../world/chests'
 import { placeGates, type GateSpot } from '../world/gates'
@@ -140,6 +140,8 @@ const ICE = { ms: 5000, shieldMs: 3000, coolMs: 8000 }
 const CHEST_UP = 27
 /** ✋ after "Leave it" a chest stays shut this long */
 export const LEAVE_WAIT_MS = 5000
+/** 👹😋 the oni-eats-the-hero moments (ms from the touch): swallowed, turns green, sick, spits out, hero lands, can move again */
+const ONI_EAT_MS = { gulp: 380, green: 1000, sick: 1350, bleh: 1950, land: 2400, done: 2700 }
 const MAGIC = { speed: 450, lifeMs: 2600, cooldownMs: 350, freezeMs: 1300 }
 // 🎯 charge shot: hold the magic button; after `fullMs` a big orb is ready
 // (twice as big, a bit slower, same reach, 2 hits on an oni, harder to jump
@@ -405,7 +407,7 @@ export class WorldScene extends Phaser.Scene {
       this.openChest(id)
     })
     this.physics.add.collider(this.orbs, layer, (o) => this.popOrb(o as Phaser.GameObjects.Image))
-    // 👹 oni guards: touching one sends you home, 3 magic hits defeat it
+    // 👹 oni guards: touching one makes it eat you (and spit you out), 3 magic hits defeat it
     this.oniGroup = this.physics.add.staticGroup()
     this.physics.add.overlap(this.player, this.oniGroup, (_p, o) => this.touchOni((o as Phaser.GameObjects.Image).getData('i') as number))
     this.physics.add.overlap(this.orbs, this.oniGroup, (orb, o) => this.hitOni(orb as Phaser.GameObjects.Image, (o as Phaser.GameObjects.Image).getData('i') as number))
@@ -1409,15 +1411,20 @@ export class WorldScene extends Phaser.Scene {
     this.fx.splash(o.img.x, o.img.y - 50)
   }
 
-  /** Touching a living chest oni or roamer: back to the start, every word goes back into its chest, the round starts over. */
+  /** Touching a living chest oni or roamer: the oni eats the hero (and gets a
+   *  tummy ache), every word goes back into its chest, and the hero is spat out
+   *  right next to it (not sent home). */
   private touchOni(i: number) {
     const o = this.onis[i]
     // a gate guard's touch costs one heart (like its energy balls)
     if (o && !o.dead && o.gate >= 0) return this.hurtHero(o.img.x)
     if (!o || o.dead || this.race || this.attract || this.warping || this.time.now < this.oniSafeUntil) return
-    this.oniSafeUntil = this.time.now + 3000
-    this.sfx.play('wrong')
-    this.cameras.main.shake(250, 0.01)
+    this.oniSafeUntil = this.time.now + ONI_EAT_MS.done + 2500
+    this.eatHero(o)
+  }
+
+  /** Every word goes back into its chest and the bag is emptied (the round starts over). */
+  private oniPenalty() {
     for (const c of this.chests) {
       if (!c.opened) continue
       c.opened = false
@@ -1427,8 +1434,155 @@ export class WorldScene extends Phaser.Scene {
     this.backpack = []
     this.filled = [false, false, false]
     this.events.emit('bag')
-    this.events.emit('oniCaught')
-    this.warpHome()
+  }
+
+  /** Where the spat-out hero lands: a little way from the oni, on the side the
+   *  hero came from, only over the same safe ground (else where they stood). */
+  private spitSpot(o: Oni): number {
+    const away = Math.sign(this.player.x - o.img.x) || (o.img.flipX ? -1 : 1)
+    const tiles = this.world.tiles
+    const row = Math.floor((this.player.y + HERO_H / 2 + 4) / TILE)
+    const hazard = (px: number) => [...this.waterRects, ...this.lavaRects].some((q) => q.contains(px, this.player.y))
+    const ok = (px: number) => {
+      const c = Math.floor(px / TILE)
+      return px > 40 && px < WORLD_W - 40 && tiles[row]?.[c] >= 0 && tiles[row - 1]?.[c] < 0 && tiles[row - 2]?.[c] < 0 && !hazard(px)
+    }
+    let x = this.player.x
+    if (!ok(x)) return x // caught in the air or on a ledge: drop back where they were
+    const want = Math.max(Math.abs(this.player.x - o.img.x), 100) - Math.abs(this.player.x - o.img.x) + 40
+    for (let d = 10; d <= want; d += 10) {
+      if (!ok(this.player.x + away * d)) break
+      x = this.player.x + away * d
+    }
+    return x
+  }
+
+  /** 😋 A comic word ("GULP!", "BLEH!") pops up over the oni and floats away. */
+  private comicWord(text: string, x: number, y: number, fill: string, stroke: string, tilt: number) {
+    const t = this.add
+      .text(x, y, text, { fontFamily: 'sans-serif', fontSize: '26px', fontStyle: '900', color: fill, stroke, strokeThickness: 7 })
+      .setOrigin(0.5)
+      .setDepth(5)
+      .setAngle(tilt)
+      .setScale(0.3)
+    this.tweens.add({ targets: t, scale: 1, duration: 260, ease: 'Back.Out' })
+    this.tweens.add({ targets: t, y: y - 26, alpha: 0, delay: 650, duration: 400, ease: 'Sine.In', onComplete: () => t.destroy() })
+  }
+
+  /** 👹😋🤢 The oni eats the hero: mouth opens wide, the hero spins in, GULP,
+   *  a full happy belly, then it turns green with a tummy ache, BLEH, and the
+   *  hero tumbles out next to it, dizzy. About 2.7 s; the oni stays sick for a
+   *  moment after so the hero can get away. */
+  private eatHero(o: Oni) {
+    const body = this.player.body as Phaser.Physics.Arcade.Body
+    const T = ONI_EAT_MS
+    this.warping = true
+    this.controls.locked = true
+    body.setVelocity(0, 0)
+    body.setAcceleration(0, 0)
+    body.setAllowGravity(false) // (the parachute and any trick end by themselves while `warping`)
+    const face = this.player.x < o.img.x ? -1 : 1
+    const ox = o.img.x
+    const oy = o.img.y
+    o.stunUntil = this.time.now + T.done + 1500
+    o.img.setFlipX(face < 0).setVisible(false)
+    // the eating oni (drawn at 2×, shown at half size so it matches the oni)
+    const actor = this.add
+      .sprite(ox, oy, 'oni-eat', 0)
+      .setOrigin(0.5, 1)
+      .setScale(1 / ONI_EAT.k)
+      .setFlipX(face < 0)
+      .setDepth(1.5)
+    const mouth = { x: ox + face * 14, y: oy - 95 }
+    const frame = (f: number) => actor.active && actor.setFrame(f)
+    const later = (ms: number, fn: () => void) => this.time.delayedCall(ms, fn)
+    // a stand-in for the hero picture (spins around its middle)
+    const heroImg = (x: number, y: number) =>
+      this.add.image(x, y, this.look.texture.key, this.look.frame.name).setOrigin(0.5).setFlipX(this.look.flipX).setDepth(1.6)
+    const midY = this.player.y + HERO_H / 2 - this.look.height / 2
+    const inHero = heroImg(this.player.x, midY)
+    this.look.setAlpha(0)
+    this.nameTag.setAlpha(0)
+    later(70, () => frame(1))
+    this.sfx.play('whoosh')
+    this.tweens.add({ targets: inHero, x: mouth.x, y: mouth.y, scale: 0.2, angle: -face * 540, duration: T.gulp - 60, delay: 60, ease: 'Cubic.In', onComplete: () => inHero.destroy() })
+    const labels = (this.registry.get('opts') as GameOptions).labels
+    later(T.gulp, () => {
+      frame(2)
+      this.sfx.play('gulp')
+      this.cameras.main.shake(140, 0.005)
+      this.comicWord(labels.oniGulp, ox, oy - 188, '#ffd43b', '#5a0d0d', -8)
+      this.oniPenalty()
+      // the full belly wobbles
+      this.tweens.add({ targets: actor, scaleX: 1.08 / ONI_EAT.k, duration: 130, yoyo: true, repeat: 2, ease: 'Sine.InOut' })
+    })
+    later(T.green, () => frame(3))
+    later(T.sick, () => {
+      frame(4)
+      // queasy sway + sweat drops
+      this.tweens.add({ targets: actor, angle: { from: -5, to: 5 }, duration: 110, yoyo: true, repeat: 3, ease: 'Sine.InOut', onComplete: () => actor.active && actor.setAngle(0) })
+      for (const [dx, d] of [
+        [-30, 0],
+        [32, 220],
+      ]) {
+        const drop = this.add.image(ox + dx, oy - 125, 'sweat-drop').setScale(0.5).setDepth(1.7).setAlpha(0)
+        this.tweens.add({ targets: drop, alpha: 1, y: drop.y + 22, delay: d, duration: 420, ease: 'Sine.In', yoyo: true, hold: 80, onComplete: () => drop.destroy() })
+      }
+    })
+    const landX = this.spitSpot(o)
+    later(T.bleh, () => {
+      frame(5)
+      this.sfx.play('bleh')
+      this.comicWord(labels.oniBleh, ox + face * 30, oy - 192, '#b2f2bb', '#2b5a2b', 8)
+      this.fx.sparkle(mouth.x, mouth.y, 12)
+      const out = heroImg(mouth.x, mouth.y).setScale(0.3)
+      const k = { t: 0 }
+      this.tweens.add({
+        targets: k,
+        t: 1,
+        duration: T.land - T.bleh,
+        ease: 'Linear',
+        onUpdate: () => {
+          const p = k.t
+          out.setPosition(Phaser.Math.Linear(mouth.x, landX, p), Phaser.Math.Linear(mouth.y, midY, p) - Math.sin(p * Math.PI) * 70)
+          out.setScale(0.3 + 0.7 * Phaser.Math.Easing.Cubic.Out(p)).setAngle(face * p * 720)
+        },
+        onComplete: () => out.destroy(),
+      })
+    })
+    later(T.land, () => {
+      frame(6)
+      body.reset(landX, this.player.y)
+      body.setAllowGravity(true)
+      this.player.setFlipX(face > 0) // looking back at the oni
+      this.look.setAlpha(1)
+      this.nameTag.setAlpha(1)
+      this.sfx.play('land')
+      this.fx.landPuff(landX, this.player.y + HERO_H / 2, 0.6)
+      this.events.emit('oniCaught')
+      // dizzy stars circle the hero's head for a moment
+      const stars = [0, 1, 2].map(() => this.add.image(landX, midY, 'dizzy-star').setScale(0.5).setDepth(3))
+      const spin = { a: 0 }
+      this.tweens.add({
+        targets: spin,
+        a: Math.PI * 4,
+        duration: 1300,
+        onUpdate: () =>
+          stars.forEach((st, n) => {
+            const an = spin.a + (n * Math.PI * 2) / 3
+            st.setPosition(this.player.x + Math.cos(an) * 20, this.player.y - HERO_H / 2 - 8 + Math.sin(an) * 6).setAlpha(Math.min(1, 4 - spin.a / Math.PI))
+          }),
+        onComplete: () => stars.forEach((st) => st.destroy()),
+      })
+    })
+    later(T.done, () => {
+      this.warping = false
+      this.controls.locked = false
+    })
+    later(T.done + 500, () => {
+      actor.destroy()
+      if (!o.dead && o.img.active) o.img.setVisible(true)
+    })
   }
 
   /** Is this chest guarded by a living oni? */

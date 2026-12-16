@@ -147,6 +147,8 @@ export type GameLabels = Record<`zone_${ZoneKey}`, string> & Record<`gate_${'fir
   lockWait: string
   oniGuard: string
   oniCaught: string
+  oniGulp: string
+  oniBleh: string
   oniDown: string
   character: string
   chooseHero: string

@@ -237,3 +237,7 @@ before/after pictures for every visual change.
   gold dotted line (`chestDotTexture`, painted once, only moved), pulsing
   gold ring under the chest and the bottom chest card (`cardTexture`)
   checked against §11.
+- 2026-12-16: "Oni eats the hero" poses (`oni-eat`, 7 frames painted once
+  at 2× from the oni's own shapes: open jaw, full belly, green face, all
+  green, BLEH), dizzy star and sweat drop, checked against §11 (no
+  per-frame drawing; colours change face-first so they never go muddy).
