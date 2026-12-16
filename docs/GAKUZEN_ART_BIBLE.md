@@ -249,3 +249,9 @@ before/after pictures for every visual change.
   once and only moved/tinted/scaled; boss HUD bar uses `cardTexture`, the
   Try again / Continue buttons use `buttonTexture`. Checked against §11
   (no pixel or blocky art, no per-frame drawing, readable on a phone).
+- 2026-12-16: Boss stage Part 2 — bosses 6–10 (Shadow Ninja, Snow, Sakura,
+  Volcano, Sea; same 6-pose sheet painted once at 2× from the approved
+  mockups) and their effects: shuriken, snowball, petal gust, lava blob +
+  puddle, tidal wave (curling crest, foam, light on the face) — painted
+  once, only moved/rotated/scaled/faded. Checked against §11 (soft shading,
+  outlines, top-left light, readable on a phone, no per-frame drawing).

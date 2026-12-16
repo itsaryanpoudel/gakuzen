@@ -192,7 +192,7 @@ const pal = (skin: string, o: Partial<Pal> = {}): Pal => ({
   ...o,
 })
 
-/** Bosses for rounds 1–5 (round 6+ goes around again). */
+/** Bosses for rounds 1–10 (round 11+ goes around again). */
 export const BOSSES: BossDef[] = [
   {
     n: 1, // Kanabo King: crown, tiger cape, iron club
@@ -574,7 +574,432 @@ export const BOSSES: BossDef[] = [
       g.restore()
     },
   },
+  {
+    n: 6, // Shadow Ninja Oni: dark smoke, spiky hair, red headband with tails, glowing violet eyes, shuriken
+    color: 0x6741d9,
+    pal: pal('#3a3550', { hair: '#14101f', line: '#0d0a16' }),
+    eye: '#be4bdb',
+    eye2: '#f3d9fa',
+    back(g) {
+      for (let i = 0; i < 5; i++) {
+        const a = (0.3 + i * 0.2) % 1
+        puff(g, -60 + i * 30 + Math.sin(i) * 10, -40 - a * 120, 18 + a * 18, 0.18 * (1 - a), '#6741d9')
+      }
+    },
+    hairBack(g, S) {
+      spikes(g, S.head[0], S.head[1] - 6, 44, 7, 16, '#14101f', 0.6, Math.PI * 1.02, Math.PI * 1.98)
+    },
+    head(g, S) {
+      const [hx, hy] = S.head
+      g.fillStyle = '#e03131'
+      rr(g, hx - 47, hy - 24, 94, 13, 6)
+      g.fill()
+      g.strokeStyle = '#7a0d0d'
+      g.lineWidth = 2
+      g.stroke()
+      const w = 4
+      g.fillStyle = '#e03131'
+      g.beginPath()
+      g.moveTo(hx - 44, hy - 20)
+      g.quadraticCurveTo(hx - 80, hy - 26 + w, hx - 110, hy - 8 - w)
+      g.lineTo(hx - 106, hy + 2 - w)
+      g.quadraticCurveTo(hx - 78, hy - 14 + w, hx - 44, hy - 12)
+      g.fill()
+      g.beginPath()
+      g.moveTo(hx - 44, hy - 16)
+      g.quadraticCurveTo(hx - 70, hy + 4 - w, hx - 96, hy + 24 + w)
+      g.lineTo(hx - 90, hy + 30 + w)
+      g.quadraticCurveTo(hx - 66, hy + 10, hx - 44, hy - 10)
+      g.fill()
+      glow(g, hx - 13, hy - 4, 16, 'rgba(190,75,219,0.6)')
+      glow(g, hx + 21, hy - 4, 16, 'rgba(190,75,219,0.6)')
+    },
+    body(g) {
+      g.fillStyle = '#24203a'
+      g.beginPath()
+      g.moveTo(-60, -150)
+      g.lineTo(60, -150)
+      g.lineTo(20, -100)
+      g.lineTo(-20, -100)
+      g.closePath()
+      g.fill()
+    },
+    front(g, S) {
+      const [hx, hy] = S.hand
+      g.save()
+      g.translate(hx + 6, hy - 30)
+      g.rotate(0.4)
+      shurikenShape(g, 30)
+      g.restore()
+    },
+  },
+  {
+    n: 7, // Snow Oni: ice-blue skin, icicle horns, fluffy snow collar, ice club, snowflakes
+    color: 0x74c0fc,
+    pal: pal('#dbe9fa', { line: '#3b5b85', hair: '#9ec5f0', brow: '#5c86c0', foot: '#5c86c0' }),
+    eye: '#1c7ed6',
+    eye2: '#d0ebff',
+    horns(g, S) {
+      const [hx, hy] = S.head
+      for (const [ox, d, l] of [
+        [-24, -1, 54],
+        [26, 1, 54],
+        [0, 0, 34],
+      ])
+        horn(g, hx + ox, hy - 32, l, d * 12, 16, 'rgba(165,216,255,0.95)', 'rgba(255,255,255,0.95)', '#3b5b85')
+    },
+    body(g) {
+      for (let i = 0; i < 11; i++) {
+        const a = Math.PI * (1.05 + i * 0.09)
+        ball(g, 4 + Math.cos(a) * 56, -150 + Math.sin(a) * -18 + 10, 15, 13, '#ffffff', '#b8cde6', 1.5)
+      }
+    },
+    fx(g) {
+      for (let i = 0; i < 14; i++) {
+        g.save()
+        g.translate(((i * 53 + 9) % 260) - 130, ((i * 37 + 15) % 260) - 250)
+        g.rotate(i)
+        g.strokeStyle = 'rgba(255,255,255,0.9)'
+        g.lineWidth = 1.5
+        for (let k = 0; k < 3; k++) {
+          g.rotate(Math.PI / 3)
+          g.beginPath()
+          g.moveTo(-5, 0)
+          g.lineTo(5, 0)
+          g.stroke()
+        }
+        g.restore()
+      }
+    },
+    front(g, S) {
+      const [hx, hy] = S.hand
+      g.save()
+      g.translate(hx, hy)
+      g.rotate(lerp(0.4, 0.8, S.up))
+      g.fillStyle = 'rgba(165,216,255,0.92)'
+      g.beginPath()
+      g.moveTo(-6, 8)
+      g.lineTo(6, 8)
+      g.lineTo(20, -100)
+      g.lineTo(0, -132)
+      g.lineTo(-20, -100)
+      g.closePath()
+      g.fill()
+      g.strokeStyle = '#3b5b85'
+      g.lineWidth = 2
+      g.stroke()
+      g.strokeStyle = 'rgba(255,255,255,0.8)'
+      g.beginPath()
+      g.moveTo(-4, -10)
+      g.lineTo(-10, -98)
+      g.stroke()
+      g.restore()
+    },
+  },
+  {
+    n: 8, // Sakura Oni: pink skin, long dark hair with blossoms, white sash, big folding fan
+    color: 0xf07fa8,
+    pal: pal('#f07fa8', { hair: '#3b1830' }),
+    eye: '#d6336c',
+    hairBack(g, S) {
+      const [hx, hy] = S.head
+      g.fillStyle = '#3b1830'
+      g.beginPath()
+      g.arc(hx, hy - 6, 50, Math.PI * 0.9, Math.PI * 2.1)
+      g.lineTo(hx + 52, hy + 40)
+      g.quadraticCurveTo(hx + 30, hy + 10, hx + 30, hy - 10)
+      g.lineTo(hx - 30, hy - 10)
+      g.quadraticCurveTo(hx - 30, hy + 10, hx - 52, hy + 40)
+      g.closePath()
+      g.fill()
+    },
+    head(g, S) {
+      const [hx, hy] = S.head
+      for (const [fx, fy, r] of [
+        [-30, -34, 10],
+        [-14, -42, 8],
+        [36, -30, 9],
+      ])
+        flower(g, hx + fx, hy + fy, r)
+    },
+    fx(g) {
+      for (let i = 0; i < 12; i++) {
+        g.save()
+        g.translate(((i * 41 + 12) % 280) - 140 + Math.sin(i) * 10, ((i * 29 + 14) % 270) - 260)
+        g.rotate(i)
+        g.fillStyle = '#ffc9de'
+        g.beginPath()
+        g.ellipse(0, 0, 5, 3, 0, 0, TAU)
+        g.fill()
+        g.restore()
+      }
+    },
+    body(g) {
+      g.fillStyle = '#ffffff'
+      rr(g, -60, -88, 124, 12, 6)
+      g.fill()
+      flower(g, 40, -82, 9)
+    },
+    front(g, S) {
+      const [hx, hy] = S.hand
+      const op = lerp(0.7, 1.3, S.up)
+      g.save()
+      g.translate(hx, hy - 6)
+      g.rotate(-0.6)
+      for (let i = -6; i <= 6; i++) {
+        g.save()
+        g.rotate(i * 0.12 * op)
+        g.fillStyle = i % 2 ? '#fff0f6' : '#ffdeeb'
+        g.beginPath()
+        g.moveTo(-3, 0)
+        g.lineTo(-7, -70)
+        g.lineTo(7, -70)
+        g.lineTo(3, 0)
+        g.fill()
+        g.restore()
+      }
+      g.strokeStyle = '#c2255c'
+      g.lineWidth = 2
+      g.beginPath()
+      g.arc(0, 0, 70, -Math.PI / 2 - 0.78 * op, -Math.PI / 2 + 0.78 * op)
+      g.stroke()
+      flower(g, 0, -46, 9)
+      g.restore()
+    },
+  },
+  {
+    n: 9, // Volcano Oni: rock skin with glowing cracks, flame hair, smoke, lava fists
+    color: 0xff6b00,
+    pal: pal('#4b3b44', { line: '#140c10', hair: '#ff922b', brow: '#ff6b00', foot: '#2b1d22', belly: '#6b4a3f' }),
+    eye: '#ff6b00',
+    eye2: '#fff3bf',
+    back(g) {
+      for (let i = 0; i < 4; i++) {
+        const a = (0.2 + i * 0.25) % 1
+        puff(g, -20 + i * 14, -230 - a * 90, 14 + a * 22, 0.25 * (1 - a), '#5c5f66')
+      }
+    },
+    hairBack(g, S) {
+      const [hx, hy] = S.head
+      for (let i = 0; i < 7; i++) {
+        const fx = hx - 42 + i * 14
+        const h = 30 + Math.sin(3 + i * 1.7) * 9 + (i === 3 ? 14 : 0)
+        const gr = g.createLinearGradient(0, hy - 20, 0, hy - 30 - h)
+        gr.addColorStop(0, '#ff6b00')
+        gr.addColorStop(1, 'rgba(255,230,120,0.9)')
+        g.fillStyle = gr
+        g.beginPath()
+        g.moveTo(fx - 10, hy - 22)
+        g.quadraticCurveTo(fx - 8, hy - 30 - h * 0.6, fx + Math.sin(2.4 + i) * 4, hy - 30 - h)
+        g.quadraticCurveTo(fx + 10, hy - 30 - h * 0.5, fx + 10, hy - 22)
+        g.fill()
+      }
+      glow(g, hx, hy - 40, 60, 'rgba(255,140,0,0.4)')
+    },
+    body(g) {
+      glow(g, 8, -106, 48, 'rgba(255,120,0,0.5)')
+      crack(g, [
+        [-40, -150],
+        [-28, -130],
+        [-34, -110],
+        [-20, -92],
+      ])
+      crack(g, [
+        [30, -160],
+        [22, -140],
+        [36, -122],
+        [28, -100],
+      ])
+      crack(g, [
+        [-8, -126],
+        [6, -110],
+        [0, -96],
+        [14, -84],
+      ])
+    },
+    head(g, S) {
+      crack(g, [
+        [S.head[0] - 30, S.head[1] - 20],
+        [S.head[0] - 22, S.head[1] - 6],
+        [S.head[0] - 30, S.head[1] + 8],
+      ])
+    },
+    wrist(g, S) {
+      glow(g, S.hand[0], S.hand[1], 28, 'rgba(255,120,0,0.7)')
+    },
+    fx(g, S) {
+      if (S.roar < 0.3) return
+      for (let i = 0; i < 5; i++) {
+        const k = (0.9 + i * 0.2) % 1
+        glow(g, S.head[0] + 30 + k * 90, S.head[1] + 28 - Math.sin(k * 3) * 10, 18 + k * 12, 'rgba(255,140,0,0.8)', 1 - k)
+      }
+    },
+  },
+  {
+    n: 10, // Sea Oni: teal skin, coral horns, seaweed hair, shell necklace, bubbles, golden trident
+    color: 0x22a99a,
+    pal: pal('#22a99a', { hair: '#2b8a3e', line: '#0b3d37' }),
+    eye: '#fab005',
+    horns(g, S) {
+      const [hx, hy] = S.head
+      for (const d of [-1, 1]) {
+        const bx = hx + d * 24
+        const by = hy - 30
+        g.strokeStyle = '#ff8787'
+        g.lineCap = 'round'
+        g.lineWidth = 9
+        g.beginPath()
+        g.moveTo(bx, by)
+        g.lineTo(bx + d * 12, by - 40)
+        g.moveTo(bx + d * 5, by - 18)
+        g.lineTo(bx + d * 22, by - 26)
+        g.moveTo(bx + d * 9, by - 30)
+        g.lineTo(bx - d * 2, by - 48)
+        g.stroke()
+        g.strokeStyle = 'rgba(255,255,255,0.5)'
+        g.lineWidth = 2
+        g.beginPath()
+        g.moveTo(bx - 2, by - 4)
+        g.lineTo(bx + d * 10, by - 36)
+        g.stroke()
+      }
+    },
+    hairBack(g, S) {
+      const [hx, hy] = S.head
+      for (let i = 0; i < 8; i++) {
+        const d = i < 4 ? -1 : 1
+        const sx = hx + d * (30 + (i % 4) * 5)
+        const w = Math.sin(1 + i) * 6
+        g.strokeStyle = i % 2 ? '#2b8a3e' : '#40a957'
+        g.lineWidth = 9
+        g.lineCap = 'round'
+        g.beginPath()
+        g.moveTo(sx, hy - 30)
+        g.quadraticCurveTo(sx + d * 14 + w, hy + 10, sx + d * 22 - w, hy + 46 + (i % 3) * 8)
+        g.stroke()
+      }
+    },
+    body(g) {
+      for (let i = 0; i < 7; i++) {
+        const a = Math.PI * (0.2 + i * 0.1)
+        shell(g, 4 + Math.cos(a) * 44, -168 + Math.sin(a) * 26, i)
+      }
+    },
+    fx(g) {
+      for (let i = 0; i < 9; i++) {
+        const a = (0.15 + i * 0.11) % 1
+        const r = 4 + (i % 3) * 2
+        ell(g, -100 + i * 25 + Math.sin(i) * 6, -20 - a * 240, r, r, 'rgba(200,245,255,0.25)', 'rgba(255,255,255,0.7)', 1.5)
+      }
+    },
+    front(g, S) {
+      const [hx, hy] = S.hand
+      g.save()
+      g.translate(hx, hy)
+      g.rotate(lerp(0.1, -0.6, S.up))
+      const gr = g.createLinearGradient(-4, 0, 4, 0)
+      gr.addColorStop(0, '#ffe066')
+      gr.addColorStop(1, '#c48a00')
+      g.fillStyle = gr
+      rr(g, -4, -170, 8, 190, 4)
+      g.fill()
+      g.strokeStyle = '#ffd43b'
+      g.lineWidth = 6
+      g.lineCap = 'round'
+      g.beginPath()
+      g.moveTo(-22, -168)
+      g.quadraticCurveTo(-22, -150, 0, -150)
+      g.quadraticCurveTo(22, -150, 22, -168)
+      g.moveTo(0, -150)
+      g.lineTo(0, -200)
+      g.stroke()
+      g.fillStyle = '#ffd43b'
+      for (const px of [-22, 0, 22]) {
+        g.beginPath()
+        g.moveTo(px - 6, px ? -166 : -196)
+        g.lineTo(px, px ? -184 : -214)
+        g.lineTo(px + 6, px ? -166 : -196)
+        g.fill()
+      }
+      g.restore()
+    },
+  },
 ]
+function puff(g: Ctx, x: number, y: number, r: number, a: number, c: string) {
+  g.save()
+  g.globalAlpha = Math.max(0, a)
+  g.fillStyle = c
+  g.beginPath()
+  g.arc(x, y, r, 0, TAU)
+  g.fill()
+  g.restore()
+}
+function flower(g: Ctx, x: number, y: number, r: number) {
+  for (let i = 0; i < 5; i++) {
+    const a = (i * TAU) / 5 + 0.1
+    ball(g, x + Math.cos(a) * r * 0.6, y + Math.sin(a) * r * 0.6, r * 0.55, r * 0.55, '#ffd0e1')
+  }
+  ball(g, x, y, r * 0.3, r * 0.3, '#f59f00')
+}
+function crack(g: Ctx, pts: number[][]) {
+  g.save()
+  g.lineCap = 'round'
+  g.lineJoin = 'round'
+  g.strokeStyle = 'rgba(255,120,0,0.45)'
+  g.lineWidth = 8
+  g.beginPath()
+  pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)))
+  g.stroke()
+  g.strokeStyle = '#ffd43b'
+  g.lineWidth = 2.5
+  g.stroke()
+  g.restore()
+}
+function shell(g: Ctx, x: number, y: number, i: number) {
+  g.save()
+  g.translate(x, y)
+  g.rotate(i * 0.4)
+  const gr = g.createLinearGradient(0, -7, 0, 7)
+  gr.addColorStop(0, '#fff0f6')
+  gr.addColorStop(1, '#f783ac')
+  g.fillStyle = gr
+  g.beginPath()
+  g.moveTo(0, 7)
+  g.lineTo(-8, -3)
+  g.quadraticCurveTo(0, -11, 8, -3)
+  g.closePath()
+  g.fill()
+  g.strokeStyle = '#a61e4d'
+  g.lineWidth = 1
+  g.stroke()
+  g.restore()
+}
+/** a 4-point steel throwing star centred on 0,0 */
+function shurikenShape(g: Ctx, r: number) {
+  const gr = g.createLinearGradient(-r, -r, r, r)
+  gr.addColorStop(0, '#f1f3f5')
+  gr.addColorStop(1, '#868e96')
+  g.fillStyle = gr
+  g.beginPath()
+  for (let i = 0; i < 4; i++) {
+    const a = (i * TAU) / 4
+    g.lineTo(Math.cos(a) * r, Math.sin(a) * r)
+    g.lineTo(Math.cos(a + 0.785) * r * 0.27, Math.sin(a + 0.785) * r * 0.27)
+  }
+  g.closePath()
+  g.fill()
+  g.strokeStyle = '#343a40'
+  g.lineWidth = Math.max(1.5, r * 0.07)
+  g.lineJoin = 'round'
+  g.stroke()
+  g.strokeStyle = 'rgba(255,255,255,0.7)'
+  g.lineWidth = 1.2
+  g.beginPath()
+  g.moveTo(-r * 0.15, -r * 0.15)
+  g.lineTo(-r * 0.7, -r * 0.05)
+  g.stroke()
+  ell(g, 0, 0, r * 0.14, r * 0.14, '#343a40')
+}
 /** the boss for a round (1-based): round 1 → boss 1 … then around again */
 export const bossFor = (round: number) => BOSSES[(Math.max(1, round) - 1) % BOSSES.length]
 
@@ -1090,5 +1515,163 @@ export function makeArenaTextures(scene: Phaser.Scene) {
     ball(g, 24, 40, 3.5, 3.5, '#4dabf7')
     ball(g, 56, 40, 3.5, 3.5, '#4dabf7')
     for (const x of [8, 40, 72]) ball(g, x, x === 40 ? 10 : 18, 4, 4, '#fff6bf')
+  })
+  // 6 🌀 shuriken (spun by the game) with a faint violet glow
+  canvasTex(scene, 'boss-shuriken', 64 * K, 64 * K, (g) => {
+    g.scale(K, K)
+    glow(g, 32, 32, 30, 'rgba(190,75,219,0.55)')
+    g.translate(32, 32)
+    shurikenShape(g, 24)
+  })
+  // 7 ❄️ snowball: a soft white ball with a blue shadow side and sparkles
+  canvasTex(scene, 'boss-snowball', 64 * K, 64 * K, (g) => {
+    g.scale(K, K)
+    glow(g, 32, 32, 31, 'rgba(208,235,255,0.6)')
+    const gr = g.createRadialGradient(24, 22, 3, 32, 32, 24)
+    gr.addColorStop(0, '#ffffff')
+    gr.addColorStop(0.65, '#e7f5ff')
+    gr.addColorStop(1, '#a5c8ec')
+    g.fillStyle = gr
+    g.beginPath()
+    g.arc(32, 32, 23, 0, TAU)
+    g.fill()
+    g.strokeStyle = '#5c86c0'
+    g.lineWidth = 2
+    g.stroke()
+    for (const [x, y, r] of [
+      [40, 40, 3],
+      [26, 42, 2.4],
+      [42, 26, 2],
+    ])
+      ell(g, x, y, r, r * 0.8, 'rgba(92,134,192,0.35)')
+    ell(g, 24, 22, 6, 4, 'rgba(255,255,255,0.95)')
+  })
+  // 8 🌸 petal gust: a swirl of wind streaks and petals (faces right)
+  canvasTex(scene, 'boss-gust', 240 * K, 90 * K, (g) => {
+    g.scale(K, K)
+    const gr = g.createLinearGradient(0, 0, 240, 0)
+    gr.addColorStop(0, 'rgba(255,222,235,0)')
+    gr.addColorStop(0.7, 'rgba(255,222,235,0.55)')
+    gr.addColorStop(1, 'rgba(255,240,246,0.9)')
+    g.fillStyle = gr
+    g.beginPath()
+    g.moveTo(0, 45)
+    g.quadraticCurveTo(120, 4, 226, 18)
+    g.quadraticCurveTo(244, 45, 226, 72)
+    g.quadraticCurveTo(120, 86, 0, 45)
+    g.fill()
+    g.strokeStyle = 'rgba(255,255,255,0.85)'
+    g.lineCap = 'round'
+    for (const [y, l, w] of [
+      [26, 150, 3],
+      [45, 200, 4],
+      [62, 130, 3],
+    ]) {
+      g.lineWidth = w
+      g.beginPath()
+      g.moveTo(232 - l, y + 6)
+      g.quadraticCurveTo(232 - l / 2, y - 6, 226, y)
+      g.stroke()
+    }
+    for (let i = 0; i < 16; i++) {
+      const x = 70 + ((i * 47) % 160)
+      const y = 18 + ((i * 29) % 56)
+      g.save()
+      g.translate(x, y)
+      g.rotate(i * 0.9)
+      const pg = g.createLinearGradient(-6, 0, 6, 0)
+      pg.addColorStop(0, '#ffdeeb')
+      pg.addColorStop(1, i % 3 ? '#f783ac' : '#faa2c1')
+      g.fillStyle = pg
+      g.beginPath()
+      g.moveTo(-7, 0)
+      g.quadraticCurveTo(0, -6, 7, -1)
+      g.lineTo(4, 1)
+      g.quadraticCurveTo(0, 5, -7, 0)
+      g.fill()
+      g.restore()
+    }
+  })
+  // 9 🌋 lava blob (glowing, dripping) and the burning puddle it leaves
+  canvasTex(scene, 'boss-lava', 60 * K, 60 * K, (g) => {
+    g.scale(K, K)
+    glow(g, 30, 30, 30, 'rgba(255,120,0,0.75)')
+    const gr = g.createRadialGradient(24, 22, 2, 30, 30, 20)
+    gr.addColorStop(0, '#fff3bf')
+    gr.addColorStop(0.45, '#ffa94d')
+    gr.addColorStop(1, '#d9480f')
+    g.fillStyle = gr
+    g.beginPath()
+    g.moveTo(30, 10)
+    g.bezierCurveTo(46, 12, 50, 30, 44, 40)
+    g.bezierCurveTo(38, 50, 22, 50, 16, 40)
+    g.bezierCurveTo(10, 30, 14, 12, 30, 10)
+    g.fill()
+    g.strokeStyle = '#7a1f00'
+    g.lineWidth = 2
+    g.stroke()
+    ell(g, 24, 20, 5, 3.5, 'rgba(255,255,255,0.8)')
+  })
+  canvasTex(scene, 'boss-puddle', 130 * K, 40 * K, (g) => {
+    g.scale(K, K)
+    glow(g, 65, 26, 60, 'rgba(255,110,0,0.55)')
+    const gr = g.createLinearGradient(0, 14, 0, 36)
+    gr.addColorStop(0, '#ffd43b')
+    gr.addColorStop(0.5, '#ff6b00')
+    gr.addColorStop(1, '#b02a00')
+    g.fillStyle = gr
+    g.beginPath()
+    g.ellipse(65, 26, 56, 11, 0, 0, TAU)
+    g.fill()
+    g.strokeStyle = '#5c1500'
+    g.lineWidth = 2
+    g.stroke()
+    for (const [x, r] of [
+      [44, 4],
+      [72, 5],
+      [90, 3],
+    ])
+      ball(g, x, 22, r, r * 0.8, '#fff3bf')
+  })
+  // 10 🌊 tidal wave: a curling crest with foam (rolls right)
+  canvasTex(scene, 'boss-tide', 200 * K, 150 * K, (g) => {
+    g.scale(K, K)
+    const G2 = 146
+    const gr = g.createLinearGradient(0, 20, 0, G2)
+    gr.addColorStop(0, '#66d9e8')
+    gr.addColorStop(0.5, '#1c9aa8')
+    gr.addColorStop(1, '#0b5d66')
+    g.fillStyle = gr
+    g.beginPath()
+    g.moveTo(0, G2)
+    g.quadraticCurveTo(40, G2 - 40, 90, G2 - 96)
+    g.bezierCurveTo(118, G2 - 134, 176, G2 - 136, 190, G2 - 104)
+    g.bezierCurveTo(176, G2 - 116, 150, G2 - 112, 146, G2 - 90)
+    g.quadraticCurveTo(150, G2 - 40, 196, G2)
+    g.closePath()
+    g.fill()
+    g.strokeStyle = '#0b3d37'
+    g.lineWidth = 2.5
+    g.stroke()
+    // light on the face of the wave
+    g.strokeStyle = 'rgba(255,255,255,0.45)'
+    g.lineWidth = 5
+    g.lineCap = 'round'
+    g.beginPath()
+    g.moveTo(40, G2 - 20)
+    g.quadraticCurveTo(80, G2 - 70, 110, G2 - 108)
+    g.stroke()
+    // foam on the crest and at the foot
+    for (const [x, y, r] of [
+      [104, G2 - 116, 9],
+      [122, G2 - 126, 11],
+      [144, G2 - 130, 10],
+      [164, G2 - 126, 9],
+      [182, G2 - 112, 8],
+      [176, G2 - 6, 9],
+      [158, G2 - 4, 7],
+      [192, G2 - 4, 6],
+    ])
+      ball(g, x, y, r, r * 0.85, '#ffffff')
   })
 }

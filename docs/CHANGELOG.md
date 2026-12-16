@@ -2,6 +2,18 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-16 — Game World: Boss Oni 6–10 (every round 1–10 has its own boss)
+
+- Five new bosses for rounds 6–10, each with its own special attack:
+  6 Shadow Ninja Oni (throws spinning shuriken straight at you — jump or
+  step aside), 7 Snow Oni (lobs big snowballs onto blue rings — step
+  away), 8 Sakura Oni (its fan sends a petal gust along the floor — jump),
+  9 Volcano Oni (spits lava that leaves burning puddles — keep off them),
+  10 Sea Oni (a tidal wave rolls across — jump it or stand on an island).
+- Rounds 1–10 now each have their own boss. From round 11 the bosses come
+  back in order, harder (more shots, shorter warnings, a 2nd gust or wave).
+- No database change.
+
 ## 2026-12-16 — Game World: Boss Oni after every round (bosses 1–5)
 
 - After you put the 3 words in at a gate, the round is not over yet: a
