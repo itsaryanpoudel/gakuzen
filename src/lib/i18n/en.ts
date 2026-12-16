@@ -1899,6 +1899,7 @@ export const en = {
   'game.oniDown': "👹 Oni defeated! The chest is free.",
   'game.guardCaught': "👹 The guard ate you… then spat you out! Your words are still in the bag.",
   'game.bossComing': "A Boss Oni is coming!",
+  'game.roundBack': "Back at the start! New words are hidden — go find them!",
   'game.bossRoar': "ROAR!",
   'game.bossQuiz': "Beat the baby oni!",
   'game.bossRight': "Poof! The boss lost a heart!",

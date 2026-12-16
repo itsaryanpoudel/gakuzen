@@ -140,6 +140,18 @@ export class BossFight {
     const cy = Phaser.Math.Clamp(y, b.top, b.bottom)
     return (x - cx) ** 2 + (y - cy) ** 2 < r * r
   }
+  /** the hero is touched anywhere along a path (from last frame to now), so a
+   *  fast thing can never jump past the hero on a slow phone */
+  private heroHitPath(x0: number, y0: number, x1: number, y1: number, r: number) {
+    const steps = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / (r * 0.8)))
+    for (let i = 1; i <= steps; i++) if (this.heroHitCircle(x0 + ((x1 - x0) * i) / steps, y0 + ((y1 - y0) * i) / steps, r)) return true
+    return false
+  }
+  /** the hero's x is between two x's (with some room): a sweep along the floor */
+  private heroInSweep(xa: number, xb: number, room: number) {
+    const px = this.w.player.x
+    return px > Math.min(xa, xb) - room && px < Math.max(xa, xb) + room
+  }
   private hurt(fromX: number) {
     if (this.state !== 'fight') return
     this.w.hurtHero(fromX)
@@ -443,6 +455,8 @@ export class BossFight {
 
   // ---------- special attacks ----------
   private startAttack() {
+    this.attack?.destroy()
+    this.attack = null
     const n = this.def.n
     const label = (this.L as Record<string, string>)[`bossAtk_${n}`] ?? ''
     if (label) this.w.comicWord(label, this.bx + 60, this.gy - 330, '#ffffff', '#1b1b2f', -4)
@@ -478,9 +492,10 @@ export class BossFight {
             continue
           }
           const x = this.bx + 130 + (tl - v.born) * 560
+          const was = v.img.visible ? v.img.x : x
           v.img.setVisible(x < ARENA.x + ARENA.w + 40).setX(x)
           if (x < ARENA.x + ARENA.w + 40) done = false
-          if (Math.abs(this.w.player.x - (x - 30)) < 40 && this.heroFeet > this.gy - 58) this.hurt(this.bx)
+          if (this.heroInSweep(was - 30, x - 30, 40) && this.heroFeet > this.gy - 58) this.hurt(this.bx)
         }
         return done
       },
@@ -538,8 +553,9 @@ export class BossFight {
           r.warn.setAlpha(tl < r.at + 0.5 ? Math.min(1, tl / 0.3) * (0.55 + Math.sin(tl * 16) * 0.3) : 0)
           const p = Phaser.Math.Clamp((tl - r.at) / 0.5, 0, 1)
           const y = Phaser.Math.Linear(this.gy - 900, this.gy - 34, p * p)
+          const was = r.img.y
           r.img.setY(y)
-          if (p > 0 && p < 1 && this.heroHitCircle(r.x, y, 34)) this.hurt(r.x)
+          if (p > 0 && !r.landed && this.heroHitPath(r.x, was, r.x, y, 34)) this.hurt(r.x)
           if (p >= 1 && !r.landed) {
             r.landed = true
             w.sfx.play('thud')
@@ -574,9 +590,10 @@ export class BossFight {
             w.sfx.play('whoosh')
           }
           const x = this.bx + 130 + (tl - c.at) * 640
+          const was = c.img.visible ? c.img.x : x
           c.img.setVisible(x < ARENA.x + ARENA.w + 60).setX(x)
           if (x < ARENA.x + ARENA.w + 60) done = false
-          if (Math.abs(this.w.player.x - x) < 34 && this.heroFeet > this.gy - 74) this.hurt(this.bx)
+          if (this.heroInSweep(was, x, 34) && this.heroFeet > this.gy - 74) this.hurt(this.bx)
         }
         return done
       },
@@ -660,10 +677,12 @@ export class BossFight {
           }
           const dt = Math.min(0.05, tl - (s.img.getData('tl') ?? s.at))
           s.img.setData('tl', tl)
+          const x0 = s.x
+          const y0 = s.y
           s.x += s.vx * dt
           s.y += s.vy * dt
           s.img.setPosition(s.x, s.y).setAngle(tl * 900)
-          if (this.heroHitCircle(s.x, s.y, 20)) this.hurt(this.bx)
+          if (this.heroHitPath(x0, y0, s.x, s.y, 20)) this.hurt(this.bx)
           if (this.gone(s.x, s.y)) {
             s.alive = false
             if (s.y > this.gy) w.fx.landPuff(s.x, this.gy, 0.4)
@@ -703,8 +722,10 @@ export class BossFight {
           // a high lob from the hand to the ring
           const x = Phaser.Math.Linear(h.x, b.x, p)
           const y = Phaser.Math.Linear(h.y, this.gy - 30, p) - Math.sin(p * Math.PI) * 260
+          const x0 = b.img.visible ? b.img.x : x
+          const y0 = b.img.visible ? b.img.y : y
           b.img.setVisible(true).setPosition(x, y).setAngle(p * 540)
-          if (p > 0.5 && this.heroHitCircle(x, y, 30)) this.hurt(x)
+          if (p > 0.5 && this.heroHitPath(x0, y0, x, y, 30)) this.hurt(x)
           if (p >= 1) {
             b.landed = true
             b.img.setVisible(false)
@@ -793,8 +814,10 @@ export class BossFight {
             const p = Math.min(1, (tl - b.at) / flight)
             const x = Phaser.Math.Linear(m.x, b.x, p)
             const y = Phaser.Math.Linear(m.y, this.gy - 14, p) - Math.sin(p * Math.PI) * 170
+            const x0 = b.img.visible ? b.img.x : x
+            const y0 = b.img.visible ? b.img.y : y
             b.img.setVisible(true).setPosition(x, y).setAngle(Math.atan2(this.gy - m.y, b.x - m.x) * 57 * p)
-            if (this.heroHitCircle(x, y, 24)) this.hurt(x)
+            if (this.heroHitPath(x0, y0, x, y, 24)) this.hurt(x)
             if (p >= 1) {
               b.landed = tl
               b.img.setVisible(false)

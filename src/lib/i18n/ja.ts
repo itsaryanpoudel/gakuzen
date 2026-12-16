@@ -1871,6 +1871,7 @@ export const ja: Partial<Dict> = {
   'game.oniDown': "👹 おにを たおした！ たからばこを あけられるよ。",
   'game.guardCaught': "👹 まもりの おにに たべられた…けど ぺっ！と はきだされた！ ことばは バッグに のこっているよ。",
   'game.bossComing': "ボスおにが くるぞ！",
+  'game.roundBack': "スタートに もどったよ！ あたらしい ことばが かくれているよ。さがしに いこう！",
   'game.bossRoar': "ガオー！",
   'game.bossQuiz': "こおにを たおせ！",
   'game.bossRight': "ポン！ ボスの ハートが へった！",

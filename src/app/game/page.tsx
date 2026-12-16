@@ -129,6 +129,7 @@ export default async function GamePage() {
     oniDown: t('game.oniDown'),
     guardCaught: t('game.guardCaught'),
     bossComing: t('game.bossComing'),
+    roundBack: t('game.roundBack'),
     bossRoar: t('game.bossRoar'),
     bossQuiz: t('game.bossQuiz'),
     bossRight: t('game.bossRight'),

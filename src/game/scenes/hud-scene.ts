@@ -377,8 +377,31 @@ export class HudScene extends Phaser.Scene {
     if (this.modalKind === 'bag' || this.modalKind === 'fill') this.open(this.modalKind)
   }
   private onRound(r: Round) {
-    this.showZone(`${this.opts.labels.round.replace('{n}', String(r.number))}\n${this.opts.labels.findWords}`)
+    const title = this.opts.labels.round.replace('{n}', String(r.number))
+    // round 2 and up (solo): a big "Round N" card — the hero is back at the start
+    if (r.number > 1 && !this.world.race) {
+      this.roundCard(title)
+      this.time.delayedCall(2300, () => !this.modal && this.open('quest'))
+      return
+    }
+    this.showZone(`${title}\n${this.opts.labels.findWords}`)
     this.time.delayedCall(900, () => !this.modal && this.open('quest'))
+  }
+
+  /** 🏁 the big "Round N" card in the middle of the screen; it fades by itself and never takes taps */
+  private roundCard(title: string) {
+    const { width, height } = this.scale
+    const big = this.add
+      .text(0, 0, `🏁 ${title}!`, { fontFamily: FONT, fontSize: '54px', fontStyle: 'bold', color: '#ffe066', stroke: '#3b1f00', strokeThickness: 9 })
+      .setOrigin(0.5)
+    const sub = this.add
+      .text(0, 52, this.opts.labels.roundBack, { fontFamily: FONT, fontSize: '20px', fontStyle: 'bold', color: '#ffffff', stroke: '#1b1b2f', strokeThickness: 5, align: 'center', wordWrap: { width: Math.min(width - 40, 560) } })
+      .setOrigin(0.5, 0)
+    const card = this.add.container(width / 2, Math.round(height * 0.36), [big, sub]).setDepth(19).setAlpha(0).setScale(0.5).setName('roundCard')
+    this.tweens.add({ targets: card, alpha: 1, scale: 1, duration: 420, ease: 'Back.Out' })
+    this.tweens.add({ targets: big, angle: { from: -4, to: 4 }, yoyo: true, repeat: 2, duration: 260, delay: 420 })
+    this.tweens.add({ targets: card, alpha: 0, y: card.y - 30, delay: 2000, duration: 450, onComplete: () => card.destroy() })
+    ;(this.registry.get('sound') as GameSound).play('chime')
   }
 
   /** ❤️ hearts left (hidden in a race: no guards there) */
