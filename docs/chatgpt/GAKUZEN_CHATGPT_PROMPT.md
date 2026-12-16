@@ -506,3 +506,29 @@ Add to what you know about Gakuzen:
   Door" is now "bring them to any Energy Gate"; "Stuck? Back to the Home
   Door" is now "Stuck? Back to the start".
 ```
+
+```
+Gakuzen Update 18 (2026-12-16) — Game World: Quest card, jump tricks, parachute, red energy balls
+Add to what you know about Gakuzen:
+- What students see:
+  - The Quest popup (the 3 sentences of a round) is now a lively card:
+    three big steps light up one after another — 1 Open chests, 2 Collect
+    3 words, 3 Bring to a Gate — with moving arrows between them. Each
+    sentence has a glowing blank: a gold "?" means the word is still in a
+    chest, a blue 🎒 means it is already in the bag, green shows the word
+    filled in. A "Words found 0 / 3" bar and a big orange "Start ▶" button
+    are at the bottom.
+  - Every full jump does a random trick: front flip, back flip, spin, star
+    jump (arms out with sparkles) or ninja tuck-roll. A short hop does no
+    trick. Tricks only change the look; the jump is exactly the same.
+  - Falling from very high (about 8 tiles) opens a purple-and-gold
+    parachute: the hero floats down slowly and can still steer left and
+    right. It folds away on landing.
+  - The gate guards' energy balls are now bigger and red, with white-gold
+    lightning flickering around them (same for all 4 gates), so they are
+    easy to see.
+- What the admin sees: nothing new. No SQL to run.
+- Changes to anything described earlier: the Quest popup's look and the
+  energy balls' look (earlier they were the gate's colour).
+```
+

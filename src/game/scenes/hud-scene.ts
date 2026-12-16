@@ -4,7 +4,7 @@
 // Magic buttons.
 
 import Phaser from 'phaser'
-import { BUTTON_LIP, CARD_PAD, UI_SCALE, buttonTexture, cardTexture } from '../ui-art'
+import { BUTTON_LIP, CARD_PAD, UI_SCALE, buttonTexture, cardTexture, questBarTexture, questPillTexture, questRowTexture, questStepTexture } from '../ui-art'
 import { T, TILE, WORLD_COLS, WORLD_ROWS } from '../constants'
 import { zoneAt } from '../world/generate'
 import type { Controls } from '../controls'
@@ -257,7 +257,12 @@ export class HudScene extends Phaser.Scene {
     // 🎨 today's background theme
     const th = THEMES[w.themeIndex]
     const thName = th && opts.labels[`theme_${th.key}`]
-    if (thName) this.time.delayedCall(w.race ? 1500 : 4200, () => this.say(`${th.emoji} ${opts.labels.themeToday.replace('{t}', thName)}`))
+    // (waits while a popup is open, so it never sits on top of the quest card)
+    if (thName) {
+      const msg = `${th.emoji} ${opts.labels.themeToday.replace('{t}', thName)}`
+      const showTheme = () => (this.modal ? this.time.delayedCall(700, showTheme) : this.say(msg))
+      this.time.delayedCall(w.race ? 1500 : 4200, showTheme)
+    }
     this.updateBag()
     if (w.round) this.onRound(w.round)
     if (w.race?.state) this.onRace(w.race.state)
@@ -434,6 +439,7 @@ export class HudScene extends Phaser.Scene {
     this.controls.locked = true
     this.controls.touchX = 0
     this.controls.touchJump = false
+    if (kind === 'quest') return this.openQuest()
     const { width, height } = this.scale
     const fs = height < 500 ? 17 : 21
     const W = Math.min(820, width - 16)
@@ -455,12 +461,10 @@ export class HudScene extends Phaser.Scene {
     }
     const left = width / 2 - W / 2 + 20
 
-    if (kind === 'quest' || kind === 'fill') {
-      title(kind === 'quest' ? `📜 ${L.quest} — ${L.round.replace('{n}', String(w.round.number))}` : `🏠 ${L.fillTitle}`)
-      if (kind === 'fill') {
-        text(width / 2, L.fillHelp, fs - 4, '#c5c9d6').setOrigin(0.5, 0)
-        y += fs + 2
-      }
+    if (kind === 'fill') {
+      title(`🏠 ${L.fillTitle}`)
+      text(width / 2, L.fillHelp, fs - 4, '#c5c9d6').setOrigin(0.5, 0)
+      y += fs + 2
       w.round.sentences.forEach((s, i) => {
         const [before, after] = splitBlank(s)
         const a = text(left, `${i + 1}. ${before}`)
@@ -475,7 +479,7 @@ export class HudScene extends Phaser.Scene {
           items.push(
             this.add.text(box.x + bw / 2, y + 3, this.wordText(s.answer), { fontFamily: FONT, fontSize: `${fs}px`, color: '#ffffff', fontStyle: 'bold' }).setOrigin(0.5, 0),
           )
-        } else if (kind === 'fill') {
+        } else {
           box.setInteractive({ useHandCursor: true }).on('pointerdown', () => this.tapBlank(i, box))
         }
         text(box.x + bw + 6, after)
@@ -487,7 +491,7 @@ export class HudScene extends Phaser.Scene {
         }
         y += 8
       })
-      if (kind === 'fill') {
+      {
         // the bag's words as buttons: tap one, then tap a blank
         y += 4
         let x = left
@@ -513,9 +517,6 @@ export class HudScene extends Phaser.Scene {
         })
         if (!w.backpack.length) text(left, L.backpackEmpty, fs - 2, '#c5c9d6')
         y += fs + 26
-      } else {
-        text(width / 2, L.goDoor, fs - 3, '#c5c9d6').setOrigin(0.5, 0)
-        y += fs + 6
       }
     } else if (kind === 'peek') {
       const chest = w.peek !== null ? w.chests[w.peek] : null
@@ -731,6 +732,241 @@ export class HudScene extends Phaser.Scene {
         sp.explode(26)
       }
     }
+  }
+
+  /** 📜 The quest card: 3 big steps that light up in turn (open chests →
+   *  collect the words → bring them to a gate), the sentences with a
+   *  glowing blank each, how many words are found, and a Start button.
+   *  All art is painted once (ui-art); only tweens move it. */
+  private openQuest() {
+    const { width, height } = this.scale
+    const L = this.opts.labels
+    const w = this.world
+    const sentences = w.round.sentences
+    const n = sentences.length
+    const inBag = (i: number) => w.backpack.some((b) => b.jp === sentences[i].answer.jp)
+    const found = sentences.filter((_, i) => w.filled[i] || inBag(i)).length
+    const W = Math.min(820, width - 16)
+    const left = width / 2 - W / 2
+    const meaningOf = (i: number) => (this.opts.lang === 'ne' ? sentences[i].ne : this.opts.lang === 'en' ? sentences[i].en : '')
+    const shade = this.add.rectangle(0, 0, width, height, 0x0a0820, 0.5).setOrigin(0).setInteractive()
+
+    // lay everything out at font size `fs`; smaller fonts if it would not fit
+    const build = (fs: number) => {
+      const items: Phaser.GameObjects.GameObject[] = []
+      const tx = (x: number, y: number, t: string, size: number, color: string, bold = true) => {
+        const o = this.add.text(x, y, t, { fontFamily: FONT, fontSize: `${size}px`, color, fontStyle: bold ? 'bold' : 'normal' })
+        items.push(o)
+        return o
+      }
+      let y = 12
+      const title = tx(width / 2, y, `📜 ${L.quest} — ${L.round.replace('{n}', String(w.round.number))}`, fs + 3, '#ffd43b').setOrigin(0.5, 0).setStroke('#2b1d6b', 4)
+      y += title.height + 6
+      // ① ② ③ steps
+      const R = fs < 19 ? 25 : 31
+      const gap = Math.min(220, (W - 40) / 3)
+      const stepY = y + R + 2
+      const steps = [
+        ['🧰', `1  ${L.questStep1}`],
+        ['🎒', `2  ${L.questStep2.replace('{n}', String(n))}`],
+        ['⛩️', `3  ${L.questStep3}`],
+      ]
+      const discs: Phaser.GameObjects.Image[] = []
+      const icons: Phaser.GameObjects.Text[] = []
+      const labels: Phaser.GameObjects.Text[] = []
+      const arrows: Phaser.GameObjects.GameObject[] = []
+      steps.forEach(([e, l], i) => {
+        const sx = width / 2 + (i - 1) * gap
+        if (i < 2) {
+          const g = this.add.graphics()
+          g.fillStyle(0xffd43b, 0.75)
+          const a = sx + R + 10, b = sx + gap - R - 16
+          for (let d = a; d < b; d += 13) g.fillRoundedRect(d, stepY - 1.5, Math.min(7, b - d), 3, 1.5)
+          g.fillTriangle(b + 2, stepY - 6, b + 2, stepY + 6, b + 11, stepY)
+          items.push(g)
+          arrows.push(g)
+          // a little light runs along the arrow
+          if (this.textures.exists('spark')) {
+            const dot = this.add.image(a, stepY, 'spark').setScale(1.4).setTint(0xfff3bf).setBlendMode(Phaser.BlendModes.ADD)
+            items.push(dot)
+            arrows.push(dot)
+            dot.setData('run', [a, b])
+          }
+        }
+        const disc = this.add.image(sx, stepY, questStepTexture(this, R, false)).setScale(UI_SCALE)
+        const icon = tx(sx, stepY, e, Math.round(R * 1.05), '#ffffff', false).setOrigin(0.5)
+        const label = tx(sx, stepY + R + 6, l, fs - 3, '#d0bfff').setOrigin(0.5, 0)
+        if (label.width > gap - 6) label.setFontSize(Math.max(10, Math.floor(((fs - 3) * (gap - 6)) / label.width)))
+        items.splice(items.indexOf(icon), 0, disc)
+        discs.push(disc)
+        icons.push(icon)
+        labels.push(label)
+      })
+      y = stepY + R + 6 + labels[0].height + 10
+      // the sentences, one soft row each
+      const rowW = W - 40
+      const pillW = Math.max(84, fs * 4.6)
+      const pillH = fs + 12
+      const pills: Phaser.GameObjects.GameObject[] = []
+      const rows: Phaser.GameObjects.GameObject[][] = []
+      sentences.forEach((s, i) => {
+        const row: Phaser.GameObjects.GameObject[] = []
+        const [before, after] = splitBlank(s)
+        const done = w.filled[i]
+        const bag = !done && inBag(i)
+        const word = done ? this.wordText(s.answer) : ''
+        let size = fs
+        const x0 = left + 20 + 44
+        const room = rowW - 58
+        const m = meaningOf(i)
+        // sentence parts
+        const mk = (t: string, sz: number) => tx(0, 0, t, sz, '#ffffff')
+        let a = mk(before, size), b = mk(after, size)
+        let pw = pillW
+        if (done) {
+          const probe = this.add.text(0, 0, word, { fontFamily: FONT, fontSize: `${size}px`, fontStyle: 'bold' })
+          pw = Math.max(pillW, probe.width + 24)
+          probe.destroy()
+        }
+        while (a.width + b.width + pw + 12 > room && size > 12) {
+          size -= 1
+          a.setFontSize(size)
+          b.setFontSize(size)
+          if (!done) pw = Math.max(70, size * 4.6)
+        }
+        const mt = m ? tx(0, 0, m, Math.max(11, fs - 5), '#b8b0e0', false) : null
+        const one = !mt || a.width + b.width + pw + 12 + mt.width + 18 <= room
+        const h1 = Math.max(pillH, a.height) + 10
+        const rh = one ? h1 : h1 + (mt ? mt.height + 2 : 0)
+        const rowImg = this.add.image(left + 20, y, questRowTexture(this, rowW, rh)).setOrigin(0).setScale(UI_SCALE)
+        items.splice(items.indexOf(a), 0, rowImg)
+        row.push(rowImg)
+        const cy = y + h1 / 2
+        const badge = this.add.graphics()
+        badge.fillStyle(0xffd43b, 1).fillCircle(left + 20 + 22, cy, 12)
+        items.push(badge)
+        const num = tx(left + 20 + 22, cy + 1, String(i + 1), 14, '#2b1d6b').setOrigin(0.5)
+        row.push(badge, num)
+        a.setPosition(x0, cy).setOrigin(0, 0.5)
+        const px = x0 + a.width + (before ? 6 : 0)
+        const pill = this.add.image(px + pw / 2, cy, questPillTexture(this, pw, pillH, done ? 'done' : bag ? 'bag' : 'empty')).setScale(UI_SCALE)
+        items.push(pill)
+        const inside = tx(px + pw / 2, cy + 1, done ? word : bag ? '🎒' : '?', done ? size : fs, done ? '#ffffff' : bag ? '#a5d8ff' : '#ffd43b').setOrigin(0.5)
+        if (done) inside.setStroke('#1b5e20', 3)
+        b.setPosition(px + pw + 6, cy).setOrigin(0, 0.5)
+        row.push(a, pill, inside, b)
+        if (!done) pills.push(pill, inside)
+        if (mt) {
+          if (one) mt.setPosition(left + 20 + rowW - 16, cy).setOrigin(1, 0.5)
+          else mt.setPosition(x0, y + h1 - 4).setOrigin(0, 0)
+          row.push(mt)
+        }
+        rows.push(row)
+        y += rh + 8
+      })
+      // words found + Start
+      y += 6
+      const bh = fs < 19 ? 42 : 50
+      const goText = this.add.text(0, 0, L.questGo, { fontFamily: FONT, fontSize: `${fs + 2}px`, fontStyle: 'bold', color: '#ffffff' }).setOrigin(0.5).setStroke('#a33c00', 3)
+      const bw = Math.max(150, goText.width + 60)
+      const goImg = this.add.image(0, 0, buttonTexture(this, bw, bh, 0xf76707)).setScale(UI_SCALE).setOrigin(0.5, 0.5 * (bh / (bh + BUTTON_LIP)))
+      const go = this.add.container(left + W - 20 - bw / 2, y + bh / 2, [goImg, goText]).setSize(bw, bh).setInteractive({ useHandCursor: true })
+      go.on('pointerdown', () => this.close())
+      items.push(go)
+      const fy = y + bh / 2
+      const fl = tx(left + 28, fy, L.questFound, fs - 3, '#d0bfff').setOrigin(0, 0.5)
+      const barX = fl.x + fl.width + 12
+      const barW = Math.max(60, Math.min(220, left + W - 40 - bw - 70 - barX))
+      const track = this.add.image(barX, fy, questBarTexture(this, barW, 14, false)).setOrigin(0, 0.5).setScale(UI_SCALE)
+      items.push(track)
+      let fill: Phaser.GameObjects.Image | null = null
+      if (found) {
+        fill = this.add.image(barX, fy, questBarTexture(this, (barW * found) / n, 14, true)).setOrigin(0, 0.5).setScale(UI_SCALE)
+        items.push(fill)
+      }
+      const fc = tx(barX + barW + 10, fy, `${found} / ${n}`, fs - 2, '#ffd43b').setOrigin(0, 0.5)
+      y += bh + 14
+      return { items, y, discs, icons, labels, arrows, rows, pills, go, bottom: [fl, track, fill, fc].filter(Boolean) as Phaser.GameObjects.GameObject[], R }
+    }
+    let fs = height < 500 ? 17 : 21
+    let L2 = build(fs)
+    while (L2.y > height - 8 && fs > 13) {
+      for (const o of L2.items) o.destroy()
+      fs -= 1
+      L2 = build(fs)
+    }
+    const { items, y, discs, icons, labels, arrows, rows, pills, go, bottom, R } = L2
+    const card = this.add.image(left - CARD_PAD, -CARD_PAD, cardTexture(this, W, y, 0x2f2470)).setOrigin(0).setScale(UI_SCALE)
+    const close = this.add
+      .text(left + W - 12, 10, '✕', { fontFamily: FONT, fontSize: `${fs + 6}px`, color: '#ffffff', fontStyle: 'bold' })
+      .setOrigin(1, 0)
+      .setInteractive({ useHandCursor: true })
+      .on('pointerdown', () => this.close())
+    const all = [card, ...items, close]
+    const top = Math.max(4, (height - y) / 2)
+    for (const o of all) (o as unknown as Phaser.GameObjects.Components.Transform).y += top
+    this.modal = this.add.container(0, 0, [shade, ...all]).setDepth(10)
+
+    // ---- animation (eased tweens only, Art Bible §6) ----
+    const anim: Phaser.GameObjects.GameObject[] = [...all]
+    const pop = (o: Phaser.GameObjects.GameObject, delay: number, dx = 0, dy = 16) => {
+      const t = o as unknown as Phaser.GameObjects.Components.Transform & Phaser.GameObjects.Components.Alpha
+      const ox = t.x, oy = t.y
+      t.x = ox + dx
+      t.y = oy + dy
+      t.setAlpha(0)
+      this.tweens.add({ targets: o, x: ox, y: oy, alpha: 1, delay, duration: 300, ease: 'Back.Out' })
+    }
+    pop(card, 0, 0, 24)
+    pop(close, 0, 0, 24)
+    pop(items[0], 60, 0, 24)
+    discs.forEach((d, i) => {
+      for (const o of [d, icons[i], labels[i]]) pop(o, 160 + i * 130, 0, 12)
+      d.setScale(0)
+      this.tweens.add({ targets: d, scale: UI_SCALE, delay: 160 + i * 130, duration: 380, ease: 'Back.Out' })
+    })
+    for (const a of arrows) pop(a, 520, 0, 0)
+    rows.forEach((row, i) => row.forEach((o) => pop(o, 600 + i * 120, 30, 0)))
+    for (const o of bottom) pop(o, 900, 0, 10)
+    pop(go, 900, 0, 10)
+    // a light runs along each arrow
+    for (const a of arrows) {
+      const run = a.getData?.('run') as number[] | undefined
+      if (!run) continue
+      this.tweens.add({ targets: a, x: { from: run[0], to: run[1] }, delay: 700, duration: 900, repeat: -1, ease: 'Sine.InOut' })
+    }
+    // the blanks breathe; Start pulses
+    for (let i = 0; i < pills.length; i += 2) {
+      const p = pills[i] as Phaser.GameObjects.Image
+      const q = pills[i + 1] as Phaser.GameObjects.Text
+      this.tweens.add({ targets: p, scaleX: UI_SCALE * 1.06, scaleY: UI_SCALE * 1.1, delay: 1000 + i * 80, duration: 560, yoyo: true, repeat: -1, ease: 'Sine.InOut' })
+      this.tweens.add({ targets: q, y: q.y - 3, delay: 1000 + i * 80, duration: 560, yoyo: true, repeat: -1, ease: 'Sine.InOut' })
+    }
+    this.tweens.add({ targets: go, scale: 1.05, delay: 1300, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.InOut' })
+    // the steps light up one after another
+    let on = -1
+    const light = () => {
+      if (on >= 0) {
+        discs[on].setTexture(questStepTexture(this, R, false))
+        labels[on].setColor('#d0bfff')
+      }
+      on = (on + 1) % discs.length
+      discs[on].setTexture(questStepTexture(this, R, true))
+      labels[on].setColor('#ffe066')
+      const ic = icons[on]
+      const iy = ic.y
+      this.tweens.add({ targets: ic, y: iy - 6, scale: 1.15, duration: 220, yoyo: true, ease: 'Sine.Out', onComplete: () => ic.setY(iy) })
+    }
+    let ev: Phaser.Time.TimerEvent | null = null
+    const first = this.time.delayedCall(560, () => {
+      light()
+      ev = this.time.addEvent({ delay: 950, loop: true, callback: light })
+    })
+    this.modal.once('destroy', () => {
+      first.remove()
+      ev?.remove()
+      this.tweens.killTweensOf(anim)
+    })
   }
 
   /** Chest popup: put the word in the bag (throwing away bag word `drop` first if the bag is full). */

@@ -166,3 +166,101 @@ export function buttonTexture(scene: Phaser.Scene, w: number, h: number, base: n
 export const BUTTON_LIP = 5
 /** Scale to draw a ui-art texture at screen size. */
 export const UI_SCALE = 1 / K
+
+/** 📜 Quest step badge: a round glossy disc, gold when `on` (the step that
+ *  is lighting up), purple otherwise. `r` is the radius in screen px. */
+export function questStepTexture(scene: Phaser.Scene, r: number, on: boolean) {
+  r = Math.round(r)
+  const key = `ui-qstep-${r}-${on ? 1 : 0}`
+  const P = 14
+  const s = (r + P) * 2
+  return paint(scene, key, s, s, (ctx) => {
+    const c = r + P
+    ctx.save()
+    ctx.shadowColor = on ? 'rgba(255,212,59,0.9)' : 'rgba(0,0,0,0.35)'
+    ctx.shadowBlur = on ? 16 : 8
+    ctx.beginPath()
+    ctx.arc(c, c, r, 0, Math.PI * 2)
+    const g = ctx.createRadialGradient(c - r * 0.3, c - r * 0.35, r * 0.1, c, c, r)
+    g.addColorStop(0, on ? '#fff3bf' : '#9775fa')
+    g.addColorStop(0.45, on ? '#ffd43b' : '#7048e8')
+    g.addColorStop(1, on ? '#f08c00' : '#4c2bb0')
+    ctx.fillStyle = g
+    ctx.fill()
+    ctx.restore()
+    // glossy cap
+    ctx.beginPath()
+    ctx.ellipse(c, c - r * 0.45, r * 0.62, r * 0.36, 0, 0, Math.PI * 2)
+    ctx.fillStyle = 'rgba(255,255,255,0.22)'
+    ctx.fill()
+    ctx.beginPath()
+    ctx.arc(c, c, r - 1.5, 0, Math.PI * 2)
+    ctx.strokeStyle = on ? '#fff9db' : 'rgba(255,255,255,0.4)'
+    ctx.lineWidth = 3
+    ctx.stroke()
+  })
+}
+
+/** A soft see-through row behind one quest sentence. */
+export function questRowTexture(scene: Phaser.Scene, w: number, h: number) {
+  w = Math.round(w)
+  h = Math.round(h)
+  const key = `ui-qrow-${w}x${h}`
+  return paint(scene, key, w, h, (ctx) => {
+    rounded(ctx, 0, 0, w, h, Math.min(14, h / 3))
+    const g = ctx.createLinearGradient(0, 0, 0, h)
+    g.addColorStop(0, 'rgba(255,255,255,0.11)')
+    g.addColorStop(1, 'rgba(255,255,255,0.04)')
+    ctx.fillStyle = g
+    ctx.fill()
+    ctx.strokeStyle = 'rgba(255,255,255,0.08)'
+    ctx.lineWidth = 1
+    ctx.stroke()
+  })
+}
+
+/** The blank in a quest sentence: a glowing pill. 'empty' = gold (find the
+ *  word), 'bag' = blue (the word is in the bag), 'done' = green (filled). */
+export function questPillTexture(scene: Phaser.Scene, w: number, h: number, state: 'empty' | 'bag' | 'done') {
+  w = Math.round(w)
+  h = Math.round(h)
+  const key = `ui-qpill-${w}x${h}-${state}`
+  const P = 10
+  const col = { empty: ['#ffd43b', 'rgba(255,212,59,0.14)', 'rgba(255,212,59,0.9)'], bag: ['#74c0fc', 'rgba(116,192,252,0.18)', 'rgba(77,171,247,0.9)'], done: ['#8ce99a', 'rgba(64,192,87,0.55)', 'rgba(64,192,87,0.9)'] }[state]
+  return paint(scene, key, w + P * 2, h + P * 2, (ctx) => {
+    rounded(ctx, P, P, w, h, h / 2)
+    ctx.fillStyle = col[1]
+    ctx.fill()
+    ctx.save()
+    ctx.shadowColor = col[2]
+    ctx.shadowBlur = 10
+    rounded(ctx, P + 1.5, P + 1.5, w - 3, h - 3, h / 2 - 1.5)
+    ctx.strokeStyle = col[0]
+    ctx.lineWidth = 2.5
+    ctx.stroke()
+    ctx.restore()
+  })
+}
+
+/** A rounded progress bar `w × h`: the dark track, or the gold fill. */
+export function questBarTexture(scene: Phaser.Scene, w: number, h: number, fill: boolean) {
+  w = Math.max(Math.round(h), Math.round(w))
+  h = Math.round(h)
+  const key = `ui-qbar-${w}x${h}-${fill ? 1 : 0}`
+  return paint(scene, key, w, h, (ctx) => {
+    rounded(ctx, 0, 0, w, h, h / 2)
+    if (fill) {
+      const g = ctx.createLinearGradient(0, 0, 0, h)
+      g.addColorStop(0, '#ffe066')
+      g.addColorStop(1, '#f59f00')
+      ctx.fillStyle = g
+      ctx.fill()
+      rounded(ctx, 3, 2, w - 6, h * 0.4, h / 4)
+      ctx.fillStyle = 'rgba(255,255,255,0.4)'
+      ctx.fill()
+    } else {
+      ctx.fillStyle = 'rgba(0,0,0,0.38)'
+      ctx.fill()
+    }
+  })
+}

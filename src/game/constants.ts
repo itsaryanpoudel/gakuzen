@@ -100,6 +100,11 @@ export type GameLabels = Record<`zone_${ZoneKey}`, string> & Record<`gate_${'fir
   roundDone: string
   nextRound: string
   goDoor: string
+  questStep1: string
+  questStep2: string // {n}
+  questStep3: string
+  questFound: string
+  questGo: string
   menuTitle: string
   start: string
   multiplayer: string
