@@ -2,6 +2,24 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-16 — Game World: new Quest card, jump tricks, parachute
+
+- The 📜 Quest popup is now a "three-step mission" card: three big steps
+  light up one after another (🧰 Open chests → 🎒 Collect 3 words →
+  ⛩️ Bring to a Gate) with moving arrows between them; each sentence sits in
+  its own row with a glowing, breathing blank (gold "?" = still to find,
+  blue 🎒 = already in your bag, green = filled in); a "Words found 0 / 3"
+  bar; and a big orange **Start ▶** button. The "Today's theme" message now
+  waits until the popup is closed.
+- 🤸 Every full jump does a random trick: front flip, back flip, spin, star
+  jump (arms out with sparkles) or ninja tuck-roll (a fast double spin with
+  a little dust trail). Never the same one twice in a row; a short hop does
+  no trick. Tricks are looks only: the jump height, speed and landing are
+  exactly the same.
+- 🪂 Falling a long way (about 8 tiles) opens a purple-and-gold parachute:
+  the hero floats down gently and can still steer left and right; it folds
+  away on landing.
+
 ## 2026-12-15 — Game World: 4 Energy Gates with guard oni
 
 - The single 🏠 Home Door is gone. Four glowing **Energy Gates** stand

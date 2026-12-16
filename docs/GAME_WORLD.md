@@ -224,6 +224,32 @@ still holds the size and colour but is hidden). The reading question uses
 the glossy buttons (they sink 3 px when tapped, then answer) and pops in
 with sparkles like the chest popup.
 
+## 📜 Quest card, 🤸 jump tricks, 🪂 parachute
+
+- `HudScene.openQuest()` draws the quest as a three-step mission: three
+  step discs (`questStepTexture`) that light up in turn every 0.95 s with
+  dotted arrows and a running light, one soft row per sentence
+  (`questRowTexture`) with a breathing pill for the blank
+  (`questPillTexture`: gold "?" / blue 🎒 in the bag / green filled word),
+  "Words found n / 3" (`questBarTexture`) and an orange Start button that
+  closes it. Fonts shrink if the card would not fit the screen; long
+  meanings move under the sentence. All art is painted once (ui-art.ts);
+  only tweens move it, and they are killed when the popup closes. The
+  fill screen at a gate is unchanged.
+- `src/game/hero-moves.ts`: `pickTrick` (random, never twice in a row) and
+  `trickPose` (front / back flip, spin, star, tuck-roll). A trick starts
+  110 ms after take-off only on a full jump (jump still held, still rising)
+  and runs about 0.5 s on the picture only (`look` turns around its middle,
+  then goes back to its feet); landing, water, jutsu, warp or the parachute
+  end it. The physics body is untouched.
+- Parachute: falling more than `CHUTE.openFallPx` (400 px = 8 tiles) below
+  the highest point since leaving the ground, at more than 600 px/s, opens
+  it; the body's `maxVelocity.y` eases down to 190 px/s (same on slow and
+  fast devices), steering is unchanged, and it folds away on landing, in
+  water, jutsu or warp. The canopy is painted once at 2× and sways with
+  the hero's speed; the name tag moves above it.
+- Test: `e2e_moves.mjs` (scratchpad suite).
+
 ## 🖌️ Painted ground (Art Bible)
 
 The art rules for every Gakuzen game are in `docs/GAKUZEN_ART_BIBLE.md`

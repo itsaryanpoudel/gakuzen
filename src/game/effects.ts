@@ -88,6 +88,17 @@ export class Effects {
       .setDepth(8)
   }
 
+  /** gold sparkles (star jump) */
+  sparkle(x: number, y: number, n = 12) {
+    if (!this.sparks) {
+      this.sparks = this.scene.add
+        .particles(0, 0, 'spark', { speed: { min: 60, max: 190 }, lifespan: 520, scale: { start: 1.3, end: 0 }, tint: [0xffd43b, 0xffffff, 0xb197fc], blendMode: 'ADD', emitting: false })
+        .setDepth(3)
+    }
+    this.sparks.emitParticleAt(x, y, n)
+  }
+  private sparks: Phaser.GameObjects.Particles.ParticleEmitter | null = null
+
   runDust(x: number, y: number) {
     this.dust.emitParticleAt(x, y, 2)
   }

@@ -21,6 +21,7 @@ import { Effects } from '../effects'
 import { terrainData, tuftData, HD } from '../terrain-art'
 import { THEMES, themeFor } from '../themes'
 import { playJutsu } from '../jutsu-fx'
+import { CHUTE, TRICK, makeParachuteTexture, pickTrick, trickPose, type Trick } from '../hero-moves'
 import type { BackgroundScene } from './background-scene'
 
 export interface GameOptions {
@@ -157,6 +158,16 @@ export class WorldScene extends Phaser.Scene {
   private fx!: Effects
   private wasGround = true
   private lastVy = 0
+  // 🤸 a random trick on every full jump; 🪂 a parachute after a long fall
+  private trick: { kind: Trick; start: number; dir: number } | null = null
+  private lastTrick: Trick | null = null
+  private jumpAt = -1e9
+  private trickPending = false
+  private nextTrail = 0
+  chute!: Phaser.GameObjects.Image
+  chuteOpen = false
+  private fallTop = 0
+  private chuteVy = 0
   private wasWater = false
   private nextDust = 0
   private nextBubble = 0
@@ -354,14 +365,19 @@ export class WorldScene extends Phaser.Scene {
     this.fx = new Effects(this)
     this.player = this.physics.add.sprite(this.world.spawn.x, this.world.spawn.y, this.heroKey, 0).setVisible(false)
     this.look = this.add.sprite(this.player.x, this.player.y, this.heroKey, 0).setOrigin(0.5, 1).setDepth(2)
+    makeParachuteTexture(this)
+    this.chute = this.add.image(this.player.x, this.player.y, 'parachute').setOrigin(0.5, 1).setDepth(1.98).setScale(0.5).setVisible(false)
     // soft contact shadow under the feet (2.5D look; fades when in the air)
     const feetShadow = this.add.image(this.player.x, this.player.y, 'soft-shadow').setDepth(1.95)
     // after physics has moved the body: put the picture + name tag on it
     this.events.on('postupdate', () => {
       const onGround = (this.player.body as Phaser.Physics.Arcade.Body).blocked.down
       feetShadow.setPosition(this.player.x, this.player.y + HERO_H / 2 - 4).setAlpha(onGround && this.look.visible ? 0.5 : 0).setVisible(this.look.visible)
-      this.look.setPosition(this.player.x, this.player.y + HERO_H / 2).setFlipX(this.player.flipX)
-      this.nameTag.setPosition(this.player.x, this.player.y - HERO_H / 2 - 2)
+      // during a trick the picture turns around its middle, not its feet
+      this.look.setPosition(this.player.x, this.player.y + (this.trick ? HERO_H / 2 - this.look.height / 2 : HERO_H / 2)).setFlipX(this.player.flipX)
+      if (this.chute.visible) this.chute.setPosition(this.player.x, this.player.y + CHUTE.hangY)
+      // under the parachute the name sits above the canopy
+      this.nameTag.setPosition(this.player.x, this.player.y - HERO_H / 2 - 2 - (this.chute.visible ? 92 : 0))
     })
     const body = this.player.body as Phaser.Physics.Arcade.Body
     body.setSize(26, 86).setOffset((HERO_W - 26) / 2, HERO_H - 88)
@@ -1735,6 +1751,81 @@ export class WorldScene extends Phaser.Scene {
       .setRotation(a)
   }
 
+  /** 🤸 Tricks + 🪂 parachute (looks only; see hero-moves.ts). Returns true
+   *  while the star jump wants the arms-out pose. */
+  private updateMoves(time: number, onGround: boolean, water: boolean, jumpDown: boolean, body: Phaser.Physics.Arcade.Body): boolean {
+    const busy = this.jutsuBusy || this.warping
+    // --- parachute ---
+    if (onGround || water || busy) {
+      if (this.chuteOpen) this.closeChute()
+      this.fallTop = this.player.y
+    } else {
+      // the highest point since leaving the ground
+      this.fallTop = Math.min(this.fallTop, this.player.y)
+      if (!this.chuteOpen && body.velocity.y > CHUTE.openSpeed && this.player.y - this.fallTop > CHUTE.openFallPx) this.openChute()
+      if (this.chuteOpen) {
+        // ease the fall down to a gentle glide (the physics speed limit, so it
+        // is the same on slow and fast devices)
+        this.chuteVy = Math.max(CHUTE.glideVy, this.chuteVy * 0.86)
+        body.maxVelocity.y = this.chuteVy
+        this.chute.setAngle(Math.sin(time / 380) * 5 + Phaser.Math.Clamp(-body.velocity.x * 0.025, -12, 12))
+      }
+    }
+    // --- tricks ---
+    if (this.trickPending && time - this.jumpAt > TRICK.delayMs) {
+      this.trickPending = false
+      // only on a full jump (still holding jump, still going up)
+      if (!onGround && !water && !busy && !this.chuteOpen && jumpDown && body.velocity.y < 0) {
+        const kind = pickTrick(this.lastTrick)
+        this.lastTrick = kind
+        this.tweens.killTweensOf(this.look)
+        this.look.setOrigin(0.5, 0.5)
+        this.trick = { kind, start: time, dir: this.player.flipX ? -1 : 1 }
+        if (kind === 'star') this.fx.sparkle(this.player.x, this.player.y - 10, 14)
+        if (kind === 'spin' || kind === 'tuck') this.sfx.play('whoosh')
+      }
+    }
+    if (!this.trick) return false
+    const { kind, start, dir } = this.trick
+    const p = (time - start) / TRICK.ms[kind]
+    if (p >= 1 || onGround || water || busy || this.chuteOpen) {
+      this.endTrick()
+      return false
+    }
+    const pose = trickPose(kind, p, dir)
+    this.look.setAngle(pose.angle).setScale(pose.sx, pose.sy)
+    if (kind === 'tuck' && time > this.nextTrail) {
+      this.nextTrail = time + 45
+      this.fx.runDust(this.player.x, this.player.y)
+    }
+    return pose.cast
+  }
+
+  private endTrick() {
+    this.trick = null
+    this.look.setAngle(0).setOrigin(0.5, 1)
+    // a landing squash may have just started: let it play
+    if (!this.tweens.isTweening(this.look)) this.look.setScale(1)
+  }
+
+  private openChute() {
+    if (this.trick) this.endTrick()
+    this.chuteOpen = true
+    this.chuteVy = Math.max(CHUTE.glideVy, (this.player.body as Phaser.Physics.Arcade.Body).velocity.y)
+    this.tweens.killTweensOf(this.chute)
+    this.chute.setVisible(true).setAlpha(1).setScale(0.18, 0.06).setAngle(0).setPosition(this.player.x, this.player.y + CHUTE.hangY)
+    this.tweens.add({ targets: this.chute, scaleX: 0.75, scaleY: 0.75, duration: 380, ease: 'Back.Out' })
+    this.sfx.play('whoosh')
+    this.events.emit('chute')
+  }
+
+  private closeChute() {
+    this.chuteOpen = false
+    ;(this.player.body as Phaser.Physics.Arcade.Body).maxVelocity.y = PLAYER.maxFall
+    this.tweens.killTweensOf(this.chute)
+    this.tweens.add({ targets: this.chute, scaleY: 0.05, alpha: 0, duration: 220, ease: 'Sine.In', onComplete: () => this.chute.setVisible(false) })
+  }
+
   /** Squash / stretch the picture (not the physics body), then spring back. */
   private squash(sx: number, sy: number) {
     this.tweens.killTweensOf(this.look)
@@ -1888,6 +1979,8 @@ export class WorldScene extends Phaser.Scene {
         body.setVelocityY(-PLAYER.jump)
         this.squash(0.82, 1.18)
         this.sfx.play('jump')
+        this.jumpAt = time
+        this.trickPending = true
         this.jumpPressedAt = -1e9
         this.lastGround = -1e9
       }
@@ -1948,8 +2041,9 @@ export class WorldScene extends Phaser.Scene {
     else if (!this.runSince) this.runSince = time
     else if (time - this.runSince > 2000) this.pantUntil = time + 3000
     if (running || !onGround) this.stillSince = time
+    const trickCast = this.updateMoves(time, onGround, water, jumpDown, body)
     let anim = 'idle'
-    if (time < this.castUntil) anim = 'cast'
+    if (time < this.castUntil || trickCast) anim = 'cast'
     else if (water && !onGround) anim = 'swim'
     else if (!onGround) anim = body.velocity.y < 0 ? 'jump' : 'fall'
     else if (time < this.landUntil) anim = 'land'

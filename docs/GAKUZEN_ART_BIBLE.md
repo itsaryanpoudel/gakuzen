@@ -227,3 +227,7 @@ before/after pictures for every visual change.
   crystal, runes, mist, energy barrier) and colour guard oni checked against
   §11: painted once at 2× (`gate-art.ts`), top-left light, soft outlines,
   additive glows, no per-frame drawing, no placeholder shapes.
+- 2026-12-16: Quest card (glossy step discs, soft rows, glowing blank
+  pills, gold progress bar), jump tricks (eased turns, squash only on the
+  picture) and the parachute canopy (soft panels, top-left light, outline)
+  checked against §11: painted once at 2×, tweens only, gameplay unchanged.
