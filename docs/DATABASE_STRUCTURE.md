@@ -546,6 +546,18 @@ time from lifetime credits and the level floor, so it follows increases).
 - `get_profile_activity` now also counts a day with 10+ flashcards as a study
   day for the streak. Flashcards give no credits.
 
+### Ikouzen (migration 0050)
+
+- `ikouzen_settings` (one row): bcrypt hash of the shared password.
+- `ikouzen_members`: people who entered the password (admins don't need to).
+- `ikouzen_attempts`: wrong tries; 10 in an hour → wait.
+- `ikouzen_profiles`: each person's private home area (town name, lat/lon,
+  JMA office + area code for warnings, climate zone, up to 3 favourite
+  places as JSON).
+- All four tables are closed; only functions read/write them:
+  `ikouzen_status`, `ikouzen_unlock`, `ikouzen_save_home`, `admin_ikouzen`,
+  `admin_set_ikouzen_password`, `admin_remove_ikouzen_member`.
+
 ### Roles, popup announcements, daily bonus pop-up (migration 0012)
 
 - `roles` (key, name, description, sort, built_in): student, teacher, admin.
