@@ -668,3 +668,16 @@ change; none is hard-coded beyond where noted.
   every change is in the Admin Log. Blocking any level also locks "All
   levels".
 
+
+## Ikouzen (行こう善): outings + garden section (Dec 2026, in progress)
+Confirmed with the owner (mockup: https://claude.ai/artifact/NmnMPA4WJCEvbRBDeKJAmf):
+- A hidden section inside Gakuzen at `/ikouzen`, own home-screen icon, no student MENU tile.
+- One **shared password**, set/changed in Admin → Ikouzen; each person's saves are private to their login. Admins are always in.
+- **Completely free** (no paid APIs): weather/warnings from JMA + Open-Meteo, places from OpenStreetMap, routes by opening the Google Maps app, drive times estimated.
+- One compact screen, small fonts: search + quick buttons, weather + 10-hour rain strip, **2-week / month / year rain and temperature calendar**, rainy-day ideas, special offers, onsen, events, seasons, drives, parks, fruit picking, roadside stations, day plan, alerts incl. safety warnings.
+- Events and offers: **smart "Look on" links** to trusted sites for the area **plus "+ Add"** (added items labelled "added by you").
+- **Garden:** what to sow/plant/harvest this month for the home area's climate, frost warnings, her beds with reminders; **How to grow** with ~40 vegetables, each with pictures (own drawings), facts, year bar, picture steps, **コツ tips**, problems.
+- **Add a vegetable:** photo or drawing, name, type, months, facts, steps, tips; **private to the person who adds it**.
+- Detailed **How to use** guide. Languages en/ja/ne.
+- Build in 3 parts (part 1: password, members, home area, weather + calendar + warnings, settings, guide, admin; part 2: places, events/offers, plans, alerts; part 3: garden).
+- Status: **part 1 built and tested** (password gate, home area, weather, 2-week/month/year calendar, JMA warnings, frost line, settings, How to use guide, Admin → Ikouzen; migration 0050 + DB tests + e2e `e2e_ikouzen`). Part 2 (places, drives, events/offers, day plan) and part 3 (garden) are still to do.

@@ -565,3 +565,26 @@ export async function setUserBlocksAction(fd: FormData) {
   revalidatePath(path)
   back(path, { ok: t('block.saved') })
 }
+
+// ---------------------------------------------------------------- Ikouzen (0050)
+
+export async function setIkouzenPasswordAction(fd: FormData) {
+  const { supabase } = await requireAdmin()
+  const t = getT()
+  const pw = str(fd, 'password')
+  if (pw.length < 4 || pw.length > 64) back('/admin/ikouzen', { error: t('aikz.pwLen') })
+  const { error } = await supabase.rpc('admin_set_ikouzen_password', { p_password: pw })
+  if (error) back('/admin/ikouzen', { error: error.message.includes('ikz_password_length') ? t('aikz.pwLen') : friendlyError(error) })
+  revalidatePath('/admin/ikouzen')
+  back('/admin/ikouzen', { ok: t('aikz.pwSaved') })
+}
+
+export async function removeIkouzenMemberAction(fd: FormData) {
+  const { supabase } = await requireAdmin()
+  const id = str(fd, 'id')
+  if (!UUID.test(id)) back('/admin/ikouzen', { error: getT()('aikz.removed') })
+  const { error } = await supabase.rpc('admin_remove_ikouzen_member', { p_user: id })
+  if (error) back('/admin/ikouzen', { error: friendlyError(error) })
+  revalidatePath('/admin/ikouzen')
+  back('/admin/ikouzen', { ok: getT()('aikz.removed') })
+}

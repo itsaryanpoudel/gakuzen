@@ -2,6 +2,21 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-17 — Ikouzen (行こう善) part 1: weather for outings
+
+- New hidden section at `/ikouzen` (no MENU tile), with its own home-screen
+  icon. One shared password, set in Admin → Ikouzen; admins are always in.
+  Admin can see who has joined and remove a person.
+- Choose a home town (search in Japanese, kana or English) or use the
+  phone's exact location. Up to 3 favourite places with mini weather.
+- One compact screen: weather now, next 10 hours with rain chance, a tip
+  ("Rain from 13:00. Take an umbrella."), official JMA warnings and
+  advisories for the town, frost warning, and a weather calendar with
+  2 weeks / Month (past rain + coming days) / Year (10-year averages).
+- Detailed How to use guide. English, Japanese, Nepali.
+- Free data only: Open-Meteo and the Japan Meteorological Agency.
+- Database: migration `0050_ikouzen.sql`.
+
 ## 2026-12-17 — Game World: 20 grown-up heroes, own magic, new menu, sharp screens
 
 - 20 heroes to choose from, in a new grown-up style (slim, fierce,

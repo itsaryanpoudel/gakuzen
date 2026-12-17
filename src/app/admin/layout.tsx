@@ -102,6 +102,7 @@ function groups(t: ReturnType<typeof getT>): AdminNavGroup[] {
     links: [
       { href: '/admin/settings/credits', label: 'Credit Settings' },
       { href: '/admin/coupons', label: t('anav.coupons') },
+      { href: '/admin/ikouzen', label: t('anav.ikouzen') },
       { href: '/admin/growth', label: 'Growth Levels' },
       { href: '/admin/settings/welcome', label: 'Welcome Animation' },
       { href: '/admin/dashboard-settings', label: 'Dashboard Settings' },

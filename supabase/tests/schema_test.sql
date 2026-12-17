@@ -4927,4 +4927,86 @@ do $$ begin
   raise notice 'OK 0049: freeze attacks (off by default, host-only switch before start, not yourself, 8 s cooldown, 3 s shield after 5 s, counts in room state)';
 end $$;
 
+-- ---------------------------------------------------------------------
+-- 0050: Ikouzen (shared password, members, private home area)
+-- ---------------------------------------------------------------------
+\ir ../migrations/0050_ikouzen.sql
+\ir ../migrations/0050_ikouzen.sql
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-000000000501', 'ikz-a@test.dev', '{"first_name":"Iko","last_name":"A"}'),
+  ('00000000-0000-0000-0000-000000000502', 'ikz-b@test.dev', '{"first_name":"Iko","last_name":"B"}');
+select pg_temp.as_user('00000000-0000-0000-0000-000000000501');
+set role authenticated;
+do $$ declare r jsonb; begin
+  r := public.ikouzen_status();
+  assert not (r ->> 'member')::boolean and not (r ->> 'password_set')::boolean, r::text;
+  assert public.ikouzen_unlock('anything') ->> 'error' = 'ikz_not_set';
+  perform pg_temp.expect_error('select public.ikouzen_save_home(''Home'', 35, 139, null, null, null, ''[]'')', 'ikz_locked');
+  perform pg_temp.expect_error('select public.admin_set_ikouzen_password(''abcd'')', 'admin');
+  perform pg_temp.expect_error('select * from public.ikouzen_settings', 'permission denied');
+end $$;
+reset role;
+update public.profiles set role = 'admin' where id = '00000000-0000-0000-0000-000000000502';
+select pg_temp.as_user('00000000-0000-0000-0000-000000000502');
+set role authenticated;
+do $$ begin
+  assert (public.ikouzen_status() ->> 'member')::boolean, 'admins are always in';
+  perform pg_temp.expect_error('select public.admin_set_ikouzen_password(''abc'')', 'ikz_password_length');
+  perform public.admin_set_ikouzen_password(' hana2026 ');
+  assert (public.admin_ikouzen() ->> 'password_set')::boolean;
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000501');
+set role authenticated;
+do $$ declare i int; r jsonb; begin
+  assert public.ikouzen_unlock('wrong') ->> 'error' = 'ikz_wrong';
+  assert public.ikouzen_unlock(' hana2026') ->> 'ok' = 'true', 'spaces trimmed';
+  assert (public.ikouzen_status() ->> 'member')::boolean;
+  perform public.ikouzen_save_home('Kawagoe', 35.92, 139.49, '110000', '1120100', 'temperate',
+    '[{"name":"Beach","lat":35.3,"lon":139.5}]');
+  r := public.ikouzen_status() -> 'profile';
+  assert r ->> 'home_name' = 'Kawagoe' and r ->> 'jma_area' = '1120100' and jsonb_array_length(r -> 'places') = 1, r::text;
+  perform pg_temp.expect_error('select public.ikouzen_save_home(''X'', 95, 139, null, null, null, ''[]'')', 'invalid_request');
+  perform pg_temp.expect_error('select public.ikouzen_save_home(''X'', 35, 139, ''11'', null, null, ''[]'')', 'invalid_request');
+  perform pg_temp.expect_error($q$select public.ikouzen_save_home('X', 35, 139, null, null, null, '[{"name":"a","lat":1,"lon":2},{"name":"b","lat":1,"lon":2},{"name":"c","lat":1,"lon":2},{"name":"d","lat":1,"lon":2}]')$q$, 'invalid_request');
+  perform pg_temp.expect_error('select * from public.ikouzen_profiles', 'permission denied');
+end $$;
+reset role;
+-- 10 wrong tries an hour at most
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-000000000503', 'ikz-c@test.dev', '{"first_name":"Iko","last_name":"C"}');
+select pg_temp.as_user('00000000-0000-0000-0000-000000000503');
+set role authenticated;
+do $$ declare i int; begin
+  for i in 1..10 loop
+    assert public.ikouzen_unlock('nope') ->> 'error' = 'ikz_wrong';
+  end loop;
+  assert public.ikouzen_unlock('hana2026') ->> 'error' = 'ikz_too_many', 'locked out even with the right password';
+  assert public.ikouzen_status() -> 'profile' = 'null'::jsonb;
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000502');
+set role authenticated;
+do $$ declare r jsonb; begin
+  r := public.admin_ikouzen();
+  assert jsonb_array_length(r -> 'members') = 1 and r -> 'members' -> 0 ->> 'home' = 'Kawagoe', r::text;
+  perform public.admin_set_ikouzen_password('newpass');
+  perform public.admin_remove_ikouzen_member('00000000-0000-0000-0000-000000000501');
+  assert jsonb_array_length(public.admin_ikouzen() -> 'members') = 0;
+  perform pg_temp.expect_error('select public.admin_remove_ikouzen_member(''00000000-0000-0000-0000-000000000501'')', 'invalid_request');
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000501');
+set role authenticated;
+do $$ begin
+  assert not (public.ikouzen_status() ->> 'member')::boolean, 'removed';
+  assert public.ikouzen_unlock('hana2026') ->> 'error' = 'ikz_wrong', 'old password no longer works';
+  assert public.ikouzen_unlock('newpass') ->> 'ok' = 'true';
+  assert public.ikouzen_status() -> 'profile' ->> 'home_name' = 'Kawagoe', 'settings kept';
+end $$;
+reset role;
+do $$ begin
+  raise notice 'OK 0050: Ikouzen (no password = nobody in, admins always in, bcrypt password trimmed, 10 tries/hour, private home area with checks, admin list/change/remove)';
+end $$;
+
 \echo 'ALL TESTS PASSED'

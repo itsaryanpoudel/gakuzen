@@ -563,6 +563,20 @@ Level 10 = 2,340, Master = 19,140 with the starting numbers); every student
 kept the level they had. If levels are removed, a kept level becomes the
 new top level.
 
+## Ikouzen (行こう善)
+
+Admin → Ikouzen (in Site Settings). Ikouzen is a hidden outings and
+weather section at `gakuzen.../ikouzen`; it has no MENU tile.
+- **Password:** type a new shared password (4–64 characters) and press
+  Save. Tell it only to the people who should use Ikouzen. Changing it does
+  not lock out people who already joined.
+- **Members:** everyone who has opened Ikouzen, with their home town.
+  Press Remove to take someone out; they need the password again.
+- Admins never need the password. Each person's home and places are
+  private (only the town name shows here).
+- To add it to an iPhone home screen: open the page in Safari → Share →
+  Add to Home Screen.
+
 ## Admin Log
 
 Every admin action with time (Japan), admin, student, reason and details
