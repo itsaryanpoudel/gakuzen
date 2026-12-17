@@ -65,14 +65,30 @@ export type ZoneKey =
   | 'sky'
   | 'treasure'
 
-/** The playable heroes (all original designs, same 30-frame animation set). */
-export type HeroKind = 'explorer' | 'ninja' | 'robot' | 'fox'
-export const HERO_KINDS: HeroKind[] = ['explorer', 'ninja', 'robot', 'fox']
+/** The 20 playable heroes (all original designs, same size and 30-frame
+ *  animation set; each throws its own-looking magic ball at the same speed). */
+export const HERO_KINDS = [
+  'explorer', 'ninja', 'robot', 'fox', 'bunny', 'panda', 'dragon', 'sea', 'sakura', 'cat',
+  'owl', 'pirate', 'astro', 'witch', 'tanuki', 'knight', 'cloud', 'desert', 'bee', 'dino',
+] as const
+export type HeroKind = (typeof HERO_KINDS)[number]
+/** The 4 heroes the race database knows (migration 0048); the others race as
+ *  their nearest one there and show their own look over the live channel. */
+export type RaceHero = 'explorer' | 'ninja' | 'robot' | 'fox'
+/** The race database (0048) only knows 4 heroes, so each hero races as the
+ *  closest of them; the real hero is sent with the moves. */
+const RACE_BASE: Partial<Record<HeroKind, RaceHero>> = {
+  ninja: 'ninja', sea: 'ninja', sakura: 'ninja', witch: 'ninja', bee: 'ninja',
+  robot: 'robot', astro: 'robot', knight: 'robot',
+  fox: 'fox', bunny: 'fox', panda: 'fox', cat: 'fox', owl: 'fox', tanuki: 'fox',
+}
+export const raceBase = (k: HeroKind): RaceHero => RACE_BASE[k] ?? 'explorer'
 
 /** Labels the page passes in (translated). */
 /** boss numbers (one boss per round, rounds 1–10) */
 export type BossNo = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10
 export type GameLabels = Record<`zone_${ZoneKey}`, string> &
+  Record<`hero_${HeroKind}` | `magic_${HeroKind}`, string> &
   Record<`boss_${BossNo}` | `bossAtk_${BossNo}`, string> & Record<`gate_${'fire' | 'water' | 'forest' | 'thunder'}`, string> & Partial<Record<`theme_${string}`, string>> & {
   underground: string
   help: string
@@ -168,10 +184,6 @@ export type GameLabels = Record<`zone_${ZoneKey}`, string> &
   oniDown: string
   character: string
   chooseHero: string
-  hero_explorer: string
-  hero_ninja: string
-  hero_robot: string
-  hero_fox: string
   nameSet: string
   nameTitle: string
   raceTaken: string

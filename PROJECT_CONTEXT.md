@@ -953,7 +953,9 @@ lantern-light shot, start menu (Settings saved in localStorage), Web Audio
 sounds (`src/game/sound.ts`); later: layered areas with lava, 🗺️ mini
 map, phone rotation fit, test password screen (`src/lib/game-pass.ts`,
 hash only), 15 chests with look-alike wrong words and 🔒 kanji-reading
-locks, 4 heroes, unique hero names (migration 0047), Treasure Race
+locks, 20 grown-up heroes each with its own magic ball (Dec 17 2026,
+`src/game/hero-art.ts`; same speed for all), sharp 2× drawing on retina
+screens (`src/game/view.ts`), unique hero names (migration 0047), Treasure Race
 multiplayer (0048 + Supabase Realtime Broadcast, `src/game/race.ts`). Plan,
 architecture and remaining stages: `docs/GAME_WORLD.md`.
 

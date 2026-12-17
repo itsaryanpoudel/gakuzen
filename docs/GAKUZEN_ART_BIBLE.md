@@ -104,13 +104,21 @@ then it is drawn smoothly.
 
 ## 5. Character design standard
 
-- **Proportions:** friendly chibi-adventure: a large head (about one third
-  of the height), clear eyes, short limbs. All heroes share the same
-  skeleton and size so hitboxes never change.
+- **Proportions (heroes, since 2026-12-17):** grown-up, slim and fierce:
+  a small head (about one seventh of the height), long legs, narrow waist,
+  broad shoulders, a determined frown. No chibi heroes. All heroes share
+  the same skeleton and the same invisible physics body, so hitboxes never
+  change.
 - **Clothing and materials:** simple readable shapes with 2-3 tones each
-  (light, base, shadow), one accent colour per hero (the player's colour).
-- **Faces:** big expressive eyes with a highlight, small mouth; emotions
+  (light, base, shadow), soft outline, top-left light, one accent colour
+  per hero (the player's colour). Each hero has a clear silhouette (hat,
+  hair, cape, wings, tail or helmet) so it can be told apart at a glance.
+- **Faces:** narrow eyes with a highlight and angled brows; emotions
   through eyes and eyebrows.
+- **Hero magic:** each hero has its own magic ball (painted once at 2×,
+  56 px, shown at half size) with its own trail bits and glow colour.
+  Only the look changes: speed, distance, size and hit circle are the same
+  for every hero.
 - **Enemies (oni) and NPCs:** same rounded style and outline as the heroes;
   cute-scary, never gory. Each enemy kind has its own colour and a clear
   silhouette.
@@ -255,3 +263,13 @@ before/after pictures for every visual change.
   puddle, tidal wave (curling crest, foam, light on the face) — painted
   once, only moved/rotated/scaled/faded. Checked against §11 (soft shading,
   outlines, top-left light, readable on a phone, no per-frame drawing).
+- 2026-12-17: 20 grown-up heroes (slim, fierce, realistic proportions —
+  replaces the chibi style; the 4 old heroes redrawn) in `hero-art.ts`:
+  30 poses each painted once at 2× (shown at half size), only the chosen
+  hero's sheet is kept in memory. Each hero's own magic ball, trail bits
+  and glow (painted once; only moved, tinted, scaled). Hero picker
+  portraits (one atlas). Whole game drawn at the screen's real pixel
+  density (up to 2×), so text, heroes and the HUD are sharp on retina
+  screens ("fixes the pixeling"). Checked against §11: no pixel or blocky
+  art, no per-frame drawing except the menu's thin magic circle, textures
+  ≤ 4096 px, gameplay unchanged (same body, ball speed 450 and hit circle).

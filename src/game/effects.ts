@@ -117,17 +117,19 @@ export class Effects {
   }
 
   /** Golden lantern-light trail that follows a light orb until it is gone. */
-  orbTrail(orb: Phaser.GameObjects.Image) {
+  orbTrail(orb: Phaser.GameObjects.Image, tex?: string, tint?: number[]) {
+    // tex = a hero's own magic bits (painted at 2×, so shown smaller, spinning)
+    const own = tex
+      ? { scale: { start: 0.42, end: 0 }, rotate: { min: 0, max: 360 }, ...(tint ? { tint } : {}) }
+      : { scale: { start: 0.9, end: 0 }, tint: [0xffe8a3, 0xffffff, 0xfab005], blendMode: 'ADD' }
     const trail = this.scene.add
-      .particles(0, 0, 'spark', {
+      .particles(0, 0, tex ?? 'spark', {
         follow: orb,
         lifespan: 320,
         speed: { min: 5, max: 40 },
-        scale: { start: 0.9, end: 0 },
         alpha: { start: 0.9, end: 0 },
-        tint: [0xffe8a3, 0xffffff, 0xfab005],
-        blendMode: 'ADD',
         frequency: 16,
+        ...own,
       })
       .setDepth(3)
     orb.once('destroy', () => {

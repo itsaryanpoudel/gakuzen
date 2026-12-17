@@ -620,3 +620,30 @@ Add to what you know about Gakuzen:
   1–5 (harder); now they have their own bosses, and the harder repeats
   start at round 11.
 ```
+
+```
+Gakuzen Update 23 (2026-12-17) — Game World: 20 grown-up heroes with their own magic
+Add to what you know about Gakuzen:
+- What students see:
+  - Treasure Hunt now has 20 heroes to choose from, drawn in a grown-up
+    style (slim, fierce, realistic proportions): Explorer, Ninja, Battle
+    Robot, Samurai Fox, Snow Bunny, Panda Monk, Dragon Warrior, Sea
+    Princess, Sakura Fighter, Thunder Cat, Owl Wizard, Pirate Captain,
+    Astronaut, Witch, Tanuki Trickster, Shadow Knight, Cloud Rider, Desert
+    Ranger, Bee Warrior, Dino Hunter.
+  - Each hero throws its own magic ball (for example Sun Orb, Shuriken
+    Storm, Dragon Fireball, Rainbow Ball, Rock Smash). Only the look is
+    different: every ball has the same speed, distance and strength, so no
+    hero is stronger than another.
+  - The hero picker (start menu → 🧑 Character, and the first Start) shows
+    all 20 heroes and a live preview where the hero throws its magic.
+  - The start menu is much more animated: shining title, light rays,
+    a magic circle and sparkles around the hero, who shows off its magic.
+  - The game is now sharp on iPhone, iPad and retina screens (no more
+    blurry or "pixel" look).
+  - In a Treasure Race, other players see your real hero and magic.
+  - Hero and magic names are in English, Japanese and Nepali.
+- What the admin sees: nothing new. No SQL to run.
+- Changes to anything described earlier: there used to be 4 cute (chibi)
+  heroes; now there are 20 grown-up heroes, and the old 4 are redrawn.
+```

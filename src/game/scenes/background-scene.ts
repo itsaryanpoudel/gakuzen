@@ -6,6 +6,7 @@
 // away and the dark cave colour shows, as before.
 
 import Phaser from 'phaser'
+import { dprOf, uiCamera, view } from '../view'
 import { BASE_ROW, TILE } from '../constants'
 import { THEMES, type Theme, type ThemeFx } from '../themes'
 
@@ -44,7 +45,8 @@ export class BackgroundScene extends Phaser.Scene {
   }
 
   create() {
-    const { width, height } = this.scale
+    uiCamera(this)
+    const { width, height } = view(this)
     this.grad = this.add.graphics()
     for (let i = 0; i < 150; i++) {
       const dot = this.add.circle(0, 0, i % 7 === 0 ? 2 : 1.2, 0xffffff).setVisible(false)
@@ -109,7 +111,7 @@ export class BackgroundScene extends Phaser.Scene {
   }
 
   private layout() {
-    const { width, height } = this.scale
+    const { width, height } = view(this)
     this.mountains.setSize(width, 360)
     this.hills.setSize(width, 260)
     this.forest.setSize(width, 240)
@@ -125,7 +127,7 @@ export class BackgroundScene extends Phaser.Scene {
   }
 
   private drawGradient() {
-    const { width, height } = this.scale
+    const { width, height } = view(this)
     const t = this.theme
     this.grad.clear()
     this.grad.fillGradientStyle(t.top, t.top, t.bottom, t.bottom, 1)
@@ -133,7 +135,7 @@ export class BackgroundScene extends Phaser.Scene {
   }
 
   private drawRainbow() {
-    const { width, height } = this.scale
+    const { width, height } = view(this)
     this.bow.clear()
     const cols = [0xff6b6b, 0xffa94d, 0xffe066, 0x69db7c, 0x4dabf7, 0x748ffc, 0xb197fc]
     const r0 = Math.max(width, height) * 0.42
@@ -190,7 +192,7 @@ export class BackgroundScene extends Phaser.Scene {
       this.tweens.killTweensOf(a)
       a.setAlpha(0)
     }
-    const { width, height } = this.scale
+    const { width, height } = view(this)
     const top = new Phaser.Geom.Rectangle(-60, -30, width + 160, 10)
     const bottom = new Phaser.Geom.Rectangle(0, height * 0.75, width, height * 0.25)
     const field = new Phaser.Geom.Rectangle(0, 0, width, height * 0.7)
@@ -261,7 +263,7 @@ export class BackgroundScene extends Phaser.Scene {
     const world = this.scene.get('world')
     const cam = world?.cameras?.main
     if (!cam) return
-    const { width, height } = this.scale
+    const { width, height } = view(this)
     // ease the sky colour towards the zone's colour
     const k = Math.min(1, dtMs / 600)
     const mix = (a: number, b: number) => Math.round(a + (b - a) * k)
@@ -273,7 +275,7 @@ export class BackgroundScene extends Phaser.Scene {
     this.grad.setAlpha(this.gradAlpha)
 
     // vertical parallax: how far the camera is above/below normal ground level
-    const groundScreen = (BASE_ROW * TILE - cam.worldView.centerY) * cam.zoom
+    const groundScreen = ((BASE_ROW * TILE - cam.worldView.centerY) * cam.zoom) / dprOf(this)
     const lift = Phaser.Math.Clamp(groundScreen * 0.18, -height * 0.4, height * 0.5)
     const horizon = height * 0.72 + lift
     this.mountains.y = horizon + 40

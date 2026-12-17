@@ -4,6 +4,7 @@
 // Magic buttons.
 
 import Phaser from 'phaser'
+import { dprOf, uiCamera, view } from '../view'
 import { BUTTON_LIP, CARD_PAD, UI_SCALE, buttonTexture, cardTexture, chestDotTexture, questBarTexture, questPillTexture, questRowTexture, questStepTexture } from '../ui-art'
 import { T, TILE, WORLD_COLS, WORLD_ROWS } from '../constants'
 import { zoneAt } from '../world/generate'
@@ -111,6 +112,7 @@ export class HudScene extends Phaser.Scene {
   }
 
   create() {
+    uiCamera(this)
     const opts = (this.opts = this.registry.get('opts') as GameOptions)
     this.controls = this.registry.get('controls') as Controls
     this.banner = this.add
@@ -314,7 +316,7 @@ export class HudScene extends Phaser.Scene {
     }
     const c = this.countdown
     if (c.text === t && c.alpha > 0) return
-    c.setText(t).setColor(color).setPosition(this.scale.width / 2, this.scale.height / 2).setAlpha(1).setScale(1.6)
+    c.setText(t).setColor(color).setPosition(view(this).width / 2, view(this).height / 2).setAlpha(1).setScale(1.6)
     this.tweens.killTweensOf(c)
     this.tweens.add({ targets: c, scale: 1, duration: 300, ease: 'Back.Out' })
     this.tweens.add({ targets: c, alpha: 0, delay: 650, duration: 300 })
@@ -392,7 +394,7 @@ export class HudScene extends Phaser.Scene {
   /** 💔 One heart left: a see-through note that fades by itself. It never
    *  blocks taps or stops the game, and a soft red glow pulses at the edges. */
   private lastChance() {
-    const { width, height } = this.scale
+    const { width, height } = view(this)
     if (!this.lastNote) {
       this.lastNote = this.add
         .text(0, 0, '', { fontFamily: FONT, fontSize: '19px', fontStyle: 'bold', color: '#ffffff', stroke: '#5c0a1e', strokeThickness: 4, backgroundColor: 'rgba(200,30,60,0.32)', padding: { x: 14, y: 8 }, align: 'center' })
@@ -516,7 +518,7 @@ export class HudScene extends Phaser.Scene {
       const chest = this.world.peek !== null ? this.world.chests[this.world.peek] : null
       if (chest && this.world.backpack.length < BAG_SIZE) return this.openPeekCard(chest.word)
     }
-    const { width, height } = this.scale
+    const { width, height } = view(this)
     const fs = height < 500 ? 17 : 21
     const W = Math.min(820, width - 16)
     const items: Phaser.GameObjects.GameObject[] = []
@@ -870,7 +872,7 @@ export class HudScene extends Phaser.Scene {
    *  (the world above stays in view): the word, its reading and meaning,
    *  "Put in bag" and "Leave it". (A full bag uses the bigger popup.) */
   private openPeekCard(word: GameWord) {
-    const { width, height } = this.scale
+    const { width, height } = view(this)
     const L = this.opts.labels
     const fs = height < 500 ? 17 : 21
     const W = Math.min(460, width - 24)
@@ -927,7 +929,7 @@ export class HudScene extends Phaser.Scene {
    *  glowing blank each, how many words are found, and a Start button.
    *  All art is painted once (ui-art); only tweens move it. */
   private openQuest() {
-    const { width, height } = this.scale
+    const { width, height } = view(this)
     const L = this.opts.labels
     const w = this.world
     const sentences = w.round.sentences
@@ -1177,7 +1179,7 @@ export class HudScene extends Phaser.Scene {
     this.controls.locked = true
     this.controls.touchX = 0
     this.controls.touchJump = false
-    const { width, height } = this.scale
+    const { width, height } = view(this)
     const w = this.world
     const L = this.opts.labels
     if (!this.textures.exists('worldmap')) this.paintWorld()
@@ -1233,11 +1235,11 @@ export class HudScene extends Phaser.Scene {
       done = true
       this.tweens.killTweensOf(layer)
       const cam = w.cameras.main
-      const z = Math.min(14, (TILE * cam.zoom) / k / 3)
+      const z = Math.min(14, (TILE * cam.zoom) / dprOf(this) / k / 3)
       // aim at where the hero really is on screen (near the edges of the
       // world the camera stops, so that is not always the middle)
-      const tx = (w.player.x - cam.worldView.x) * cam.zoom
-      const ty = (w.player.y - cam.worldView.y) * cam.zoom
+      const tx = ((w.player.x - cam.worldView.x) * cam.zoom) / dprOf(this)
+      const ty = ((w.player.y - cam.worldView.y) * cam.zoom) / dprOf(this)
       tag.setVisible(false)
       this.tweens.add({ targets: layer, scale: z, x: tx - hx * z, y: ty - hy * z, duration: ms, ease: 'Cubic.In' })
       this.tweens.add({
@@ -1304,7 +1306,7 @@ export class HudScene extends Phaser.Scene {
   /** 🗺️ The mini map: the area around the player drawn tile by tile, with
    *  "You are here", unopened chests, the Energy Gates and a whole-world strip. */
   private buildMap(items: Phaser.GameObjects.GameObject[], y: number, W: number, fs: number) {
-    const { width, height } = this.scale
+    const { width, height } = view(this)
     const w = this.world
     const data = w.world
     const L = this.opts.labels
@@ -1515,8 +1517,11 @@ export class HudScene extends Phaser.Scene {
     this.jumpBtn.setScale(big)
     this.stickBase.setScale(big)
 
-    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
-      const { width } = this.scale
+    // (pointer x / y are device pixels: the HUD works in CSS pixels)
+    const css = (q: Phaser.Input.Pointer) => ({ id: q.id, x: q.x / dprOf(this), y: q.y / dprOf(this) })
+    this.input.on('pointerdown', (q: Phaser.Input.Pointer) => {
+      const p = css(q)
+      const { width } = view(this)
       if (this.modal || this.bag.getBounds().contains(p.x, p.y) || this.questBtn.getBounds().contains(p.x, p.y) || this.mapBtn.getBounds().contains(p.x, p.y) || this.worldBtn.getBounds().contains(p.x, p.y) || (this.doorBtn.visible && this.doorBtn.getBounds().contains(p.x, p.y)) || (this.chestPill?.visible && this.chestPill.getBounds().contains(p.x, p.y)) || this.soundBtn.getBounds().contains(p.x, p.y)) return
       const m = this.magicBtn!
       if (Phaser.Math.Distance.Between(p.x, p.y, this.jutsuBtn.x, this.jutsuBtn.y) < 46 * this.btnScale) {
@@ -1538,7 +1543,8 @@ export class HudScene extends Phaser.Scene {
         this.jumpBtn!.setScale(0.9 * this.btnScale)
       }
     })
-    this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
+    this.input.on('pointermove', (q: Phaser.Input.Pointer) => {
+      const p = css(q)
       if (p.id !== this.stickPointer) return
       const dx = Phaser.Math.Clamp(p.x - this.stickBase!.x, -60, 60)
       const dy = Phaser.Math.Clamp(p.y - this.stickBase!.y, -60, 60)
@@ -1567,7 +1573,7 @@ export class HudScene extends Phaser.Scene {
   }
 
   private layout() {
-    const { width, height } = this.scale
+    const { width, height } = view(this)
     this.banner.setPosition(width / 2, 64)
     this.pos.setPosition(this.stickBase ? width / 2 : 8, height - 8).setOrigin(this.stickBase ? 0.5 : 0, 1)
     this.help?.setPosition(width / 2, height - 20)
@@ -1627,8 +1633,8 @@ export class HudScene extends Phaser.Scene {
     if (!pill?.visible || id === null) return
     const c = this.world.chests[id]
     const cam = this.world.cameras.main
-    const ex = (c.x - cam.worldView.x) * cam.zoom
-    const ey = (c.img.y + c.img.displayHeight / 2 - cam.worldView.y) * cam.zoom
+    const ex = ((c.x - cam.worldView.x) * cam.zoom) / dprOf(this)
+    const ey = ((c.img.y + c.img.displayHeight / 2 - cam.worldView.y) * cam.zoom) / dprOf(this)
     const sx = pill.x
     const sy = pill.y - 28
     const cx = (sx + ex) / 2 + (ex > sx ? 40 : -40)

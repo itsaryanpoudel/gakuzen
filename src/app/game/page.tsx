@@ -4,7 +4,7 @@ import { getLang, getT } from '@/lib/i18n-server'
 import { GameWorld } from '@/components/game/game-world'
 import { GameGate } from '@/components/game/game-gate'
 import { hasGamePass } from '@/lib/game-pass'
-import type { BossNo, GameLabels, ZoneKey } from '@/game/constants'
+import { HERO_KINDS, type BossNo, type GameLabels, type HeroKind, type ZoneKey } from '@/game/constants'
 import { THEMES } from '@/game/themes'
 
 export const dynamic = 'force-dynamic'
@@ -143,10 +143,8 @@ export default async function GamePage() {
     ...(Object.fromEntries(([1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const).flatMap((n) => [[`boss_${n}`, t(`game.boss.${n}`)], [`bossAtk_${n}`, t(`game.bossAtk.${n}`)]])) as Record<`boss_${BossNo}` | `bossAtk_${BossNo}`, string>),
     character: t('game.character'),
     chooseHero: t('game.chooseHero'),
-    hero_explorer: t('game.hero.explorer'),
-    hero_ninja: t('game.hero.ninja'),
-    hero_robot: t('game.hero.robot'),
-    hero_fox: t('game.hero.fox'),
+    // the 20 heroes and their magic balls
+    ...(Object.fromEntries(HERO_KINDS.flatMap((k) => [[`hero_${k}`, t(`game.hero.${k}`)], [`magic_${k}`, t(`game.magic.${k}`)]])) as Record<`hero_${HeroKind}` | `magic_${HeroKind}`, string>),
     nameSet: t('game.nameSet'),
     nameTitle: t('game.nameTitle'),
     raceTaken: t('game.raceTaken'),
