@@ -2,6 +2,25 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-17 — Ikouzen parts 2 and 3: outings + vegetable garden
+
+- Outings: search bar + quick buttons; onsen/sento, drive ideas with
+  estimated drive times, parks (famous first), fruit picking, roadside
+  stations (道の駅), rainy-day ideas (on top when rain is likely), what's in
+  season now/soon. Places from OpenStreetMap, fetched by the phone and kept
+  for a week. Route (Google Maps), ♡ save, + Plan.
+- Events and offers: "Look on" Google/TikTok links for the town, plus your
+  own items (with that day's weather). Day plan with weather per day.
+  Alerts for tomorrow's events and rain on plan days.
+- Garden: "My garden · month" card; 40 vegetables with original drawings,
+  sow/plant/harvest now (months moved for the home area's climate), monthly
+  to-do tip, vegetable pages (facts, months bar, picture steps, コツ,
+  problems, good neighbours), "Start growing" reminders (thin, feed,
+  harvest; also in Alerts), "Add a vegetable" (own picture choice, months,
+  tips). Everything added is private.
+- Guide: 4 new sections (now 11).
+- Database: migrations `0051_ikouzen_outings.sql`, `0052_ikouzen_garden.sql`.
+
 ## 2026-12-17 — Ikouzen in MENU
 
 - New ⛅ Ikouzen tile in MENU (everyone sees it; the password still keeps

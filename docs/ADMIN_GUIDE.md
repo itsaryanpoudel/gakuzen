@@ -577,6 +577,11 @@ MENU, but only people who know the password (and admins) can get in.
   private (only the town name shows here).
 - To add it to an iPhone home screen: open the page in Safari → Share →
   Add to Home Screen.
+- What members get: weather + calendar + warnings, outings (onsen, drives,
+  parks, fruit picking, roadside stations, rainy-day ideas, events and
+  offers, day plan) and a vegetable garden (40 vegetables with pictures and
+  コツ, reminders, their own vegetables). Everything a member adds is private:
+  admins cannot see it either. Nothing to manage for the admin.
 
 ## Admin Log
 
