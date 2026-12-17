@@ -152,8 +152,6 @@ export type GameLabels = Record<`zone_${ZoneKey}`, string> &
   oniCaught: string
   guardCaught: string
   bossComing: string
-  /** shown on the big "Round N" card when a new round starts back at the beginning */
-  roundBack: string
   bossRoar: string
   bossQuiz: string
   bossRight: string

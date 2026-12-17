@@ -153,9 +153,6 @@ export const CHARGE = { showMs: 180, fullMs: 1000, scale: 2.2, speed: 0.8, restM
 // walls or past an oni), then wait 8 s before the next one
 export const JUTSU = { tiles: 8, cooldownMs: 8000 }
 
-/** safe time when a new round starts back at the beginning (ms) */
-const NEW_ROUND_SAFE_MS = 3000
-
 export class WorldScene extends Phaser.Scene {
   world!: WorldData
   player!: Phaser.Physics.Arcade.Sprite
@@ -1045,9 +1042,6 @@ export class WorldScene extends Phaser.Scene {
       this.chests.push({ id, x: spot.x, y: spot.y, word, opened: false, img, glow, locked, sid })
     })
     this.placeOnis(n, R)
-    // 🏁 every new round (solo) starts back at the beginning of the world, so
-    // the hero never lands next to a gate's fresh guards
-    if (n > 0 && !race && !this.attract) this.backToStart()
     // ⛩️ a gate is open when nobody guards it (always in a race); hearts refill
     this.gates.forEach((g, i) => {
       g.open = !this.onis.some((o) => o.gate === i && !o.dead)
@@ -1059,22 +1053,6 @@ export class WorldScene extends Phaser.Scene {
     for (const b of this.balls.getChildren().slice() as Phaser.Physics.Arcade.Image[]) b.destroy()
     this.events.emit('round', this.round)
     this.events.emit('bag')
-  }
-
-  /** A new round: a quick white fade and the hero stands at the start again,
-   *  safe for a moment (no hurts, no oni bites) while the "Round N" card shows. */
-  private backToStart() {
-    const body = this.player.body as Phaser.Physics.Arcade.Body
-    const sp = this.world.spawn
-    this.stopCharge()
-    body.reset(sp.x, sp.y - 8)
-    body.setAllowGravity(true)
-    this.safe = { x: sp.x, y: sp.y }
-    this.hurtUntil = this.time.now + NEW_ROUND_SAFE_MS
-    this.oniSafeUntil = this.time.now + NEW_ROUND_SAFE_MS
-    const cam = this.cameras.main
-    cam.centerOn(sp.x, sp.y)
-    cam.flash(400, 255, 255, 255)
   }
 
   /** Is this place in front of (or right beside) an Energy Gate? Chests and roaming oni keep away. */
