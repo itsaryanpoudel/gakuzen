@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from 'next'
 import { requireStudent } from '@/lib/auth'
 import { getLang } from '@/lib/i18n-server'
-import { getForecast, getNormals, getPast, getWarnings } from '@/lib/ikouzen/data'
+import { getForecast, getNormals, getPast, getWarnings, officeName } from '@/lib/ikouzen/data'
+import { gardenSummary } from '@/lib/ikouzen/garden-view'
+import type { IkzGarden } from './garden/actions'
 import { IkouzenGate } from '@/components/ikouzen/gate'
 import { IkouzenApp } from '@/components/ikouzen/app'
-import type { IkzProfile } from './actions'
+import type { IkzLists, IkzProfile } from './actions'
 import './ikouzen.css'
 
 export const dynamic = 'force-dynamic'
@@ -37,12 +39,15 @@ export default async function IkouzenPage() {
   const monthStart = today.slice(0, 8) + '01'
   // the archive lags a few days behind: past days up to 2 days ago
   const pastEnd = ymd(new Date(Date.now() - 2 * 86400000))
-  const [forecast, warnings, normals, past, places] = await Promise.all([
+  const [forecast, warnings, normals, past, places, lists, pref, garden] = await Promise.all([
     getForecast(lat, lon),
     profile.jma_office && profile.jma_area ? getWarnings(profile.jma_office, profile.jma_area) : Promise.resolve(null),
     getNormals(lat, lon),
     pastEnd >= monthStart ? getPast(lat, lon, monthStart, pastEnd) : Promise.resolve([]),
     Promise.all((profile.places ?? []).map(async (p) => ({ name: p.name, f: await getForecast(p.lat, p.lon) }))),
+    supabase.rpc('ikouzen_my_lists').then((r) => (r.data ?? null) as IkzLists | null),
+    officeName(profile.jma_office),
+    supabase.rpc('ikouzen_garden').then((r) => gardenSummary(lang, profile.zone, (r.data ?? null) as IkzGarden | null, today)),
   ])
   return (
     <IkouzenApp
@@ -55,6 +60,9 @@ export default async function IkouzenPage() {
         normals,
         past,
         places: places.map((p) => ({ name: p.name, temp: p.f?.now.temp ?? null, code: p.f?.now.code ?? null })),
+        lists: lists ?? { items: [], saved: [], plan: [] },
+        pref,
+        garden,
       }}
     />
   )

@@ -7,6 +7,10 @@ import type { Day, Forecast, MonthNormal, Warning } from '@/lib/ikouzen/data'
 import type { TownHit } from '@/lib/ikouzen/data'
 import { addPlace, findTowns, removePlace, setExactPosition, setHome, type IkzProfile } from '@/app/ikouzen/actions'
 import { WARN_ICON, WX, wxKind } from './icons'
+import { Outings, outingAlerts } from './outings'
+import type { IkzLists } from '@/app/ikouzen/actions'
+import type { GardenSummary } from '@/lib/ikouzen/garden-view'
+import { GardenCard, gardenAlerts } from './garden-card'
 
 export interface IkzData {
   today: string
@@ -15,6 +19,9 @@ export interface IkzData {
   normals: MonthNormal[]
   past: Day[]
   places: { name: string; temp: number | null; code: number | null }[]
+  lists: IkzLists
+  pref: string | null
+  garden: GardenSummary | null
 }
 
 type View = 'main' | 'guide' | 'settings'
@@ -59,6 +66,8 @@ function Main({ t, lang, profile, data, go }: { t: T; lang: Lang; profile: IkzPr
   const rainAt = hours.find((h) => h.rain >= 50)
   const tip = !f ? null : rainAt ? t('ikz.tipRain', { h: String(Number(rainAt.time.slice(11, 13))) }) : hours.some((h) => h.rain >= 30) ? t('ikz.tipShowers') : t('ikz.tipDry')
   const frostMin = f ? Math.min(f.days[0]?.min ?? 99, f.days[1]?.min ?? 99) : 99
+  const o = { today: data.today, forecast: f, lists: data.lists, pref: data.pref }
+  const extra = [...outingAlerts(t, loc, o), ...gardenAlerts(t, data.garden)]
   return (
     <div className="ikz-view" data-testid="ikz-main">
       <div className="ikz-top">
@@ -116,6 +125,7 @@ function Main({ t, lang, profile, data, go }: { t: T; lang: Lang; profile: IkzPr
           </div>
         ))}
         {rainAt ? <div className="ikz-alert"><i />{tip}</div> : null}
+        {extra.map((a) => <div key={a} className="ikz-alert" data-testid="ikz-outing-alert"><i />{a}</div>)}
         {frostMin <= 0 ? <div className="ikz-alert ikz-frost" data-testid="ikz-frost"><i />{t('ikz.frost', { n: String(frostMin) })}</div> : null}
         {data.warnings && data.warnings.length === 0 ? <div className="ikz-alert ikz-calm"><i />{t('ikz.noAlerts')}</div> : null}
         {data.warnings === null && profile.jma_area ? <div className="ikz-alert ikz-calm"><i />{t('ikz.warnFail')}</div> : null}
@@ -124,7 +134,10 @@ function Main({ t, lang, profile, data, go }: { t: T; lang: Lang; profile: IkzPr
 
       <Calendar t={t} loc={loc} data={data} />
 
-      <p className="ikz-more">{t('ikz.more')}</p>
+      {data.garden ? <GardenCard t={t} loc={loc} g={data.garden} /> : null}
+
+      <Outings t={t} lang={lang} loc={loc} profile={profile} o={o} />
+
       <p className="ikz-src">{t('ikz.dataNote')}</p>
     </div>
   )
@@ -230,7 +243,7 @@ function Guide({ t, back }: { t: T; back: () => void }) {
         <button className="ikz-q" onClick={back}>{t('ikz.back')}</button>
         <b>{t('ikz.guideTitle')}</b>
       </div>
-      {[1, 2, 3, 4, 5, 6, 7].map((i) => (
+      {[1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 7].map((i) => (
         <div className="ikz-gs" key={i}>
           <b>{t(`ikz.g${i}t` as DictKey)}</b>
           <ol>{t(`ikz.g${i}b` as DictKey).split('\n').map((l) => <li key={l}>{l}</li>)}</ol>

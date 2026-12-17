@@ -5009,4 +5009,137 @@ do $$ begin
   raise notice 'OK 0050: Ikouzen (no password = nobody in, admins always in, bcrypt password trimmed, 10 tries/hour, private home area with checks, admin list/change/remove)';
 end $$;
 
+-- ---------------------------------------------------------------------
+-- 0051: Ikouzen part 2 (my events/offers, saved places, day plan)
+-- ---------------------------------------------------------------------
+\ir ../migrations/0051_ikouzen_outings.sql
+\ir ../migrations/0051_ikouzen_outings.sql
+select pg_temp.as_user('00000000-0000-0000-0000-000000000501');
+set role authenticated;
+do $$ declare d date := (now() at time zone 'Asia/Tokyo')::date; r jsonb; v_id uuid; begin
+  v_id := public.ikouzen_add_item('event', ' Winter Fireworks ', d + 2, null, '19:00', 'Bay park', 'https://example.jp/hanabi', null);
+  perform public.ikouzen_add_item('offer', 'Onsen -20%', d, d + 30, '', '', '', 'Mon-Thu');
+  perform pg_temp.expect_error(format('select public.ikouzen_add_item(%L, %L, %L::date, null, null, null, null, null)', 'party', 'x', d), 'invalid_request');
+  perform pg_temp.expect_error(format('select public.ikouzen_add_item(%L, %L, %L::date, null, null, null, %L, null)', 'event', 'x', d, 'javascript:alert(1)'), 'invalid_request');
+  perform pg_temp.expect_error(format('select public.ikouzen_add_item(%L, %L, %L::date, null, %L, null, null, null)', 'event', 'x', d, '25:00'), 'invalid_request');
+  perform pg_temp.expect_error(format('select public.ikouzen_add_item(%L, %L, %L::date, %L::date, null, null, null, null)', 'event', 'x', d, d - 1), 'invalid_request');
+  perform pg_temp.expect_error(format('select public.ikouzen_add_item(%L, %L, %L::date, null, null, null, null, null)', 'event', '', d), 'invalid_request');
+  assert public.ikouzen_toggle_save('n123', 'Riverside onsen', 'onsen', 35.9, 139.5) = true;
+  assert public.ikouzen_toggle_save('w77', 'Lake park', 'park', 35.8, 139.4) = true;
+  assert public.ikouzen_toggle_save('w77', 'Lake park', 'park', 35.8, 139.4) = false, 'second tap removes the heart';
+  perform pg_temp.expect_error('select public.ikouzen_toggle_save(''x1'', ''A'', ''onsen'', 1, 1)', 'invalid_request');
+  perform public.ikouzen_add_plan(d + 3, '10:00', 'Coast road', 35.3, 139.9);
+  perform public.ikouzen_add_plan(d + 3, null, 'Lunch', null, null);
+  perform pg_temp.expect_error(format('select public.ikouzen_add_plan(%L::date, null, %L, null, null)', d - 1, 'Old'), 'invalid_request');
+  perform pg_temp.expect_error(format('select public.ikouzen_add_plan(%L::date, null, %L, 35, null)', d, 'Half'), 'invalid_request');
+  r := public.ikouzen_my_lists();
+  assert jsonb_array_length(r -> 'items') = 2 and r -> 'items' -> 0 ->> 'title' = 'Onsen -20%' and r -> 'items' -> 1 ->> 'title' = 'Winter Fireworks', r::text;
+  assert r -> 'items' -> 0 -> 'time' = 'null'::jsonb and r -> 'items' -> 0 -> 'link' = 'null'::jsonb, 'blank fields become empty';
+  assert jsonb_array_length(r -> 'saved') = 1 and r -> 'saved' -> 0 ->> 'key' = 'n123';
+  assert jsonb_array_length(r -> 'plan') = 2 and r -> 'plan' -> 0 ->> 'title' = 'Lunch', 'no time first';
+  perform public.ikouzen_delete_item(v_id);
+  assert jsonb_array_length(public.ikouzen_my_lists() -> 'items') = 1;
+end $$;
+reset role;
+-- an old event disappears from the list the next day
+update public.ikouzen_items set starts = starts - 40, ends = ends - 40 where title = 'Onsen -20%';
+select pg_temp.as_user('00000000-0000-0000-0000-000000000501');
+set role authenticated;
+do $$ begin
+  assert jsonb_array_length(public.ikouzen_my_lists() -> 'items') = 0, 'past offer hidden';
+end $$;
+reset role;
+-- private: another member (the admin) sees only their own; a locked person sees nothing
+select pg_temp.as_user('00000000-0000-0000-0000-000000000502');
+set role authenticated;
+do $$ declare r jsonb := public.ikouzen_my_lists(); begin
+  assert jsonb_array_length(r -> 'items') = 0 and jsonb_array_length(r -> 'saved') = 0 and jsonb_array_length(r -> 'plan') = 0, r::text;
+end $$;
+reset role;
+do $$ declare v uuid := (select id from public.ikouzen_plan limit 1); begin
+  perform set_config('ikz.plan', v::text, false);
+end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000502');
+set role authenticated;
+do $$ begin
+  perform pg_temp.expect_error(format('select public.ikouzen_delete_plan(%L::uuid)', current_setting('ikz.plan')), 'invalid_request');
+  perform pg_temp.expect_error('select * from public.ikouzen_items', 'permission denied');
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000503');
+set role authenticated;
+do $$ begin
+  perform pg_temp.expect_error('select public.ikouzen_my_lists()', 'ikz_locked');
+  perform pg_temp.expect_error('select public.ikouzen_toggle_save(''n1'', ''A'', ''onsen'', 1, 1)', 'ikz_locked');
+end $$;
+reset role;
+do $$ begin
+  assert (select count(*) from public.ikouzen_plan) = 2, 'other people cannot delete my plan';
+  raise notice 'OK 0051: Ikouzen part 2 (events/offers with checks, past items hidden, hearts toggle, day plan, private to each member, locked people refused)';
+end $$;
+
+-- ---------------------------------------------------------------------
+-- 0052: Ikouzen part 3 (my vegetables, my beds)
+-- ---------------------------------------------------------------------
+\ir ../migrations/0052_ikouzen_garden.sql
+\ir ../migrations/0052_ikouzen_garden.sql
+select pg_temp.as_user('00000000-0000-0000-0000-000000000501');
+set role authenticated;
+do $$ declare d date := (now() at time zone 'Asia/Tokyo')::date; r jsonb; v uuid; b uuid; begin
+  v := public.ikouzen_save_veg(null, ' Okinawa spinach ', 'leafy', 'spinach', '{4,5,6}', '{5}', '{6,7,8,9}', '1', 30::smallint, 45::smallint, 'Purple leaves', 'Cut and it grows back');
+  perform pg_temp.expect_error('select public.ikouzen_save_veg(null, '''', ''leafy'', ''spinach'', ''{}'', ''{}'', ''{}'', null, null, null, null, null)', 'invalid_request');
+  perform pg_temp.expect_error('select public.ikouzen_save_veg(null, ''A'', ''tree'', ''spinach'', ''{}'', ''{}'', ''{}'', null, null, null, null, null)', 'invalid_request');
+  perform pg_temp.expect_error('select public.ikouzen_save_veg(null, ''A'', ''leafy'', ''Spin ach'', ''{}'', ''{}'', ''{}'', null, null, null, null, null)', 'invalid_request');
+  perform pg_temp.expect_error('select public.ikouzen_save_veg(null, ''A'', ''leafy'', ''spinach'', ''{13}'', ''{}'', ''{}'', null, null, null, null, null)', 'invalid_request');
+  perform pg_temp.expect_error('select public.ikouzen_save_veg(null, ''A'', ''leafy'', ''spinach'', ''{4,4}'', ''{}'', ''{}'', null, null, null, null, null)', 'invalid_request');
+  perform pg_temp.expect_error('select public.ikouzen_save_veg(null, ''A'', ''leafy'', ''spinach'', ''{}'', ''{}'', ''{}'', null, 0::smallint, null, null, null)', 'invalid_request');
+  assert public.ikouzen_save_veg(v, 'Okinawa spinach', 'leafy', 'komatsuna', '{4,5}', '{}', '{6,7}', null, null, 50::smallint, null, null) = v, 'edit keeps the id';
+  b := public.ikouzen_add_bed('tomato', null, 'plant', d - 10, 'Planter 1');
+  perform public.ikouzen_add_bed(null, v, 'sow', d, null);
+  perform pg_temp.expect_error(format('select public.ikouzen_add_bed(%L, %L::uuid, %L, %L::date, null)', 'tomato', v, 'plant', d), 'invalid_request');
+  perform pg_temp.expect_error(format('select public.ikouzen_add_bed(null, null, %L, %L::date, null)', 'plant', d), 'invalid_request');
+  perform pg_temp.expect_error(format('select public.ikouzen_add_bed(%L, null, %L, %L::date, null)', 'tomato', 'grow', d), 'invalid_request');
+  perform pg_temp.expect_error(format('select public.ikouzen_add_bed(%L, null, %L, %L::date, null)', 'tomato', 'plant', d + 90), 'invalid_request');
+  perform pg_temp.expect_error(format('select public.ikouzen_add_bed(null, %L::uuid, %L, %L::date, null)', gen_random_uuid(), 'sow', d), 'invalid_request');
+  r := public.ikouzen_garden();
+  assert jsonb_array_length(r -> 'vegs') = 1 and r -> 'vegs' -> 0 ->> 'name' = 'Okinawa spinach' and r -> 'vegs' -> 0 ->> 'pic' = 'komatsuna', r::text;
+  assert r -> 'vegs' -> 0 -> 'sow' = '[4, 5]'::jsonb and r -> 'vegs' -> 0 -> 'plant' = '[]'::jsonb and r -> 'vegs' -> 0 -> 'depth' = 'null'::jsonb, r::text;
+  assert jsonb_array_length(r -> 'beds') = 2 and r -> 'beds' -> 0 ->> 'veg' = 'tomato' and r -> 'beds' -> 0 ->> 'place' = 'Planter 1', r::text;
+  perform public.ikouzen_delete_bed(b);
+  assert jsonb_array_length(public.ikouzen_garden() -> 'beds') = 1;
+  perform set_config('ikz.veg', v::text, false);
+end $$;
+reset role;
+-- private: the admin (another member) sees and changes nothing of mine; locked people are refused
+select pg_temp.as_user('00000000-0000-0000-0000-000000000502');
+set role authenticated;
+do $$ declare r jsonb := public.ikouzen_garden(); v uuid := current_setting('ikz.veg')::uuid; begin
+  assert jsonb_array_length(r -> 'vegs') = 0 and jsonb_array_length(r -> 'beds') = 0, r::text;
+  perform pg_temp.expect_error(format('select public.ikouzen_delete_veg(%L::uuid)', v), 'invalid_request');
+  perform pg_temp.expect_error(format('select public.ikouzen_save_veg(%L::uuid, %L, %L, %L, null, null, null, null, null, null, null, null)', v, 'Mine now', 'leafy', 'spinach'), 'invalid_request');
+  perform pg_temp.expect_error(format('select public.ikouzen_add_bed(null, %L::uuid, %L, current_date, null)', v, 'sow'), 'invalid_request');
+  perform pg_temp.expect_error('select * from public.ikouzen_vegs', 'permission denied');
+  perform pg_temp.expect_error('select * from public.ikouzen_beds', 'permission denied');
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000503');
+set role authenticated;
+do $$ begin
+  perform pg_temp.expect_error('select public.ikouzen_garden()', 'ikz_locked');
+  perform pg_temp.expect_error('select public.ikouzen_add_bed(''tomato'', null, ''plant'', current_date, null)', 'ikz_locked');
+end $$;
+reset role;
+-- deleting my vegetable also takes its beds away
+select pg_temp.as_user('00000000-0000-0000-0000-000000000501');
+set role authenticated;
+do $$ begin
+  perform public.ikouzen_delete_veg(current_setting('ikz.veg')::uuid);
+  assert public.ikouzen_garden() = '{"vegs": [], "beds": []}'::jsonb, public.ikouzen_garden()::text;
+end $$;
+reset role;
+do $$ begin
+  assert (select count(*) from public.ikouzen_beds) = 0 and (select count(*) from public.ikouzen_vegs) = 0;
+  raise notice 'OK 0052: Ikouzen part 3 (my vegetables with checks and edit, beds with reminders data, delete takes beds, private to each member, locked people refused)';
+end $$;
+
 \echo 'ALL TESTS PASSED'

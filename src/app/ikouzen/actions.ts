@@ -84,3 +84,62 @@ export async function removePlace(index: number): Promise<string | null> {
   if (!cur?.home_name || cur.lat == null || cur.lon == null) return 'error'
   return save({ ...cur, home_name: cur.home_name, lat: cur.lat, lon: cur.lon, places: cur.places.filter((_, i) => i !== index) })
 }
+
+// ------------------------------------------------ part 2 (0051): my lists
+
+export interface IkzItem {
+  id: string
+  kind: 'event' | 'offer'
+  title: string
+  starts: string
+  ends: string | null
+  time: string | null
+  place: string | null
+  link: string | null
+  note: string | null
+}
+export interface IkzSaved { key: string; name: string; kind: string; lat: number; lon: number }
+export interface IkzPlanStop { id: string; day: string; time: string | null; title: string; lat: number | null; lon: number | null }
+export interface IkzLists { items: IkzItem[]; saved: IkzSaved[]; plan: IkzPlanStop[] }
+
+const str = (v: unknown, n: number) => String(v ?? '').trim().slice(0, n)
+const day = (v: unknown) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v)) ? String(v) : null)
+const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : null)
+
+async function call(fn: string, args: Record<string, unknown>): Promise<string | null> {
+  const { supabase } = await requireStudent()
+  const { error } = await supabase.rpc(fn, args)
+  if (error) {
+    const m = error.message
+    return m.includes('ikz_locked') ? 'locked' : m.includes('ikz_too_many_items') ? 'too_many' : m.includes('invalid_request') ? 'invalid' : 'error'
+  }
+  revalidatePath('/ikouzen')
+  return null
+}
+
+export async function addItem(i: { kind: string; title: string; starts: string; ends?: string; time?: string; place?: string; link?: string; note?: string }) {
+  const starts = day(i.starts)
+  if (!starts || !str(i.title, 80) || (i.kind !== 'event' && i.kind !== 'offer')) return 'invalid'
+  return call('ikouzen_add_item', {
+    p_kind: i.kind, p_title: str(i.title, 80), p_starts: starts, p_ends: day(i.ends),
+    p_time: str(i.time, 5), p_place: str(i.place, 80), p_link: str(i.link, 500), p_note: str(i.note, 300),
+  })
+}
+
+export async function deleteItem(id: string) {
+  return call('ikouzen_delete_item', { p_id: str(id, 40) })
+}
+
+export async function toggleSave(p: { key: string; name: string; kind: string; lat: number; lon: number }) {
+  return call('ikouzen_toggle_save', { p_key: str(p.key, 20), p_name: str(p.name, 80), p_kind: str(p.kind, 12), p_lat: num(p.lat), p_lon: num(p.lon) })
+}
+
+export async function addPlan(s: { day: string; time?: string; title: string; lat?: number | null; lon?: number | null }) {
+  const d = day(s.day)
+  if (!d || !str(s.title, 80)) return 'invalid'
+  return call('ikouzen_add_plan', { p_day: d, p_time: str(s.time, 5), p_title: str(s.title, 80), p_lat: num(s.lat), p_lon: num(s.lon) })
+}
+
+export async function deletePlan(id: string) {
+  return call('ikouzen_delete_plan', { p_id: str(id, 40) })
+}
