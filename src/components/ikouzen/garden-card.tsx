@@ -15,7 +15,8 @@ export function gardenAlerts(t: T, g: GardenSummary | null): string[] {
 
 export function GardenCard({ t, loc, g }: { t: T; loc: string; g: GardenSummary }) {
   const month = new Date(2026, g.month - 1, 15).toLocaleDateString(loc, { month: 'long' })
-  const now = [...g.sow, ...g.plant.filter((p) => !g.sow.some((s) => s.key === p.key))].slice(0, 8)
+  const jobs = [...g.sow, ...g.plant.filter((p) => !g.sow.some((s) => s.key === p.key))]
+  const now = (jobs.length ? jobs : g.harvest).slice(0, 8)
   return (
     <>
       <div className="ikz-sec"><b>{t('ikz3.cardTitle', { m: month })}</b></div>
@@ -23,7 +24,7 @@ export function GardenCard({ t, loc, g }: { t: T; loc: string; g: GardenSummary 
         <span className="ikg-counts">
           <i className="ikg-sow">{t('ikz3.cSow', { n: String(g.sow.length) })}</i>
           <i className="ikg-plant">{t('ikz3.cPlant', { n: String(g.plant.length) })}</i>
-          <i className="ikg-harvest">{t('ikz3.cHarvest', { n: String(g.harvest) })}</i>
+          <i className="ikg-harvest">{t('ikz3.cHarvest', { n: String(g.harvest.length) })}</i>
           {g.beds ? <i>{t('ikz3.cBeds', { n: String(g.beds) })}</i> : null}
         </span>
         <span className="ikg-row8">

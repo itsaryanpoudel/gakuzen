@@ -30,7 +30,11 @@ export function GardenApp({ lang, items, beds, today, zone }: { lang: Lang; item
   const t = makeT(lang)
   const loc = LOCALES[lang]
   const [month, setMonth] = useState(Number(today.slice(5, 7)))
-  const [tab, setTab] = useState<Tab>('sow')
+  // open on the first of Sow / Plant / Harvest that has something this month
+  const [tab, setTab] = useState<Tab>(() => {
+    const m = Number(today.slice(5, 7))
+    return (['sow', 'plant', 'harvest'] as const).find((k) => items.some((i) => i[k].includes(m))) ?? 'all'
+  })
   const [q, setQ] = useState('')
   const [adding, setAdding] = useState(false)
   const shown = useMemo(() => {

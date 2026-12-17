@@ -134,9 +134,10 @@ function Main({ t, lang, profile, data, go }: { t: T; lang: Lang; profile: IkzPr
 
       <Calendar t={t} loc={loc} data={data} />
 
+      {data.garden ? <GardenCard t={t} loc={loc} g={data.garden} /> : null}
+
       <Outings t={t} lang={lang} loc={loc} profile={profile} o={o} />
 
-      {data.garden ? <GardenCard t={t} loc={loc} g={data.garden} /> : null}
       <p className="ikz-src">{t('ikz.dataNote')}</p>
     </div>
   )

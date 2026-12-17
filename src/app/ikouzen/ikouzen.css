@@ -123,7 +123,7 @@
 .ikg-mini{display:inline-block;width:28px;height:28px;flex:none}
 .ikg-month{gap:2px!important}.ikg-month b{font-size:12px!important;min-width:38px;text-align:center;color:var(--ikz-ink)}
 .ikg-tip{background:linear-gradient(160deg,#e9f9e4,#f6fdf0);border-radius:12px;padding:7px 10px;font-size:11px;color:#1d4d22}
-.ikg-zone{color:var(--ikz-soft)}
+.ikg-zone{color:var(--ikz-soft);font-size:10px}
 .ikg-tabs button.on{background:#2f8f3a;color:#fff;border-color:#2f8f3a}
 .ikg-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:4px}
 @media (max-width:360px){.ikg-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}

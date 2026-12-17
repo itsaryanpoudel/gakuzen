@@ -70,7 +70,7 @@ export async function gardenSummary(lang: Lang, zone: string | null, g: IkzGarde
     month: m,
     sow: pick((i) => i.sow.includes(m)),
     plant: pick((i) => i.plant.includes(m)),
-    harvest: items.filter((i) => i.harvest.includes(m)).length,
+    harvest: pick((i) => i.harvest.includes(m)),
     beds: beds.length,
     soon: beds.filter((b) => b.inDays <= 2),
   }

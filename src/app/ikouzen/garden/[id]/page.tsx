@@ -163,7 +163,7 @@ export default async function VegPage({ params }: { params: { id: string } }) {
           <div><span>{t('ikz3.fact.frost')}</span><b>{yes(v.frost)}</b></div>
         </div>
 
-        <div className="ikz-sec"><b>{t('ikz3.when')}</b>{zone ? <span className="ikz-rd">{t(`ikz3.zone.${zone}` as DictKey)}</span> : null}</div>
+        <div className="ikz-sec"><b>{t('ikz3.when')}</b>{zone ? <span className="ikg-zone">{t(`ikz3.zone.${zone}` as DictKey)}</span> : null}</div>
         <YearBar t={t} loc={loc} m={m} now={now} />
         <div className="ikg-startrow"><StartThis lang={lang} item={item} today={today} /></div>
 
