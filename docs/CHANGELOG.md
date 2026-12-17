@@ -2,6 +2,21 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-17 — Ikouzen photo album
+
+- New "Album" card on the Ikouzen main screen (newest 6 pictures + count)
+  and an Album screen: 3-column photo grid, group chips (All, Onsen, Park,
+  Food, Festival, Drive, Garden), "+ Add photos" (several at once, a group,
+  optional place and note, date from each photo or chosen), full-screen
+  viewer (swipe / ‹ ›, Change, Delete).
+- Photos are made smaller on the phone before saving (longest side 1600 px,
+  plus a 360 px thumbnail), about 0.3 MB each; max 3,000 per person.
+- "📷 Add photo" on a place's details, ♡ saved places and every vegetable
+  page opens Add photos with the group and name filled in.
+- Photos are private to the person (private storage, links last 1 hour).
+- Guide: new section "11. Photo album" (Tips is now 12).
+- Database: migration `0053_ikouzen_album.sql` (table + private storage bucket `ikouzen-photos`).
+
 ## 2026-12-17 — Ikouzen parts 2 and 3: outings + vegetable garden
 
 - Outings: search bar + quick buttons; onsen/sento, drive ideas with

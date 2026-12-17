@@ -57,6 +57,10 @@ export function outingAlerts(t: T, loc: string, o: OutingsData): string[] {
 
 const INDOOR: PlaceKind[] = ['museum', 'aquarium', 'mall', 'cinema']
 
+/** Album link that opens "Add photos" with the category and place filled in. */
+const PHOTO_CAT: Record<string, string> = { onsen: 'onsen', sento: 'onsen', park: 'park', zoo: 'park', lake: 'park', fall: 'park', fruit: 'food', michi: 'drive', view: 'drive' }
+const photoLink = (kind: string, name: string) => `/ikouzen/album?add=1&cat=${PHOTO_CAT[kind] ?? 'other'}&place=${encodeURIComponent(name.slice(0, 60))}`
+
 export function Outings({ t, lang, loc, profile, o }: { t: T; lang: string; loc: string; profile: IkzProfile; o: OutingsData }) {
   const router = useRouter()
   const [places, setPlaces] = useState<Place[] | null>(null)
@@ -154,6 +158,7 @@ export function Outings({ t, lang, loc, profile, o }: { t: T; lang: string; loc:
                 <div className="ikz-btns">
                   <a className="ikz-btn" href={routeUrl(p.lat, p.lon)} target="_blank" rel="noopener noreferrer" data-testid="ikz-route">🚗 {t('ikz2.route')}</a>
                   <button className="ikz-btn ikz-btn2" onClick={() => { setPlanFor({ title: p.name, lat: p.lat, lon: p.lon }); setForm('plan'); setTimeout(() => go('ikz-s-plan'), 50) }} data-testid="ikz-to-plan">＋ {t('ikz2.toPlan')}</button>
+                  <a className="ikz-btn ikz-btn2" href={photoLink(p.kind, p.name)} data-testid="ikz-place-photo">📷 {t('ikz4.addPhoto')}</a>
                 </div>
                 <small className="ikz-src">{t('ikz2.driveNote')}</small>
               </div>
@@ -317,6 +322,7 @@ export function Outings({ t, lang, loc, profile, o }: { t: T; lang: string; loc:
             <span className="ikz-ri">{KIND_EMOJI[s.kind as PlaceKind] ?? '📍'}</span>
             <span className="ikz-rm"><b>{s.name}</b><small>{kindName(s.kind)}</small></span>
             <span className="ikz-rr">
+              <a href={photoLink(s.kind, s.name)} aria-label={t('ikz4.addPhoto')} data-testid="ikz-saved-photo">📷</a>
               <a href={routeUrl(s.lat, s.lon)} target="_blank" rel="noopener noreferrer">🚗</a>
               <button className="ikz-heart on" aria-label={t('ikz.remove')} onClick={() => heart(s)}>♥</button>
             </span>

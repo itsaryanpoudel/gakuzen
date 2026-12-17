@@ -5142,4 +5142,52 @@ do $$ begin
   raise notice 'OK 0052: Ikouzen part 3 (my vegetables with checks and edit, beds with reminders data, delete takes beds, private to each member, locked people refused)';
 end $$;
 
+-- ---------------------------------------------------------------------
+-- 0053: Ikouzen photo album (private)
+-- ---------------------------------------------------------------------
+\ir ../migrations/0053_ikouzen_album.sql
+\ir ../migrations/0053_ikouzen_album.sql
+select pg_temp.as_user('00000000-0000-0000-0000-000000000501');
+set role authenticated;
+do $$ declare d date := (now() at time zone 'Asia/Tokyo')::date; r jsonb;
+  a uuid := '11111111-1111-1111-1111-111111111111'; b uuid := '22222222-2222-2222-2222-222222222222'; begin
+  perform public.ikouzen_add_photo(a, 'onsen', ' Kusatsu ', 'Hot!', d - 3, 1600, 1200, 300000);
+  perform public.ikouzen_add_photo(b, 'food', '', '', d, 1200, 1600, 250000);
+  perform pg_temp.expect_error(format('select public.ikouzen_add_photo(%L::uuid, %L, null, null, %L::date, 10, 10, 10)', a, 'onsen', d), 'invalid_request');
+  perform pg_temp.expect_error(format('select public.ikouzen_add_photo(gen_random_uuid(), %L, null, null, %L::date, 10, 10, 10)', 'beach', d), 'invalid_request');
+  perform pg_temp.expect_error(format('select public.ikouzen_add_photo(gen_random_uuid(), %L, null, null, %L::date, 10, 10, 10)', 'park', d + 5), 'invalid_request');
+  perform pg_temp.expect_error(format('select public.ikouzen_add_photo(gen_random_uuid(), %L, null, null, %L::date, 10, 10, 3000000)', 'park', d), 'invalid_request');
+  r := public.ikouzen_album();
+  assert jsonb_array_length(r -> 'photos') = 2 and (r ->> 'bytes')::int = 550000, r::text;
+  assert r -> 'photos' -> 0 ->> 'cat' = 'food' and r -> 'photos' -> 0 -> 'place' = 'null'::jsonb, 'newest first, blanks empty';
+  assert r -> 'photos' -> 1 ->> 'place' = 'Kusatsu' and r -> 'photos' -> 1 ->> 'path' = '00000000-0000-0000-0000-000000000501/' || a || '.jpg'
+     and r -> 'photos' -> 1 ->> 'thumb' like '%_t.jpg', r::text;
+  perform public.ikouzen_edit_photo(b, 'festival', 'Kawagoe', 'Lanterns', d - 1);
+  assert public.ikouzen_album() -> 'photos' -> 0 ->> 'cat' = 'festival';
+  assert public.ikouzen_delete_photo(a) = '00000000-0000-0000-0000-000000000501/' || a, 'delete answers the file name';
+  assert jsonb_array_length(public.ikouzen_album() -> 'photos') = 1;
+end $$;
+reset role;
+-- private: another member (admin) sees none and cannot change or delete mine; locked people refused
+select pg_temp.as_user('00000000-0000-0000-0000-000000000502');
+set role authenticated;
+do $$ declare b uuid := '22222222-2222-2222-2222-222222222222'; begin
+  assert jsonb_array_length(public.ikouzen_album() -> 'photos') = 0;
+  perform pg_temp.expect_error(format('select public.ikouzen_delete_photo(%L::uuid)', b), 'invalid_request');
+  perform pg_temp.expect_error(format('select public.ikouzen_edit_photo(%L::uuid, %L, null, null, current_date)', b, 'park'), 'invalid_request');
+  perform pg_temp.expect_error(format('select public.ikouzen_add_photo(%L::uuid, %L, null, null, current_date, 1, 1, 1)', b, 'park'), 'invalid_request');
+  perform pg_temp.expect_error('select * from public.ikouzen_photos', 'permission denied');
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000503');
+set role authenticated;
+do $$ begin
+  perform pg_temp.expect_error('select public.ikouzen_album()', 'ikz_locked');
+end $$;
+reset role;
+do $$ begin
+  assert (select count(*) from public.ikouzen_photos) = 1;
+  raise notice 'OK 0053: Ikouzen album (add with checks, newest first, edit, delete answers file name, private to each member, locked people refused)';
+end $$;
+
 \echo 'ALL TESTS PASSED'
