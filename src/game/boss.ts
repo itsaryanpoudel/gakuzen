@@ -15,6 +15,8 @@
 // question is open.
 
 import Phaser from 'phaser'
+import { dprOf } from './view'
+import { HERO_S } from './hero-art'
 import { BASE_ROW, TILE, WORLD_H, WORLD_W } from './constants'
 import { HERO_H } from './textures'
 import {
@@ -226,7 +228,9 @@ export class BossFight {
   private centerCamera() {
     const cam = this.w.cameras.main
     if (this.touch) {
-      const zoom = Phaser.Math.Clamp(Math.min(cam.height / 820, (cam.width - 230) / 1260), 0.45, 1.4)
+      // (camera sizes are device pixels on retina screens)
+      const d = dprOf(this.w)
+      const zoom = Phaser.Math.Clamp(Math.min(cam.height / d / 820, (cam.width / d - 230) / 1260), 0.45, 1.4) * d
       if (Math.abs(cam.zoom - zoom) > 0.001) cam.setZoom(zoom)
       const vw = cam.width / zoom
       const vh = cam.height / zoom
@@ -910,7 +914,7 @@ export class BossFight {
     body.setVelocity(0, 0).setAcceleration(0, 0).setAllowGravity(false)
     this.boss.setFrame(BOSS_FRAME.roar)
     const mouth = { x: this.bx + BOSS_MOUTH.x * BOSS.scale, y: this.gy + BOSS_MOUTH.y * BOSS.scale }
-    const img = w.add.image(w.player.x, w.player.y, w.look.texture.key, w.look.frame.name).setFlipX(w.look.flipX).setDepth(1.6)
+    const img = w.add.image(w.player.x, w.player.y, w.look.texture.key, w.look.frame.name).setScale(HERO_S).setFlipX(w.look.flipX).setDepth(1.6)
     w.look.setAlpha(0)
     w.nameTag.setAlpha(0)
     w.sfx.play('whoosh')
@@ -918,7 +922,7 @@ export class BossFight {
       targets: img,
       x: mouth.x,
       y: mouth.y,
-      scale: 0.15,
+      scale: 0.15 * HERO_S,
       angle: 540,
       duration: 650,
       ease: 'Cubic.In',
@@ -942,7 +946,7 @@ export class BossFight {
     this.boss.setFrame(BOSS_FRAME.strike)
     w.sfx.play('bleh')
     w.comicWord(this.L.oniBleh, this.bx + 40, this.gy - 330, '#b2f2bb', '#2b5a2b', 8)
-    const img = w.add.image(mouth.x, mouth.y, w.look.texture.key, w.look.frame.name).setScale(0.3).setDepth(1.6)
+    const img = w.add.image(mouth.x, mouth.y, w.look.texture.key, w.look.frame.name).setScale(0.3 * HERO_S).setDepth(1.6)
     const k = { p: 0 }
     w.tweens.add({
       targets: k,
@@ -950,7 +954,7 @@ export class BossFight {
       duration: 700,
       onUpdate: () => {
         img.setPosition(Phaser.Math.Linear(mouth.x, landX, k.p), Phaser.Math.Linear(mouth.y, this.gy - HERO_H / 2, k.p) - Math.sin(k.p * Math.PI) * 160)
-        img.setScale(0.3 + 0.7 * k.p).setAngle(k.p * 720)
+        img.setScale((0.3 + 0.7 * k.p) * HERO_S).setAngle(k.p * 720)
       },
       onComplete: () => {
         img.destroy()

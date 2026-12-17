@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { createGameClient } from '@/lib/supabase/client'
 import { RaceNet, type RaceState } from '@/game/race'
 import { loadSettings } from '@/game/settings'
+import { raceBase } from '@/game/constants'
 
 export type RaceText = {
   title: string
@@ -63,7 +64,8 @@ export function RaceLobby({
     if (busy) return
     setBusy(true)
     setErr('')
-    const hero = loadSettings().hero
+    // the race database knows 4 heroes: send the closest one (the real one goes with the moves)
+    const hero = raceBase(loadSettings().hero)
     const r = make ? await RaceNet.create(sb, hero) : await RaceNet.join(sb, code, hero)
     setBusy(false)
     if (!r.ok) return setErr(errText(r.error))

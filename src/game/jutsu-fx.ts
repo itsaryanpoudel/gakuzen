@@ -6,6 +6,7 @@
 import Phaser from 'phaser'
 
 import type { JutsuStyle } from './jutsu-styles'
+import { HERO_S } from './hero-art'
 
 type Hero = Phaser.Physics.Arcade.Sprite
 interface Fadeable {
@@ -31,7 +32,7 @@ export function playJutsu(scene: Phaser.Scene, p: Hero, look: Phaser.GameObjects
   const T = (c: Phaser.Types.Tweens.TweenBuilderConfig) => scene.tweens.add(c)
   const after = (ms: number, fn: () => void) => T({ targets: { v: 0 }, v: 1, duration: ms, onComplete: fn })
   const stand = (x: number) =>
-    scene.add.image(x, feet.y, look.texture.key, look.frame.name).setOrigin(0.5, 1).setFlipX(look.flipX).setDepth(2.5)
+    scene.add.image(x, feet.y, look.texture.key, look.frame.name).setOrigin(0.5, 1).setScale(HERO_S).setFlipX(look.flipX).setDepth(2.5)
   let ended = false
   const finish = () => {
     if (ended) return
@@ -138,12 +139,12 @@ export function playJutsu(scene: Phaser.Scene, p: Hero, look: Phaser.GameObjects
             }
           },
           onComplete: () => {
-            const c = stand(to2).setScale(1, 0)
+            const c = stand(to2).setScale(HERO_S, 0)
             tint(c, 1)
             for (let i = 0; i < 4; i++) wisp(to2)
             T({
               targets: c,
-              scaleY: 1,
+              scaleY: HERO_S,
               duration: 200,
               ease: 'Back.Out',
               onUpdate: (tw) => tint(c, 1 - tw.progress),

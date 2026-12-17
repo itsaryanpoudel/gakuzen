@@ -577,6 +577,12 @@ that hasn't seen the earlier discussion.
   groups) before it is merged. No "game tests only" shortcut. A failure
   that looks unrelated or random is rerun until it passes (or fixed) —
   never merged around.
+- **Game World heroes** (owner, 2026-12-17): 20 heroes in a grown-up
+  style (slim, fierce, realistic — no more chibi); the 4 old heroes are
+  redrawn. Each hero has its own magic ball, but every ball has the same
+  speed, distance and strength (only the effects differ). The picker shows
+  all 20 with a live magic preview. The menu is animated, and the game is
+  drawn sharp on retina screens.
 
 ## Provisional — chosen during the overnight build (Nov 2026), please review
 

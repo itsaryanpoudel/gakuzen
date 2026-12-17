@@ -89,12 +89,53 @@ players, rounds, treasures, scores) and a "Game World" tick in Roles &
 Permissions.
 
 ## Heroes and names
-4 heroes drawn by code in `src/game/textures.ts` (Explorer, Ninja Girl,
-Little Robot, Samurai Fox; 30 frames each), choice kept in localStorage
-(`gakuzen-game-settings`). Hero name: `game_heroes` table (0047), only via
-`my_game_hero()` and `set_game_hero_name(name)`; the page shows a real text
-box (`src/components/game/game-world.tsx`) and the game's input is paused
+20 grown-up heroes drawn by code in `src/game/hero-art.ts` (Explorer, Ninja,
+Battle Robot, Samurai Fox, Snow Bunny, Panda Monk, Dragon Warrior, Sea
+Princess, Sakura Fighter, Thunder Cat, Owl Wizard, Pirate Captain,
+Astronaut, Witch, Tanuki Trickster, Shadow Knight, Cloud Rider, Desert
+Ranger, Bee Warrior, Dino Hunter). Each has 30 poses (same frame map as
+before: idle, pant, blink, look, hat, compass, run, jump, fall, land, swim,
+cast) painted at 2× and shown at half size (`HERO_K`, `HERO_S`). A hero's
+sheet is made only when needed (`ensureHero`) and freed when not used
+(`world.freeHero`). The physics player uses a blank 72 × 104 `hero-body`
+texture, so the body never changes.
+
+Magic: every hero has its own ball (`orb-<hero>`), trail bits
+(`mp-<hero>`) and glow colour; glowing balls use additive light, solid ones
+(rock, honey, bats…) do not. Speed (450, big 360), distance, size and hit
+circle (radius 10) are the same for every hero.
+
+Picker (start menu → 🧑 Character, and the first Start): a stage on the
+left where the chosen hero throws its magic at a target every 1.5 s, with
+the hero and magic names under it; a 5 × 4 grid of portraits on the right
+(`hero-portraits` atlas).
+
+Race: the database still stores only explorer / ninja / robot / fox, so
+`raceBase(hero)` in `constants.ts` maps each hero to one of those (no
+schema change); the real hero travels in the live messages (`h` in
+GhostPos and RaceMagic), so other players see the right hero and ball.
+
+Choice kept in localStorage (`gakuzen-game-settings`). Hero name:
+`game_heroes` table (0047), only via `my_game_hero()` and
+`set_game_hero_name(name)`; the page shows a real text box
+(`src/components/game/game-world.tsx`) and the game's input is paused
 while it is open.
+
+Sharp screens: `start.ts` makes the canvas the real device-pixel size
+(up to 2×, capped at about 4 million pixels) and zooms every camera by
+that ratio (`view.ts`: `dprOf`, `view`, `uiCamera`); texts are drawn at
+the same resolution. Menu, HUD and background still lay out in CSS pixels.
+
+No pull-to-reload: the game box has `data-no-pull`, so the site's "pull
+down to reload" (`components/pull-to-refresh.tsx`) never starts there (on an
+upright phone the game is turned, and a joystick push looked like a pull),
+and html/body get `overflow: hidden` + `overscroll-behavior: none` while the
+game is open (put back when leaving).
+
+Menu: animated title (gold gradient + shine), light rays and a magic
+circle behind the hero, rising sparkles in the hero's colour, the hero
+shows off (looks around, tips the hat, throws its magic), buttons slide in
+and Start gently breathes.
 
 ## Map size and layout (700 × 160) — a new map every game
 The areas are built on a long "drawing board" (`GEN` in constants: 1,000 ×
@@ -443,6 +484,15 @@ Ninja changes the hero, the name box refuses a staff name and a name with a
 space, keys typed in the box don't move the game, saving starts the game and
 the name shows above the hero (and again on the phone), 15 chests with at
 least 4 locked, lock question (wrong answer keeps it shut), map, lava.
+`e2e_heroes.mjs`: the picker shows 20 heroes, a real tap picks Dragon
+Warrior (names shown, the old sheet freed, choice saved), the preview
+throws the hero's own ball, every hero has 30 poses at 2× plus its own ball
+and names, 5 heroes' balls all fly at 450 with radius 10, and on a 2×
+screen the canvas is 2× with cameras zoomed, real clicks work and the HUD
+lays out in CSS pixels.
+`e2e_noscroll.mjs`: on an upright phone a long swipe still reloads an
+ordinary page, but on the game the joystick moves the hero and swipes never
+reload or scroll; after leaving, pull-to-reload works again.
 `e2e_race.mjs`: two players (computer + phone), name asked before the
 lobby, bad code refused, host-only Start, same 18 chests on both screens,
 3-2-1 lock, live hero with name, 👋 arrives, first taker wins a chest, the

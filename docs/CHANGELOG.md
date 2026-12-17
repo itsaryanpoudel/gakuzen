@@ -2,6 +2,25 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-17 — Game World: 20 grown-up heroes, own magic, new menu, sharp screens
+
+- 20 heroes to choose from, in a new grown-up style (slim, fierce,
+  realistic proportions). The 4 old heroes are redrawn in this style.
+- Every hero has its own magic ball (Sun Orb, Shuriken Storm, Laser
+  Pulse, Foxfire, Frost Ball … Rock Smash) with its own trail and glow.
+  Speed, distance, size and hit circle are the same for everyone.
+- New hero picker: 20 portraits and a live preview where the hero throws
+  its magic.
+- Start menu is much more animated (shining title, light rays, magic
+  circle, sparkles, the hero shows off its magic, buttons slide in).
+- Fixed the blurry/pixel look: the game is now drawn at the screen's real
+  pixel density (sharp on iPhone, iPad and retina laptops).
+- Race: other players see your real hero and magic. No database change.
+- Fixed: on an upright phone (game turned sideways), pushing the joystick
+  reloaded the whole page (Gakuzen's "pull down to reload" thought it was a
+  pull). Pull-to-reload is now off only on the Game World screen; every
+  other page keeps it.
+
 ## 2026-12-16 — Game World: Boss Oni 6–10 (every round 1–10 has its own boss)
 
 - Five new bosses for rounds 6–10, each with its own special attack:

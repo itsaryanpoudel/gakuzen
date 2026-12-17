@@ -5,8 +5,11 @@
 // bring them in the bag to any of the 4 Energy Gates (beat its 2 guard oni first).
 
 import Phaser from 'phaser'
-import { CHUNK_COLS, CHUNK_ROWS, HERO_KINDS, ONE_WAY, PLAYER, TILE, WORLD_H, WORLD_W, type GameLabels } from '../constants'
-import { DECO_SIZE, HERO_H, HERO_W, ONI_EAT, makeHero, oniEatKey } from '../textures'
+import { CHUNK_COLS, CHUNK_ROWS, ONE_WAY, PLAYER, TILE, WORLD_H, WORLD_W, type GameLabels } from '../constants'
+import { DECO_SIZE, HERO_H, HERO_W, ONI_EAT, oniEatKey } from '../textures'
+import { dprOf, view } from '../view'
+import { GLOW, HERO_S, ensureHero, heroTex, isHero, magicAdd, magicGlow, magicTint, orbTex, partTex } from '../hero-art'
+import type { HeroKind } from '../constants'
 import { CHUNKS_X, CHUNKS_Y, generateWorld, zoneAt, type Deco, type WorldData } from '../world/generate'
 import { placeChests, type ChestSpot } from '../world/chests'
 import { placeGates, type GateSpot } from '../world/gates'
@@ -290,7 +293,10 @@ export class WorldScene extends Phaser.Scene {
   create() {
     const opts = this.registry.get('opts') as GameOptions
     this.controls = this.registry.get('controls') as Controls
-    for (const k of HERO_KINDS) makeHero(this, `hero-${k}`, opts.color, k)
+    // only the chosen hero's pictures are made (20 sheets would use a lot of memory)
+    ensureHero(this, this.hero, opts.color)
+    // the physics body keeps its own blank 72 × 104 picture (the hero pictures are painted at 2×)
+    if (!this.textures.exists('hero-body')) this.textures.createCanvas('hero-body', HERO_W, HERO_H)
     this.world = generateWorld(opts.seed)
     // 🎨 the background theme comes from the same seed (racers share it)
     this.themeIndex = themeFor(opts.seed)
@@ -371,8 +377,8 @@ export class WorldScene extends Phaser.Scene {
     this.buildHeroAnims()
     if (!this.anims.exists('bird-flap')) this.anims.create({ key: 'bird-flap', frames: this.anims.generateFrameNumbers('bird', { frames: [0, 1] }), frameRate: 7, repeat: -1 })
     this.fx = new Effects(this)
-    this.player = this.physics.add.sprite(this.world.spawn.x, this.world.spawn.y, this.heroKey, 0).setVisible(false)
-    this.look = this.add.sprite(this.player.x, this.player.y, this.heroKey, 0).setOrigin(0.5, 1).setDepth(2)
+    this.player = this.physics.add.sprite(this.world.spawn.x, this.world.spawn.y, 'hero-body').setVisible(false)
+    this.look = this.add.sprite(this.player.x, this.player.y, this.heroKey, 0).setOrigin(0.5, 1).setScale(HERO_S).setDepth(2)
     makeParachuteTexture(this)
     this.chute = this.add.image(this.player.x, this.player.y, 'parachute').setOrigin(0.5, 1).setDepth(1.98).setScale(0.5).setVisible(false)
     // soft contact shadow under the feet (2.5D look; fades when in the air)
@@ -382,7 +388,7 @@ export class WorldScene extends Phaser.Scene {
       const onGround = (this.player.body as Phaser.Physics.Arcade.Body).blocked.down
       feetShadow.setPosition(this.player.x, this.player.y + HERO_H / 2 - 4).setAlpha(onGround && this.look.visible ? 0.5 : 0).setVisible(this.look.visible)
       // during a trick the picture turns around its middle, not its feet
-      this.look.setPosition(this.player.x, this.player.y + (this.trick ? HERO_H / 2 - this.look.height / 2 : HERO_H / 2)).setFlipX(this.player.flipX)
+      this.look.setPosition(this.player.x, this.player.y + (this.trick ? 0 : HERO_H / 2)).setFlipX(this.player.flipX)
       if (this.chute.visible) this.chute.setPosition(this.player.x, this.player.y + CHUTE.hangY)
       // under the parachute the name sits above the canopy
       this.nameTag.setPosition(this.player.x, this.player.y - HERO_H / 2 - 2 - (this.chute.visible ? 92 : 0))
@@ -504,14 +510,33 @@ export class WorldScene extends Phaser.Scene {
     const cam = this.cameras.main
     const { width, height } = this.scale
     cam.setSize(width, height)
-    const zoom = Phaser.Math.Clamp(Math.min(height / 800, width / 1150), 0.5, 1.4)
+    // (the sizes are device pixels: the zoom also covers retina sharpness)
+    const v = view(this)
+    const zoom = Phaser.Math.Clamp(Math.min(v.height / 800, v.width / 1150), 0.5, 1.4) * dprOf(this)
     cam.setZoom(zoom)
     cam.setDeadzone(width * 0.12 / zoom, height * 0.18 / zoom)
   }
 
   /** the chosen hero's texture */
   get heroKey() {
-    return `hero-${(this.registry.get('settings') as GameSettings).hero}`
+    return heroTex(this.hero)
+  }
+
+  /** the chosen hero */
+  get hero(): HeroKind {
+    return (this.registry.get('settings') as GameSettings).hero
+  }
+
+  /** Make (once) a hero's pictures + magic, e.g. for the picker or a racer. */
+  ensureHero(k: HeroKind) {
+    return ensureHero(this, k, (this.registry.get('opts') as GameOptions).color)
+  }
+
+  /** Free a hero's big picture sheet when nobody shows it any more (saves memory). */
+  freeHero(k: HeroKind) {
+    const key = heroTex(k)
+    if (k === this.hero || !this.textures.exists(key) || [...this.ghosts.values()].some((g) => g.look.texture.key === key)) return
+    this.textures.remove(key)
   }
 
   /** (Re)make the player animations from the chosen hero's frames. */
@@ -532,11 +557,6 @@ export class WorldScene extends Phaser.Scene {
     A('land', [26], 1)
     A('swim', [27, 28], 4)
     A('cast', [29], 1)
-    // a breathing loop per hero, for the character picker
-    for (const k of HERO_KINDS) {
-      const n = `pick-${k}`
-      if (!this.anims.exists(n)) this.anims.create({ key: n, frames: this.anims.generateFrameNumbers(`hero-${k}`, { frames: [0, 1, 2, 3, 2, 1, 0, 8, 0, 15, 16, 17, 18, 19, 20, 21, 22, 15, 16, 17, 18, 19, 20, 21, 22] }), frameRate: 9, repeat: -1 })
-    }
   }
 
   /** The hero got a (new) name: show it above the head. */
@@ -548,9 +568,9 @@ export class WorldScene extends Phaser.Scene {
 
   /** Switch hero (from the menu): new frames, same place. */
   setHero() {
+    this.ensureHero(this.hero)
     this.buildHeroAnims()
     this.look?.setTexture(this.heroKey, 0)
-    this.player?.setTexture(this.heroKey, 0)
     this.look?.play('idle')
   }
 
@@ -626,7 +646,7 @@ export class WorldScene extends Phaser.Scene {
     if (!pl || pl.left) return
     let g = this.ghosts.get(p.s)
     if (!g) {
-      const look = this.add.sprite(p.x, p.y + HERO_H / 2, `hero-${pl.hero}`, 0).setOrigin(0.5, 1).setDepth(1.9).setAlpha(0.9)
+      const look = this.add.sprite(p.x, p.y + HERO_H / 2, this.ensureHero(pl.hero), 0).setOrigin(0.5, 1).setScale(HERO_S).setDepth(1.9).setAlpha(0.9)
       const tag = this.add
         .text(p.x, p.y - HERO_H / 2 - 2, pl.name, { fontFamily: 'sans-serif', fontSize: '16px', fontStyle: 'bold', color: '#ffe066', stroke: '#1b1b1b', strokeThickness: 5 })
         .setOrigin(0.5, 1)
@@ -636,6 +656,8 @@ export class WorldScene extends Phaser.Scene {
     }
     g.tx = p.x
     g.ty = p.y
+    // their real hero (the database only knows the 4 first ones)
+    if (isHero(p.h) && g.look.texture.key !== heroTex(p.h)) g.look.setTexture(this.ensureHero(p.h), 0)
     g.look.setFrame(p.fr).setFlipX(p.f)
   }
 
@@ -681,7 +703,7 @@ export class WorldScene extends Phaser.Scene {
     if (!this.raceLive && !this.raceOver) this.controls.locked = true
     if (time >= this.nextPos) {
       this.nextPos = time + 100
-      net.sendPos({ s: net.state.me, x: Math.round(this.player.x), y: Math.round(this.player.y), fr: Number(this.look.frame.name) || 0, f: this.player.flipX })
+      net.sendPos({ s: net.state.me, x: Math.round(this.player.x), y: Math.round(this.player.y), fr: Number(this.look.frame.name) || 0, f: this.player.flipX, h: this.hero })
     }
     for (const g of this.ghosts.values()) {
       const x = g.look.x + (g.tx - g.look.x) * 0.3
@@ -889,20 +911,23 @@ export class WorldScene extends Phaser.Scene {
     this.lastMagic = big ? time + CHARGE.restMs - MAGIC.cooldownMs : time
     this.castUntil = time + 220
     const dir = this.player.flipX ? -1 : 1
-    const orb = this.orbs.create(this.player.x + dir * (big ? 46 : 34), this.player.y + 18, 'orb') as Phaser.Physics.Arcade.Image
-    orb.setDepth(4).setBlendMode(Phaser.BlendModes.ADD).setData('born', this.time.now).setData('big', big)
+    const k = this.hero
+    const orb = this.orbs.create(this.player.x + dir * (big ? 46 : 34), this.player.y + 18, orbTex(k)) as Phaser.Physics.Arcade.Image
+    orb.setDepth(4).setBlendMode(magicAdd(k) ? Phaser.BlendModes.ADD : Phaser.BlendModes.NORMAL).setData('born', this.time.now).setData('big', big).setData('hero', k)
     const speed = MAGIC.speed * (big ? CHARGE.speed : 1)
     const life = MAGIC.lifeMs / (big ? CHARGE.speed : 1)
-    ;(orb.body as Phaser.Physics.Arcade.Body).setCircle(10, 4, 4).setVelocityX(dir * speed)
-    const s = big ? CHARGE.scale : 1
+    // the ball picture is painted at 2× (shown at half size): same 10 px hit circle as always
+    const ob = (orb.body as Phaser.Physics.Arcade.Body).setCircle(20, 8, 8).setVelocityX(dir * speed)
+    ob.radius = 10
+    const s = (big ? CHARGE.scale : 1) * HERO_S
     this.tweens.add({ targets: orb, scale: { from: 0.8 * s, to: 1.25 * s }, yoyo: true, repeat: -1, duration: 120 })
-    this.fx.orbTrail(orb)
-    if (big) this.fx.orbTrail(orb)
+    this.magicTrail(orb, k)
+    if (big) this.magicTrail(orb, k)
     this.time.delayedCall(life, () => this.popOrb(orb))
     this.events.emit('magic')
     // in a race everyone else sees the ball too
     const net = this.race
-    if (net?.state && this.raceLive) net.sendMagic({ s: net.state.me, x: Math.round(orb.x), y: Math.round(orb.y), d: dir, ...(big ? { b: true } : {}) })
+    if (net?.state && this.raceLive) net.sendMagic({ s: net.state.me, x: Math.round(orb.x), y: Math.round(orb.y), d: dir, h: k, ...(big ? { b: true } : {}) })
   }
 
   /** 🎯 the orb growing in the hero's hand while the magic button is held */
@@ -917,22 +942,29 @@ export class WorldScene extends Phaser.Scene {
     const y = this.player.y + 14
     if (!this.chargeFx.length) {
       // made once per charge, then only moved and grown
+      // in the hero's own magic colours
+      const h = this.hero
+      const tint = magicTint(h)
       this.chargeFx.push(
-        this.add.image(x, y, 'glow').setTint(0xffd43b).setBlendMode(Phaser.BlendModes.ADD).setDepth(3),
-        this.add.image(x, y, 'orb').setBlendMode(Phaser.BlendModes.ADD).setDepth(4),
+        this.add.image(x, y, GLOW).setTint(magicGlow(h)).setBlendMode(Phaser.BlendModes.ADD).setDepth(3),
+        this.add.image(x, y, orbTex(h)).setBlendMode(magicAdd(h) ? Phaser.BlendModes.ADD : Phaser.BlendModes.NORMAL).setDepth(4),
         this.add.circle(x, y, 22).setDepth(4),
       )
-      for (let i = 0; i < 14; i++) this.chargeFx.push(this.add.image(x, y, 'spark').setTint(0xffe066).setScale(0.8).setBlendMode(Phaser.BlendModes.ADD).setDepth(4))
+      for (let i = 0; i < 14; i++) {
+        const sp = this.add.image(x, y, partTex(h)).setScale(0.45).setDepth(4)
+        if (tint) sp.setTint(tint[i % tint.length])
+        this.chargeFx.push(sp)
+      }
     }
     const [glow, ball, ring, ...sparks] = this.chargeFx as [Phaser.GameObjects.Image, Phaser.GameObjects.Image, Phaser.GameObjects.Arc, ...Phaser.GameObjects.Image[]]
     const pulse = 1 + 0.08 * Math.sin(time / 50)
     glow.setPosition(x, y).setScale((0.5 + 1.4 * k) * pulse).setAlpha(0.5 + 0.4 * k)
-    ball.setPosition(x, y).setScale((0.5 + 1.6 * k) * pulse)
-    ring.setPosition(x, y).setRadius(22 + 30 * k).setStrokeStyle(3, 0xfff3bf, 0.4 + 0.5 * k)
+    ball.setPosition(x, y).setScale((0.5 + 1.6 * k) * pulse * HERO_S)
+    ring.setPosition(x, y).setRadius(22 + 30 * k).setStrokeStyle(3, magicGlow(this.hero), 0.4 + 0.5 * k)
     const n = Math.round(4 + 10 * k)
     sparks.forEach((sp, i) => {
       const a = (i / n) * Math.PI * 2 + time / 300
-      sp.setVisible(i < n).setPosition(x + Math.cos(a) * (40 + 30 * k), y + Math.sin(a) * (40 + 30 * k))
+      sp.setVisible(i < n).setPosition(x + Math.cos(a) * (40 + 30 * k), y + Math.sin(a) * (40 + 30 * k)).setAngle(a * 57)
     })
     if (k >= 1 && !this.chargeFull) {
       this.chargeFull = true
@@ -956,10 +988,13 @@ export class WorldScene extends Phaser.Scene {
     const s = big ? CHARGE.scale : 1
     const speed = MAGIC.speed * (big ? CHARGE.speed : 1)
     const life = MAGIC.lifeMs / (big ? CHARGE.speed : 1)
-    const orb = this.add.image(m.x, m.y, 'orb').setDepth(4).setBlendMode(Phaser.BlendModes.ADD)
-    this.tweens.add({ targets: orb, scale: { from: 0.8 * s, to: 1.25 * s }, yoyo: true, repeat: -1, duration: 120 })
-    this.fx.orbTrail(orb)
-    if (big) this.fx.orbTrail(orb)
+    // their own hero's ball (older games send no hero: the explorer's sun ball)
+    const h: HeroKind = isHero(m.h) ? m.h : 'explorer'
+    this.ensureHero(h)
+    const orb = this.add.image(m.x, m.y, orbTex(h)).setDepth(4).setBlendMode(magicAdd(h) ? Phaser.BlendModes.ADD : Phaser.BlendModes.NORMAL).setData('hero', h)
+    this.tweens.add({ targets: orb, scale: { from: 0.8 * s * HERO_S, to: 1.25 * s * HERO_S }, yoyo: true, repeat: -1, duration: 120 })
+    this.magicTrail(orb, h)
+    if (big) this.magicTrail(orb, h)
     this.sfx.play('whoosh')
     const born = this.time.now
     this.tweens.add({
@@ -980,17 +1015,27 @@ export class WorldScene extends Phaser.Scene {
 
   popOrb(orb: Phaser.GameObjects.Image) {
     if (!orb.active) return
-    const burst = this.add.particles(orb.x, orb.y, 'spark', {
+    const h = (orb.getData('hero') as HeroKind | undefined) ?? this.hero
+    // the hero's own burst: a flash of its glow + its own bits flying out
+    const flash = this.add.image(orb.x, orb.y, GLOW).setTint(magicGlow(h)).setBlendMode(Phaser.BlendModes.ADD).setDepth(4).setScale(0.6)
+    this.tweens.add({ targets: flash, scale: 1.4, alpha: 0, duration: 260, onComplete: () => flash.destroy() })
+    const burst = this.add.particles(orb.x, orb.y, partTex(h), {
       speed: { min: 60, max: 200 },
-      lifespan: 350,
-      scale: { start: 0.9, end: 0 },
-      tint: 0xffd43b,
+      lifespan: 380,
+      scale: { start: 0.5, end: 0 },
+      rotate: { min: 0, max: 360 },
+      ...(magicTint(h) ? { tint: magicTint(h) } : {}),
       quantity: 10,
       emitting: false,
     }).setDepth(4)
     burst.explode(10)
-    this.time.delayedCall(400, () => burst.destroy())
+    this.time.delayedCall(450, () => burst.destroy())
     this.removeOrb(orb)
+  }
+
+  /** the hero's own magic bits trailing behind a flying ball */
+  magicTrail(orb: Phaser.GameObjects.Image, h: HeroKind) {
+    this.fx.orbTrail(orb, partTex(h), magicTint(h))
   }
 
   private removeOrb(orb: Phaser.GameObjects.Image) {
@@ -1528,14 +1573,14 @@ export class WorldScene extends Phaser.Scene {
     const later = (ms: number, fn: () => void) => this.time.delayedCall(ms, fn)
     // a stand-in for the hero picture (spins around its middle)
     const heroImg = (x: number, y: number) =>
-      this.add.image(x, y, this.look.texture.key, this.look.frame.name).setOrigin(0.5).setFlipX(this.look.flipX).setDepth(1.6)
-    const midY = this.player.y + HERO_H / 2 - this.look.height / 2
+      this.add.image(x, y, this.look.texture.key, this.look.frame.name).setOrigin(0.5).setScale(HERO_S).setFlipX(this.look.flipX).setDepth(1.6)
+    const midY = this.player.y
     const inHero = heroImg(this.player.x, midY)
     this.look.setAlpha(0)
     this.nameTag.setAlpha(0)
     later(70, () => frame(1))
     this.sfx.play('whoosh')
-    this.tweens.add({ targets: inHero, x: mouth.x, y: mouth.y, scale: 0.2, angle: -face * 540, duration: T.gulp - 60, delay: 60, ease: 'Cubic.In', onComplete: () => inHero.destroy() })
+    this.tweens.add({ targets: inHero, x: mouth.x, y: mouth.y, scale: 0.2 * HERO_S, angle: -face * 540, duration: T.gulp - 60, delay: 60, ease: 'Cubic.In', onComplete: () => inHero.destroy() })
     const labels = (this.registry.get('opts') as GameOptions).labels
     later(T.gulp, () => {
       frame(2)
@@ -1565,7 +1610,7 @@ export class WorldScene extends Phaser.Scene {
       this.sfx.play('bleh')
       this.comicWord(labels.oniBleh, ox + face * 30, oy - 192, '#b2f2bb', '#2b5a2b', 8)
       this.fx.sparkle(mouth.x, mouth.y, 12)
-      const out = heroImg(mouth.x, mouth.y).setScale(0.3)
+      const out = heroImg(mouth.x, mouth.y).setScale(0.3 * HERO_S)
       const k = { t: 0 }
       this.tweens.add({
         targets: k,
@@ -1575,7 +1620,7 @@ export class WorldScene extends Phaser.Scene {
         onUpdate: () => {
           const p = k.t
           out.setPosition(Phaser.Math.Linear(mouth.x, landX, p), Phaser.Math.Linear(mouth.y, midY, p) - Math.sin(p * Math.PI) * 70)
-          out.setScale(0.3 + 0.7 * Phaser.Math.Easing.Cubic.Out(p)).setAngle(face * p * 720)
+          out.setScale((0.3 + 0.7 * Phaser.Math.Easing.Cubic.Out(p)) * HERO_S).setAngle(face * p * 720)
         },
         onComplete: () => out.destroy(),
       })
@@ -2037,7 +2082,7 @@ export class WorldScene extends Phaser.Scene {
       return false
     }
     const pose = trickPose(kind, p, dir)
-    this.look.setAngle(pose.angle).setScale(pose.sx, pose.sy)
+    this.look.setAngle(pose.angle).setScale(pose.sx * HERO_S, pose.sy * HERO_S)
     if (kind === 'tuck' && time > this.nextTrail) {
       this.nextTrail = time + 45
       this.fx.runDust(this.player.x, this.player.y)
@@ -2049,7 +2094,7 @@ export class WorldScene extends Phaser.Scene {
     this.trick = null
     this.look.setAngle(0).setOrigin(0.5, 1)
     // a landing squash may have just started: let it play
-    if (!this.tweens.isTweening(this.look)) this.look.setScale(1)
+    if (!this.tweens.isTweening(this.look)) this.look.setScale(HERO_S)
   }
 
   private openChute() {
@@ -2073,8 +2118,8 @@ export class WorldScene extends Phaser.Scene {
   /** Squash / stretch the picture (not the physics body), then spring back. */
   private squash(sx: number, sy: number) {
     this.tweens.killTweensOf(this.look)
-    this.look.setScale(sx, sy)
-    this.tweens.add({ targets: this.look, scaleX: 1, scaleY: 1, duration: 220, ease: 'Back.Out' })
+    this.look.setScale(sx * HERO_S, sy * HERO_S)
+    this.tweens.add({ targets: this.look, scaleX: HERO_S, scaleY: HERO_S, duration: 220, ease: 'Back.Out' })
   }
 
   private inWater(): boolean {
@@ -2184,7 +2229,8 @@ export class WorldScene extends Phaser.Scene {
     if (this.attract) {
       const cam = this.cameras.main
       cam.scrollX += dtMs * 0.04
-      cam.scrollY += ((this.player.y - cam.height * 0.62) - cam.scrollY) * 0.05
+      // the hero stays about 62 % down the screen (at any zoom)
+      cam.scrollY += ((this.player.y - cam.height / 2 - (cam.height * 0.12) / cam.zoom) - cam.scrollY) * 0.05
     }
     const opts = this.registry.get('opts') as GameOptions
     if (this.race) {

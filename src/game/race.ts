@@ -4,7 +4,7 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { RealtimeChannel } from '@supabase/supabase-js'
-import type { HeroKind } from './constants'
+import type { HeroKind, RaceHero } from './constants'
 
 export interface RacePlayer {
   slot: number
@@ -51,6 +51,8 @@ export interface RaceMagic {
   d: 1 | -1
   /** 🎯 a big (charged) orb */
   b?: boolean
+  /** the shooter's real hero (its own magic ball look) */
+  h?: HeroKind
 }
 
 export interface GhostPos {
@@ -60,6 +62,8 @@ export interface GhostPos {
   /** frame of the hero picture */
   fr: number
   f: boolean
+  /** the real hero (the database only knows 4, so it is sent here) */
+  h?: HeroKind
 }
 
 export const RACE_EMOJI = ['👋', '😂', '👍', '❗', '🆘'] as const
@@ -84,12 +88,12 @@ export class RaceNet {
     readonly room: string,
   ) {}
 
-  static async create(sb: SupabaseClient, hero: HeroKind): Promise<RaceResult> {
+  static async create(sb: SupabaseClient, hero: RaceHero): Promise<RaceResult> {
     const { data, error } = await sb.rpc('game_create_room', { p_hero: hero })
     return error || !data ? { ok: false, error: 'network' } : (data as RaceResult)
   }
 
-  static async join(sb: SupabaseClient, code: string, hero: HeroKind): Promise<RaceResult> {
+  static async join(sb: SupabaseClient, code: string, hero: RaceHero): Promise<RaceResult> {
     const { data, error } = await sb.rpc('game_join_room', { p_code: code, p_hero: hero })
     return error || !data ? { ok: false, error: 'network' } : (data as RaceResult)
   }
