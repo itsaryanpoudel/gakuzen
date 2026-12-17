@@ -649,3 +649,30 @@ Add to what you know about Gakuzen:
 - Changes to anything described earlier: there used to be 4 cute (chibi)
   heroes; now there are 20 grown-up heroes, and the old 4 are redrawn.
 ```
+
+```
+Gakuzen Update 24 (2026-12-17) — Ikouzen (行こう善) part 1: weather for outings
+Add to what you know about Gakuzen:
+- What it is: Ikouzen (行こう善, a pun on 行こうぜ "Let's go!" + 善) is a
+  hidden section inside Gakuzen at /ikouzen for planning outings. It has
+  no tile in the student MENU and has its own home-screen icon
+  ("Ikouzen"). More parts are coming: places and drives, events and
+  offers, a day plan, a vegetable garden, and maybe a diary with photos.
+- What users see:
+  - One shared password opens it the first time; after that they stay in.
+    Admins never need the password. 10 wrong tries an hour at most.
+  - They choose a home town (search in Japanese, kana or English) or use
+    the phone's exact location, and up to 3 favourite places with mini
+    weather. Each person's settings are private.
+  - One compact screen: weather now, the next 10 hours with rain chance,
+    a tip such as "Rain from 13:00. Take an umbrella.", official Japan
+    Meteorological Agency warnings and advisories for the town (only the
+    ones in force), a frost alert, and a weather calendar with 3 tabs:
+    2 weeks, Month (past rain + coming days) and Year (10-year averages).
+  - A detailed "How to use" guide. English, Japanese and Nepali.
+  - Free data only: Open-Meteo and the Japan Meteorological Agency.
+- What the admin sees: Admin → Ikouzen (Site Settings): set or change the
+  shared password, see who has joined (with their home town), and remove
+  a person. Database file: 0050_ikouzen.sql (already run).
+- Changes to anything described earlier: none.
+```
