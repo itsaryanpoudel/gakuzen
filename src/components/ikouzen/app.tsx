@@ -11,6 +11,9 @@ import { Outings, outingAlerts } from './outings'
 import type { IkzLists } from '@/app/ikouzen/actions'
 import type { GardenSummary } from '@/lib/ikouzen/garden-view'
 import { GardenCard, gardenAlerts } from './garden-card'
+import { AlbumCard } from './album-card'
+
+export interface AlbumSummary { count: number; thumbs: string[] }
 
 export interface IkzData {
   today: string
@@ -22,6 +25,7 @@ export interface IkzData {
   lists: IkzLists
   pref: string | null
   garden: GardenSummary | null
+  album?: AlbumSummary | null
 }
 
 type View = 'main' | 'guide' | 'settings'
@@ -136,6 +140,8 @@ function Main({ t, lang, profile, data, go }: { t: T; lang: Lang; profile: IkzPr
 
       {data.garden ? <GardenCard t={t} loc={loc} g={data.garden} /> : null}
 
+      {data.album ? <AlbumCard t={t} a={data.album} /> : null}
+
       <Outings t={t} lang={lang} loc={loc} profile={profile} o={o} />
 
       <p className="ikz-src">{t('ikz.dataNote')}</p>
@@ -243,7 +249,7 @@ function Guide({ t, back }: { t: T; back: () => void }) {
         <button className="ikz-q" onClick={back}>{t('ikz.back')}</button>
         <b>{t('ikz.guideTitle')}</b>
       </div>
-      {[1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 7].map((i) => (
+      {[1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 7].map((i) => (
         <div className="ikz-gs" key={i}>
           <b>{t(`ikz.g${i}t` as DictKey)}</b>
           <ol>{t(`ikz.g${i}b` as DictKey).split('\n').map((l) => <li key={l}>{l}</li>)}</ol>

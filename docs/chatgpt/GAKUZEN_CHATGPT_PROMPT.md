@@ -688,3 +688,33 @@ Add to what you know about Gakuzen:
 - Changes to anything described earlier: Update 24 said Ikouzen had no
   MENU tile; it now has one.
 ```
+
+```
+Gakuzen Update 26 (2026-12-17) — Ikouzen outings + vegetable garden
+Add to what you know about Gakuzen:
+- What users see (Ikouzen members only):
+  - Outings: a search bar and quick buttons; onsen and public baths, drive
+    ideas with estimated drive times, parks (famous ones first), fruit
+    picking, roadside stations (道の駅), rainy-day ideas (moved to the top when
+    rain is likely) and what is in season now or soon. Places come free from
+    OpenStreetMap. Each place has Route (opens Google Maps), ♡ save and
+    + Plan.
+  - Events and special offers: "Look on" buttons open Google or TikTok
+    already searching their town; they can add their own events/offers
+    (shown "added by you" with that day's weather). Past ones disappear.
+  - Day plan: stops with day and time, weather per day; Alerts warn about
+    tomorrow's events and rain on plan days.
+  - Vegetable garden: a "My garden · month" card on the main screen opens
+    40 vegetables with Ikouzen's own drawings, showing what to sow, plant and
+    harvest this month (months moved for their area's climate) and a monthly
+    to-do tip. Each vegetable has facts, a months bar, step-by-step pictures,
+    コツ tips, common problems and good neighbours. "Start growing" gives
+    reminders to thin out, feed and harvest (also in Alerts). "Add a
+    vegetable" saves their own vegetable with a picture, months and tips.
+  - Everything they add is private; not even admins can see it.
+  - The How to use guide now has 11 sections. English, Japanese, Nepali.
+- What the admin sees: nothing new. Database files: 0051_ikouzen_outings.sql
+  and 0052_ikouzen_garden.sql (already run).
+- Changes to anything described earlier: Update 24 said outings and the
+  garden were coming later; they are now built.
+```

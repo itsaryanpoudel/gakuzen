@@ -177,3 +177,29 @@
 .ikg-counts i{font-style:normal;font-size:10.5px;font-weight:700;border-radius:999px;padding:1px 8px;background:#fff;color:var(--c,var(--ikz-soft));border:1px solid var(--ikz-line)}
 .ikg-row8{display:flex;gap:2px;flex-wrap:wrap}
 .ikg-open{font-size:11px;font-weight:700;color:#2f8f3a;text-align:right}
+/* ---- album (0053) ---- */
+.ika-addbtn{display:flex;justify-content:center;margin:4px 0}
+.ika-chips button.on{background:var(--ikz-sky1);color:#fff;border-color:var(--ikz-sky1)}
+.ika-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin-top:6px}
+.ika-cell{aspect-ratio:1;border:0;padding:0;background:var(--ikz-line);border-radius:6px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:26px}
+.ika-cell img{width:100%;height:100%;object-fit:cover;display:block}
+.ika-prev{display:flex;gap:3px;overflow-x:auto}
+.ika-prev img{width:54px;height:54px;object-fit:cover;border-radius:6px;flex:none}
+.ika-day{display:flex;align-items:center;gap:6px;font-size:12px;flex-wrap:wrap}
+.ika-day input{width:auto!important}
+.ika-view{position:fixed;inset:0;z-index:70;background:#0b1320;color:#fff;display:flex;flex-direction:column}
+.ika-vtop{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;font-size:12px}
+.ika-vtop button{background:none;border:0;color:#fff;font-size:26px;line-height:1}
+.ika-vimg{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center}
+.ika-vimg img{max-width:100%;max-height:100%;object-fit:contain}
+.ika-nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.18);border:0;color:#fff;font-size:28px;width:40px;height:56px;border-radius:10px}
+.ika-l{left:6px}.ika-r{right:6px}
+.ika-info{background:var(--ikz-card);color:var(--ikz-ink);padding:10px 12px calc(14px + env(safe-area-inset-bottom));border-radius:14px 14px 0 0;font-size:12px}
+.ika-info p{margin:4px 0;white-space:pre-wrap}
+.ika-info input{width:100%;border:1px solid var(--ikz-line);border-radius:8px;padding:5px 8px;font-size:16px;background:var(--ikz-card);color:var(--ikz-ink)}
+.ika-card{display:grid;gap:4px;padding:8px 10px;color:inherit;text-decoration:none;background:linear-gradient(160deg,#eef6ff,#fff)}
+.ika-strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
+.ika-strip img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;display:block}
+.ika-cardempty{font-size:11px;color:var(--ikz-soft)}
+.ika-card .ikg-open{color:var(--ikz-sky1)}
+.ika-photolink{display:flex;justify-content:center;margin:2px 0 6px}

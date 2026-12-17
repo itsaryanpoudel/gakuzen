@@ -558,6 +558,31 @@ time from lifetime credits and the level floor, so it follows increases).
   `ikouzen_status`, `ikouzen_unlock`, `ikouzen_save_home`, `admin_ikouzen`,
   `admin_set_ikouzen_password`, `admin_remove_ikouzen_member`.
 
+### Ikouzen part 2 (migration 0051) and part 3 (migration 0052)
+
+- `ikouzen_items` (user, kind event/offer, title, starts, ends?, at_time?,
+  place?, link? http(s), note?): max 100 upcoming; past ones hidden/deleted.
+- `ikouzen_saved` (user + OpenStreetMap key like `n123`, name, kind, lat/lon): ♡ places, max 200.
+- `ikouzen_plan` (user, day, at_time?, title, lat/lon?): day plan, max 60 upcoming.
+- `ikouzen_vegs` (user, name, type leafy/fruit/root/bean/herb, pic, sow/plant/harvest
+  smallint[] months, depth?, space?, days?, about?, tips?): "Add a vegetable", max 50.
+- `ikouzen_beds` (user, veg (built-in id) or my_veg (→ ikouzen_vegs, cascade), how sow/plant,
+  started, place?): what is growing, max 60. Reminders are worked out in the app.
+- All closed tables, private to each member (admins cannot read others' rows);
+  only the `ikouzen_*` functions read/write them, and they need Ikouzen access.
+
+### Ikouzen album (migration 0053)
+
+- `ikouzen_photos` (id uuid made by the app, user, cat onsen/park/food/
+  festival/drive/garden/other, place? ≤60, note? ≤300, taken date, w/h,
+  bytes ≤2 MB, created_at): max 3,000 per person. Closed table; functions
+  `ikouzen_album()` (newest first + total bytes), `ikouzen_add_photo`,
+  `ikouzen_edit_photo`, `ikouzen_delete_photo` (returns the file path).
+- Storage bucket `ikouzen-photos` (private, JPG, 2 MB): files
+  `user-id/photo-id.jpg` and `user-id/photo-id_t.jpg` (thumbnail). Policies
+  let each person read/add/delete only their own folder, only with Ikouzen
+  access. The app shows photos with signed links that last 1 hour.
+
 ### Roles, popup announcements, daily bonus pop-up (migration 0012)
 
 - `roles` (key, name, description, sort, built_in): student, teacher, admin.
