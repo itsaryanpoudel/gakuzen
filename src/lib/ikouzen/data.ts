@@ -152,6 +152,13 @@ async function areas(): Promise<JmaArea | null> {
   return getJson<JmaArea>('https://www.jma.go.jp/bosai/common/const/area.json', 604800, 'area.json')
 }
 
+/** Prefecture (JMA office) name, e.g. 110000 → 埼玉県. */
+export async function officeName(office: string | null): Promise<string | null> {
+  if (!office) return null
+  const a = await areas()
+  return a?.offices?.[office]?.name ?? null
+}
+
 export interface TownHit {
   area: string // JMA 7-digit city code (for warnings)
   office: string // JMA 6-digit office (prefecture) code
