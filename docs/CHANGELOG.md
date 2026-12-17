@@ -16,6 +16,10 @@ Notable changes, newest first. Dates are when the change was made.
 - Fixed the blurry/pixel look: the game is now drawn at the screen's real
   pixel density (sharp on iPhone, iPad and retina laptops).
 - Race: other players see your real hero and magic. No database change.
+- Fixed: on an upright phone (game turned sideways), pushing the joystick
+  reloaded the whole page (Gakuzen's "pull down to reload" thought it was a
+  pull). Pull-to-reload is now off only on the Game World screen; every
+  other page keeps it.
 
 ## 2026-12-16 — Game World: Boss Oni 6–10 (every round 1–10 has its own boss)
 

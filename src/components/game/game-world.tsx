@@ -139,15 +139,22 @@ export function GameWorld({
       if (raceOpenRef.current) game.pause(true)
       setReady(true)
     })
-    // no page scrolling / pull-to-refresh while playing
-    const html = document.documentElement
-    const prev = html.style.overflow
-    html.style.overflow = 'hidden'
+    // no page scrolling, rubber-band bounce or pull-to-refresh while the game
+    // is open (only here: every other page keeps pull-to-refresh)
+    const roots = [document.documentElement, document.body]
+    const prev = roots.map((el) => [el.style.overflow, el.style.overscrollBehavior])
+    for (const el of roots) {
+      el.style.overflow = 'hidden'
+      el.style.overscrollBehavior = 'none'
+    }
     return () => {
       cancelled = true
       game?.stop()
       ctl.current = null
-      html.style.overflow = prev
+      roots.forEach((el, i) => {
+        el.style.overflow = prev[i][0]
+        el.style.overscrollBehavior = prev[i][1]
+      })
     }
   }, [name, color, labels, lang, namesReady, raceOn, run, seed])
 
@@ -179,6 +186,9 @@ export function GameWorld({
       }
       data-testid="game-world"
       data-turned={turned ? '1' : '0'}
+      // no "pull down to reload" here: on an upright phone the game is turned
+      // sideways, so pushing the joystick looks like a pull-down
+      data-no-pull
     >
       <div ref={box} className="absolute inset-0" data-turned={turned ? '1' : '0'} />
       {!ready && (

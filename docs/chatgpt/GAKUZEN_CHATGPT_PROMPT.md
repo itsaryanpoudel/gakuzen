@@ -643,6 +643,8 @@ Add to what you know about Gakuzen:
     blurry or "pixel" look).
   - In a Treasure Race, other players see your real hero and magic.
   - Hero and magic names are in English, Japanese and Nepali.
+  - Fixed: on an upright phone, moving the joystick no longer reloads the
+    page. "Pull down to reload" is off only on the Game World screen.
 - What the admin sees: nothing new. No SQL to run.
 - Changes to anything described earlier: there used to be 4 cute (chibi)
   heroes; now there are 20 grown-up heroes, and the old 4 are redrawn.

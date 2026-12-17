@@ -126,6 +126,12 @@ Sharp screens: `start.ts` makes the canvas the real device-pixel size
 that ratio (`view.ts`: `dprOf`, `view`, `uiCamera`); texts are drawn at
 the same resolution. Menu, HUD and background still lay out in CSS pixels.
 
+No pull-to-reload: the game box has `data-no-pull`, so the site's "pull
+down to reload" (`components/pull-to-refresh.tsx`) never starts there (on an
+upright phone the game is turned, and a joystick push looked like a pull),
+and html/body get `overflow: hidden` + `overscroll-behavior: none` while the
+game is open (put back when leaving).
+
 Menu: animated title (gold gradient + shine), light rays and a magic
 circle behind the hero, rising sparkles in the hero's colour, the hero
 shows off (looks around, tips the hat, throws its magic), buttons slide in
@@ -484,6 +490,9 @@ throws the hero's own ball, every hero has 30 poses at 2× plus its own ball
 and names, 5 heroes' balls all fly at 450 with radius 10, and on a 2×
 screen the canvas is 2× with cameras zoomed, real clicks work and the HUD
 lays out in CSS pixels.
+`e2e_noscroll.mjs`: on an upright phone a long swipe still reloads an
+ordinary page, but on the game the joystick moves the hero and swipes never
+reload or scroll; after leaving, pull-to-reload works again.
 `e2e_race.mjs`: two players (computer + phone), name asked before the
 lobby, bad code refused, host-only Start, same 18 chests on both screens,
 3-2-1 lock, live hero with name, 👋 arrives, first taker wins a chest, the
