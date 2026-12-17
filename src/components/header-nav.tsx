@@ -26,7 +26,7 @@ export interface NavLink {
 export type MenuIcon =
   | 'home' | 'quiz' | 'notebook' | 'history' | 'events' | 'referrals' | 'profile' | 'settings' | 'rules'
   | 'ranking' | 'teacher' | 'admin' | 'about' | 'contact' | 'privacy' | 'terms' | 'login' | 'register' | 'friends'
-  | 'meetings' | 'fishing' | 'aquarium' | 'notifications' | 'game'
+  | 'meetings' | 'fishing' | 'aquarium' | 'notifications' | 'game' | 'ikouzen'
 
 export interface MenuItem extends NavLink {
   icon: MenuIcon
@@ -46,6 +46,7 @@ const MENU_STYLE: Record<MenuIcon, { emoji: string; tile: string }> = {
   fishing: { emoji: '🎣', tile: 'from-[#22B8CF] to-[#0B7285]' },
   aquarium: { emoji: '🐠', tile: 'from-[#3BC9DB] to-[#1971C2]' },
   game: { emoji: '🗺️', tile: 'from-[#69DB7C] to-[#2B8A3E]' },
+  ikouzen: { emoji: '⛅', tile: 'from-[#74C0FC] to-[#1C7ED6]' },
   notifications: { emoji: '🔔', tile: 'from-[#FFD43B] to-[#F08C00]' },
   settings: { emoji: '⚙️', tile: 'from-[#ADB5BD] to-[#495057]' },
   rules: { emoji: '📏', tile: 'from-[#FFD43B] to-[#F59F00]' },

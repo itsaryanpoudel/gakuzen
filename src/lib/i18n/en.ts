@@ -1814,6 +1814,7 @@ export const en = {
   'err.invalid_role': "Please choose a valid role.",
   'err.cannot_change_admin': "The Admin account can only be changed in the SQL Editor.",
   'nav.game': "Game World",
+  'nav.ikouzen': 'Ikouzen',
   'game.back': "Home",
   'game.quitTitle': "Quit the game?",
   'game.quitHelp': "Your treasure hunt stops here. In a race, you leave the race.",

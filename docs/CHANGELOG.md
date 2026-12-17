@@ -2,6 +2,11 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-17 — Ikouzen in MENU
+
+- New ⛅ Ikouzen tile in MENU (everyone sees it; the password still keeps
+  others out). Students now have 15 tiles, teachers 17, admins 18.
+
 ## 2026-12-17 — Ikouzen (行こう善) part 1: weather for outings
 
 - New hidden section at `/ikouzen` (no MENU tile), with its own home-screen
