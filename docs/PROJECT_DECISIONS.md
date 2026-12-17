@@ -671,7 +671,7 @@ change; none is hard-coded beyond where noted.
 
 ## Ikouzen (行こう善): outings + garden section (Dec 2026, in progress)
 Confirmed with the owner (mockup: https://claude.ai/artifact/NmnMPA4WJCEvbRBDeKJAmf):
-- A hidden section inside Gakuzen at `/ikouzen`, own home-screen icon, no student MENU tile.
+- A section inside Gakuzen at `/ikouzen`, own home-screen icon. At first it had no MENU tile; on 2026-12-17 the owner asked for a ⛅ Ikouzen tile in MENU for everyone ("it is very hard" to find otherwise). The password still keeps others out.
 - One **shared password**, set/changed in Admin → Ikouzen; each person's saves are private to their login. Admins are always in.
 - **Completely free** (no paid APIs): weather/warnings from JMA + Open-Meteo, places from OpenStreetMap, routes by opening the Google Maps app, drive times estimated.
 - One compact screen, small fonts: search + quick buttons, weather + 10-hour rain strip, **2-week / month / year rain and temperature calendar**, rainy-day ideas, special offers, onsen, events, seasons, drives, parks, fruit picking, roadside stations, day plan, alerts incl. safety warnings.

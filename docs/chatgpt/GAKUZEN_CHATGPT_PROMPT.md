@@ -676,3 +676,15 @@ Add to what you know about Gakuzen:
   a person. Database file: 0050_ikouzen.sql (already run).
 - Changes to anything described earlier: none.
 ```
+
+```
+Gakuzen Update 25 (2026-12-17) — Ikouzen tile in MENU
+Add to what you know about Gakuzen:
+- What users see: MENU now has a ⛅ Ikouzen tile (行こう善 in Japanese).
+  Everyone sees it; tapping it opens the Ikouzen password screen, so only
+  people who know the password (and admins) can get in. Students now have
+  15 MENU tiles, teachers 17, admins 18.
+- What the admin sees: nothing new. No SQL to run.
+- Changes to anything described earlier: Update 24 said Ikouzen had no
+  MENU tile; it now has one.
+```

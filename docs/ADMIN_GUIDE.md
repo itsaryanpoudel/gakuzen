@@ -566,7 +566,8 @@ new top level.
 ## Ikouzen (行こう善)
 
 Admin → Ikouzen (in Site Settings). Ikouzen is a hidden outings and
-weather section at `gakuzen.../ikouzen`; it has no MENU tile.
+weather section at `gakuzen.../ikouzen`. Everyone sees the ⛅ Ikouzen tile in
+MENU, but only people who know the password (and admins) can get in.
 - **Password:** type a new shared password (4–64 characters) and press
   Save. Tell it only to the people who should use Ikouzen. Changing it does
   not lock out people who already joined.

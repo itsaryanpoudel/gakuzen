@@ -1540,6 +1540,7 @@ export const ne: Partial<Dict> = {
   'err.invalid_role': "कृपया सही भूमिका छान्नुहोस्।",
   'err.cannot_change_admin': "एडमिन खाता SQL Editor मा मात्र परिवर्तन गर्न सकिन्छ।",
   'nav.game': "गेम वर्ल्ड",
+  'nav.ikouzen': 'इकोउजेन',
   'game.back': "होम",
   'game.quitTitle': "खेल छोड्ने?",
   'game.quitHelp': "तपाईंको खजाना खोज यहीँ रोकिन्छ। दौडमा हुनुहुन्छ भने दौडबाट पनि निस्किनुहुन्छ।",

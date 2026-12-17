@@ -1786,6 +1786,7 @@ export const ja: Partial<Dict> = {
   'err.invalid_role': "正しい役割を選んでください。",
   'err.cannot_change_admin': "管理者アカウントはSQL Editorでのみ変更できます。",
   'nav.game': "ゲームワールド",
+  'nav.ikouzen': '行こう善',
   'game.back': "ホーム",
   'game.quitTitle': "ゲームをやめますか？",
   'game.quitHelp': "宝さがしはここで終わります。レース中はレースからも抜けます。",
