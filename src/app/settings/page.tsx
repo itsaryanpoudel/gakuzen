@@ -114,8 +114,8 @@ export default async function SettingsPage({
           </div>
           {searchParams.pathSaved && <p className="text-sm text-correct">{t('settings.pathSaved')}</p>}
           {searchParams.pathError && <p className="text-sm text-incorrect">{searchParams.pathError}</p>}
-          <SubmitButton type="submit" className="rounded-xl bg-indigo px-5 py-2.5 text-sm font-medium text-paper shadow-sm transition hover:bg-indigo/90 active:scale-[0.97]">
-            {t('settings.save')}
+          <SubmitButton type="submit" className="rounded-xl bg-indigo px-5 py-2.5 text-sm font-medium text-paper shadow-sm transition hover:bg-indigo/90 active:scale-[0.97]" data-testid="settings-path-save">
+            {t('settings.pathSave')}
           </SubmitButton>
         </form>
       )}

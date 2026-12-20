@@ -2789,6 +2789,7 @@ export const en = {
   "register.pathRequired": "Please choose how you want to start.",
   "settings.pathTitle": "How I study",
   "settings.pathHelp": "This changes where Gakuzen takes you after you log in. You can use both at any time.",
+  "settings.pathSave": "Save study choice",
   "settings.pathSaved": "Saved.",
   "teacher.zero": "Zero Course",
   "teacher.zeroCell": "{n}/{total} · ⭐{stars}",

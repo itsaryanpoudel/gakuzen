@@ -2761,6 +2761,7 @@ export const ja: Partial<Dict> = {
   "register.pathRequired": "始め方を選んでください。",
   "settings.pathTitle": "学び方",
   "settings.pathHelp": "ログイン後に最初に開くページが変わります。どちらもいつでも使えます。",
+  "settings.pathSave": "学び方を保存",
   "settings.pathSaved": "保存しました。",
   "teacher.zero": "ゼロから",
   "teacher.zeroCell": "{n}/{total} · ⭐{stars}",

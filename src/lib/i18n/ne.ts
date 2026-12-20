@@ -2631,6 +2631,7 @@ export const ne: Partial<Dict> = {
   "register.pathRequired": "कृपया कसरी सुरु गर्ने छान्नुहोस्।",
   "settings.pathTitle": "म कसरी पढ्छु",
   "settings.pathHelp": "यसले लगइनपछि गाकुजेनले तपाईंलाई कहाँ लैजान्छ भन्ने बदल्छ। दुवै जुनसुकै बेला प्रयोग गर्न सकिन्छ।",
+  "settings.pathSave": "पढाइ छनोट सेभ गर्नुहोस्",
   "settings.pathSaved": "सेभ भयो।",
   "teacher.zero": "शून्य कोर्स",
   "teacher.zeroCell": "{n}/{total} · ⭐{stars}",
