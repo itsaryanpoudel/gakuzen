@@ -26,6 +26,13 @@ const NET = new Set(['komatsuna', 'mizuna', 'cabbage', 'hakusai', 'chingensai', 
 const STAKE = new Set(['tomato', 'eggplant', 'cucumber', 'piman', 'shishito', 'goya', 'snappea'])
 
 type T = ReturnType<typeof makeT>
+/** "📷 Add photo" → the album with Garden + this vegetable filled in. */
+const PhotoLink = ({ t, name }: { t: T; name: string }) => (
+  <Link className="ikz-btn ikz-btn2 ika-photolink" href={`/ikouzen/album?add=1&cat=garden&place=${encodeURIComponent(name.slice(0, 60))}`} data-testid="ikg-photo">
+    📷 {t('ikz4.addPhoto')}
+  </Link>
+)
+
 function steps(t: T, v: Veg): [string, string][] {
   const s: [string, string][] = []
   s.push(['soil', v.pots && v.pot ? t('ikz3.st.soilPot', { pot: String(v.pot) }) : t('ikz3.st.soil')])
@@ -111,6 +118,7 @@ export default async function VegPage({ params }: { params: { id: string } }) {
           </div>
           <YearBar t={t} loc={loc} m={mine} now={now} />
           <div className="ikg-startrow"><StartThis lang={lang} item={item} today={today} /></div>
+          <PhotoLink t={t} name={mine.name} />
           {mine.tips ? (
             <>
               <div className="ikz-sec"><b>{t('ikz3.tips')}</b></div>
@@ -166,6 +174,7 @@ export default async function VegPage({ params }: { params: { id: string } }) {
         <div className="ikz-sec"><b>{t('ikz3.when')}</b>{zone ? <span className="ikg-zone">{t(`ikz3.zone.${zone}` as DictKey)}</span> : null}</div>
         <YearBar t={t} loc={loc} m={m} now={now} />
         <div className="ikg-startrow"><StartThis lang={lang} item={item} today={today} /></div>
+        <PhotoLink t={t} name={text.name} />
 
         <div className="ikz-sec"><b>{t('ikz3.how')}</b></div>
         <ol className="ikg-steps" data-testid="ikg-steps">

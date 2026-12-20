@@ -2,6 +2,40 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-17 — Ikouzen photo album
+
+- New "Album" card on the Ikouzen main screen (newest 6 pictures + count)
+  and an Album screen: 3-column photo grid, group chips (All, Onsen, Park,
+  Food, Festival, Drive, Garden), "+ Add photos" (several at once, a group,
+  optional place and note, date from each photo or chosen), full-screen
+  viewer (swipe / ‹ ›, Change, Delete).
+- Photos are made smaller on the phone before saving (longest side 1600 px,
+  plus a 360 px thumbnail), about 0.3 MB each; max 3,000 per person.
+- "📷 Add photo" on a place's details, ♡ saved places and every vegetable
+  page opens Add photos with the group and name filled in.
+- Photos are private to the person (private storage, links last 1 hour).
+- Guide: new section "11. Photo album" (Tips is now 12).
+- Database: migration `0053_ikouzen_album.sql` (table + private storage bucket `ikouzen-photos`).
+
+## 2026-12-17 — Ikouzen parts 2 and 3: outings + vegetable garden
+
+- Outings: search bar + quick buttons; onsen/sento, drive ideas with
+  estimated drive times, parks (famous first), fruit picking, roadside
+  stations (道の駅), rainy-day ideas (on top when rain is likely), what's in
+  season now/soon. Places from OpenStreetMap, fetched by the phone and kept
+  for a week. Route (Google Maps), ♡ save, + Plan.
+- Events and offers: "Look on" Google/TikTok links for the town, plus your
+  own items (with that day's weather). Day plan with weather per day.
+  Alerts for tomorrow's events and rain on plan days.
+- Garden: "My garden · month" card; 40 vegetables with original drawings,
+  sow/plant/harvest now (months moved for the home area's climate), monthly
+  to-do tip, vegetable pages (facts, months bar, picture steps, コツ,
+  problems, good neighbours), "Start growing" reminders (thin, feed,
+  harvest; also in Alerts), "Add a vegetable" (own picture choice, months,
+  tips). Everything added is private.
+- Guide: 4 new sections (now 11).
+- Database: migrations `0051_ikouzen_outings.sql`, `0052_ikouzen_garden.sql`.
+
 ## 2026-12-17 — Ikouzen in MENU
 
 - New ⛅ Ikouzen tile in MENU (everyone sees it; the password still keeps
