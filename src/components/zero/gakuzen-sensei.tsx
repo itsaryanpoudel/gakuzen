@@ -171,27 +171,37 @@ export function GakuzenSensei({ pose = 'wave', size = 160, still = false, classN
         <ellipse cx="92" cy="239" rx="8" ry="3.5" fill="#fff" opacity="0.14" />
         <ellipse cx="140" cy="239" rx="8" ry="3.5" fill="#fff" opacity="0.14" />
 
-        {/* round body with an indigo haori jacket */}
-        <path d={BODY} fill={u('fur')} />
+        {/* round body in an indigo sensei robe */}
+        <path d={BODY} fill={u('coat')} />
         <g clipPath={u('body')}>
-          <ellipse cx="120" cy="200" rx="42" ry="44" fill={u('cream')} />
-          <path d="M30 136 L104 126 C95 162 92 204 97 260 L30 260 Z" fill={u('coat')} />
-          <path d="M210 136 L136 126 C145 162 148 204 143 260 L210 260 Z" fill={u('coat')} />
-          <path d="M104 126 C95 162 92 204 97 260" fill="none" stroke={u('gold')} strokeWidth="6" />
-          <path d="M136 126 C145 162 148 204 143 260" fill="none" stroke={u('gold')} strokeWidth="6" />
-          {/* shading at the bottom of the body */}
-          <path d="M40 222 C70 250 170 250 200 222 L200 260 L40 260 Z" fill={C.coat[2]} opacity="0.25" />
+          {/* white under-collar and gold-trimmed V neck */}
+          <path d="M96 118 L144 118 L120 160 Z" fill={u('cream')} />
+          <path d="M96 120 L120 162 L144 120" fill="none" stroke={u('gold')} strokeWidth="6" strokeLinejoin="round" />
+          {/* white obi belt with the name */}
+          <path d="M40 202 C80 209 160 209 200 202 L200 222 C160 229 80 229 40 222 Z" fill={u('cream')} />
+          <path d="M40 202 C80 209 160 209 200 202" fill="none" stroke={u('gold')} strokeWidth="3" />
+          <path d="M40 222 C80 229 160 229 200 222" fill="none" stroke={u('gold')} strokeWidth="3" />
+          {/* shading at the bottom of the robe */}
+          <path d="M40 228 C70 252 170 252 200 228 L200 260 L40 260 Z" fill={C.coat[2]} opacity="0.35" />
         </g>
+        <text
+          x="120"
+          y="221"
+          textAnchor="middle"
+          fontSize="13.5"
+          fontWeight="800"
+          letterSpacing="2.2"
+          fill={C.coatLine}
+          fontFamily="ui-rounded,'Nunito','Arial Rounded MT Bold',system-ui,sans-serif"
+        >
+          GAKUZEN
+        </text>
         <path d={BODY} fill="none" stroke={C.coatLine} strokeWidth="3" strokeLinejoin="round" />
-        {/* family crest 学 on the jacket */}
-        <circle cx="72" cy="188" r="11" fill="#fffaf0" stroke={C.coatLine} strokeWidth="1.5" />
-        <text x="72" y="192.5" textAnchor="middle" fontSize="13" fontWeight="700" fill={C.coat[2]} fontFamily="'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif">学</text>
-        {/* haori cord with gold pompoms */}
-        <path d="M99 154 C110 160 130 160 141 154" fill="none" stroke={u('gold')} strokeWidth="3.5" strokeLinecap="round" />
-        <circle cx="120" cy="159" r="5" fill={u('gold')} stroke={C.gold[2]} strokeWidth="1.5" />
-        <path d="M117 163 L113 174 M123 163 L127 174" stroke={C.gold[1]} strokeWidth="3" strokeLinecap="round" />
+        {/* the Gakuzen logo on the chest */}
+        <circle cx="120" cy="180" r="20" fill={u('cream')} stroke={u('gold')} strokeWidth="3" />
+        <Emblem cx={120} cy={181} w={32} u={u} />
         {/* soft light on the upper left of the body */}
-        <path d="M74 150 C82 138 96 132 104 131" fill="none" stroke="#fff" strokeOpacity="0.3" strokeWidth="5" strokeLinecap="round" />
+        <path d="M66 162 C70 146 80 136 92 130" fill="none" stroke="#fff" strokeOpacity="0.25" strokeWidth="5" strokeLinecap="round" />
 
         {/* props held low, drawn behind the arms */}
         {pose === 'wave' && <Scroll x={50} y={178} angle={-28} u={u} />}
@@ -397,6 +407,15 @@ function Arm({ sx, sy, angle, len, u }: { sx: number; sy: number; angle: number;
         strokeWidth="3"
         strokeLinejoin="round"
       />
+      {/* wide robe sleeve with a gold cuff */}
+      <path
+        d={`M${sx - 16} ${sy - 4} C${sx - 18} ${sy + len * 0.3} ${sx - 17} ${sy + len * 0.5} ${sx - 15} ${sy + len * 0.58} L${sx + 15} ${sy + len * 0.58} C${sx + 17} ${sy + len * 0.5} ${sx + 18} ${sy + len * 0.3} ${sx + 16} ${sy - 4} C${sx + 10} ${sy - 12} ${sx - 10} ${sy - 12} ${sx - 16} ${sy - 4} Z`}
+        fill={u('coat')}
+        stroke={C.coatLine}
+        strokeWidth="3"
+        strokeLinejoin="round"
+      />
+      <path d={`M${sx - 15} ${sy + len * 0.58} L${sx + 15} ${sy + len * 0.58}`} stroke={u('gold')} strokeWidth="4" strokeLinecap="round" />
       {/* paw */}
       <circle cx={sx} cy={sy + len} r="13" fill={u('dark')} stroke={C.darkLine} strokeWidth="3" />
       <ellipse cx={sx} cy={sy + len + 3} rx="5" ry="4" fill="#8a6650" />
@@ -404,6 +423,38 @@ function Arm({ sx, sy, angle, len, u }: { sx: number; sy: number; angle: number;
       <circle cx={sx} cy={sy + len - 6} r="2.2" fill="#8a6650" />
       <circle cx={sx + 6} cy={sy + len - 3} r="2.2" fill="#8a6650" />
       <path d={`M${sx - 7} ${sy + 4} C${sx - 8} ${sy + len * 0.4} ${sx - 7} ${sy + len * 0.6} ${sx - 6} ${sy + len * 0.7}`} fill="none" stroke="#fff" strokeOpacity="0.16" strokeWidth="3" strokeLinecap="round" />
+    </g>
+  )
+}
+
+/** The Gakuzen logo emblem (rays, cherry blossom, open book) in vector,
+ *  `w` wide, centred on (cx, cy). Matches public/brand/logo-mark.png. */
+function Emblem({ cx, cy, w, u }: { cx: number; cy: number; w: number; u: U }) {
+  const k = w / 100
+  const petal = 'M0 0 C-9 -5 -11 -18 -5 -24 L0 -20 L5 -24 C11 -18 9 -5 0 0 Z'
+  return (
+    <g transform={`translate(${cx - 50 * k} ${cy - 34 * k}) scale(${k})`}>
+      {/* rays */}
+      <g stroke={u('gold')} strokeWidth="6" strokeLinecap="round">
+        <path d="M50 2 L50 12" />
+        <path d="M26 10 L33 18" />
+        <path d="M74 10 L67 18" />
+        <path d="M12 24 L22 28" />
+        <path d="M88 24 L78 28" />
+      </g>
+      {/* cherry blossom */}
+      <g transform="translate(50 33)">
+        {[0, 72, 144, 216, 288].map((r) => (
+          <path key={r} d={petal} transform={`rotate(${r})`} fill="#f58ba3" stroke="#d9587a" strokeWidth="1.6" strokeLinejoin="round" />
+        ))}
+        <circle r="4.5" fill="#fff" />
+        <circle r="2" fill="#f2b632" />
+      </g>
+      {/* open book */}
+      <path d="M50 68 C40 56 22 52 4 58 L14 38 C30 34 42 40 50 52 Z" fill="#1f4fae" stroke="#0f2e6e" strokeWidth="2" strokeLinejoin="round" />
+      <path d="M50 68 C60 56 78 52 96 58 L86 38 C70 34 58 40 50 52 Z" fill="#1f4fae" stroke="#0f2e6e" strokeWidth="2" strokeLinejoin="round" />
+      <path d="M48 60 C40 52 28 48 16 50 L20 43 C32 41 42 46 48 54 Z" fill="#9cc3f5" />
+      <path d="M52 60 C60 52 72 48 84 50 L80 43 C68 41 58 46 52 54 Z" fill="#9cc3f5" />
     </g>
   )
 }
