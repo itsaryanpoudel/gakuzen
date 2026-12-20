@@ -67,11 +67,11 @@ export default async function ZeroMapPage() {
         </div>
       </div>
 
-      <div className="mt-1 flex items-center justify-between rounded-2xl bg-white px-4 py-2.5 text-sm shadow-sm ring-1 ring-sand">
-        <span className="font-semibold text-ink" data-testid="zero-progress">
+      <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 rounded-2xl bg-white px-4 py-2.5 text-sm shadow-sm ring-1 ring-sand">
+        <span className="whitespace-nowrap font-semibold text-ink" data-testid="zero-progress">
           {t('zero.progress', { n: passed, total: ZERO_TOTAL, stars: starTotal(p) })}
         </span>
-        <span className="text-xs text-ink/50">{t('zero.creditsNote', { n: p.credits.lesson, r: p.credits.review })}</span>
+        <span className="whitespace-nowrap text-xs text-ink/50">{t('zero.creditsNote', { n: p.credits.lesson, r: p.credits.review })}</span>
       </div>
 
       {p.enabled && next !== null && (

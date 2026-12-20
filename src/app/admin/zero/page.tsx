@@ -113,8 +113,8 @@ export default async function AdminZeroPage({ searchParams }: { searchParams: { 
           {lessons.map((l) => {
             const tip = `${t('zero.lesson', { n: l.lesson })}: ${t('azero.passed')} ${l.passed} · ${t('azero.stuck')} ${l.stuck}`
             return (
-              <li key={l.lesson} className="grid grid-cols-[3.5rem_1fr_5.5rem] items-center gap-2" title={tip} data-testid={`azero-row-${l.lesson}`}>
-                <span className="text-xs tabular-nums text-ink/60">{t('zero.lesson', { n: l.lesson })}</span>
+              <li key={l.lesson} className="grid grid-cols-[5rem_1fr_4rem] items-center gap-2" title={tip} data-testid={`azero-row-${l.lesson}`}>
+                <span className="whitespace-nowrap text-xs tabular-nums text-ink/60">{t('zero.lesson', { n: l.lesson })}</span>
                 <span className="flex h-3 items-center gap-[2px]">
                   {l.passed > 0 && <span className="h-full rounded-[4px]" style={{ width: `${(l.passed / max) * 100}%`, background: PASSED }} />}
                   {l.stuck > 0 && <span className="h-full rounded-[4px]" style={{ width: `${(l.stuck / max) * 100}%`, background: STUCK }} />}
