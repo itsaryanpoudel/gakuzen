@@ -1,26 +1,27 @@
 'use client'
 
-// Tanuki Sensei, the Zero Course guide (and maybe Gakuzen's mascot).
+// Gakuzen Sensei (学善先生): a tanuki teacher, the Zero Course guide and
+// Gakuzen's mascot (owner named him 2026-12-20).
 //
 // Drawn in code as smooth vector art, following docs/GAKUZEN_ART_BIBLE.md:
 // rounded shapes, 2-3 tones per material, soft darker outlines (never black),
 // light from the top left, a soft contact shadow, gentle idle motion.
 //
-// Swappable art (owner's choice "C"): every screen uses <TanukiSensei pose>.
-// To use an illustrator's pictures later, put them in public/zero/tanuki/
+// Swappable art (owner's choice "C"): every screen uses <GakuzenSensei pose>.
+// To use an illustrator's pictures later, put them in public/zero/sensei/
 // (<pose>.webp, transparent, at least 2x the shown size) and set
-// TANUKI_IMAGE_ART = true. Nothing else needs to change.
+// SENSEI_IMAGE_ART = true. Nothing else needs to change.
 
 import { useId } from 'react'
 
-export type TanukiPose = 'wave' | 'teach' | 'cheer' | 'think' | 'bow' | 'sleepy'
+export type SenseiPose = 'wave' | 'teach' | 'cheer' | 'think' | 'bow' | 'sleepy'
 
-export const TANUKI_POSES: TanukiPose[] = ['wave', 'teach', 'cheer', 'think', 'bow', 'sleepy']
+export const SENSEI_POSES: SenseiPose[] = ['wave', 'teach', 'cheer', 'think', 'bow', 'sleepy']
 
-export const TANUKI_IMAGE_ART = false
+export const SENSEI_IMAGE_ART = false
 
 type Props = {
-  pose?: TanukiPose
+  pose?: SenseiPose
   /** Width in CSS pixels; the height follows (the picture is square). */
   size?: number
   /** Turn the idle animation off (e.g. in a list of many). */
@@ -45,14 +46,14 @@ const C = {
   leaf: ['#8fd16a', '#4aa04a', '#2f7a3b'],
 }
 
-export function TanukiSensei({ pose = 'wave', size = 160, still = false, className, label }: Props) {
+export function GakuzenSensei({ pose = 'wave', size = 160, still = false, className, label }: Props) {
   const raw = useId()
   const id = raw.replace(/[^a-zA-Z0-9]/g, '')
   const u = (name: string) => `url(#${name}${id})`
 
-  if (TANUKI_IMAGE_ART) {
+  if (SENSEI_IMAGE_ART) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={`/zero/tanuki/${pose}.webp`} width={size} height={size} alt={label ?? ''} className={className} />
+    return <img src={`/zero/sensei/${pose}.webp`} width={size} height={size} alt={label ?? ''} className={className} />
   }
 
   const eyes = pose === 'cheer' || pose === 'bow' ? 'happy' : pose === 'sleepy' ? 'closed' : pose === 'think' ? 'up' : 'open'
@@ -65,7 +66,7 @@ export function TanukiSensei({ pose = 'wave', size = 160, still = false, classNa
     : ''
 
   // Arms: [shoulder angle in degrees (0 = hanging straight down), length].
-  const arms: Record<TanukiPose, { l: [number, number]; r: [number, number] }> = {
+  const arms: Record<SenseiPose, { l: [number, number]; r: [number, number] }> = {
     wave: { l: [18, 46], r: [-148, 46] },
     teach: { l: [16, 46], r: [-118, 48] },
     cheer: { l: [152, 48], r: [-152, 48] },
@@ -81,7 +82,7 @@ export function TanukiSensei({ pose = 'wave', size = 160, still = false, classNa
       width={size}
       height={size}
       role="img"
-      aria-label={label ?? 'Tanuki Sensei'}
+      aria-label={label ?? 'Gakuzen Sensei'}
       className={className}
       data-pose={pose}
       style={{ overflow: 'visible' }}
@@ -270,7 +271,7 @@ const TAIL = 'M156 226 C196 236 232 208 228 168 C225 138 204 122 184 128 C178 13
 const HEAD =
   'M120 32 C162 32 184 56 187 82 C196 88 199 100 190 106 C195 113 189 124 177 123 C164 137 144 143 120 143 C96 143 76 137 63 123 C51 124 45 113 50 106 C41 100 44 88 53 82 C56 56 78 32 120 32 Z'
 
-function Head({ u, eyes, mouth, pose, still }: { u: U; eyes: string; mouth: string; pose: TanukiPose; still: boolean }) {
+function Head({ u, eyes, mouth, pose, still }: { u: U; eyes: string; mouth: string; pose: SenseiPose; still: boolean }) {
   return (
     <g>
       {/* ears */}
