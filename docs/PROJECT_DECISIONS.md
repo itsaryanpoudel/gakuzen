@@ -583,6 +583,14 @@ that hasn't seen the earlier discussion.
   speed, distance and strength (only the effects differ). The picker shows
   all 20 with a live magic preview. The menu is animated, and the game is
   drawn sharp on retina screens.
+- **Treasure Hunt save (solo)** (owner, 2026-12-20): saves by itself while
+  you play (no save button), on the Gakuzen account (works across iPhone and
+  iPad) plus a copy on the device. Start menu: "▶ Continue (Round N)" and
+  "✨ New Game" (asks "Start a new game?" first). Comes back to the **exact
+  same spot** (bag, open chests, beaten oni, open gates/doors, hearts,
+  coins, hero position) and says **"Resumed from your previous session"**.
+  Closed mid-boss → the boss fight starts again. Races are never saved.
+  One save per player. Migration 0054.
 
 ## Provisional — chosen during the overnight build (Nov 2026), please review
 

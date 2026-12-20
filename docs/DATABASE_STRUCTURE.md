@@ -583,6 +583,14 @@ time from lifetime credits and the level floor, so it follows increases).
   let each person read/add/delete only their own folder, only with Ikouzen
   access. The app shows photos with signed links that last 1 hour.
 
+### Treasure Hunt save (migration 0054)
+
+- `game_saves` (user_id pk, data jsonb ≤64 KB, updated_at): one solo save per
+  player, written by the game (map seed, round, open chests, bag, oni left,
+  gates/doors, hearts, coins, hero spot). Closed table; functions
+  `game_save(p_data)` (replace), `game_load()` (null = none), `game_clear()`
+  ("New game"). Races are never saved.
+
 ### Roles, popup announcements, daily bonus pop-up (migration 0012)
 
 - `roles` (key, name, description, sort, built_in): student, teacher, admin.

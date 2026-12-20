@@ -2,6 +2,22 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-20 — Treasure Hunt: save solo games
+
+- A solo game saves by itself while you play (every change, and the hero's
+  spot every few seconds while walking; also when the app is closed or
+  hidden). Saved on the Gakuzen account, so it continues on another device,
+  plus a copy on the device.
+- Start menu with a save: "▶ Continue (Round N)" and "✨ New Game" (asks
+  "Start a new game?" first; Start over deletes the save).
+- Continue puts back the exact same spot: words in the bag, open chests,
+  beaten oni (the hurt ones keep their hearts), open gates and doors,
+  hearts, coins and where the hero stood, then says "Resumed from your
+  previous session". Closed during a boss fight: the boss comes again.
+  After a boss the save is the next round.
+- Races are not saved.
+- Database: migration `0054_game_save.sql`.
+
 ## 2026-12-20 — Treasure Hunt: "Tap here to answer" hidden in boss fights
 
 - After answering at an Energy Gate, the "⛩️ Tap here to answer" button

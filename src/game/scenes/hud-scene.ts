@@ -125,7 +125,7 @@ export class HudScene extends Phaser.Scene {
     const btn = { fontFamily: FONT, fontSize: '20px', fontStyle: 'bold', color: '#3b1f0b', backgroundColor: 'rgba(255,255,255,0.92)', padding: { x: 12, y: 6 } }
     this.bag = this.add.text(0, 0, '', btn).setOrigin(1, 0).setInteractive({ useHandCursor: true }).on('pointerdown', () => this.toggle('bag'))
     this.coinText = this.add
-      .text(12, 58, '🪙 0', { fontFamily: FONT, fontSize: '20px', fontStyle: 'bold', color: '#ffe066', stroke: '#3b1f0b', strokeThickness: 5 })
+      .text(12, 58, `🪙 ${this.world.coinCount}`, { fontFamily: FONT, fontSize: '20px', fontStyle: 'bold', color: '#ffe066', stroke: '#3b1f0b', strokeThickness: 5 })
       .setOrigin(0, 0)
     this.hearts = this.add
       .text(12, 92, '', { fontFamily: 'sans-serif', fontSize: '24px', color: '#ff4d6d', stroke: '#ffffff', strokeThickness: 4 })
@@ -381,6 +381,14 @@ export class HudScene extends Phaser.Scene {
   private onRound(r: Round) {
     this.showZone(`${this.opts.labels.round.replace('{n}', String(r.number))}\n${this.opts.labels.findWords}`)
     this.time.delayedCall(900, () => !this.modal && this.open('quest'))
+  }
+
+  /** 💾 back from a saved game: a big "Resumed from your previous session" note */
+  private resumedNote() {
+    this.banner.setWordWrapWidth(Math.min(view(this).width - 40, 560))
+    this.showBanner(`💾 ${this.opts.labels.resumed}`)
+    this.say(this.opts.labels.round.replace('{n}', String(this.world.round.number)))
+    this.time.delayedCall(1800, () => this.world.afterResume())
   }
 
   /** ❤️ hearts left (hidden in a race: no guards there) */
@@ -1251,7 +1259,9 @@ export class HudScene extends Phaser.Scene {
           if (this.modal !== box) return
           this.close()
           // then the round's quest, as before the zoom was added
-          if (intro && !w.race) this.open('quest')
+          // (💾 back from a saved game: "Resumed…" instead, then play on)
+          if (intro && !w.race && w.resumed) this.resumedNote()
+          else if (intro && !w.race) this.open('quest')
         },
       })
     }

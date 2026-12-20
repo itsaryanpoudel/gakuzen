@@ -6,6 +6,7 @@ import { GameGate } from '@/components/game/game-gate'
 import { hasGamePass } from '@/lib/game-pass'
 import { HERO_KINDS, type BossNo, type GameLabels, type HeroKind, type ZoneKey } from '@/game/constants'
 import { THEMES } from '@/game/themes'
+import { readSave } from '@/game/save'
 
 export const dynamic = 'force-dynamic'
 // like a real game: no pinch / double-tap zoom, the game fits the screen itself
@@ -41,6 +42,8 @@ export default async function GamePage() {
   // the race (0048): is its SQL run? (an unknown room → "not_in_room", a missing function → another error)
   const { error: raceErr } = await supabase.rpc('game_room_state', { p_room: '00000000-0000-0000-0000-000000000000' })
   const raceReady = namesReady && !!raceErr && raceErr.message.includes('not_in_room')
+  // 💾 the saved solo game (0054); an error = the SQL is not run yet (no saving then)
+  const { data: saved, error: saveErr } = await supabase.rpc('game_load')
   const labels = {
     ...Object.fromEntries(ZONES.map((z) => [`zone_${z}`, t(`game.zone.${z}`)])),
     ...Object.fromEntries(THEMES.map((th) => [`theme_${th.key}`, t(`game.theme.${th.key}` as Parameters<typeof t>[0])])),
@@ -85,6 +88,13 @@ export default async function GamePage() {
     questGo: t('game.questGo'),
     menuTitle: t('game.menuTitle'),
     start: t('game.start'),
+    continueGame: t('game.continueGame'),
+    newGame: t('game.newGame'),
+    startOverTitle: t('game.startOverTitle'),
+    startOverHelp: t('game.startOverHelp'),
+    startOverYes: t('game.startOverYes'),
+    startOverNo: t('game.startOverNo'),
+    resumed: t('game.resumed'),
     multiplayer: t('game.multiplayer'),
     comingSoon: t('game.comingSoon'),
     settings: t('game.settings'),
@@ -168,6 +178,9 @@ export default async function GamePage() {
       loading={t('game.loading')}
       heroName={heroName}
       namesReady={namesReady}
+      saves={!saveErr}
+      saved={readSave(saved)}
+      saveKey={user.id}
       raceText={
         raceReady
           ? {

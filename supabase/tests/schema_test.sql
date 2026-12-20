@@ -5190,4 +5190,43 @@ do $$ begin
   raise notice 'OK 0053: Ikouzen album (add with checks, newest first, edit, delete answers file name, private to each member, locked people refused)';
 end $$;
 
+-- 0054: Treasure Hunt save (solo): one per player, private, size limit
+-- ---------------------------------------------------------------------
+\ir ../migrations/0054_game_save.sql
+\ir ../migrations/0054_game_save.sql
+select pg_temp.as_user('00000000-0000-0000-0000-000000000382');
+set role authenticated;
+do $$ begin
+  assert public.game_load() is null, 'no save yet';
+  assert public.game_save('{"v":1,"seed":42,"round":0}') ->> 'ok' = 'true';
+  assert public.game_load() ->> 'seed' = '42';
+  assert public.game_save('{"v":1,"seed":42,"round":2}') ->> 'ok' = 'true', 'a new save replaces the old one';
+  assert public.game_load() ->> 'round' = '2';
+  assert public.game_save('[1,2]') ->> 'error' = 'bad_save', 'only an object';
+  assert public.game_save(null) ->> 'error' = 'bad_save';
+  assert public.game_save(jsonb_build_object('big', repeat(md5(random()::text), 4000))) ->> 'error' = 'too_big', 'at most 64 KB';
+  assert public.game_load() ->> 'round' = '2', 'a refused save changes nothing';
+  perform pg_temp.expect_error('select * from public.game_saves', 'permission denied');
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000461');
+set role authenticated;
+do $$ begin
+  assert public.game_load() is null, 'another player cannot see my save';
+  perform public.game_save('{"v":1,"seed":7}');
+  assert public.game_clear() ->> 'ok' = 'true';
+  assert public.game_load() is null, 'New game forgets the save';
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000382');
+set role authenticated;
+do $$ begin
+  assert public.game_load() ->> 'round' = '2', 'their New game did not touch mine';
+end $$;
+reset role;
+do $$ begin
+  assert (select count(*) from public.game_saves) = 1;
+  raise notice 'OK 0054: game save (one per player, replace, load, clear, objects only, 64 KB limit, private)';
+end $$;
+
 \echo 'ALL TESTS PASSED'
