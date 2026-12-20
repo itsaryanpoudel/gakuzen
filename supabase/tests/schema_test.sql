@@ -5229,4 +5229,127 @@ do $$ begin
   raise notice 'OK 0054: game save (one per player, replace, load, clear, objects only, 64 KB limit, private)';
 end $$;
 
+-- 0055: Japanese Zero Course: sign-up choice, lesson stars, credits once, staff views
+-- ---------------------------------------------------------------------
+\ir ../migrations/0055_zero_course.sql
+\ir ../migrations/0055_zero_course.sql
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-0000000055a1', 'z1@test.dev', '{"first_name":"Zero","last_name":"One","start_path":"zero"}'),
+  ('00000000-0000-0000-0000-0000000055a2', 'z2@test.dev', '{"first_name":"Zero","last_name":"Two","start_path":"jlpt"}'),
+  ('00000000-0000-0000-0000-0000000055a3', 'z3@test.dev', '{"first_name":"Zero","last_name":"Three","start_path":"hacker"}'),
+  ('00000000-0000-0000-0000-0000000055b1', 'zt@test.dev', '{"first_name":"Zero","last_name":"Teacher"}');
+update public.profiles set role = 'teacher' where id = '00000000-0000-0000-0000-0000000055b1';
+insert into public.classes (id, teacher_id, name, code) values
+  ('00000000-0000-0000-0000-00000000c055', '00000000-0000-0000-0000-0000000055b1', 'Zero Class', 'ZERKAA');
+insert into public.class_members (class_id, student_id) values
+  ('00000000-0000-0000-0000-00000000c055', '00000000-0000-0000-0000-0000000055a1');
+do $$ begin
+  assert (select start_path from public.profiles where id = '00000000-0000-0000-0000-0000000055a1') = 'zero', 'zero chosen';
+  assert (select start_path from public.profiles where id = '00000000-0000-0000-0000-0000000055a2') = 'jlpt', 'jlpt chosen';
+  assert (select start_path from public.profiles where id = '00000000-0000-0000-0000-0000000055a3') is null, 'unknown choice is ignored';
+  assert (select start_path from public.profiles where id = '00000000-0000-0000-0000-00000000000a') is null, 'existing accounts are not asked';
+  assert (select username from public.profiles where id = '00000000-0000-0000-0000-0000000055a1') = 'zero_one', 'sign-up still names the account';
+end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000055a1');
+set role authenticated;
+do $$
+declare r jsonb; b0 int; b1 int;
+begin
+  r := public.my_zero_progress();
+  assert r ->> 'start_path' = 'zero' and (r ->> 'max_lesson')::int = 21 and jsonb_array_length(r -> 'lessons') = 0;
+  assert (r -> 'credits' ->> 'lesson')::int = 2;
+  perform pg_temp.expect_error('select public.zero_complete(2, 8, 8)', 'zero_locked');
+  perform pg_temp.expect_error('select public.zero_complete(22, 8, 8)', 'zero_bad_lesson');
+  perform pg_temp.expect_error('select public.zero_complete(0, 8, 8)', 'zero_bad_lesson');
+  perform pg_temp.expect_error('select public.zero_complete(1, 9, 8)', 'zero_bad_score');
+  perform pg_temp.expect_error('select public.zero_complete(1, 2, 2)', 'zero_bad_score');
+  -- 5 of 10 wrong = still a pass (half), 1 star
+  r := public.zero_complete(1, 4, 10);
+  assert r ->> 'passed' = 'false' and (r ->> 'stars')::int = 0 and (r ->> 'credits')::int = 0, 'more than half wrong = try again';
+  perform pg_temp.expect_error('select public.zero_complete(2, 8, 8)', 'zero_locked');
+  r := public.zero_complete(1, 5, 10);
+  assert r ->> 'passed' = 'true' and (r ->> 'stars')::int = 1 and r ->> 'first' = 'true' and (r ->> 'credits')::int = 2, r::text;
+  b0 := (r ->> 'balance')::int - 2;
+  r := public.zero_complete(1, 10, 10);
+  assert (r ->> 'stars')::int = 3 and (r ->> 'best')::int = 3 and r ->> 'first' = 'false' and (r ->> 'credits')::int = 0, 'replay: stars yes, credits no';
+  r := public.zero_complete(1, 8, 10);
+  assert (r ->> 'stars')::int = 2 and (r ->> 'best')::int = 3, 'best stars are kept';
+  r := public.zero_complete(2, 8, 8);
+  assert (r ->> 'credits')::int = 2 and (r ->> 'passed_count')::int = 2;
+  b1 := (r ->> 'balance')::int;
+  r := public.my_zero_progress();
+  assert jsonb_array_length(r -> 'lessons') = 2;
+  assert (r -> 'lessons' -> 0 ->> 'tries')::int = 4 and (r -> 'lessons' -> 0 ->> 'stars')::int = 3;
+  assert b1 = b0 + 4, 'two lessons = 4 credits, replays give nothing';
+  assert public.set_start_path('jlpt') = 'jlpt';
+  assert public.my_zero_progress() ->> 'start_path' = 'jlpt';
+  perform public.set_start_path('zero');
+  perform pg_temp.expect_error('select public.set_start_path(''nope'')', 'bad_start_path');
+  perform pg_temp.expect_error('select * from public.zero_progress', 'permission denied');
+  perform pg_temp.expect_error('update public.zero_settings set credits_lesson = 999', 'permission denied');
+  perform pg_temp.expect_error('select public.admin_zero_overview()', 'admin_only');
+  perform pg_temp.expect_error('select public.admin_zero_save_settings(true, 9, 9, 9)', 'admin_only');
+  perform pg_temp.expect_error('select * from public.teacher_class_zero(''00000000-0000-0000-0000-00000000c055'')', 'teacher');
+  assert (public.get_badge_extras('zero_one') -> 'zero' ->> 'passed')::int = 2;
+  assert public.get_badge_extras('zero_one') -> 'zero' ->> 'hira' = 'false';
+end $$;
+reset role;
+-- lessons 3..13 passed directly (test shortcut) -> review 13 gives 5 credits and the Hiragana badge
+insert into public.zero_progress (user_id, lesson, best_stars, tries, passed_at)
+select '00000000-0000-0000-0000-0000000055a1', g, 2, 1, now() from generate_series(3, 12) g;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000055a1');
+set role authenticated;
+do $$ declare r jsonb; begin
+  r := public.zero_complete(13, 20, 20);
+  assert (r ->> 'credits')::int = 5, 'review test = 5 credits';
+  assert public.get_badge_extras('zero_one') -> 'zero' ->> 'hira' = 'true';
+end $$;
+reset role;
+-- teacher sees own class only
+select pg_temp.as_user('00000000-0000-0000-0000-0000000055b1');
+set role authenticated;
+do $$ declare r record; begin
+  select * into r from public.teacher_class_zero('00000000-0000-0000-0000-00000000c055');
+  assert r.student_id = '00000000-0000-0000-0000-0000000055a1' and r.passed = 13 and r.stars = 3 + 3 + 2 * 10 + 3, r::text;
+  perform pg_temp.expect_error('select * from public.teacher_class_zero(''00000000-0000-0000-0000-00000000c001'')', 'class_not_found');
+end $$;
+reset role;
+-- admin: overview, list, settings
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000ad');
+set role authenticated;
+do $$ declare r jsonb; n int; begin
+  r := public.admin_zero_overview();
+  assert (r ->> 'started')::int = 1 and (r ->> 'graduated')::int = 0;
+  assert (r -> 'signups' ->> 'zero')::int = 1 and (r -> 'signups' ->> 'jlpt')::int = 1;
+  assert jsonb_array_length(r -> 'lessons') = 50 and (r -> 'lessons' -> 0 ->> 'passed')::int = 1;
+  select count(*) into n from public.admin_zero_students('zero_o');
+  assert n = 1;
+  select count(*) into n from public.admin_zero_students('nobody_here');
+  assert n = 0;
+  r := public.admin_zero_save_settings(true, 3, 6, 25);
+  assert (r ->> 'credits_lesson')::int = 3 and (r ->> 'credits_grad')::int = 25;
+  perform pg_temp.expect_error('select public.admin_zero_save_settings(true, -1, 6, 25)', 'zero_bad_credits');
+  perform public.admin_zero_save_settings(false, 3, 6, 25);
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000055a2');
+set role authenticated;
+do $$ begin
+  assert public.my_zero_progress() ->> 'enabled' = 'false';
+  perform pg_temp.expect_error('select public.zero_complete(1, 8, 8)', 'zero_closed');
+end $$;
+reset role;
+update public.zero_settings set enabled = true, credits_lesson = 2, credits_review = 5, credits_grad = 20;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000055a2');
+set role authenticated;
+do $$ begin
+  assert (public.zero_complete(1, 6, 6) ->> 'credits')::int = 2, 'course back on';
+end $$;
+reset role;
+do $$ begin
+  assert (select count(*) from public.credit_transactions where kind = 'zero_course') = 4;
+  assert (select count(distinct idempotency_key) from public.credit_transactions where kind = 'zero_course') = 4;
+  raise notice 'OK 0055: Zero Course (sign-up choice, unlock order, stars, pass at half, credits on first pass only, review 5, settings, on/off, teacher own class, admin overview, badges)';
+end $$;
+
 \echo 'ALL TESTS PASSED'
