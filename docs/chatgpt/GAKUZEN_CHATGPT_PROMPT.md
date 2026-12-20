@@ -718,3 +718,28 @@ Add to what you know about Gakuzen:
 - Changes to anything described earlier: Update 24 said outings and the
   garden were coming later; they are now built.
 ```
+
+```
+Gakuzen Update 27 (2026-12-20) — Ikouzen photo album
+Add to what you know about Gakuzen:
+- What users see (Ikouzen members only):
+  - An "Album" card on the Ikouzen main screen shows the newest 6 photos and
+    the photo count, with "+ Add".
+  - The Album screen: a 3-across photo grid with group buttons (All, Onsen,
+    Park, Food, Festival, Drive, Garden). "+ Add photos" picks several photos
+    at once; choose a group and optionally a place and a note. The date comes
+    from each photo, or they can choose one.
+  - Tapping a photo opens it full screen: swipe or ‹ › for the next one,
+    "Change" (group, place, note, date) and "Delete".
+  - "📷 Add photo" on a place's details, on ♡ saved places and on every
+    vegetable page opens Add photos with the group and name filled in.
+  - Photos are made smaller on the phone before saving (about 0.3 MB each);
+    up to 3,000 per person. They are private: not even admins can see them.
+  - The How to use guide has a new section "11. Photo album" (Tips is now
+    12). English, Japanese, Nepali.
+- What the admin sees: nothing new to manage. Photos use the free Supabase
+  storage (bucket ikouzen-photos; 1 GB is about 3,000 photos). Database file:
+  0053_ikouzen_album.sql.
+- Changes to anything described earlier: none (Update 26's guide had 11
+  sections; it now has 12).
+```
