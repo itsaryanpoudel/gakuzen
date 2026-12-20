@@ -34,13 +34,33 @@ function rounded(ctx: CanvasRenderingContext2D, x: number, y: number, w: number,
 const recentCards: string[] = []
 const KEEP_CARDS = 4
 
+/** Is a texture still shown by anything (in any scene, inside containers too)?
+ *  Removing a texture that an image still uses crashes the WebGL renderer
+ *  (e.g. the boss bar is made once and shown again at the next boss). */
+function inUse(scene: Phaser.Scene, key: string) {
+  const uses = (list: Phaser.GameObjects.GameObject[]): boolean =>
+    list.some((o) => {
+      const t = (o as Phaser.GameObjects.Image).texture
+      if (t && t.key === key) return true
+      const kids = (o as Phaser.GameObjects.Container).list
+      return Array.isArray(kids) && uses(kids)
+    })
+  return scene.game.scene.scenes.some((s) => s.sys.displayList && uses(s.sys.displayList.list))
+}
+
 function paint(scene: Phaser.Scene, key: string, w: number, h: number, draw: (ctx: CanvasRenderingContext2D) => void) {
   if (scene.textures.exists(key)) return key
   if (key.startsWith('ui-card-')) {
     recentCards.push(key)
-    while (recentCards.length > KEEP_CARDS) {
-      const old = recentCards.shift()!
-      if (scene.textures.exists(old)) scene.textures.remove(old)
+    // drop the oldest cards nobody shows any more (cards still on screen stay)
+    for (let i = 0; i < recentCards.length - 1 && recentCards.length > KEEP_CARDS; ) {
+      const old = recentCards[i]
+      if (!scene.textures.exists(old)) recentCards.splice(i, 1)
+      else if (inUse(scene, old)) i++
+      else {
+        scene.textures.remove(old)
+        recentCards.splice(i, 1)
+      }
     }
   }
   const tex = scene.textures.createCanvas(key, Math.ceil(w * K), Math.ceil(h * K))
