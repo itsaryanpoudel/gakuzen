@@ -25,6 +25,7 @@ import { terrainData, tuftData, HD } from '../terrain-art'
 import { THEMES, themeFor } from '../themes'
 import { playJutsu } from '../jutsu-fx'
 import { BossFight } from '../boss'
+import { SAVE_VERSION, type GameSave, type SavedOni, type SavedRound } from '../save'
 import { CHUTE, TRICK, makeParachuteTexture, pickTrick, trickPose, type Trick } from '../hero-moves'
 import type { BackgroundScene } from './background-scene'
 
@@ -45,6 +46,12 @@ export interface GameOptions {
   exit?: () => void
   /** told when a game starts (the page's top button then means ← Menu) */
   onPlay?: () => void
+  /** 💾 the player's saved solo game on this map (0054), shown as ▶ Continue */
+  save?: GameSave | null
+  /** 💾 a new snapshot of the solo game (the page keeps it on the device + the server) */
+  onSave?: (s: GameSave) => void
+  /** 💾 "New game": forget the saved game */
+  clearSave?: () => void
 }
 
 /** 👹 An oni (solo only): guards a chest or an Energy Gate, or roams. Magic hits defeat it for the round. */
@@ -284,6 +291,20 @@ export class WorldScene extends Phaser.Scene {
   private coinChunks = new Map<number, Phaser.GameObjects.Image[]>()
   /** gold coins picked up this visit */
   coinCount = 0
+  /** 💾 which coins (number in the map's coin list) were picked up */
+  private coinsGot = new Set<number>()
+  /** 💾 came back from a saved game (the HUD says "Resumed…") */
+  resumed = false
+  /** 💾 a race was played in this game: it is not saved any more */
+  private raced = false
+  /** the round's boss is beaten (or given up): the next save starts the next round */
+  private roundOver = false
+  private playing = false
+  private saveDirty = false
+  private nextSave = 0
+  private savedAt = { x: 0, y: 0 }
+  /** the chests that were locked when the round began */
+  private lockedAtStart = new Set<number>()
   private pool = new Map<string, Phaser.GameObjects.Image[]>()
 
   constructor() {
@@ -327,11 +348,11 @@ export class WorldScene extends Phaser.Scene {
     hdLayer(tuftData(tiles, wet), 'tufts', 0.5)
 
     // ---- gold coins ----
-    for (const c of this.world.coins) {
+    this.world.coins.forEach((c, ci) => {
       const i = Math.floor(c.x / (CHUNK_COLS * TILE))
       if (!this.coinChunks.has(i)) this.coinChunks.set(i, [])
-      this.coinChunks.get(i)!.push(this.add.image(c.x, c.y, 'gold').setDepth(2))
-    }
+      this.coinChunks.get(i)!.push(this.add.image(c.x, c.y, 'gold').setDepth(2).setData('ci', ci))
+    })
     // ---- water + waterfalls ----
     for (const w of this.world.water) {
       const r = new Phaser.Geom.Rectangle(w.col * TILE, w.row * TILE, w.cols * TILE, w.rows * TILE)
@@ -486,6 +507,12 @@ export class WorldScene extends Phaser.Scene {
 
     this.updateChunks()
     this.startRound(0)
+    // 💾 anything that changes the game is saved a moment later (solo only)
+    for (const ev of ['bag', 'gateOpen', 'guardDown', 'oniDown', 'hearts', 'coins', 'round', 'bossComing']) this.events.on(ev, () => this.markSave())
+    this.events.on('roundDone', () => {
+      this.roundOver = true
+      this.markSave(true)
+    })
     // start menu first: the player waits while the camera drifts over the world
     this.attract = true
     this.controls.locked = true
@@ -499,7 +526,9 @@ export class WorldScene extends Phaser.Scene {
     this.attract = false
     this.controls.locked = false
     this.cameras.main.startFollow(this.player, true, 0.08, 0.08)
-    this.roundStart = this.time.now
+    if (!this.resumed) this.roundStart = this.time.now
+    this.playing = true
+    this.markSave()
     this.scene.launch('hud')
     ;(this.registry.get('opts') as GameOptions).onPlay?.()
   }
@@ -579,6 +608,7 @@ export class WorldScene extends Phaser.Scene {
   /** The host pressed Start: same sentences and chests for everyone, back to the start line. */
   startRace(net: RaceNet) {
     this.race = net
+    this.raced = true
     this.raceFinished = false
     this.raceOver = false
     this.raceLive = false
@@ -759,6 +789,7 @@ export class WorldScene extends Phaser.Scene {
     if (door.open) return
     door.open = true
     ;(door.img.body as Phaser.Physics.Arcade.StaticBody).enable = false
+    this.markSave()
     this.sfx.play('creak')
     this.tweens.add({ targets: door.img, y: door.img.y - door.img.displayHeight + 12, alpha: 0.35, duration: 700, ease: 'Cubic.Out' })
   }
@@ -1054,6 +1085,7 @@ export class WorldScene extends Phaser.Scene {
     this.chests = []
     this.backpack = []
     this.roundIndex = n
+    this.roundOver = false
     const race = this.race?.state
     // race: everyone gets the room's sentences, each right word once per player
     const copies = race ? race.n : 1
@@ -1077,6 +1109,7 @@ export class WorldScene extends Phaser.Scene {
     // about 1 in 3 chests is locked 🔒 (always one right word among them)
     const lockSet = new Set<number>([Math.floor(R() * 3)])
     while (lockSet.size < Math.round(words.length / 3)) lockSet.add(3 + Math.floor(R() * (words.length - 3)))
+    this.lockedAtStart = lockSet
     this.lockQ = null
     this.peek = null
     words.forEach(([spot, word, sid], id) => {
@@ -1130,22 +1163,7 @@ export class WorldScene extends Phaser.Scene {
       const c = Math.floor(px / TILE)
       return tiles[row]?.[c] >= 0 && free(row - 1, c) && free(row - 2, c) && free(row - 3, c) && !hazard(px, row * TILE)
     }
-    const add = (x: number, row: number, minX: number, maxX: number, chest: number, flip: boolean, gate = -1) => {
-      const y = row * TILE
-      const i = this.onis.length
-      const max = gate >= 0 ? GUARD.hp : 3
-      const img = this.oniGroup.create(x, y, gate >= 0 ? GATE_COLORS[this.gates[gate].spot.key].oni : 'oni') as Phaser.Physics.Arcade.Image
-      img.setOrigin(0.5, 1).setDepth(1.5).setFlipX(flip).setData('i', i)
-      img.refreshBody()
-      ;(img.body as Phaser.Physics.Arcade.StaticBody).setSize(46, 112).setOffset(25, 24)
-      // heavy breathing: the chest heaves up and the body squashes a little
-      this.tweens.add({ targets: img, scaleY: { from: 0.97, to: 1.07 }, scaleX: { from: 1.03, to: 0.97 }, yoyo: true, repeat: -1, duration: 650, ease: 'Sine.InOut' })
-      const pips = this.add
-        .text(x, y - 142, '❤'.repeat(max), { fontFamily: 'sans-serif', fontSize: '16px', color: '#ff4d4d', stroke: '#ffffff', strokeThickness: 3 })
-        .setOrigin(0.5, 1)
-        .setDepth(3)
-      this.onis.push({ img, pips, chest, gate, hp: max, max, nextShot: 0, charge: null, chargeAt: 0, dead: false, minX, maxX, dir: R() < 0.5 ? -1 : 1, waitUntil: R() * 1500, stunUntil: 0, nextPuff: 0 })
-    }
+    const add = (x: number, row: number, minX: number, maxX: number, chest: number, flip: boolean, gate = -1) => this.addOni(x, row, minX, maxX, chest, flip, gate)
 
     // 1) guards: next to random chests (always one with a right word)
     const guards = Math.min(5, 2 + n)
@@ -1216,6 +1234,26 @@ export class WorldScene extends Phaser.Scene {
         add(x, row, Math.min(a, b), Math.max(a, b), -1, sd < 0, gi) // facing out, watching for you
       }
     })
+  }
+
+  /** one oni standing on `row` at x, walking between minX and maxX (also used to bring back a saved game) */
+  private addOni(x: number, row: number, minX: number, maxX: number, chest: number, flip: boolean, gate = -1): Oni {
+    const R = Math.random
+    const y = row * TILE
+    const i = this.onis.length
+    const max = gate >= 0 ? GUARD.hp : 3
+    const img = this.oniGroup.create(x, y, gate >= 0 ? GATE_COLORS[this.gates[gate].spot.key].oni : 'oni') as Phaser.Physics.Arcade.Image
+    img.setOrigin(0.5, 1).setDepth(1.5).setFlipX(flip).setData('i', i)
+    img.refreshBody()
+    ;(img.body as Phaser.Physics.Arcade.StaticBody).setSize(46, 112).setOffset(25, 24)
+    // heavy breathing: the chest heaves up and the body squashes a little
+    this.tweens.add({ targets: img, scaleY: { from: 0.97, to: 1.07 }, scaleX: { from: 1.03, to: 0.97 }, yoyo: true, repeat: -1, duration: 650, ease: 'Sine.InOut' })
+    const pips = this.add
+      .text(x, y - 142, '❤'.repeat(max), { fontFamily: 'sans-serif', fontSize: '16px', color: '#ff4d4d', stroke: '#ffffff', strokeThickness: 3 })
+      .setOrigin(0.5, 1)
+      .setDepth(3)
+    this.onis.push({ img, pips, chest, gate, hp: max, max, nextShot: 0, charge: null, chargeAt: 0, dead: false, minX, maxX, dir: R() < 0.5 ? -1 : 1, waitUntil: R() * 1500, stunUntil: 0, nextPuff: 0 })
+    return this.onis[i]
   }
 
   /** Oni on guard: they pace beside their chest with heavy, stomping steps,
@@ -1684,21 +1722,164 @@ export class WorldScene extends Phaser.Scene {
       this.time.delayedCall(650, () => this.sfx.play('fanfare'))
       this.race.finish().then((r) => this.events.emit('raceFinish', r.place ?? null))
     } else if (this.filled.every(Boolean)) {
-      const ms = this.time.now - this.roundStart
-      const result = { stars: starsFor(this.mistakes, ms), ms, mistakes: this.mistakes }
-      if (this.attract || this.boss) this.events.emit('roundDone', result)
-      else {
-        // 👹 every solo round ends with that round's Boss Oni
-        this.sfx.play('fanfare')
-        this.events.emit('bossComing')
-        this.time.delayedCall(1200, () => {
-          if (this.boss || this.race) return
-          this.boss = new BossFight(this, this.round.number, result)
-          this.boss.start()
-        })
-      }
+      if (this.attract || this.boss) {
+        const ms = this.time.now - this.roundStart
+        this.events.emit('roundDone', { stars: starsFor(this.mistakes, ms), ms, mistakes: this.mistakes })
+      } else this.bossAfterRound()
     }
     return 'ok'
+  }
+
+  /** 👹 every solo round ends with that round's Boss Oni (also after coming back to a saved game) */
+  private bossAfterRound() {
+    const ms = this.time.now - this.roundStart
+    const result = { stars: starsFor(this.mistakes, ms), ms, mistakes: this.mistakes }
+    this.sfx.play('fanfare')
+    this.events.emit('bossComing')
+    this.time.delayedCall(1200, () => {
+      if (this.boss || this.race) return
+      this.boss = new BossFight(this, this.round.number, result)
+      this.boss.start()
+    })
+  }
+
+  // ---------- 💾 saving a solo game ----------
+  /** something changed: save soon (`now` = at the next frame) */
+  markSave(now = false) {
+    this.saveDirty = true
+    if (now) this.nextSave = 0
+  }
+
+  private get canSave() {
+    const opts = this.registry.get('opts') as GameOptions
+    return !!opts.onSave && this.playing && !this.attract && !this.race && !this.raced
+  }
+
+  /** 💾 save right now (the page calls this when it is closed or hidden) */
+  flushSave() {
+    if (!this.canSave) return
+    this.saveDirty = false
+    this.nextSave = this.time.now + 2000
+    const snap = this.snapshot()
+    // (the spot really saved: mid-jump that is the last safe one, so landing saves again)
+    this.savedAt = { x: snap.x, y: snap.y }
+    ;(this.registry.get('opts') as GameOptions).onSave!(snap)
+  }
+
+  /** at most every 2 s after a change; the hero's spot every 5 s while walking */
+  private autoSave(time: number) {
+    if (!this.canSave || time < this.nextSave) return
+    const moved = Math.abs(this.player.x - this.savedAt.x) + Math.abs(this.player.y - this.savedAt.y) > 40
+    if (this.saveDirty || (moved && time > this.nextSave + 3000)) this.flushSave()
+  }
+
+  /** everything needed to come back to this exact spot */
+  snapshot(): GameSave {
+    const opts = this.registry.get('opts') as GameOptions
+    // in a boss fight the hero is in the arena: save the spot it came from
+    // (in the air or in water: the last place it stood safely, so it never comes back mid-jump)
+    const body = this.player.body as Phaser.Physics.Arcade.Body
+    const standing = body.blocked.down && !this.inWater()
+    const spot = this.boss?.saved ?? (standing || !this.safe.x ? { x: this.player.x, y: this.player.y } : this.safe)
+    const doors = this.doors.flatMap((d, i) => (d.open ? [i] : []))
+    const base = { v: SAVE_VERSION as typeof SAVE_VERSION, seed: opts.seed, at: Date.now(), x: Math.round(spot.x), y: Math.round(spot.y), coins: this.coinCount, got: [...this.coinsGot], doors }
+    const flip = this.player.flipX ? { flip: 1 as const } : {}
+    // round won (boss done): coming back starts the next round
+    if (this.roundOver) return { ...base, ...flip, round: this.roundIndex + 1 }
+    const used = new Set<number>()
+    const bag = this.backpack.map((w) => {
+      const c = this.chests.find((q) => q.opened && q.word === w && !used.has(q.id))
+      if (c) used.add(c.id)
+      return c ? c.id : -1
+    }).filter((id) => id >= 0)
+    const r: SavedRound = {
+      opened: this.chests.filter((c) => c.opened).map((c) => c.id),
+      bag,
+      filled: [...this.filled],
+      unlocked: this.chests.filter((c) => !c.locked && this.lockedAtStart.has(c.id)).map((c) => c.id),
+      onis: this.onis
+        .filter((o) => !o.dead)
+        .map((o): SavedOni => [Math.round(o.img.x), Math.round(o.img.y / TILE), o.minX, o.maxX, o.chest, o.gate, o.hp]),
+      gates: this.gates.flatMap((g, i) => (g.open ? [i] : [])),
+      hp: this.heroHp,
+      mistakes: this.mistakes,
+      ms: Math.max(0, Math.round(this.time.now - this.roundStart)),
+      ...(this.filled.every(Boolean) ? { boss: 1 as const } : {}),
+    }
+    return { ...base, ...flip, round: this.roundIndex, r }
+  }
+
+  /** ▶ Continue: put the saved game back (before begin()) */
+  restore(s: GameSave) {
+    this.resumed = true
+    // coins picked up and doors opened stay that way (the whole visit)
+    this.coinCount = s.coins
+    this.coinsGot = new Set(s.got)
+    for (const list of this.coinChunks.values())
+      for (let j = list.length - 1; j >= 0; j--)
+        if (this.coinsGot.has(list[j].getData('ci') as number)) {
+          list[j].destroy()
+          list.splice(j, 1)
+        }
+    this.events.emit('coins', this.coinCount)
+    for (const i of s.doors) {
+      const d = this.doors[i]
+      if (!d || d.open) continue
+      d.open = true
+      ;(d.img.body as Phaser.Physics.Arcade.StaticBody).enable = false
+      d.img.setY(d.img.y - d.img.displayHeight + 12).setAlpha(0.35)
+    }
+    this.startRound(s.round)
+    const r = s.r
+    if (r) {
+      for (const id of r.unlocked) {
+        const c = this.chests[id]
+        if (c) (c.locked = false), c.img.setTexture('chest')
+      }
+      for (const id of r.opened) {
+        const c = this.chests[id]
+        if (!c) continue
+        c.opened = true
+        this.tweens.killTweensOf(c.img)
+        this.tweens.killTweensOf(c.glow)
+        c.glow.destroy()
+        c.img.setTexture('chest-open').setY(c.y - CHEST_UP)
+      }
+      this.backpack = r.bag.flatMap((id) => (this.chests[id]?.opened ? [this.chests[id].word] : []))
+      this.filled = r.filled.map(Boolean)
+      this.mistakes = r.mistakes
+      this.roundStart = this.time.now - r.ms
+      // the oni still standing, where they were (beaten ones stay gone)
+      this.clearOnis()
+      for (const [x, row, minX, maxX, chest, gate, hp] of r.onis) {
+        if (gate >= this.gates.length) continue
+        const o = this.addOni(x, row, minX, maxX, chest, false, gate)
+        o.hp = Math.max(1, Math.min(o.max, hp))
+        o.pips.setText('❤'.repeat(o.hp) + '♡'.repeat(o.max - o.hp))
+      }
+      this.gates.forEach((g, i) => {
+        g.open = r.gates.includes(i) || !this.onis.some((o) => o.gate === i && !o.dead)
+        g.art.setPower(g.open ? 1 : 0)
+      })
+      this.heroHp = Math.max(1, Math.min(HERO_HEARTS, r.hp))
+      this.events.emit('hearts', this.heroHp)
+      this.events.emit('bag')
+    }
+    const body = this.player.body as Phaser.Physics.Arcade.Body
+    // (a few px higher: it drops onto the ground, so thin platforms hold it too)
+    const x = Phaser.Math.Clamp(s.x, 20, WORLD_W - 20)
+    const y = Phaser.Math.Clamp(s.y - 6, 20, WORLD_H - 20)
+    body.reset(x, y)
+    this.player.setFlipX(!!s.flip)
+    this.safe = { x, y }
+    this.savedAt = { x, y }
+    this.cameras.main.centerOn(x, y)
+    this.updateChunks()
+  }
+
+  /** after the "Resumed" message: a round with all 3 blanks filled goes on to its boss */
+  afterResume() {
+    if (this.filled.every(Boolean) && !this.boss && !this.roundOver && !this.race) this.bossAfterRound()
   }
 
   /** Take a word out of the bag: it goes back into its chest. */
@@ -2147,6 +2328,7 @@ export class WorldScene extends Phaser.Scene {
 
   private collectCoin(c: Phaser.GameObjects.Image) {
     this.coinCount++
+    this.coinsGot.add(c.getData('ci') as number)
     this.sfx.play('coin')
     this.events.emit('coins', this.coinCount)
     this.tweens.add({ targets: c, y: c.y - 50, alpha: 0, scale: 1.4, duration: 380, ease: 'Quad.Out', onComplete: () => c.destroy() })
@@ -2233,6 +2415,7 @@ export class WorldScene extends Phaser.Scene {
       cam.scrollY += ((this.player.y - cam.height / 2 - (cam.height * 0.12) / cam.zoom) - cam.scrollY) * 0.05
     }
     const opts = this.registry.get('opts') as GameOptions
+    this.autoSave(time)
     if (this.race) {
       this.updateRace(time)
       this.updateIce()

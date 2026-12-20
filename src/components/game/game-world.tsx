@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import type { GameLabels } from '@/game/constants'
-import { setHeroNameAction } from '@/app/game/actions'
+import { clearGameSaveAction, saveGameAction, setHeroNameAction } from '@/app/game/actions'
+import { localSaveKey, readSave, type GameSave } from '@/game/save'
 import type { GameControl } from '@/game/start'
 import { RaceLobby, type RaceText } from './race-lobby'
 import { mapSeedFor } from '@/game/world/seeds'
@@ -30,6 +31,9 @@ export function GameWorld({
   namesReady,
   nameText,
   raceText,
+  saves,
+  saved,
+  saveKey,
 }: {
   name: string
   color: string
@@ -45,6 +49,12 @@ export function GameWorld({
   nameText: NameText
   /** null = the race SQL (0048) is not run yet: Multiplayer stays "coming soon" */
   raceText: RaceText | null
+  /** 💾 the save SQL (0054) is run: saves also go to the account (else only this device) */
+  saves: boolean
+  /** 💾 the account's saved solo game (null = none) */
+  saved: GameSave | null
+  /** 💾 whose copy on this device */
+  saveKey: string
 }) {
   const box = useRef<HTMLDivElement>(null)
   const [ready, setReady] = useState(false)
@@ -78,15 +88,89 @@ export function GameWorld({
       window.removeEventListener('resize', update)
     }
   }, [])
-  // the map: a new random one every game; in a race, the room's map
-  const [seed, setSeed] = useState(randomMap)
+  // 💾 the saved solo game: the account's copy, or this device's when it is
+  // newer (closed before the last save reached the server)
+  const stored = useRef<GameSave | null | undefined>(undefined)
+  if (stored.current === undefined) {
+    let mine: GameSave | null = null
+    try {
+      if (typeof window !== 'undefined') mine = readSave(JSON.parse(localStorage.getItem(localSaveKey(saveKey)) ?? 'null'))
+    } catch {
+      mine = null
+    }
+    // (with the SQL run, no account save = "New game" was chosen somewhere: forget this device's copy)
+    stored.current = mine && (saves ? !!saved && mine.at > saved.at : true) ? mine : saved
+  }
+  const sending = useRef<{ timer: number; busy: boolean; next: GameSave | null }>({ timer: 0, busy: false, next: null })
+  /** send the newest save to the account (one at a time) */
+  const sendNow = useCallback(() => {
+    const q = sending.current
+    window.clearTimeout(q.timer)
+    q.timer = 0
+    if (!saves || q.busy || !q.next) return
+    const data = q.next
+    q.next = null
+    q.busy = true
+    saveGameAction(data)
+      .catch(() => ({ ok: false }))
+      .then(() => {
+        q.busy = false
+        if (q.next) sendNow()
+      })
+  }, [saves])
+  const onSave = useCallback(
+    (s: GameSave) => {
+      stored.current = s
+      try {
+        localStorage.setItem(localSaveKey(saveKey), JSON.stringify(s))
+      } catch {
+        // private mode: only the account copy
+      }
+      const q = sending.current
+      q.next = s
+      // at most one send every 5 seconds
+      if (!q.timer && !q.busy) q.timer = window.setTimeout(sendNow, 5000)
+    },
+    [saveKey, sendNow],
+  )
+  const clearSave = useCallback(() => {
+    stored.current = null
+    const q = sending.current
+    window.clearTimeout(q.timer)
+    q.timer = 0
+    q.next = null
+    try {
+      localStorage.removeItem(localSaveKey(saveKey))
+    } catch {
+      // nothing to remove
+    }
+    if (saves) clearGameSaveAction().catch(() => null)
+  }, [saveKey, saves])
+  // closing the tab, switching apps or locking the phone: save at once
+  useEffect(() => {
+    const now = () => {
+      ctl.current?.save()
+      sendNow()
+    }
+    const hidden = () => document.visibilityState === 'hidden' && now()
+    document.addEventListener('visibilitychange', hidden)
+    window.addEventListener('pagehide', now)
+    return () => {
+      document.removeEventListener('visibilitychange', hidden)
+      window.removeEventListener('pagehide', now)
+      now()
+    }
+  }, [sendNow])
+  // the map: a new random one every game (or the saved game's); in a race, the room's map
+  const [seed, setSeed] = useState(() => stored.current?.seed ?? randomMap())
   const raceOpenRef = useRef(false)
   raceOpenRef.current = raceOpen
   function toMenu() {
+    ctl.current?.save()
     setQuit(false)
     setPlaying(false)
     setReady(false)
-    setSeed(randomMap())
+    setSeed(stored.current?.seed ?? randomMap())
     setRun((n) => n + 1)
   }
   /** joined a race room: build the room's map now (under the lobby), so it is ready at Start */
@@ -134,6 +218,10 @@ export function GameWorld({
         seed,
         exit: () => router.push('/dashboard'),
         onPlay: () => setPlaying(true),
+        // 💾 ▶ Continue is offered only on the saved game's own map
+        save: stored.current && stored.current.seed === seed ? stored.current : null,
+        onSave,
+        clearSave,
       })
       // rebuilt while the race lobby is open: keep this game paused under it too
       if (raceOpenRef.current) game.pause(true)
@@ -149,6 +237,7 @@ export function GameWorld({
     }
     return () => {
       cancelled = true
+      game?.save()
       game?.stop()
       ctl.current = null
       roots.forEach((el, i) => {
@@ -156,7 +245,7 @@ export function GameWorld({
         el.style.overscrollBehavior = prev[i][1]
       })
     }
-  }, [name, color, labels, lang, namesReady, raceOn, run, seed])
+  }, [name, color, labels, lang, namesReady, raceOn, run, seed, onSave, clearSave])
 
   async function save(e: React.FormEvent) {
     e.preventDefault()

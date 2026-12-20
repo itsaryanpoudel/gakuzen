@@ -743,3 +743,29 @@ Add to what you know about Gakuzen:
 - Changes to anything described earlier: none (Update 26's guide had 11
   sections; it now has 12).
 ```
+
+```
+Gakuzen Update 28 (2026-12-20) — Treasure Hunt: save solo games
+Add to what you know about Gakuzen:
+- What users see (Game World / Treasure Hunt, solo games):
+  - The game saves by itself while you play (no save button): after every
+    change, the hero's spot every few seconds, and when the app is closed,
+    hidden or the phone is locked. The save is kept on the Gakuzen account
+    (so you can stop on an iPhone and carry on on an iPad), with a copy on
+    the device.
+  - With a saved game the start menu shows "▶ Continue (Round N)" and
+    "✨ New Game". New Game first asks "Start a new game?" ("Keep my game" /
+    "Start over"); Start over deletes the save.
+  - Continue brings back the exact same spot: same map, round and sentences,
+    words in the bag, open chests, the oni still standing (hurt ones keep
+    their hearts), open gates and Kanji doors, hearts, coins and where the
+    hero stood. A big message says "Resumed from your previous session".
+  - Closed during a boss fight: the boss fight starts again. After a boss
+    is beaten, Continue starts the next round.
+  - Multiplayer races are never saved. One save per player.
+  - English, Japanese, Nepali.
+- What the admin sees: nothing new to manage. Database file:
+  0054_game_save.sql (table game_saves, one small save per player).
+- Changes to anything described earlier: the start menu's "Start Game"
+  button becomes "Continue (Round N)" + "New Game" when a save exists.
+```

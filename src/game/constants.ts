@@ -126,6 +126,14 @@ export type GameLabels = Record<`zone_${ZoneKey}`, string> &
   questGo: string
   menuTitle: string
   start: string
+  /** 💾 saved solo game (0054) */
+  continueGame: string // {n}
+  newGame: string
+  startOverTitle: string
+  startOverHelp: string
+  startOverYes: string
+  startOverNo: string
+  resumed: string
   multiplayer: string
   comingSoon: string
   settings: string

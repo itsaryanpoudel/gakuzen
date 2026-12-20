@@ -21,6 +21,8 @@ export interface GameControl {
   pause: (on: boolean) => void
   /** the host pressed Start: the race begins in this game */
   startRace: (net: RaceNet) => void
+  /** 💾 save the solo game now (the page is being closed or hidden) */
+  save: () => void
 }
 
 export function startGame(parent: HTMLElement, opts: GameOptions): GameControl {
@@ -173,6 +175,14 @@ export function startGame(parent: HTMLElement, opts: GameOptions): GameControl {
   return {
     stop,
     pause,
+    save: () => {
+      try {
+        const w = game.scene.getScene('world') as WorldScene | null
+        if (w?.sys?.isActive() && w.player) w.flushSave()
+      } catch {
+        // the game is already gone
+      }
+    },
     // (the map may still be building if the room's map was just made: wait for the menu)
     startRace: (net) => {
       const go = () => {

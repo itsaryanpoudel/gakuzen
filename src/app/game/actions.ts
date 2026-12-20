@@ -45,3 +45,19 @@ export async function setHeroNameAction(name: string): Promise<HeroNameResult> {
     : 'game.nameErr'
   return { ok: false, message: t(key) }
 }
+
+/** 💾 Save the solo Treasure Hunt (0054). Quietly does nothing if the SQL is not run yet. */
+export async function saveGameAction(data: unknown): Promise<{ ok: boolean }> {
+  const { supabase, user } = await requireStudent()
+  if (!hasGamePass(user.id) || !data || typeof data !== 'object') return { ok: false }
+  const { data: r, error } = await supabase.rpc('game_save', { p_data: data })
+  return { ok: !error && (r as { ok?: boolean } | null)?.ok === true }
+}
+
+/** 💾 "New game": forget the saved game. */
+export async function clearGameSaveAction(): Promise<{ ok: boolean }> {
+  const { supabase, user } = await requireStudent()
+  if (!hasGamePass(user.id)) return { ok: false }
+  const { error } = await supabase.rpc('game_clear')
+  return { ok: !error }
+}

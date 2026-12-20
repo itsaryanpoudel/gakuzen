@@ -35,9 +35,11 @@ export class MenuScene extends Phaser.Scene {
   private toast!: Phaser.GameObjects.Text
   /** the open panel (settings / how to play), if any */
   panel: Phaser.GameObjects.Container | null = null
-  panelKind: 'settings' | 'how' | 'hero' | null = null
+  panelKind: 'settings' | 'how' | 'hero' | 'newgame' | null = null
   /** the hero picker was opened by ▶ Start (so it shows ▶ instead of ✕) */
   private pickThenStart = false
+  /** ▶ Continue was tapped (a hero or name is chosen first) */
+  private resumeNext = false
   private leaving = false
   /** the How to Play demos' timers and moving parts (stopped when the panel closes) */
   private demo: { timers: Phaser.Time.TimerEvent[]; objs: Phaser.GameObjects.GameObject[] } = { timers: [], objs: [] }
@@ -103,8 +105,15 @@ export class MenuScene extends Phaser.Scene {
     this.startGlow = this.add.image(0, 0, GLOW).setTint(0xff922b).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0.7)
     this.tweens.add({ targets: this.startGlow, alpha: { from: 0.35, to: 0.85 }, yoyo: true, repeat: -1, duration: 900, ease: 'Sine.InOut' })
     this.heroColours()
+    // 💾 a saved solo game: ▶ Continue (Round N) + New Game instead of Start
+    const save = this.opts.save
     const items: [string, number, () => void, string?][] = [
-      [`▶  ${L.start}`, 0xf76707, () => this.startGame()],
+      ...(save
+        ? ([
+            [`▶  ${L.continueGame.replace('{n}', String(save.round + 1))}`, 0xf76707, () => this.startGame(true)],
+            [`✨  ${L.newGame}`, 0x0ca678, () => this.openPanel('newgame')],
+          ] as [string, number, () => void][])
+        : ([[`▶  ${L.start}`, 0xf76707, () => this.startGame()]] as [string, number, () => void][])),
       [`🧑  ${L.character}`, 0xae3ec9, () => this.openPanel('hero')],
       [`👥  ${L.multiplayer}`, 0x1c7ed6, () => this.openRace(), this.opts.openRace ? undefined : L.comingSoon],
       [`⚙️  ${L.settings}`, 0x495057, () => this.openPanel('settings')],
@@ -119,7 +128,7 @@ export class MenuScene extends Phaser.Scene {
       .setAlpha(0)
       .setDepth(30)
     const kb = this.input.keyboard
-    kb?.on('keydown-ENTER', () => !this.panel && this.startGame())
+    kb?.on('keydown-ENTER', () => !this.panel && this.startGame(!!this.opts.save))
     kb?.on('keydown-ESC', () => this.closePanel())
     this.scale.on('resize', this.layout, this)
     this.events.once('shutdown', () => this.scale.off('resize', this.layout, this))
@@ -187,7 +196,8 @@ export class MenuScene extends Phaser.Scene {
 
   private layout() {
     const { width, height } = view(this)
-    const s = Math.min(1, height / 560, width / 720)
+    // (7 buttons with a saved game: a little smaller to fit)
+    const s = Math.min(1, height / (560 + Math.max(0, this.buttons.length - 6) * 60), width / 720)
     this.shade.clear()
     this.shade.fillGradientStyle(0x0b1030, 0x0b1030, 0x0b1d3a, 0x0b1d3a, 0.7, 0.7, 0.15, 0.15).fillRect(0, 0, width, height * 0.5)
     this.shade.fillGradientStyle(0x0b1d3a, 0x0b1d3a, 0x0b1030, 0x0b1030, 0.15, 0.15, 0.65, 0.65).fillRect(0, height * 0.5, width, height * 0.5)
@@ -354,8 +364,9 @@ export class MenuScene extends Phaser.Scene {
   }
 
   /** ▶ Start Game: fade the menu out and let the world begin. */
-  startGame() {
+  startGame(resume = this.resumeNext) {
     if (this.leaving) return
+    this.resumeNext = resume && !!this.opts.save
     // first time: choose a hero before playing
     if (!this.settings.heroChosen) {
       this.pickThenStart = true
@@ -365,9 +376,10 @@ export class MenuScene extends Phaser.Scene {
     // then a hero name (unique, saved on the server) before playing
     if (!this.opts.heroName && this.opts.askName) {
       this.closePanel()
-      this.askName(() => this.startGame())
+      this.askName(() => this.startGame(resume))
       return
     }
+    const save = this.resumeNext ? this.opts.save : null
     this.leaving = true
     this.closePanel()
     this.tweens.add({
@@ -375,10 +387,22 @@ export class MenuScene extends Phaser.Scene {
       alpha: 0,
       duration: 350,
       onComplete: () => {
-        ;(this.scene.get('world') as WorldScene).begin()
+        const w = this.scene.get('world') as WorldScene
+        // 💾 ▶ Continue: the saved game comes back first (the exact same spot)
+        if (save) w.restore(save)
+        w.begin()
         this.scene.stop()
       },
     })
+  }
+
+  /** ✨ New Game → "Start over": the saved game is forgotten, a fresh game begins */
+  private startOver() {
+    this.opts.clearSave?.()
+    this.opts.save = null
+    this.resumeNext = false
+    this.closePanel()
+    this.startGame(false)
   }
 
   private exit() {
@@ -396,7 +420,7 @@ export class MenuScene extends Phaser.Scene {
     this.panelKind = null
   }
 
-  openPanel(kind: 'settings' | 'how' | 'hero') {
+  openPanel(kind: 'settings' | 'how' | 'hero' | 'newgame') {
     this.stopDemos()
     this.showPick = null
     this.panel?.destroy()
@@ -405,8 +429,8 @@ export class MenuScene extends Phaser.Scene {
     const L = this.opts.labels
     // Settings is drawn at full size and shrunk to fit small screens
     const fit = kind === 'settings' ? Math.min(1, (width - 24) / 540, (height - 64) / 470) : 1
-    const pw = kind === 'settings' ? 540 : Math.min(width - 24, 760)
-    const ph = kind === 'settings' ? 470 : Math.min(height - 64, kind === 'how' ? 470 : 440)
+    const pw = kind === 'settings' ? 540 : Math.min(width - 24, kind === 'newgame' ? 440 : 760)
+    const ph = kind === 'settings' ? 470 : Math.min(height - 64, kind === 'how' ? 470 : kind === 'newgame' ? 220 : 440)
     // a little lower than centre: the page's ← Home bar sits on top
     const p = this.add.container(width / 2, Math.max(height / 2, 52 + (ph * fit) / 2)).setDepth(20).setScale(fit)
     const block = this.add.rectangle(0, 0, (width * 2) / fit, (height * 2) / fit, 0x000000, 0.45).setInteractive()
@@ -416,7 +440,7 @@ export class MenuScene extends Phaser.Scene {
     bg.lineStyle(5, 0x8a5a2b, 1).strokeRoundedRect(-pw / 2, -ph / 2, pw, ph, 20)
     const hit = this.add.zone(0, 0, pw, ph).setInteractive() // taps inside don't close
     const head = this.add
-      .text(0, -ph / 2 + 30, kind === 'how' ? `❓ ${L.howTo}` : kind === 'hero' ? `🧑 ${L.chooseHero}` : `⚙️ ${L.settings}`, { fontFamily: FONT, fontSize: '24px', fontStyle: 'bold', color: '#3b1f0b' })
+      .text(0, -ph / 2 + 30, kind === 'how' ? `❓ ${L.howTo}` : kind === 'hero' ? `🧑 ${L.chooseHero}` : kind === 'newgame' ? `✨ ${L.startOverTitle}` : `⚙️ ${L.settings}`, { fontFamily: FONT, fontSize: '24px', fontStyle: 'bold', color: '#3b1f0b' })
       .setOrigin(0.5)
     const starting = kind === 'hero' && this.pickThenStart
     const close = starting
@@ -439,7 +463,22 @@ export class MenuScene extends Phaser.Scene {
       close.setPosition(total / 2 - close.width / 2, ph / 2 - 30)
       p.add(nameChip)
     }
-    if (kind === 'settings') this.fillSettings(p, pw)
+    if (kind === 'newgame') {
+      // "Start a new game?": keep (left, highlighted) or start over
+      const help = this.add
+        .text(0, -18, L.startOverHelp.replace('{n}', String((this.opts.save?.round ?? 0) + 1)), { fontFamily: FONT, fontSize: '17px', color: '#6b4a2b', align: 'center', wordWrap: { width: pw - 48 } })
+        .setOrigin(0.5)
+      close.destroy()
+      const keep = this.chip(`💾 ${L.startOverNo}`, true, () => this.closePanel())
+      const over = this.chip(`✨ ${L.startOverYes}`, false, () => this.startOver())
+      keep.setName('keep')
+      over.setName('over')
+      const gap = 14
+      const total = keep.width + gap + over.width
+      keep.setPosition(-total / 2 + keep.width / 2, ph / 2 - 40)
+      over.setPosition(total / 2 - over.width / 2, ph / 2 - 40)
+      p.add([help, keep, over])
+    } else if (kind === 'settings') this.fillSettings(p, pw)
     else if (kind === 'hero') this.fillHero(p, pw, ph)
     else this.fillHow(p, pw, ph)
     this.panel = p

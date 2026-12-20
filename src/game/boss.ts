@@ -94,7 +94,8 @@ export class BossFight {
   private w: WorldScene
   private round: number
   private result: RoundResult
-  private saved: { x: number; y: number }
+  /** where the hero stood before the arena (a save made during the fight keeps this spot) */
+  readonly saved: { x: number; y: number }
   private objs: Phaser.GameObjects.GameObject[] = []
   private boss!: Phaser.GameObjects.Image
   private halo: Phaser.GameObjects.Image | null = null
