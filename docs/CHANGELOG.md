@@ -2,6 +2,12 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-20 — Treasure Hunt: "Tap here to answer" hidden in boss fights
+
+- After answering at an Energy Gate, the "⛩️ Tap here to answer" button
+  stayed in the middle of the boss arena. The gate and chest buttons now
+  hide when a boss fight starts (and come back after it if you stand there).
+
 ## 2026-12-20 — Treasure Hunt: fix crash at the round-2 boss
 
 - The game froze when the second Boss Oni appeared. Popup-card pictures

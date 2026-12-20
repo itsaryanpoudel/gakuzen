@@ -158,6 +158,12 @@ export class BossFight {
     w.controls.locked = true
     w.warping = true
     w.stopCharge()
+    // the hero usually answered at a gate: its "Tap here to answer" (and a
+    // chest's "Tap to open") must not stay on screen in the arena
+    w.atDoor = false
+    w.nearChest = null
+    w.events.emit('doorNear', false)
+    w.events.emit('chestNear', null)
     cam.fadeOut(260, 10, 8, 20)
     cam.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
       this.build()

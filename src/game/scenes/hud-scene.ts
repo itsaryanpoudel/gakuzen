@@ -418,7 +418,7 @@ export class HudScene extends Phaser.Scene {
   /** Show the ⛩️ button while standing in an open Energy Gate and no box is open. */
   private updateDoorBtn() {
     if (!this.doorBtn) return
-    const show = this.world.atDoor && !this.modal
+    const show = this.world.atDoor && !this.modal && !this.world.boss
     if (show && !this.doorBtn.visible) {
       const touch = !!this.stickBase
       this.doorBtn.setText(`⛩️ ${this.opts.labels.doorOpen}${touch ? '' : '  (E)'}`).setVisible(true)
@@ -429,7 +429,7 @@ export class HudScene extends Phaser.Scene {
   /** 🧰 The gold "Tap to open" button: shows at the bottom while the hero
    *  stands at a chest and no popup is open. Nothing opens by itself. */
   private updateChestPill() {
-    const show = this.world.nearChest !== null && !this.modal && !this.modalKind
+    const show = this.world.nearChest !== null && !this.modal && !this.modalKind && !this.world.boss
     if (show && !this.chestPill) {
       const touch = !!this.stickBase
       const label = this.add
@@ -467,7 +467,7 @@ export class HudScene extends Phaser.Scene {
 
   /** ⛩️ pressed (button, E or Enter) while in an open Energy Gate: the fill-in screen. */
   openDoor() {
-    if (!this.world.atDoor || this.modal) return
+    if (!this.world.atDoor || this.modal || this.world.boss) return
     this.open('fill')
   }
 
