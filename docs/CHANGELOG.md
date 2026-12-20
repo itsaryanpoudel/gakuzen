@@ -2,6 +2,13 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-20 — Treasure Hunt: fix crash at the round-2 boss
+
+- The game froze when the second Boss Oni appeared. Popup-card pictures
+  are kept 4 at a time to save memory, and the oldest was thrown away even
+  while the BOSS bar (made once, reused at every boss) still showed it.
+  Cards that are still on screen are now never thrown away.
+
 ## 2026-12-17 — Ikouzen photo album
 
 - New "Album" card on the Ikouzen main screen (newest 6 pictures + count)
