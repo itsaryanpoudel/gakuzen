@@ -2,6 +2,37 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-20 — Japanese Zero Course (part 1: hiragana + katakana)
+
+- New 🌱 **Japanese Zero Course** at `/zero` for people who know no Japanese:
+  a path map of 50 short lessons (about 5 minutes each) in 6 parts plus
+  graduation. Lessons 1–21 are ready (hiragana 1–13, katakana 14–21); the
+  rest show "Coming soon".
+- **Gakuzen Sensei** (a panda in a graduation gown) explains each lesson in
+  speech bubbles. Each lesson: teaching cards (big letter, sound, memory
+  trick, example words) then a short quiz (read it, pick the sound, listen,
+  match pairs, which word).
+- Stars: ⭐⭐⭐ no mistakes, ⭐⭐ 1–2 mistakes, ⭐ passed. More than half wrong
+  = try again, and the next lesson stays locked. Replay any time for more
+  stars (the best is kept).
+- Credits on the first pass only: +2 a lesson, +5 a review test (lessons 13
+  and 21), +20 graduation (admin can change these).
+- Sound: the device's own Japanese voice. Devices without one get a note and
+  no listening questions.
+- Badges: **Hiragana Master** (pass lesson 13) and **Katakana Master** (pass
+  lesson 21).
+- Sign-up now asks "How do you want to start?" (required): *I'm new to
+  Japanese* → lesson 1 after the first login; *I'm studying for the JLPT* →
+  dashboard. Changeable in Settings → How I study. Existing accounts are not
+  asked (treated as JLPT).
+- 🌱 tile in MENU, and a Zero Course card on the dashboard (big for
+  newcomers).
+- Teachers: a 🌱 Zero Course column on their class page (lessons passed and
+  stars). Admin → Zero Course: on/off switch, credit amounts, started /
+  graduated / sign-up numbers, "where learners stop" bars per lesson, and a
+  learners list with search.
+- Database: migration `0055_zero_course.sql`.
+
 ## 2026-12-20 — Treasure Hunt: save solo games
 
 - A solo game saves by itself while you play (every change, and the hero's
