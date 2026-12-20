@@ -86,6 +86,7 @@ function groups(t: ReturnType<typeof getT>): AdminNavGroup[] {
       { href: '/admin/questions', label: 'Questions' },
       { href: '/admin/settings/quiz', label: 'Quiz Settings' },
       { href: '/admin/jlpt-exams', label: 'JLPT Exam Dates' },
+      { href: '/admin/zero', label: t('anav.zero') },
     ],
   },
   {

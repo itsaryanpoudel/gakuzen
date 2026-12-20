@@ -46,7 +46,7 @@ export const LESSON_MARK: Record<number, string> = {
 // ---------------------------------------------------------------------
 export type Card =
   | { t: 'kana'; ch: string }
-  | { t: 'rule'; id: string; show?: string }
+  | { t: 'rule'; id: string; show?: string; say?: string }
   | { t: 'group'; chars: string[] }
   | { t: 'pair'; id: string; chars: string[] }
   | { t: 'words'; id: string; words: [string, string, string][] }
@@ -140,7 +140,7 @@ export const LESSONS: Record<number, LessonDef> = {
   12: {
     n: 12,
     cards: [
-      { t: 'rule', id: 'sokuon', show: 'き っ て' },
+      { t: 'rule', id: 'sokuon', show: 'き っ て', say: 'きって' },
       { t: 'words', id: 'sokuon', words: [['きって', 'kitte', '📮'], ['がっこう', 'gakkou', '🏫'], ['ねっこ', 'nekko', '🌱']] },
       { t: 'rule', id: 'long', show: 'おかあさん' },
       { t: 'words', id: 'long', words: [['おかあさん', 'okaasan', '👩'], ['おにいさん', 'oniisan', '👦'], ['せんせい', 'sensei', '🧑‍🏫'], ['おとうさん', 'otousan', '👨']] },

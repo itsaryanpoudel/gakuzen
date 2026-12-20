@@ -10,17 +10,18 @@ import { PasswordForm } from '@/components/password-form'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { PushToggle } from '@/components/push-toggle'
 import { RedeemCoupon } from '@/components/redeem-coupon'
+import { setStartPathAction } from '@/app/actions/zero'
 
 export const dynamic = 'force-dynamic'
 
 export default async function SettingsPage({
   searchParams,
 }: {
-  searchParams: { saved?: string; error?: string; classOk?: string; classError?: string; countrySaved?: string; countryError?: string; mypageSaved?: string; mypageError?: string }
+  searchParams: { saved?: string; error?: string; classOk?: string; classError?: string; countrySaved?: string; countryError?: string; mypageSaved?: string; mypageError?: string; pathSaved?: string; pathError?: string }
 }) {
   const { supabase, user, profile, viewAs } = await requireStudent()
   const t = getT()
-  const [{ data: classData }, { data: me }, { data: extras }, exams, { data: friendPref }] = await Promise.all([
+  const [{ data: classData }, { data: me }, { data: extras }, exams, { data: friendPref }, { data: pathRow, error: pathErr }] = await Promise.all([
     supabase.rpc('my_classes'),
     supabase.from('profiles').select('country_code').eq('id', user.id).maybeSingle<{ country_code: string | null }>(),
     supabase
@@ -31,7 +32,11 @@ export default async function SettingsPage({
     loadExamDates(supabase),
     // "Allow friend requests" (migration 0019; the switch is hidden without it)
     supabase.from('profiles').select('allow_friend_requests').eq('id', user.id).maybeSingle<{ allow_friend_requests: boolean }>(),
+    // "How I study" (migration 0055; the section is hidden without it)
+    supabase.from('profiles').select('start_path').eq('id', user.id).maybeSingle<{ start_path: string | null }>(),
   ])
+  // no choice yet (accounts from before the Zero Course) = JLPT learner
+  const startPath = pathRow?.start_path === 'zero' ? 'zero' : 'jlpt'
   // The next four JLPT exams (saved dates first, estimated ones marked).
   const lang = getLang()
   const examOptions = examCalendar(exams)
@@ -86,6 +91,33 @@ export default async function SettingsPage({
             }}
           />
         </div>
+      )}
+
+      {!pathErr && (
+        <form id="path" action={setStartPathAction} className="mt-6 scroll-mt-24 space-y-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-sand">
+          <h2 className="font-heading text-lg text-ink">{t('settings.pathTitle')}</h2>
+          <p className="text-xs text-ink/60">{t('settings.pathHelp')}</p>
+          <div className="grid grid-cols-2 gap-3">
+            {(
+              [
+                ['zero', '🌱', t('register.pathZero'), t('register.pathZeroSub')],
+                ['jlpt', '🎯', t('register.pathJlpt'), t('register.pathJlptSub')],
+              ] as const
+            ).map(([id, emoji, title, sub]) => (
+              <label key={id} className="relative cursor-pointer rounded-2xl bg-white p-3 ring-1 ring-sand has-[:checked]:bg-indigo/5 has-[:checked]:ring-2 has-[:checked]:ring-indigo" data-testid={`settings-path-${id}`}>
+                <input type="radio" name="start_path" value={id} defaultChecked={startPath === id} className="absolute right-3 top-3 h-4 w-4 accent-indigo" />
+                <span className="block text-2xl" aria-hidden>{emoji}</span>
+                <span className="mt-1 block pr-5 font-heading text-[15px] leading-tight text-ink">{title}</span>
+                <span className="mt-0.5 block text-xs leading-snug text-ink/55">{sub}</span>
+              </label>
+            ))}
+          </div>
+          {searchParams.pathSaved && <p className="text-sm text-correct">{t('settings.pathSaved')}</p>}
+          {searchParams.pathError && <p className="text-sm text-incorrect">{searchParams.pathError}</p>}
+          <SubmitButton type="submit" className="rounded-xl bg-indigo px-5 py-2.5 text-sm font-medium text-paper shadow-sm transition hover:bg-indigo/90 active:scale-[0.97]">
+            {t('settings.save')}
+          </SubmitButton>
+        </form>
       )}
 
       <form id="country" action={saveCountryAction} className="mt-6 scroll-mt-24 space-y-3 rounded-2xl bg-white shadow-sm ring-1 ring-sand p-5">

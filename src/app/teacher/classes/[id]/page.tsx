@@ -7,6 +7,8 @@ import { Notice } from '@/components/admin/notice'
 import { deleteClassAction, newClassCodeAction, removeStudentAction, renameClassAction } from '../../actions'
 import { SubmitButton } from '@/components/ui/submit-button'
 
+import { ZERO_TOTAL } from '@/lib/zero/course'
+
 export const dynamic = 'force-dynamic'
 
 interface Row {
@@ -38,8 +40,14 @@ export default async function TeacherClassPage({
   const { data: info, error } = await supabase.rpc('teacher_class_info', { p_class: params.id })
   if (error || !info) notFound()
   const cls = info as { id: string; name: string; code: string }
-  const { data } = await supabase.rpc('teacher_class_students', { p_class: cls.id })
+  const [{ data }, zeroRes] = await Promise.all([
+    supabase.rpc('teacher_class_students', { p_class: cls.id }),
+    supabase.rpc('teacher_class_zero', { p_class: cls.id }), // Japanese Zero Course (0055); column hidden without it
+  ])
   const students = (data ?? []) as Row[]
+  const zero = zeroRes.error
+    ? null
+    : new Map(((zeroRes.data ?? []) as { student_id: string; passed: number; stars: number }[]).map((z) => [z.student_id, z]))
 
   return (
     <section className="mx-auto max-w-6xl px-5 py-10">
@@ -85,6 +93,7 @@ export default async function TeacherClassPage({
                 <th className="py-2 pr-3 text-right">{t('teacher.quizzes')}</th>
                 <th className="py-2 pr-3 text-right">{t('teacher.average')}</th>
                 <th className="py-2 pr-3">{t('teacher.lastQuiz')}</th>
+                {zero && <th className="py-2 pr-3">🌱 {t('teacher.zero')}</th>}
                 <th className="py-2" />
               </tr>
             </thead>
@@ -106,6 +115,13 @@ export default async function TeacherClassPage({
                   <td className="py-2 pr-3 text-right tabular-nums">{s.completed_quizzes}</td>
                   <td className="py-2 pr-3 text-right tabular-nums">{s.average_percent != null ? `${s.average_percent}%` : '—'}</td>
                   <td className="py-2 pr-3 text-ink/60">{s.last_quiz_at ? formatDate(s.last_quiz_at, lang) : '—'}</td>
+                  {zero && (
+                    <td className="whitespace-nowrap py-2 pr-3 text-ink/70" data-testid="teacher-zero">
+                      {zero.get(s.student_id)?.passed
+                        ? t('teacher.zeroCell', { n: zero.get(s.student_id)?.passed ?? 0, total: ZERO_TOTAL, stars: zero.get(s.student_id)?.stars ?? 0 })
+                        : '—'}
+                    </td>
+                  )}
                   <td className="py-2 text-right">
                     <form action={removeStudentAction}>
                       <input type="hidden" name="id" value={cls.id} />
