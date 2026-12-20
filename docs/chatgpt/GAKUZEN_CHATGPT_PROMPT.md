@@ -769,3 +769,48 @@ Add to what you know about Gakuzen:
 - Changes to anything described earlier: the start menu's "Start Game"
   button becomes "Continue (Round N)" + "New Game" when a save exists.
 ```
+
+```
+Gakuzen Update 29 (2026-12-20) — Japanese Zero Course (part 1: hiragana + katakana)
+Add to what you know about Gakuzen:
+- What users see:
+  - New 🌱 "Japanese Zero Course" (MENU tile and a dashboard card) for
+    people who know no Japanese at all. It is a path map of 50 short
+    lessons (about 5 minutes each) in 6 parts: Hiragana (1–13), Katakana
+    (14–21), First words (22–28), Numbers & time (29–35), First kanji
+    (36–42), First sentences (43–49) and Graduation (50). Lessons 1–21 are
+    ready now; the others say "Coming soon".
+  - The teacher is Gakuzen Sensei, a friendly panda in a black graduation
+    gown with a gold "GAKU / ZEN" stole, a cap and square glasses. He talks
+    in speech bubbles.
+  - A lesson: an intro from Sensei, teaching cards (big letter, its sound,
+    a memory trick, example words), then a short quiz: read the letter,
+    pick the letter for a sound, listen and pick, match pairs, which word.
+    Lessons 13 and 21 are review tests of the whole part.
+  - Stars: ⭐⭐⭐ no mistakes, ⭐⭐ 1–2 mistakes, ⭐ passed. More than half
+    wrong = "Almost! Let's try once more", and the next lesson stays
+    locked. Lessons can be replayed for more stars (the best is kept).
+  - Credits the first time a lesson is passed: +2 a lesson, +5 a review
+    test, +20 graduation (the admin can change the amounts).
+  - Sound uses the phone's own Japanese voice. If a device has none, a
+    note says so and the lesson leaves out listening questions.
+  - New badges: Hiragana Master (pass lesson 13) and Katakana Master (pass
+    lesson 21).
+  - Sign-up now asks "How do you want to start?" (must choose one):
+    "I'm new to Japanese" → Lesson 1 opens after the first login;
+    "I'm studying for the JLPT" → the dashboard as before. It can be
+    changed in Settings → "How I study". People who already had an account
+    are not asked.
+  - English, Japanese, Nepali.
+- What teachers see: a 🌱 Zero Course column on their class page showing
+  each student's lessons passed and stars (read-only).
+- What the admin sees: Admin → Zero Course: switch the course on/off,
+  credit amounts per lesson / review / graduation, numbers (started,
+  graduated, signed up as new, signed up for JLPT), a "Where learners stop"
+  bar chart (passed vs stuck for each lesson) and a learners list with
+  search. Database file: 0055_zero_course.sql.
+- Coming next (part 2): lessons 22–50, a washi-paper graduation certificate
+  that can be saved as a picture, and the Kanji Starter and Graduate badges.
+- Changes to anything described earlier: sign-up has the new required
+  "How do you want to start?" question; MENU has one more tile (🌱).
+```

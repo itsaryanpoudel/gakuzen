@@ -273,3 +273,10 @@ before/after pictures for every visual change.
   screens ("fixes the pixeling"). Checked against §11: no pixel or blocky
   art, no per-frame drawing except the menu's thin magic circle, textures
   ≤ 4096 px, gameplay unchanged (same body, ball speed 450 and hit circle).
+- 2026-12-20: **Gakuzen Sensei**, the Zero Course teacher (style #11
+  chosen by the owner: panda, black graduation gown with a gold "GAKU / ZEN"
+  stole and logo, mortarboard with tassel, square glasses). Drawn as clean SVG
+  (`src/components/zero/gakuzen-sensei.tsx`) in 6 poses — wave, teach,
+  cheer, think, bow, sleepy — with soft shading, top-left light, gentle
+  breathing, waving, jumping and tilting animations. Checked against §11: no pixel or blocky art, sharp at any
+  size, readable on a phone, light enough for a lesson page.

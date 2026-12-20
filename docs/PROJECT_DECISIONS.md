@@ -591,6 +591,25 @@ that hasn't seen the earlier discussion.
   coins, hero position) and says **"Resumed from your previous session"**.
   Closed mid-boss → the boss fight starts again. Races are never saved.
   One save per player. Migration 0054.
+- **Japanese Zero Course** (owner, 2026-12-20): 50 lessons of about
+  5 minutes on a path map, taught by **Gakuzen Sensei** (panda in a
+  graduation gown, style #11). Parts: hiragana 1–13 (13 = review → Hiragana
+  Master), katakana 14–21 (21 = review → Katakana Master), first words
+  22–28, numbers & time 29–35, first kanji 36–42 (本, 木 … → Kanji Starter),
+  sentences 43–49, 50 graduation (washi certificate + Graduate badge).
+  Teaching cards + a quiz; ⭐⭐⭐ 0 mistakes, ⭐⭐ 1–2, ⭐ passed; more than
+  half wrong = try again and the next lesson stays locked; replay for stars.
+  Voice: the device's Japanese voice (recorded files can be added later).
+  Credits first pass only: +2 lesson, +5 review, +20 graduation (admin can
+  change). Sign-up asks newbie or JLPT (required; newbie → lesson 1, JLPT →
+  dashboard; changeable in Settings; existing users not asked, null = JLPT).
+  🌱 MENU tile + dashboard card. Teachers see their own class (read-only);
+  admin sees everyone, an overview, an on/off switch and credit amounts.
+  Built in 2 PRs: PR 1 = system + lessons 1–21 + 2 badges (migration 0055);
+  PR 2 = lessons 22–50, certificate, Kanji Starter + Graduate badges.
+  Decided while building: the score is counted in the browser and checked by
+  the database (low stakes: credits only once); lessons beyond 21 show
+  "Coming soon"; a lesson's quiz is made fresh each try.
 
 ## Provisional — chosen during the overnight build (Nov 2026), please review
 

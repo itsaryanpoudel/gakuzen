@@ -19,6 +19,7 @@ import { HomeBadges } from '@/components/home-badges'
 import { HomeHero } from '@/components/home-hero'
 import { CountUp } from '@/components/dashboard/count-up'
 import { FishingTile } from '@/components/dashboard/fishing-tile'
+import { nextLesson, passedCount, zeroProgressFrom } from '@/lib/zero/progress'
 import type { FishingSchedule } from '@/lib/fishing'
 import { badgeExtrasFrom, badgeStatsFrom, badgeTextKeys, computeBadges } from '@/lib/badges'
 import { EMPTY_EXTRAS, type Activity, type ProfileExtras } from '@/lib/profile-extras'
@@ -56,7 +57,7 @@ export default async function DashboardPage() {
   // aquarium auto-feeder (migration 0040): once a Japan day; does nothing without one
   await supabase.rpc('aquarium_auto_feed')
   const builtInRole = ['student', 'teacher', 'admin'].includes(profile.role)
-  const [{ data, error }, eventsRes, pendingRes, countryRes, exams, pubRes, activityRes, extrasRes, wonRes, roleRes, welcomeRes, moreRes, fcRes, fishRes, friendsRes] = await Promise.all([
+  const [{ data, error }, eventsRes, pendingRes, countryRes, exams, pubRes, activityRes, extrasRes, wonRes, roleRes, welcomeRes, moreRes, fcRes, fishRes, friendsRes, zeroRes] = await Promise.all([
     supabase.rpc('my_summary'),
     supabase.rpc('my_events', { p_view: 'current', p_limit: 3 }),
     supabase.rpc('my_pending_confirmations'),
@@ -76,7 +77,38 @@ export default async function DashboardPage() {
     supabase.rpc('my_flashcard_summary'), // due / missed cards for the Flashcards book (0013)
     supabase.rpc('fishing_schedule'), // open days countdown on the Fishing tile (0036); hidden without it
     supabase.rpc('my_friends'), // friends list, online first (0019)
+    supabase.rpc('my_zero_progress'), // Japanese Zero Course card (0055); hidden without it
   ])
+  // Zero Course: big card on top for people who chose "new to Japanese" (or are part-way through),
+  // a small one under the tiles for everyone else.
+  const zero = zeroRes.error || !zeroRes.data ? null : zeroProgressFrom(zeroRes.data)
+  const zeroNext = zero ? nextLesson(zero) : null
+  const zeroPassed = zero ? passedCount(zero) : 0
+  const zeroBig = Boolean(zero?.enabled && zeroNext !== null && (zero.startPath === 'zero' || zeroPassed > 0))
+  const zeroCard = (big: boolean, delay: number) =>
+    zero?.enabled ? (
+      <Link
+        href={zeroNext ? `/zero/lesson/${zeroNext}` : '/zero'}
+        className={`gzd-rise flex items-center gap-3 rounded-2xl px-4 transition active:scale-[0.97] ${
+          big ? 'gzd-shine bg-gradient-to-r from-[#5C940D] to-[#2B8A3E] py-3.5 text-white shadow-md shadow-[#2B8A3E]/30' : `${card} py-3`
+        }`}
+        style={{ animationDelay: `${delay}ms` }}
+        data-testid="dash-zero"
+      >
+        <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-xl ${big ? 'bg-white/20' : 'bg-[#E9FAC8]'}`} aria-hidden>
+          🌱
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className={`block font-bold ${big ? 'text-base' : 'text-sm text-ink'}`}>{t('zero.title')}</span>
+          <span className={`block truncate text-xs ${big ? 'text-white/85' : 'text-ink/60'}`}>
+            {zeroPassed === 0 ? t('zero.tileNew') : zeroNext ? t('zero.tileNext', { n: zeroNext, done: zeroPassed }) : t('zero.tileDone')}
+          </span>
+        </span>
+        <span className={`text-xl ${big ? 'gzd-nudge' : 'text-ink/40'}`} aria-hidden>
+          →
+        </span>
+      </Link>
+    ) : null
   const welcomeOn = welcomeRes.data?.welcome_enabled !== false
   const welcomeSeconds = welcomeRes.data?.welcome_seconds ?? 4
   const country = countryRes.data?.country_code ?? null
@@ -206,6 +238,8 @@ export default async function DashboardPage() {
         ))}
       </div>
 
+      {zeroBig && zeroCard(true, 200)}
+
       {/* Start quiz */}
       <Link
         href="/jlpt"
@@ -280,6 +314,8 @@ export default async function DashboardPage() {
           <span className="text-[11px] text-ink/60">{t('dash.notebookSub', { n: s.notebook_count })}</span>
         </Link>
       </div>
+
+      {!zeroBig && zeroCard(false, 480)}
 
       {/* Events & announcements: up to 3, the ones waiting for "OK" first */}
       {events && (

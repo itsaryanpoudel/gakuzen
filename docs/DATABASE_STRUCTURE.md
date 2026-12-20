@@ -583,6 +583,28 @@ time from lifetime credits and the level floor, so it follows increases).
   let each person read/add/delete only their own folder, only with Ikouzen
   access. The app shows photos with signed links that last 1 hour.
 
+### Japanese Zero Course (migration 0055)
+
+- `profiles.start_path`: null (account made before the course; counts as
+  JLPT), `zero` (new to Japanese) or `jlpt`. Set from the sign-up choice
+  (`handle_new_user` reads `start_path` from the sign-up data; anything else
+  → null) and changed with `set_start_path(p_path)` (Settings).
+- `zero_settings` (one row): `enabled`, `max_lesson` (21 now), credits for a
+  lesson / review test / graduation (0–1000).
+- `zero_progress` (user_id, lesson 1–50, best_stars 0–3, tries, passed_at,
+  last_at). Closed table.
+- `zero_complete(p_lesson, p_correct, p_total)`: total 4–40; passed when at
+  most half are wrong; stars 3 = no mistakes, 2 = 1–2 mistakes, 1 = passed;
+  refuses lessons that are closed or still locked (the lesson before not
+  passed). Credits (kind `zero_course`, key `zero:<user>:<lesson>`) only on
+  the first pass. Returns passed, stars, best, first, credits, balance.
+- `my_zero_progress()` (settings + own lessons), `teacher_class_zero(class)`
+  (own class only), `admin_zero_overview()` (started, graduated, sign-up
+  counts, passed/stuck per lesson), `admin_zero_students(search, limit)`,
+  `admin_zero_save_settings(enabled, lesson, review, grad)`.
+- The lessons themselves (cards, words, memory tricks, quizzes) are in the
+  app: `src/lib/zero/kana.ts`, `course.ts`, `text-en/ja/ne.ts`.
+
 ### Treasure Hunt save (migration 0054)
 
 - `game_saves` (user_id pk, data jsonb ≤64 KB, updated_at): one solo save per

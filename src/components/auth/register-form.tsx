@@ -41,6 +41,9 @@ export function RegisterForm({ lang, initialReferral = '' }: { lang: Lang; initi
       window.clearTimeout(timer)
     }
   }, [referral])
+  // "How do you want to start?" (required): Zero Course or JLPT (migration 0055)
+  const [startPath, setStartPath] = useState<'zero' | 'jlpt' | null>(null)
+  const [pathMissing, setPathMissing] = useState(false)
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
   const [email, setEmail] = useState('')
@@ -55,6 +58,12 @@ export function RegisterForm({ lang, initialReferral = '' }: { lang: Lang; initi
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
     setErrorMessage('')
+    if (!startPath) {
+      setPathMissing(true)
+      setErrorMessage(t('register.pathRequired'))
+      document.getElementById('start-path')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      return
+    }
     if (password !== confirmPassword) {
       setErrorMessage(t('register.mismatch'))
       return
@@ -85,6 +94,7 @@ export function RegisterForm({ lang, initialReferral = '' }: { lang: Lang; initi
           first_name: firstName,
           last_name: lastName,
           country_code: country,
+          start_path: startPath,
           ...(code ? { referral_code: code, referral_via: code === initialReferral ? 'link' : 'code' } : {}),
         },
       },
@@ -111,6 +121,34 @@ export function RegisterForm({ lang, initialReferral = '' }: { lang: Lang; initi
       <h1 className="font-heading text-2xl text-ink">{t('register.title')}</h1>
 
       <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+        <fieldset id="start-path" className="scroll-mt-24">
+          <legend className="mb-2 text-sm text-ink/70">{t('register.pathTitle')}</legend>
+          <div className={`grid grid-cols-2 gap-3 rounded-2xl ${pathMissing && !startPath ? 'ring-2 ring-incorrect ring-offset-2' : ''}`}>
+            {(
+              [
+                ['zero', '🌱', t('register.pathZero'), t('register.pathZeroSub')],
+                ['jlpt', '🎯', t('register.pathJlpt'), t('register.pathJlptSub')],
+              ] as const
+            ).map(([id, emoji, title, sub]) => {
+              const on = startPath === id
+              return (
+                <label
+                  key={id}
+                  className={`relative cursor-pointer rounded-2xl p-3.5 text-left transition active:scale-[0.97] ${
+                    on ? (id === 'zero' ? 'bg-[#E6FCF5] ring-2 ring-[#0CA678]' : 'bg-indigo/5 ring-2 ring-indigo') : 'bg-white ring-1 ring-sand hover:ring-ink/20'
+                  }`}
+                  data-testid={`path-${id}`}
+                >
+                  <input type="radio" name="start_path" value={id} checked={on} onChange={() => setStartPath(id)} className="sr-only" />
+                  <span className="block text-3xl" aria-hidden>{emoji}</span>
+                  <span className="mt-1 block font-heading text-[15px] leading-tight text-ink">{title}</span>
+                  <span className="mt-0.5 block text-xs leading-snug text-ink/55">{sub}</span>
+                  {on && <span className={`absolute right-2.5 top-2.5 flex h-5 w-5 items-center justify-center rounded-full text-xs text-white ${id === 'zero' ? 'bg-[#0CA678]' : 'bg-indigo'}`}>✓</span>}
+                </label>
+              )
+            })}
+          </div>
+        </fieldset>
         <div className="grid grid-cols-2 gap-4">
           <Field label={t('register.firstName')}>
             <input required value={firstName} onChange={(e) => setFirstName(e.target.value)} className="input" autoComplete="given-name" />

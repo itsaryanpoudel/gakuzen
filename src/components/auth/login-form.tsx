@@ -33,7 +33,8 @@ export function LoginForm({ lang }: { lang: Lang }) {
       setErrorMessage(result.error)
       return
     }
-    router.push('/dashboard')
+    // new Zero Course learners go to Lesson 1 (app/start/route.ts)
+    router.push('/start')
     router.refresh()
   }
 

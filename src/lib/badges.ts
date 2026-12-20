@@ -29,6 +29,8 @@ export interface BadgeExtras {
   cards: { reviewed: number; best_streak: number }
   /** Kanji Fishing battles (migration 0032): finished battles and wins. */
   battle: { played: number; wins: number }
+  /** Japanese Zero Course (migration 0055): lessons passed, and the big review tests passed. */
+  zero: { passed: number; hira: boolean; kata: boolean; kanji: boolean; grad: boolean }
 }
 
 export const EMPTY_BADGE_EXTRAS: BadgeExtras = {
@@ -37,6 +39,7 @@ export const EMPTY_BADGE_EXTRAS: BadgeExtras = {
   friends: 0,
   cards: { reviewed: 0, best_streak: 0 },
   battle: { played: 0, wins: 0 },
+  zero: { passed: 0, hira: false, kata: false, kanji: false, grad: false },
 }
 
 /** Reads get_badge_extras' answer safely (missing numbers = 0, e.g. before 0031 is run). */
@@ -48,19 +51,21 @@ export function badgeExtrasFrom(raw: unknown): BadgeExtras {
   const a = part('aquarium')
   const c = part('cards')
   const b = part('battle')
+  const z = part('zero')
   return {
     fish: { count: n(f.count), kg: n(f.kg), golden: n(f.golden), top_weeks: n(f.top_weeks) },
     aquarium: { added: n(a.added), strongest: n(a.strongest), longest_days: n(a.longest_days), most_alive: n(a.most_alive) },
     friends: n(o.friends),
     cards: { reviewed: n(c.reviewed), best_streak: n(c.best_streak) },
     battle: { played: n(b.played), wins: n(b.wins) },
+    zero: { passed: n(z.passed), hira: z.hira === true, kata: z.kata === true, kanji: z.kanji === true, grad: z.grad === true },
   }
 }
 
 export interface Badge {
   id: string
   /** Series the badge belongs to (quiz, q, perfect, streak, level, explorer, star, grammar, gstar,
-   *  fish, golden, kg, topfish, aqua, aquaalive, strong, aquadays, friend, cards, cardstreak, battle, battlewin):
+   *  fish, golden, kg, topfish, aqua, aquaalive, strong, aquadays, friend, cards, cardstreak, battle, battlewin, zerohira, zerokata):
    *  picks the "what it means" / "how to get it" texts in the badge popup. */
   group: string
   emoji: string
@@ -185,6 +190,9 @@ export function computeBadges(s: BadgeStats): Badge[] {
     count('battle-1', '⚔️', T.red, m.battle.played, 1),
     count('battlewin-1', '🏆', T.red, m.battle.wins, 1),
     count('battlewin-10', '👑', T.red, m.battle.wins, 10),
+    // Japanese Zero Course: pass the Hiragana review (lesson 13) / Katakana review (lesson 21)
+    count('zerohira-1', 'あ', T.pink, m.zero.hira ? 1 : 0, 1),
+    count('zerokata-1', 'ア', T.purple, m.zero.kata ? 1 : 0, 1),
   ]
 }
 

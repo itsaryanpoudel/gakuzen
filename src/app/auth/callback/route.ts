@@ -13,7 +13,7 @@ import { getT } from '@/lib/i18n-server'
  * - `?error=...&error_description=...` (expired or already-used link).
  *
  * On success the user is logged in (session cookies are set) and sent to
- * `next` (default /dashboard).
+ * `next` (default /start: Lesson 1 for new Zero Course learners, else /dashboard).
  */
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl
@@ -61,7 +61,8 @@ function safeNextPath(next: string | null): string {
   if (next && next.startsWith('/') && !next.startsWith('//') && !next.startsWith('/\\')) {
     return next
   }
-  return '/dashboard'
+  // /start sends new "Zero Course" learners to Lesson 1, everyone else to the dashboard
+  return '/start'
 }
 
 function redirectToLogin(origin: string, params: Record<string, string>) {
