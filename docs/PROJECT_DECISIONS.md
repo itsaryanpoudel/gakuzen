@@ -610,6 +610,16 @@ that hasn't seen the earlier discussion.
   Decided while building: the score is counted in the browser and checked by
   the database (low stakes: credits only once); lessons beyond 21 show
   "Coming soon"; a lesson's quiz is made fresh each try.
+  Part 2 (2026-12-21), decided while building: about 40 first kanji
+  (numbers, money, the week, nature, people/body, size/place); sentences are
+  shown with small spaces between words (a note says real Japanese has
+  none); particles are written 〜は・〜を… in word lists so they are not mixed
+  up with numbers (に = 2); wrong answers never share a meaning or sound with
+  the right one; the graduation test is 30 questions (6 kana, 8 words and
+  numbers, 8 kanji, 8 sentences); the certificate is drawn in the browser
+  (1200×1600 picture: name = first + last name, else the username; date =
+  the day lesson 50 was first passed) and saved with the phone's share
+  menu or as a download.
 
 ## Provisional — chosen during the overnight build (Nov 2026), please review
 

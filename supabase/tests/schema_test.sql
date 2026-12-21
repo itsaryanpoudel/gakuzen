@@ -5233,6 +5233,8 @@ end $$;
 -- ---------------------------------------------------------------------
 \ir ../migrations/0055_zero_course.sql
 \ir ../migrations/0055_zero_course.sql
+-- the part 1 state (0056 later opens lessons 22-50)
+update public.zero_settings set max_lesson = 21;
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-0000000055a1', 'z1@test.dev', '{"first_name":"Zero","last_name":"One","start_path":"zero"}'),
   ('00000000-0000-0000-0000-0000000055a2', 'z2@test.dev', '{"first_name":"Zero","last_name":"Two","start_path":"jlpt"}'),
@@ -5350,6 +5352,62 @@ do $$ begin
   assert (select count(*) from public.credit_transactions where kind = 'zero_course') = 4;
   assert (select count(distinct idempotency_key) from public.credit_transactions where kind = 'zero_course') = 4;
   raise notice 'OK 0055: Zero Course (sign-up choice, unlock order, stars, pass at half, credits on first pass only, review 5, settings, on/off, teacher own class, admin overview, badges)';
+end $$;
+
+-- ---------------------------------------------------------------------
+-- 0056: Zero Course part 2: lessons 22-50 open, pass dates, graduation
+-- ---------------------------------------------------------------------
+\ir ../migrations/0056_zero_course_part2.sql
+\ir ../migrations/0056_zero_course_part2.sql
+do $$ begin
+  assert (select max_lesson from public.zero_settings) = 50, 'lessons 22-50 open';
+end $$;
+-- zero_one has passed 1..13; lessons 14..41 passed directly (test shortcut)
+insert into public.zero_progress (user_id, lesson, best_stars, tries, passed_at)
+select '00000000-0000-0000-0000-0000000055a1', g, 3, 1, now() from generate_series(14, 41) g;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000055a1');
+set role authenticated;
+do $$ declare r jsonb; l jsonb; begin
+  r := public.my_zero_progress();
+  assert (r ->> 'max_lesson')::int = 50;
+  select x into l from jsonb_array_elements(r -> 'lessons') x where (x ->> 'lesson')::int = 1;
+  assert l ->> 'passed_on' = to_char((now() at time zone 'Asia/Tokyo')::date, 'YYYY-MM-DD'), l::text;
+  perform pg_temp.expect_error('select public.zero_complete(43, 8, 8)', 'zero_locked');
+  r := public.zero_complete(42, 20, 20);
+  assert (r ->> 'credits')::int = 5, 'kanji review = 5 credits';
+  assert public.get_badge_extras('zero_one') -> 'zero' ->> 'kanji' = 'true', 'Kanji Starter';
+  assert public.get_badge_extras('zero_one') -> 'zero' ->> 'grad' = 'false';
+end $$;
+reset role;
+insert into public.zero_progress (user_id, lesson, best_stars, tries, passed_at)
+select '00000000-0000-0000-0000-0000000055a1', g, 3, 1, now() from generate_series(43, 49) g;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000055a1');
+set role authenticated;
+do $$ declare r jsonb; l jsonb; begin
+  perform pg_temp.expect_error('select public.zero_complete(51, 8, 8)', 'zero_bad_lesson');
+  r := public.zero_complete(50, 14, 30);
+  assert (r ->> 'passed') = 'false', 'graduation: more than half wrong fails';
+  assert (r ->> 'credits')::int = 0;
+  r := public.zero_complete(50, 28, 30);
+  assert (r ->> 'passed') = 'true' and (r ->> 'stars')::int = 2 and (r ->> 'credits')::int = 20, r::text;
+  assert (r ->> 'passed_count')::int = 50;
+  r := public.zero_complete(50, 30, 30);
+  assert (r ->> 'credits')::int = 0 and (r ->> 'best')::int = 3, 'graduation credits once';
+  assert public.get_badge_extras('zero_one') -> 'zero' ->> 'grad' = 'true', 'Graduate badge';
+  select x into l from jsonb_array_elements(public.my_zero_progress() -> 'lessons') x where (x ->> 'lesson')::int = 50;
+  assert l ->> 'passed_on' is not null and (l ->> 'stars')::int = 3;
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000ad');
+set role authenticated;
+do $$ declare r jsonb; begin
+  r := public.admin_zero_overview();
+  assert (r ->> 'graduated')::int = 1, r::text;
+end $$;
+reset role;
+do $$ begin
+  assert (select count(*) from public.credit_transactions where kind = 'zero_course' and user_id = '00000000-0000-0000-0000-0000000055a1' and source = 'zero:50') = 1;
+  raise notice 'OK 0056: Zero Course part 2 (lessons 22-50 open, pass dates, kanji review 5, graduation 20 once, Kanji Starter + Graduate badges)';
 end $$;
 
 \echo 'ALL TESTS PASSED'

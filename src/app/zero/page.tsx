@@ -38,6 +38,7 @@ export default async function ZeroMapPage() {
   const next = nextLesson(p)
   const passed = passedCount(p)
   const allDone = next === null
+  const graduated = isPassed(p, ZERO_TOTAL)
 
   if (error) {
     return (
@@ -59,11 +60,13 @@ export default async function ZeroMapPage() {
           <span className="absolute -left-2 bottom-4 h-4 w-4 rotate-45 bg-white ring-1 ring-sand [clip-path:polygon(0_0,0_100%,100%_100%)]" aria-hidden />
           {!p.enabled
             ? t('zero.closed')
-            : allDone
-              ? t('zero.helloDone', { name })
-              : passed === 0
-                ? t('zero.helloNew', { name })
-                : t('zero.hello', { name, n: next })}
+            : graduated
+              ? t('zero.helloGrad', { name })
+              : allDone
+                ? t('zero.helloDone', { name })
+                : passed === 0
+                  ? t('zero.helloNew', { name })
+                  : t('zero.hello', { name, n: next })}
         </div>
       </div>
 
@@ -81,6 +84,16 @@ export default async function ZeroMapPage() {
           data-testid="zero-continue-btn"
         >
           {passed === 0 ? t('zero.start') : t('zero.continueN', { n: next })} →
+        </Link>
+      )}
+
+      {graduated && (
+        <Link
+          href="/zero/certificate"
+          className="mt-4 block rounded-2xl bg-gradient-to-r from-[#FFD43B] to-[#F59F00] py-4 text-center font-heading text-lg text-ink shadow-sm active:scale-[0.97]"
+          data-testid="zero-cert-btn"
+        >
+          {t('zero.cert.see')}
         </Link>
       )}
 

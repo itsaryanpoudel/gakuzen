@@ -211,6 +211,7 @@ Full plain-English description: `docs/DATABASE_STRUCTURE.md`.
 | `0053_ikouzen_album.sql` | Ikouzen album: `ikouzen_photos` (id set by the app, group onsen/park/food/festival/drive/garden/other, place?, note?, taken date, w/h, bytes; max 3,000 per person) + private storage bucket `ikouzen-photos` (JPG, 2 MB; each person can read/add/delete only their own folder `user-id/…`, and only with Ikouzen access). Functions `ikouzen_album`, `ikouzen_add_photo`, `ikouzen_edit_photo`, `ikouzen_delete_photo`. Photos are shrunk in the browser (1600 px + 360 px thumb). Needs 0050. Safe to run twice. **Run before merging the PR.** |
 | `0054_game_save.sql` | Treasure Hunt solo save: `game_saves` (one per player: `data` jsonb made by the game, at most 64 KB, `updated_at`). Closed table; functions `game_save(p_data)`, `game_load()`, `game_clear()` (own save only). The game also keeps a copy on the device (the newer one wins). Needs 0001. Safe to run twice. **Run before merging the PR.** |
 | `0055_zero_course.sql` | Japanese Zero Course: `profiles.start_path` (null / 'zero' / 'jlpt', from the sign-up choice; `handle_new_user` reads it), `zero_settings` (one row: enabled, max_lesson 21, credits lesson 2 / review 5 / graduation 20), `zero_progress` (user, lesson 1–50, best_stars, tries, passed_at, last_at). Closed tables; functions `my_zero_progress()`, `zero_complete(lesson, correct, total)` (stars, pass = at most half wrong, must have passed the lesson before, credits once with kind `zero_course`), `set_start_path(path)`, teacher `teacher_class_zero(class)`, admin `admin_zero_overview()`, `admin_zero_students(search, limit)`, `admin_zero_save_settings(...)`. `get_badge_extras` adds `zero` (Hiragana/Katakana Master). Lesson content lives in the app (`src/lib/zero/`). Needs 0007, 0032. Safe to run twice. **Run before merging the PR.** |
+| `0056_zero_course_part2.sql` | Zero Course part 2: opens lessons 22–50 (`zero_settings.max_lesson` default and current value 50, only raised, never lowered) and replaces `my_zero_progress()` so each lesson also has `passed_on` (date first passed, Japan time; used on the graduation certificate). No new tables. Lesson content (words, numbers, kanji, sentences, graduation test) lives in the app (`src/lib/zero/items.ts`, `course.ts`, `text2-en/ja/ne.ts`). Needs 0055. Safe to run twice. **Run before merging the PR.** |
 | `0037_admin_fishing_leaderboard.sql` | Admin-only, read-only: `admin_fishing_leaderboard(mode solo/battle, period week/month/all, sort, limit)` (everyone, also hidden players; solo kg/fish/rounds/golden/best, battle wins/draws/losses/forfeits/win %), `admin_fishing_activity(type, search, days, limit, offset)` (rounds, records, golden, battles, invites, species, aquarium add/feed/died, passes). No tables, no data changed. Needs 0023, 0025, 0030, 0032, 0034, 0035. Safe to run twice. **Run before merging the PR.** |
 | `0035_aquarium_species.sql` | Event creatures in the aquarium: `aquarium_species` (one per user per species, `feeds` 0–30, never die); `my_aquarium_species()`, `aquarium_add_species(species)` (free, must be caught), `aquarium_feed_species(id)` (free, once per Japan day), `get_aquarium_species(username)`. Needs 0030, 0034. Safe to run twice. **Run before merging the PR.** |
 | `0034_event_species.sql` | Special event species: `species` (100 seeded, pictures in `public/species`), `species_events`, `species_event_items` (chance, limits, who, where, question level, bonus credits, legendary 🔔), `species_spawns`, `species_catches`; `species_roll/tap/answer`, `my_species_events()`, `my_species_collection()`; admin `admin_species_list`, `admin_save_species`, `admin_species_events`, `admin_save_species_event`, `admin_delete_species_event`, `admin_species_event_catches`; credit kind `species`; storage bucket `species-images`. Needs 0023, 0026, 0032. Safe to run twice. **Run before merging the PR.** |
@@ -282,7 +283,8 @@ created_by + role) · `event_targets` (class or student) ·
 - API keys: the site uses the **publishable** key. Never use the secret /
   service-role key in the app.
 - The owner's account has `role = 'admin'` (set via SQL).
-- Region: **unknown to the developer** — see §6 (performance).
+- Region: pages render in Vercel `hnd1` (Tokyo); Supabase is in Asia
+  (~50 ms per round trip, measured Dec 2026) — see §6 (performance).
 - Supabase email templates are still the defaults (English only).
 
 ### Testing the database locally
@@ -789,13 +791,30 @@ results; show the owner before/after; run all browser tests.
 ## 6. Outstanding bugs, risks & performance issues
 
 **Performance**
-- **Region mismatch (biggest remaining speed issue, unresolved):** Vercel
-  functions run in `iad1` (Washington, US) by default (build logs show
-  iad1). If Supabase is in Tokyo, each DB round trip crosses the Pacific
-  (~150 ms). Ask the owner for Supabase → Project Settings → General →
-  Region, then set the Vercel function region to match (e.g. `hnd1`
-  Tokyo) via `vercel.json` `{"regions": ["hnd1"]}` or Vercel Settings →
-  Functions. Owner was asked; no answer yet.
+- **Live speed check (21 Dec 2026) — PARKED, owner said "save this for
+  later".** Owner reported the site/app "takes an awful lot of time to
+  open" (blank white screen in the installed iPhone app). Measured on the
+  live site:
+  - Region is OK: `x-vercel-id` shows pages render in `hnd1` (Tokyo);
+    one Supabase round trip from the server ≈ 50 ms (timed a login action
+    with and without the `resolve_login_email` call), so Supabase is in
+    Asia. The old iad1 worry no longer applies.
+  - **Cold starts are the main cause:** first request after idle 2.0 s
+    TTFB vs ~0.35 s warm. The installed app shows white until HTML arrives.
+  - Dashboard makes **36 DB calls** (header/menu alone 8 on every page:
+    profiles, my_popups, friend_request_count, my_meeting_counts,
+    my_daily_goals, my_notification_count, touch_presence,
+    my_battle_invite), in ~5 sequential rounds (getClaims → profile →
+    claim_daily_bonus → aquarium_auto_feed → Promise.all of 16).
+  - Every page is dynamic (root layout reads cookies), even /terms.
+  - The 4 s "Welcome to Gakuzen" animation every 3 h is by design.
+  - **Plan, waiting for the owner's go-ahead:** (1) owner: Vercel →
+    Gakuzen project → Settings → Functions → turn on **Fluid Compute** →
+    Save (fewer cold starts); (2) one `my_header` RPC instead of the 8
+    header calls (new migration 0056); (3) dashboard from ~5 rounds to 2
+    (merge claim_daily_bonus + my_summary, run the rest in parallel);
+    (4) show the loading screen at once instead of blank white. 2–4 in one
+    PR, full suite, before/after timings.
 - `getClaims()` only avoids a network call if the Supabase project uses
   **asymmetric JWT signing keys** (Supabase → Project Settings → JWT
   Keys). With a legacy HS256 secret it falls back to `getUser()`. Not
@@ -879,8 +898,8 @@ No known functional bugs at the time of writing.
 ## 9. Next development tasks (suggested order)
 
 1. ~~Mobile design refresh~~ (done).
-2. **Region alignment** — get the Supabase region from the owner; add
-   `vercel.json` regions (or instruct a Vercel setting change).
+2. **Speed fix (parked, see §6 "Live speed check")** — Fluid Compute,
+   one header RPC, fewer dashboard rounds, instant loading screen.
 3. Commit a reusable **e2e test harness** (`tests/e2e/`: mock Supabase
    API incl. a small Storage stand-in + Playwright flows) so future
    changes can be browser-tested.
@@ -897,7 +916,9 @@ No known functional bugs at the time of writing.
 10. Later phases: Driving Test and Daily-Life sections (formats TBD),
     spending credits.
 11. A Japanese teacher should review the AI-written questions (grammar and
-    the 3,500 kanji/vocabulary added in Nov 2026), N2/N1 first.
+    the 3,500 kanji/vocabulary added in Nov 2026), N2/N1 first. Also the
+    Zero Course texts (`src/lib/zero/text*-ja.ts` and the Nepali
+    `text*-ne.ts`, written by AI in Dec 2026).
 12. Learning system (plan in `docs/LEARNING_SYSTEM_PLAN.md`, owner to choose
     the order): weakness practice + "what next?" study plan → flashcards with
     spaced repetition → workbook per level → teacher/admin reports.

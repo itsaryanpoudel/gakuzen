@@ -65,7 +65,7 @@ export function badgeExtrasFrom(raw: unknown): BadgeExtras {
 export interface Badge {
   id: string
   /** Series the badge belongs to (quiz, q, perfect, streak, level, explorer, star, grammar, gstar,
-   *  fish, golden, kg, topfish, aqua, aquaalive, strong, aquadays, friend, cards, cardstreak, battle, battlewin, zerohira, zerokata):
+   *  fish, golden, kg, topfish, aqua, aquaalive, strong, aquadays, friend, cards, cardstreak, battle, battlewin, zerohira, zerokata, zerokanji, zerograd):
    *  picks the "what it means" / "how to get it" texts in the badge popup. */
   group: string
   emoji: string
@@ -193,6 +193,9 @@ export function computeBadges(s: BadgeStats): Badge[] {
     // Japanese Zero Course: pass the Hiragana review (lesson 13) / Katakana review (lesson 21)
     count('zerohira-1', 'あ', T.pink, m.zero.hira ? 1 : 0, 1),
     count('zerokata-1', 'ア', T.purple, m.zero.kata ? 1 : 0, 1),
+    // … the kanji review (lesson 42) / the graduation test (lesson 50)
+    count('zerokanji-1', '漢', T.teal, m.zero.kanji ? 1 : 0, 1),
+    count('zerograd-1', '🎓', T.gold, m.zero.grad ? 1 : 0, 1),
   ]
 }
 

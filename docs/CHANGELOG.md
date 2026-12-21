@@ -2,6 +2,44 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-21 — Japanese Zero Course (part 2: words, numbers, kanji, sentences, graduation)
+
+- Lessons **22–50** are now ready, so the whole course (50 lessons) can be
+  finished:
+  - 22–27 **first words**: greetings, introducing yourself, family, food,
+    things and places, colours and describing words; 28 = review.
+  - 29–34 **numbers & time**: 0–10, up to 99, hundreds and thousands, yen
+    and prices ("いくらですか"), days of the week, months and dates, telling
+    the time; 35 = review.
+  - 36–41 **first kanji** (about 40): 一–十, 百 千 万 円, the week (日 月 火
+    水 木 金 土), nature (山 川 田 林 森), people and body (人 口 目 手 子 女
+    男), size and place (大 小 上 下 中 本); 42 = review → **Kanji Starter**
+    badge.
+  - 43–48 **first sentences**: これ・それ・あれ, は and です, questions with
+    か, verbs (〜ます), を・に・で・と, past and "not" (ました・ません); 49 =
+    review.
+  - 50 **graduation test**: 30 questions from the whole course (more than
+    half right to pass) → **Graduate** badge and +20 credits.
+- New card types: word lists with pictures (tap a word to hear it), kanji
+  cards with a memory trick and example words, kanji side by side, example
+  sentences (with small spaces between words for beginners).
+- New question types: what does it mean, which one means this, which word
+  did you hear, how do you read this kanji, choose the missing word, what
+  does this sentence mean, match words to meanings. Wrong answers never
+  mean the same thing (or sound the same) as the right one.
+- **Graduation certificate** (`/zero/certificate`): a washi-paper
+  certificate with the learner's name, the date they graduated, their
+  stars, Gakuzen Sensei, the Gakuzen logo and a red 学善 stamp, and a
+  "💾 Save picture" button (on iPhone/iPad it opens the share menu with
+  "Save Image"). Shown in English, Japanese or Nepali.
+- After graduating, the map says "Congratulations … you graduated", shows a
+  "🎓 See my certificate" button, and the dashboard card says "Graduated 🎓"
+  and opens the certificate.
+- All texts (meanings, notes, memory tricks, sentences) in English,
+  Japanese and Nepali. Badges: 64 in total now.
+- Database: migration `0056_zero_course_part2.sql` (opens lessons 22–50 and
+  adds the date each lesson was first passed, for the certificate).
+
 ## 2026-12-20 — Japanese Zero Course (part 1: hiragana + katakana)
 
 - New 🌱 **Japanese Zero Course** at `/zero` for people who know no Japanese:

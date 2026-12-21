@@ -1,6 +1,6 @@
-import type { ZeroText } from './text'
+import type { ZeroText1 } from './text'
 
-export const ZERO_JA: ZeroText = {
+export const ZERO_JA: ZeroText1 = {
   parts: {
     1: 'ひらがな',
     2: 'カタカナ',
