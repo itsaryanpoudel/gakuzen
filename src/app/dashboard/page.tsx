@@ -90,21 +90,21 @@ export default async function DashboardPage() {
       <Link
         href={zeroNext ? `/zero/lesson/${zeroNext}` : zero && isPassed(zero, 50) ? '/zero/certificate' : '/zero'}
         className={`gzd-rise flex items-center gap-3 rounded-2xl px-4 transition active:scale-[0.97] ${
-          big ? 'gzd-shine bg-gradient-to-r from-[#5C940D] to-[#2B8A3E] py-3.5 text-white shadow-md shadow-[#2B8A3E]/30' : `${card} py-3`
+          big ? 'bg-[#F3F0FF] py-3.5 text-[#5F3DC4] shadow-md shadow-[#7048E8]/15 ring-2 ring-[#B197FC]' : `${card} py-3`
         }`}
         style={{ animationDelay: `${delay}ms` }}
         data-testid="dash-zero"
       >
-        <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-xl ${big ? 'bg-white/20' : 'bg-[#E9FAC8]'}`} aria-hidden>
+        <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-xl ${big ? 'bg-white' : 'bg-[#E9FAC8]'}`} aria-hidden>
           🌱
         </span>
         <span className="min-w-0 flex-1">
-          <span className={`block font-bold ${big ? 'text-base' : 'text-sm text-ink'}`}>{t('zero.title')}</span>
-          <span className={`block truncate text-xs ${big ? 'text-white/85' : 'text-ink/60'}`}>
+          <span className={`block font-bold text-[#5F3DC4] ${big ? 'text-base' : 'text-sm'}`}>{t('zero.title')}</span>
+          <span className={`block truncate text-xs ${big ? 'text-[#7048E8]' : 'text-[#7048E8]/80'}`}>
             {zeroPassed === 0 ? t('zero.tileNew') : zeroNext ? t('zero.tileNext', { n: zeroNext, done: zeroPassed }) : zero && isPassed(zero, 50) ? t('zero.tileGrad') : t('zero.tileDone')}
           </span>
         </span>
-        <span className={`text-xl ${big ? 'gzd-nudge' : 'text-ink/40'}`} aria-hidden>
+        <span className={`text-xl ${big ? 'gzd-nudge text-[#7048E8]' : 'text-[#7048E8]/60'}`} aria-hidden>
           →
         </span>
       </Link>
