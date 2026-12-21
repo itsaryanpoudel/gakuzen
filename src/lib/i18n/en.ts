@@ -2199,6 +2199,7 @@ export const en = {
   'game.warpHome': "🏠 Stuck? Back to the start",
   'game.round': "Round {n}",
   'game.findWords': "Find the missing words!",
+  'game.roundGo': "Back at the start. New words are hidden. Go!",
   'game.bagFull': "Bag is full (5). Open 🎒 and drop a word.",
   'game.tapToDrop': "Tap a word to put it back in its chest",
   'game.quest': "Quest",

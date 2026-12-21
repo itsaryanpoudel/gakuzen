@@ -110,6 +110,8 @@ export type GameLabels = Record<`zone_${ZoneKey}`, string> &
   warpHome: string
   round: string // {n}
   findWords: string
+  /** under the big Round card when a new round starts */
+  roundGo: string
   bagFull: string
   tapToDrop: string
   quest: string

@@ -280,3 +280,10 @@ before/after pictures for every visual change.
   cheer, think, bow, sleepy — with soft shading, top-left light, gentle
   breathing, waving, jumping and tilting animations. Checked against §11: no pixel or blocky art, sharp at any
   size, readable on a phone, light enough for a lesson page.
+- 2026-12-21: **Round card** ("Round N" at the start of a new round):
+  warm sunset ribbon card (golden orange top left to deep red-orange),
+  light from the top left, glossy band, soft sparkles with halos, gold rim
+  and thin inner line, big white title with a warm outline and soft shadow.
+  Painted once per size at 2× (`roundCardTexture`), tweens only. Checked
+  against §11: no pixel or blocky art, matches the quest and boss cards,
+  readable on a phone in en/ja/ne, gameplay unchanged.

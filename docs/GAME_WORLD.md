@@ -350,6 +350,32 @@ with sparkles like the chest popup.
   round 11 starts again, eaten → Try again → eaten → Continue (no crown), a real win
   (crown, world restored), next round.
 
+## 🏁 Next round: back to the start + big "Round N" card
+
+- Owner report (2026-12-16): after a boss the next round began right where
+  the old one ended, often between two gate guards who hit at once.
+- Now the round screen's ▶ Next round calls `world.nextRound()` (solo):
+  controls lock, a 280 ms dark fade, the hero goes back to `world.spawn`
+  (`safe` spot too), then `startRound(n)` places the new chests and oni
+  (roamers keep > 900 px from the start, gates are > 1,300 px away) and the
+  hero is safe for `ROUND_SAFE_MS` (3.5 s: `hurtUntil`, the hero blinks).
+  Fade in, controls back. A race just calls `startRound` (no guards there).
+  The fade uses a timer, not the camera's "fade complete" event, so a
+  second fade can never leave the hero locked.
+- While `world.roundGo` is true the HUD shows the **Round card**
+  (`roundCardTexture` in `ui-art.ts`: warm sunset ribbon card, gold rim,
+  glossy top, soft sparkles, painted once per size at 2×) with
+  "Round N" big and `game.roundGo` under it; fanfare, pop in, short pulse,
+  floats up and fades after ~2.5 s; then the quest card opens. The card
+  grows with the text (Japanese / Nepali). It never blocks taps.
+- A round restored from a save, the first round and races keep the old
+  small "Round N" note.
+- Test: `e2e_round_card.mjs` (desktop, `PHONE=1`, `GLANG=ja|ne`) — the hero
+  stands next to a gate guard, opens the round screen, ▶ Next round → round
+  2, hero at the start, 3.5 s safe time (a hit does nothing), nearest oni
+  far away, Round card with the right text, then the quest card;
+  `e2e_boss.mjs` checks the same after a real boss win.
+
 ## 😋 The oni eats the hero
 
 - `touchOni` → `eatHero(o)` (solo only; gate guards use `hurtHero`). While
