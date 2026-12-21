@@ -282,7 +282,8 @@ created_by + role) · `event_targets` (class or student) ·
 - API keys: the site uses the **publishable** key. Never use the secret /
   service-role key in the app.
 - The owner's account has `role = 'admin'` (set via SQL).
-- Region: **unknown to the developer** — see §6 (performance).
+- Region: pages render in Vercel `hnd1` (Tokyo); Supabase is in Asia
+  (~50 ms per round trip, measured Dec 2026) — see §6 (performance).
 - Supabase email templates are still the defaults (English only).
 
 ### Testing the database locally
@@ -789,13 +790,30 @@ results; show the owner before/after; run all browser tests.
 ## 6. Outstanding bugs, risks & performance issues
 
 **Performance**
-- **Region mismatch (biggest remaining speed issue, unresolved):** Vercel
-  functions run in `iad1` (Washington, US) by default (build logs show
-  iad1). If Supabase is in Tokyo, each DB round trip crosses the Pacific
-  (~150 ms). Ask the owner for Supabase → Project Settings → General →
-  Region, then set the Vercel function region to match (e.g. `hnd1`
-  Tokyo) via `vercel.json` `{"regions": ["hnd1"]}` or Vercel Settings →
-  Functions. Owner was asked; no answer yet.
+- **Live speed check (21 Dec 2026) — PARKED, owner said "save this for
+  later".** Owner reported the site/app "takes an awful lot of time to
+  open" (blank white screen in the installed iPhone app). Measured on the
+  live site:
+  - Region is OK: `x-vercel-id` shows pages render in `hnd1` (Tokyo);
+    one Supabase round trip from the server ≈ 50 ms (timed a login action
+    with and without the `resolve_login_email` call), so Supabase is in
+    Asia. The old iad1 worry no longer applies.
+  - **Cold starts are the main cause:** first request after idle 2.0 s
+    TTFB vs ~0.35 s warm. The installed app shows white until HTML arrives.
+  - Dashboard makes **36 DB calls** (header/menu alone 8 on every page:
+    profiles, my_popups, friend_request_count, my_meeting_counts,
+    my_daily_goals, my_notification_count, touch_presence,
+    my_battle_invite), in ~5 sequential rounds (getClaims → profile →
+    claim_daily_bonus → aquarium_auto_feed → Promise.all of 16).
+  - Every page is dynamic (root layout reads cookies), even /terms.
+  - The 4 s "Welcome to Gakuzen" animation every 3 h is by design.
+  - **Plan, waiting for the owner's go-ahead:** (1) owner: Vercel →
+    Gakuzen project → Settings → Functions → turn on **Fluid Compute** →
+    Save (fewer cold starts); (2) one `my_header` RPC instead of the 8
+    header calls (new migration 0056); (3) dashboard from ~5 rounds to 2
+    (merge claim_daily_bonus + my_summary, run the rest in parallel);
+    (4) show the loading screen at once instead of blank white. 2–4 in one
+    PR, full suite, before/after timings.
 - `getClaims()` only avoids a network call if the Supabase project uses
   **asymmetric JWT signing keys** (Supabase → Project Settings → JWT
   Keys). With a legacy HS256 secret it falls back to `getUser()`. Not
@@ -879,8 +897,8 @@ No known functional bugs at the time of writing.
 ## 9. Next development tasks (suggested order)
 
 1. ~~Mobile design refresh~~ (done).
-2. **Region alignment** — get the Supabase region from the owner; add
-   `vercel.json` regions (or instruct a Vercel setting change).
+2. **Speed fix (parked, see §6 "Live speed check")** — Fluid Compute,
+   one header RPC, fewer dashboard rounds, instant loading screen.
 3. Commit a reusable **e2e test harness** (`tests/e2e/`: mock Supabase
    API incl. a small Storage stand-in + Playwright flows) so future
    changes can be browser-tested.
