@@ -2851,7 +2851,7 @@ export const en = {
   "zero.cert.save": "💾 Save picture",
   "zero.cert.making": "Making the picture…",
   "zero.cert.saved": "Picture ready!",
-  "zero.cert.help": "On iPhone or iPad: tap Save picture, then choose “Save Image”.",
+  "zero.cert.help": "On iPhone or iPad: tap the button above, then choose “Save Image” in the menu that opens.",
   "zero.cert.error": "Sorry, the picture couldn't be made on this device.",
   "zero.cert.locked": "Pass the graduation test (lesson 50) to get your certificate.",
   "zero.cert.toJlpt": "Try the JLPT N5 quizzes",

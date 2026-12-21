@@ -2693,7 +2693,7 @@ export const ne: Partial<Dict> = {
   "zero.cert.save": "💾 तस्बिर सेभ गर्नुहोस्",
   "zero.cert.making": "तस्बिर बनाउँदै…",
   "zero.cert.saved": "तस्बिर तयार भयो!",
-  "zero.cert.help": "iPhone वा iPad मा: तस्बिर सेभ गर्नुहोस् थिचेर “Save Image” छान्नुहोस्।",
+  "zero.cert.help": "iPhone वा iPad मा: माथिको बटन थिचेर खुलेको मेनुमा “Save Image” छान्नुहोस्।",
   "zero.cert.error": "माफ गर्नुहोस्, यो उपकरणमा तस्बिर बन्न सकेन।",
   "zero.cert.locked": "प्रमाणपत्र पाउन दीक्षान्त परीक्षा (पाठ ५०) पास गर्नुहोस्।",
   "zero.cert.toJlpt": "JLPT N5 क्विज प्रयास गर्नुहोस्",

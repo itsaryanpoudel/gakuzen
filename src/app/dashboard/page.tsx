@@ -19,7 +19,7 @@ import { HomeBadges } from '@/components/home-badges'
 import { HomeHero } from '@/components/home-hero'
 import { CountUp } from '@/components/dashboard/count-up'
 import { FishingTile } from '@/components/dashboard/fishing-tile'
-import { nextLesson, passedCount, zeroProgressFrom } from '@/lib/zero/progress'
+import { isPassed, nextLesson, passedCount, zeroProgressFrom } from '@/lib/zero/progress'
 import type { FishingSchedule } from '@/lib/fishing'
 import { badgeExtrasFrom, badgeStatsFrom, badgeTextKeys, computeBadges } from '@/lib/badges'
 import { EMPTY_EXTRAS, type Activity, type ProfileExtras } from '@/lib/profile-extras'
@@ -88,7 +88,7 @@ export default async function DashboardPage() {
   const zeroCard = (big: boolean, delay: number) =>
     zero?.enabled ? (
       <Link
-        href={zeroNext ? `/zero/lesson/${zeroNext}` : '/zero'}
+        href={zeroNext ? `/zero/lesson/${zeroNext}` : zero && isPassed(zero, 50) ? '/zero/certificate' : '/zero'}
         className={`gzd-rise flex items-center gap-3 rounded-2xl px-4 transition active:scale-[0.97] ${
           big ? 'gzd-shine bg-gradient-to-r from-[#5C940D] to-[#2B8A3E] py-3.5 text-white shadow-md shadow-[#2B8A3E]/30' : `${card} py-3`
         }`}
@@ -101,7 +101,7 @@ export default async function DashboardPage() {
         <span className="min-w-0 flex-1">
           <span className={`block font-bold ${big ? 'text-base' : 'text-sm text-ink'}`}>{t('zero.title')}</span>
           <span className={`block truncate text-xs ${big ? 'text-white/85' : 'text-ink/60'}`}>
-            {zeroPassed === 0 ? t('zero.tileNew') : zeroNext ? t('zero.tileNext', { n: zeroNext, done: zeroPassed }) : t('zero.tileDone')}
+            {zeroPassed === 0 ? t('zero.tileNew') : zeroNext ? t('zero.tileNext', { n: zeroNext, done: zeroPassed }) : zero && isPassed(zero, 50) ? t('zero.tileGrad') : t('zero.tileDone')}
           </span>
         </span>
         <span className={`text-xl ${big ? 'gzd-nudge' : 'text-ink/40'}`} aria-hidden>

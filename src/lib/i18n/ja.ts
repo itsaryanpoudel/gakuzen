@@ -2823,7 +2823,7 @@ export const ja: Partial<Dict> = {
   "zero.cert.save": "💾 画像を保存",
   "zero.cert.making": "画像を作っています…",
   "zero.cert.saved": "画像ができました!",
-  "zero.cert.help": "iPhone・iPadでは「画像を保存」をタップして、「画像を保存」を選んでください。",
+  "zero.cert.help": "iPhone・iPadでは、上のボタンをタップしてから、出てきたメニューで「画像を保存」を選んでください。",
   "zero.cert.error": "すみません、この端末では画像を作れませんでした。",
   "zero.cert.locked": "卒業テスト(レッスン50)に合格すると修了証がもらえます。",
   "zero.cert.toJlpt": "JLPT N5のクイズに挑戦",

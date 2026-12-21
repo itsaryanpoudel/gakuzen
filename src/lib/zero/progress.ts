@@ -6,6 +6,8 @@ export interface ZeroLessonRow {
   stars: number
   passed: boolean
   tries: number
+  /** day it was first passed, Japan time (YYYY-MM-DD; migration 0056) */
+  passedOn: string | null
 }
 
 export interface ZeroProgress {
@@ -25,7 +27,8 @@ export function zeroProgressFrom(raw: unknown): ZeroProgress {
   for (const r of Array.isArray(o.lessons) ? o.lessons : []) {
     const x = r as Record<string, unknown>
     const lesson = n(x.lesson, 0)
-    if (lesson >= 1 && lesson <= 50) rows[lesson] = { lesson, stars: n(x.stars, 0), passed: x.passed === true, tries: n(x.tries, 0) }
+    const passedOn = typeof x.passed_on === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x.passed_on) ? x.passed_on : null
+    if (lesson >= 1 && lesson <= 50) rows[lesson] = { lesson, stars: n(x.stars, 0), passed: x.passed === true, tries: n(x.tries, 0), passedOn }
   }
   return {
     enabled: o.enabled !== false,

@@ -530,7 +530,7 @@ function QuestionView({
                   disabled={ok}
                   onClick={() => match.tapLeft(ch)}
                   lang="ja"
-                  className={`w-full rounded-2xl font-heading transition active:scale-95 ${words ? (ch.length > 5 ? 'min-h-[3.5rem] px-1 py-2 text-lg leading-tight' : 'min-h-[3.5rem] py-2 text-2xl') : 'py-3 text-3xl'} ${ok ? 'bg-correct/15 text-correct' : match.left === ch ? 'bg-indigo text-white' : 'bg-paper text-ink ring-1 ring-sand'}`}
+                  className={`w-full rounded-2xl font-heading transition active:scale-95 ${words ? (ch.length > 8 ? 'min-h-[3.5rem] px-1 py-2 text-sm leading-tight' : ch.length > 5 ? 'min-h-[3.5rem] px-1 py-2 text-lg leading-tight' : 'min-h-[3.5rem] py-2 text-2xl') : 'py-3 text-3xl'} ${ok ? 'bg-correct/15 text-correct' : match.left === ch ? 'bg-indigo text-white' : 'bg-paper text-ink ring-1 ring-sand'}`}
                   data-testid="zero-match-l"
                   data-ch={ch}
                   data-ro={pairs.find((p) => p[0] === ch)?.[1]}
@@ -756,7 +756,7 @@ function ItemRow({ id, text, sayItem, voice }: { id: string; text: LessonText; s
           <span className="w-[3.25rem] text-center text-3xl" aria-hidden>{it.pic}</span>
         )}
         <span className="min-w-0 flex-1">
-          <span lang="ja" className="block font-heading text-2xl leading-tight text-ink">
+          <span lang="ja" className={`block font-heading leading-tight text-ink ${it.id.length > 7 ? 'text-xl' : 'text-2xl'}`}>
             {it.id}
             {it.kana && it.kana !== it.id && <span className="ml-2 text-base text-ink/55">{it.kana}</span>}
           </span>
@@ -838,7 +838,7 @@ function Part2Card({ card, text, sayItem, voice, t }: { card: Extract<Card, { t:
           {card.ids.map((id) => (
             <li key={id}>
               <button type="button" onClick={() => sayItem(id)} className="w-full rounded-2xl bg-paper p-3 text-left active:scale-[0.98]">
-                <span lang="ja" className="block font-heading text-xl leading-snug text-ink">{id}</span>
+                <span lang="ja" className="block font-heading text-xl leading-snug text-ink [word-break:keep-all]">{id}</span>
                 <span className="block text-xs text-ink/50">{plainRo(SENTS[id].ro)}</span>
                 <span className="block text-sm text-ink/75">{text.sents[id]}</span>
               </button>
@@ -883,7 +883,14 @@ function Part2Question({
   // what each answer button shows
   const label = (o: string) => (q.kind === 'mean' || q.kind === 'smean' ? mean(o) : q.kind === 'read' ? (ITEMS[o]?.kana ?? o) : o)
   const meaningAnswers = q.kind === 'mean' || q.kind === 'smean'
-  const long = meaningAnswers && q.options.some((o) => label(o).length > 14)
+  const maxLen = Math.max(...q.options.map((o) => label(o).length))
+  // meanings: one font for all four; Japanese: one size for all four, never broken mid-word
+  const long = meaningAnswers ? maxLen > 14 : maxLen > 7
+  const optSize = meaningAnswers
+    ? long
+      ? 'text-base font-semibold'
+      : 'font-heading text-xl'
+    : `font-heading [word-break:keep-all] ${long ? (maxLen > 12 ? 'text-xl' : 'text-2xl') : maxLen > 5 ? 'text-xl' : maxLen > 3 ? 'text-2xl' : 'text-3xl'}`
   const prompt =
     q.kind === 'mean'
       ? t('zero.q.mean')
@@ -909,13 +916,13 @@ function Part2Question({
         {q.kind === 'pick' && <span className="font-heading text-3xl text-indigo" data-testid="zero-q-mean">{mean(q.id)}</span>}
         {q.kind === 'hear' && (voice ? <SoundButton big onClick={() => sayItem(q.id)} label={t('zero.listen')} /> : <span className="font-heading text-3xl text-indigo">{it?.ro}</span>)}
         {q.kind === 'smean' && st && (
-          <button type="button" onClick={() => sayItem(q.id)} lang="ja" className="font-heading text-2xl leading-snug text-ink active:scale-[0.98]" data-testid="zero-q-sent">
+          <button type="button" onClick={() => sayItem(q.id)} lang="ja" className="font-heading text-2xl leading-snug text-ink [word-break:keep-all] active:scale-[0.98]" data-testid="zero-q-sent">
             {st.id} {voice && <span className="text-base text-indigo">🔊</span>}
           </button>
         )}
         {q.kind === 'fill' && st && (
           <>
-            <p lang="ja" className="font-heading text-2xl leading-snug text-ink" data-testid="zero-q-sent">
+            <p lang="ja" className="font-heading text-2xl leading-snug text-ink [word-break:keep-all]" data-testid="zero-q-sent">
               {st.before}
               <span className={`mx-1 inline-block min-w-[3rem] rounded-lg border-b-4 px-2 ${picked ? (picked === q.answer ? 'border-correct text-correct' : 'border-incorrect text-incorrect') : 'border-indigo/50 text-transparent'}`}>
                 {picked ?? '＿'}
@@ -938,7 +945,7 @@ function Part2Question({
               disabled={picked !== null}
               onClick={() => choose(o)}
               lang={meaningAnswers ? undefined : 'ja'}
-              className={`rounded-2xl px-2 py-3.5 transition active:scale-95 ${meaningAnswers ? (text.length > 14 ? 'text-base font-semibold' : 'font-heading text-xl') : text.length > 6 ? 'font-heading text-xl' : 'font-heading text-3xl'} ${
+              className={`rounded-2xl px-2 py-3.5 transition active:scale-95 ${optSize} ${
                 state === 'right'
                   ? 'animate-pop bg-correct text-white'
                   : state === 'wrong'
