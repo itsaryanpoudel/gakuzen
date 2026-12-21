@@ -624,6 +624,7 @@ export const en = {
   "daily.adminReview": "Review and publish",
   "daily.safetyNoteWork": "Always follow your workplace's own safety rules and your leader's instructions. This lesson helps you understand them, it does not replace them.",
   "daily.safetyNoteDisaster": "In a real emergency, follow official announcements and your city's instructions first. Check your local hazard map and nearest shelter now.",
+  "daily.safetyNoteHealth": "This lesson helps you talk with doctors and pharmacists. It is not medical advice: if you feel unwell, see a doctor. In an emergency call 119.",
   "daily.listen": "Listen",
   "daily.listenExample": "Listen to the example",
   "daily.listenOnly": "Listen only",

@@ -254,9 +254,11 @@ and publish a theme:
 
 Please ask a teacher to check the safety and disaster themes before you
 publish them. Written so far: Numbers & time (125 words), Greetings (118),
-Factory safety (125) and Disasters (80). The safety and disaster lessons
-show students a red note telling them to follow their workplace's rules
-and official announcements first. Under the table you can change the credits (lesson read /
+Factory safety (125), Disasters (80), Workplace manners (83), Health (89),
+Living (73), Transport (62), Food (80) and Money (60). The safety and
+disaster lessons show students a red note telling them to follow their
+workplace's rules and official announcements first; the health lesson
+says it is not medical advice. Under the table you can change the credits (lesson read /
 quiz passed, given once per theme) and the quiz pass mark.
 
 ## Referrals

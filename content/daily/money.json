@@ -1,0 +1,100 @@
+{
+  "theme": "money",
+  "parts": [
+    {
+      "en": "Cash and paying",
+      "ja": "お金と支払い",
+      "ne": "नगद र भुक्तानी",
+      "items": [
+        { "ja": "お金", "kana": "おかね", "en": "money", "ne": "पैसा", "ex": "お金を大切に使いましょう。", "exEn": "Let's use money carefully.", "exNe": "पैसा होसियारीपूर्वक खर्च गरौँ।" },
+        { "ja": "円", "kana": "えん", "en": "yen", "ne": "येन", "ex": "これは五百円です。", "exEn": "This is 500 yen.", "exNe": "यो पाँच सय येन हो।" },
+        { "ja": "現金", "kana": "げんきん", "en": "cash", "ne": "नगद", "ex": "この店は現金だけです。", "exEn": "This shop is cash only.", "exNe": "यो पसलमा नगद मात्र चल्छ।" },
+        { "ja": "お札", "kana": "おさつ", "en": "banknote", "ne": "नोट", "ex": "一万円札で払ってもいいですか。", "exEn": "May I pay with a 10,000-yen note?", "exNe": "दस हजार येनको नोटले तिर्न मिल्छ?" },
+        { "ja": "小銭", "kana": "こぜに", "en": "coins, small change", "ne": "खुद्रा पैसा (सिक्का)", "ex": "小銭がありません。", "exEn": "I have no small change.", "exNe": "खुद्रा पैसा छैन।" },
+        { "ja": "お釣り", "kana": "おつり", "en": "change (money back)", "ne": "फिर्ता पैसा", "ex": "お釣りは三百円です。", "exEn": "Your change is 300 yen.", "exNe": "फिर्ता पैसा तीन सय येन हो।" },
+        { "ja": "レシート", "en": "receipt", "ne": "रसिद (बिल)", "ex": "レシートは要りますか。", "exEn": "Do you need the receipt?", "exNe": "रसिद चाहिन्छ?" },
+        { "ja": "カード払い", "kana": "かーどばらい", "en": "paying by card", "ne": "कार्डबाट तिर्नु", "ex": "カード払いはできますか。", "exEn": "Can I pay by card?", "exNe": "कार्डबाट तिर्न मिल्छ?" },
+        { "ja": "電子マネー", "kana": "でんしまねー", "en": "e-money (tap card / phone)", "ne": "इलेक्ट्रोनिक पैसा (कार्ड / फोन छुवाएर)", "ex": "電子マネーで払います。", "exEn": "I'll pay with e-money.", "exNe": "इलेक्ट्रोनिक पैसाले तिर्छु।" },
+        { "ja": "QRコード決済", "kana": "きゅーあーるこーどけっさい", "en": "QR-code payment (phone app)", "ne": "QR कोड भुक्तानी (फोन एप)", "ex": "QRコード決済は使えますか。", "exEn": "Can I pay by QR code?", "exNe": "QR कोडबाट तिर्न मिल्छ?" },
+        { "ja": "税込", "kana": "ぜいこみ", "en": "tax included", "ne": "कर सहित", "ex": "この値段は税込です。", "exEn": "This price includes tax.", "exNe": "यो मूल्य कर सहित हो।", "tip": "Consumption tax is 10% (8% for most food and drinks to take away). Look for 税込 or 税抜 on price tags.", "tipNe": "उपभोग कर १०% छ (लैजाने धेरैजसो खाना र पेयमा ८%)। मूल्य ट्यागमा 税込 वा 税抜 हेर्नुहोस्।" },
+        { "ja": "税抜", "kana": "ぜいぬき", "en": "tax not included", "ne": "कर बाहेक", "ex": "税抜千円なので、税込千百円です。", "exEn": "It's 1,000 yen before tax, so 1,100 with tax.", "exNe": "कर बाहेक हजार येन, कर सहित एघार सय।" },
+        { "ja": "高い", "kana": "たかい", "en": "expensive", "ne": "महँगो", "ex": "日本の果物は高いです。", "exEn": "Fruit in Japan is expensive.", "exNe": "जापानमा फलफूल महँगो छ।" },
+        { "ja": "安い", "kana": "やすい", "en": "cheap", "ne": "सस्तो", "ex": "この店は野菜が安いです。", "exEn": "Vegetables are cheap at this shop.", "exNe": "यो पसलमा तरकारी सस्तो छ।" },
+        { "ja": "割引", "kana": "わりびき", "en": "discount", "ne": "छुट", "ex": "夜八時から三割引です。", "exEn": "30% off from 8 p.m.", "exNe": "राति आठ बजेदेखि ३०% छुट।" }
+      ]
+    },
+    {
+      "en": "Bank and ATM",
+      "ja": "銀行とATM",
+      "ne": "बैंक र एटीएम",
+      "items": [
+        { "ja": "銀行", "kana": "ぎんこう", "en": "bank", "ne": "बैंक", "ex": "給料は銀行に振り込まれます。", "exEn": "Your pay goes into your bank account.", "exNe": "तलब बैंक खातामा आउँछ।" },
+        { "ja": "口座", "kana": "こうざ", "en": "bank account", "ne": "बैंक खाता", "ex": "銀行で口座を作りたいです。", "exEn": "I'd like to open a bank account.", "exNe": "बैंकमा खाता खोल्न चाहन्छु।", "tip": "You usually need your residence card, a phone number and sometimes a seal (印鑑). Some banks need you to have lived here six months.", "tipNe": "सामान्यतया बसोबास कार्ड, फोन नम्बर र कहिलेकाहीँ छाप (印鑑) चाहिन्छ। केही बैंकले ६ महिना बसेको हुनुपर्ने भन्छन्।" },
+        { "ja": "通帳", "kana": "つうちょう", "en": "bankbook, passbook", "ne": "बैंक पासबुक", "ex": "通帳に記帳します。", "exEn": "I update my bankbook.", "exNe": "पासबुकमा विवरण छाप्छु।" },
+        { "ja": "キャッシュカード", "en": "cash card, ATM card", "ne": "एटीएम कार्ड", "ex": "キャッシュカードが届きました。", "exEn": "My cash card arrived.", "exNe": "एटीएम कार्ड आइपुग्यो।" },
+        { "ja": "暗証番号", "kana": "あんしょうばんごう", "en": "PIN number", "ne": "गोप्य नम्बर (PIN)", "ex": "暗証番号は誰にも教えないでください。", "exEn": "Never tell anyone your PIN.", "exNe": "आफ्नो PIN कसैलाई नभन्नुहोस्।", "tip": "No real bank, police or city hall will ever ask for your PIN by phone.", "tipNe": "कुनै पनि साँचो बैंक, प्रहरी वा नगरपालिकाले फोनमा कहिल्यै PIN सोध्दैन।" },
+        { "ja": "引き出す", "kana": "ひきだす", "en": "to withdraw", "ne": "पैसा झिक्नु", "ex": "ATMで一万円引き出します。", "exEn": "I'll withdraw 10,000 yen from the ATM.", "exNe": "एटीएमबाट दस हजार येन झिक्छु।" },
+        { "ja": "預ける", "kana": "あずける", "en": "to deposit", "ne": "पैसा जम्मा गर्नु", "ex": "お金を銀行に預けます。", "exEn": "I'll deposit money in the bank.", "exNe": "बैंकमा पैसा जम्मा गर्छु।" },
+        { "ja": "振り込み", "kana": "ふりこみ", "en": "bank transfer", "ne": "बैंक ट्रान्सफर", "ex": "家賃は振り込みで払います。", "exEn": "I pay rent by bank transfer.", "exNe": "घरभाडा बैंक ट्रान्सफरबाट तिर्छु।" },
+        { "ja": "残高", "kana": "ざんだか", "en": "balance (in an account)", "ne": "खातामा बाँकी रकम", "ex": "残高を確認します。", "exEn": "I'll check my balance.", "exNe": "खातामा बाँकी रकम हेर्छु।" },
+        { "ja": "手数料", "kana": "てすうりょう", "en": "fee, service charge", "ne": "सेवा शुल्क", "ex": "夜は手数料がかかります。", "exEn": "There's a fee at night.", "exNe": "राति सेवा शुल्क लाग्छ।" },
+        { "ja": "口座を貸さないで", "kana": "こうざをかさないで", "en": "Don't lend / sell your bank account", "ne": "आफ्नो बैंक खाता अरूलाई नदिनुहोस्", "ex": "帰国する時、口座を売ったり貸したりしないでください。", "exEn": "When you go home, never sell or lend your account.", "exNe": "देश फर्कँदा खाता बेच्ने वा अरूलाई दिने नगर्नुहोस्।", "tip": "Selling or giving your bank account or card to someone else is a crime in Japan, even after you leave. Close it at the bank instead.", "tipNe": "बैंक खाता वा कार्ड अरूलाई बेच्नु वा दिनु जापानमा अपराध हो, देश छोडेपछि पनि। बरु बैंकमा गएर खाता बन्द गर्नुहोस्।" },
+        { "ja": "解約", "kana": "かいやく", "en": "closing (an account / contract)", "ne": "खाता (सम्झौता) बन्द गर्नु", "ex": "帰国の前に口座を解約します。", "exEn": "I'll close my account before going home.", "exNe": "देश फर्कनुअघि खाता बन्द गर्छु।" }
+      ]
+    },
+    {
+      "en": "Your pay slip",
+      "ja": "給料明細",
+      "ne": "तलबको विवरण",
+      "items": [
+        { "ja": "給料明細", "kana": "きゅうりょうめいさい", "en": "pay slip", "ne": "तलबको विवरण पत्र", "ex": "給料明細をよく見てください。", "exEn": "Look at your pay slip carefully.", "exNe": "तलबको विवरण राम्ररी हेर्नुहोस्।", "tip": "Keep your pay slips. Check your hours, overtime and deductions every month.", "tipNe": "तलबको विवरण राखिराख्नुहोस्। हरेक महिना कामको घण्टा, ओभरटाइम र कटौती जाँच्नुहोस्।" },
+        { "ja": "給料日", "kana": "きゅうりょうび", "en": "payday", "ne": "तलब आउने दिन", "ex": "給料日は二十五日です。", "exEn": "Payday is the 25th.", "exNe": "तलब आउने दिन २५ गते हो।" },
+        { "ja": "時給", "kana": "じきゅう", "en": "hourly wage", "ne": "घण्टाको ज्याला", "ex": "時給は千百円です。", "exEn": "The hourly wage is 1,100 yen.", "exNe": "घण्टाको ज्याला एघार सय येन हो।" },
+        { "ja": "月給", "kana": "げっきゅう", "en": "monthly salary", "ne": "मासिक तलब", "ex": "月給は二十万円です。", "exEn": "The monthly salary is 200,000 yen.", "exNe": "मासिक तलब दुई लाख येन हो।" },
+        { "ja": "手取り", "kana": "てどり", "en": "take-home pay (after deductions)", "ne": "हातमा आउने तलब (कटौतीपछि)", "ex": "手取りは十六万円ぐらいです。", "exEn": "My take-home pay is about 160,000 yen.", "exNe": "हातमा करिब एक लाख साठी हजार येन आउँछ।" },
+        { "ja": "控除", "kana": "こうじょ", "en": "deduction", "ne": "कटौती", "ex": "税金と保険料が控除されます。", "exEn": "Tax and insurance are deducted.", "exNe": "कर र बीमा शुल्क कटौती हुन्छ।" },
+        { "ja": "所得税", "kana": "しょとくぜい", "en": "income tax", "ne": "आयकर", "ex": "所得税は毎月引かれます。", "exEn": "Income tax is taken every month.", "exNe": "आयकर हरेक महिना काटिन्छ।" },
+        { "ja": "住民税", "kana": "じゅうみんぜい", "en": "resident tax (city/prefecture tax)", "ne": "बासिन्दा कर (नगर / प्रिफेक्चर कर)", "ex": "二年目から住民税がかかります。", "exEn": "Resident tax starts from your second year.", "exNe": "दोस्रो वर्षदेखि बासिन्दा कर लाग्छ।", "tip": "Resident tax is based on LAST year's income, so it can still come after you change jobs or before you leave Japan.", "tipNe": "बासिन्दा कर गत वर्षको आम्दानीमा आधारित हुन्छ, त्यसैले जागिर फेरेपछि वा जापान छोड्नुअघि पनि आउन सक्छ।" },
+        { "ja": "社会保険", "kana": "しゃかいほけん", "en": "social insurance (health + pension)", "ne": "सामाजिक बीमा (स्वास्थ्य + पेन्सन)", "ex": "会社の社会保険に入っています。", "exEn": "I'm in the company's social insurance.", "exNe": "कम्पनीको सामाजिक बीमामा छु।" },
+        { "ja": "年金", "kana": "ねんきん", "en": "pension", "ne": "पेन्सन", "ex": "年金の保険料を払っています。", "exEn": "I pay pension contributions.", "exNe": "पेन्सनको बीमा शुल्क तिर्छु।", "tip": "When you leave Japan for good, you may be able to get part of it back (脱退一時金). Ask the pension office.", "tipNe": "जापान स्थायी रूपमा छोड्दा यसको केही भाग फिर्ता पाउन सकिन्छ (脱退一時金)। पेन्सन कार्यालयमा सोध्नुहोस्।" },
+        { "ja": "雇用保険", "kana": "こようほけん", "en": "employment insurance", "ne": "रोजगार बीमा", "ex": "雇用保険も給料から引かれます。", "exEn": "Employment insurance is also taken from your pay.", "exNe": "रोजगार बीमा पनि तलबबाट काटिन्छ।" },
+        { "ja": "源泉徴収票", "kana": "げんせんちょうしゅうひょう", "en": "year-end tax statement (from your company)", "ne": "वार्षिक कर विवरण (कम्पनीबाट)", "ex": "源泉徴収票は大切に取っておいてください。", "exEn": "Keep your year-end tax statement safe.", "exNe": "वार्षिक कर विवरण सुरक्षित राख्नुहोस्।" },
+        { "ja": "年末調整", "kana": "ねんまつちょうせい", "en": "year-end tax adjustment", "ne": "वर्षान्त कर समायोजन", "ex": "年末調整の書類を出してください。", "exEn": "Please hand in the year-end adjustment papers.", "exNe": "वर्षान्त कर समायोजनको कागज बुझाउनुहोस्।" }
+      ]
+    },
+    {
+      "en": "Bills and saving",
+      "ja": "支払いと貯金",
+      "ne": "बिल र बचत",
+      "items": [
+        { "ja": "生活費", "kana": "せいかつひ", "en": "living costs", "ne": "जीवनयापन खर्च", "ex": "一か月の生活費は八万円ぐらいです。", "exEn": "My living costs are about 80,000 yen a month.", "exNe": "महिनाको जीवनयापन खर्च करिब ८० हजार येन हो।" },
+        { "ja": "貯金", "kana": "ちょきん", "en": "savings", "ne": "बचत", "ex": "毎月三万円貯金しています。", "exEn": "I save 30,000 yen every month.", "exNe": "हरेक महिना ३० हजार येन बचत गर्छु।" },
+        { "ja": "節約", "kana": "せつやく", "en": "saving money, cutting costs", "ne": "खर्च कटौती (मितव्ययिता)", "ex": "お弁当を作って節約します。", "exEn": "I save money by making lunch.", "exNe": "खाजा आफैँ बनाएर खर्च बचाउँछु।" },
+        { "ja": "家計簿", "kana": "かけいぼ", "en": "household budget book", "ne": "घर खर्चको हिसाब किताब", "ex": "アプリで家計簿をつけています。", "exEn": "I keep a budget in an app.", "exNe": "एपमा घर खर्चको हिसाब राख्छु।" },
+        { "ja": "携帯代", "kana": "けいたいだい", "en": "phone bill", "ne": "मोबाइल बिल", "ex": "格安スマホにして携帯代が安くなりました。", "exEn": "I switched to a budget plan and my phone bill went down.", "exNe": "सस्तो प्लानमा सरेपछि मोबाइल बिल घट्यो।" },
+        { "ja": "引き落とし", "kana": "ひきおとし", "en": "direct debit (auto payment)", "ne": "खाताबाट स्वतः भुक्तानी", "ex": "電気代は口座から引き落としです。", "exEn": "The electricity bill is paid by direct debit.", "exNe": "बिजुली बिल खाताबाट स्वतः काटिन्छ।" },
+        { "ja": "支払い期限", "kana": "しはらいきげん", "en": "payment deadline", "ne": "भुक्तानीको अन्तिम मिति", "ex": "支払い期限は今月末です。", "exEn": "The payment deadline is the end of this month.", "exNe": "भुक्तानीको अन्तिम मिति यो महिनाको अन्त्य हो।" },
+        { "ja": "分割払い", "kana": "ぶんかつばらい", "en": "paying in instalments", "ne": "किस्तामा तिर्नु", "ex": "スマホを分割払いで買いました。", "exEn": "I bought my phone in instalments.", "exNe": "मोबाइल किस्तामा किनेँ।", "tip": "Missed phone instalments can go on your credit record and make new contracts hard.", "tipNe": "मोबाइलको किस्ता छुटाए क्रेडिट रेकर्डमा पर्छ र नयाँ सम्झौता गर्न गाह्रो हुन्छ।" },
+        { "ja": "借金", "kana": "しゃっきん", "en": "debt, borrowed money", "ne": "ऋण (सापटी)", "ex": "借金はしないようにしています。", "exEn": "I try not to borrow money.", "exNe": "ऋण नलिने कोसिस गर्छु।" },
+        { "ja": "海外送金", "kana": "かいがいそうきん", "en": "sending money abroad", "ne": "विदेशमा पैसा पठाउनु", "ex": "家族に海外送金をします。", "exEn": "I send money to my family abroad.", "exNe": "परिवारलाई विदेशमा पैसा पठाउँछु।", "tip": "Use a bank or a registered money-transfer company only. Unregistered 'underground' remittance is illegal and you can lose your money.", "tipNe": "बैंक वा दर्ता भएको रेमिट्यान्स कम्पनी मात्र प्रयोग गर्नुहोस्। दर्ता नभएको (हुन्डी) तरिका गैरकानुनी हो र पैसा गुम्न सक्छ।" }
+      ]
+    },
+    {
+      "en": "Scams: protect your money",
+      "ja": "詐欺に注意",
+      "ne": "ठगीबाट पैसा जोगाउने",
+      "items": [
+        { "ja": "詐欺", "kana": "さぎ", "en": "scam, fraud", "ne": "ठगी", "ex": "最近、外国人をねらった詐欺が多いです。", "exEn": "Lately there are many scams aimed at foreigners.", "exNe": "आजकल विदेशीलाई निशाना बनाएर धेरै ठगी हुन्छ।" },
+        { "ja": "怪しい", "kana": "あやしい", "en": "suspicious", "ne": "शंकास्पद", "ex": "怪しい電話はすぐ切ってください。", "exEn": "Hang up on suspicious calls straight away.", "exNe": "शंकास्पद फोन तुरुन्तै काट्नुहोस्।" },
+        { "ja": "簡単に稼げる", "kana": "かんたんにかせげる", "en": "easy money (a warning sign)", "ne": "सजिलै पैसा कमाउने (खतराको संकेत)", "ex": "「簡単に稼げる」バイトは危ないです。", "exEn": "'Easy money' part-time jobs are dangerous.", "exNe": "'सजिलै पैसा कमाउने' काम खतरनाक हुन्छ।", "tip": "Jobs on social media that pay a lot to 'carry a package' or 'collect money' are often crimes. You can be arrested.", "tipNe": "सामाजिक सञ्जालमा 'पार्सल बोक्ने' वा 'पैसा उठाउने' भनेर धेरै पैसा दिने काम प्रायः अपराध हुन्छ। तपाईं पक्राउ पर्न सक्नुहुन्छ।" },
+        { "ja": "個人情報", "kana": "こじんじょうほう", "en": "personal information", "ne": "व्यक्तिगत जानकारी", "ex": "個人情報を知らない人に教えないでください。", "exEn": "Don't give personal information to strangers.", "exNe": "अपरिचितलाई व्यक्तिगत जानकारी नदिनुहोस्।" },
+        { "ja": "在留カードの写真", "kana": "ざいりゅうかーどのしゃしん", "en": "a photo of your residence card", "ne": "बसोबास कार्डको फोटो", "ex": "在留カードの写真を送らないでください。", "exEn": "Don't send photos of your residence card.", "exNe": "बसोबास कार्डको फोटो नपठाउनुहोस्।" },
+        { "ja": "警察", "kana": "けいさつ", "en": "police", "ne": "प्रहरी", "ex": "だまされたら、すぐ警察に相談してください。", "exEn": "If you've been tricked, talk to the police at once.", "exNe": "ठगिनुभयो भने तुरुन्तै प्रहरीसँग सल्लाह गर्नुहोस्।" },
+        { "ja": "消費者ホットライン", "kana": "しょうひしゃほっとらいん", "en": "consumer hotline (188)", "ne": "उपभोक्ता हटलाइन (188)", "ex": "困ったら１８８に電話してください。", "exEn": "If you're in trouble, call 188.", "exNe": "समस्या परे 188 मा फोन गर्नुहोस्।", "tip": "188 connects you to a consumer advice centre for problems with shopping, contracts and scams.", "tipNe": "188 ले किनमेल, सम्झौता र ठगीसम्बन्धी समस्याका लागि उपभोक्ता सल्लाह केन्द्रमा जोड्छ।" },
+        { "ja": "だまされた", "en": "I was tricked / cheated", "ne": "म ठगिएँ", "ex": "ネットで買い物をして、だまされました。", "exEn": "I was cheated shopping online.", "exNe": "अनलाइन किनमेलमा ठगिएँ।" },
+        { "ja": "断る", "kana": "ことわる", "en": "to refuse, say no", "ne": "अस्वीकार गर्नु", "ex": "わからない契約は、はっきり断りましょう。", "exEn": "Clearly say no to contracts you don't understand.", "exNe": "नबुझेको सम्झौता स्पष्ट रूपमा अस्वीकार गरौँ।" },
+        { "ja": "クーリングオフ", "en": "cooling-off (cancel a contract within a set time)", "ne": "कुलिङ अफ (तोकिएको समयभित्र सम्झौता रद्द)", "ex": "訪問販売はクーリングオフができます。", "exEn": "Door-to-door sales can be cancelled with cooling-off.", "exNe": "घरदैलो बिक्रीको सम्झौता कुलिङ अफबाट रद्द गर्न सकिन्छ।" }
+      ]
+    }
+  ]
+}

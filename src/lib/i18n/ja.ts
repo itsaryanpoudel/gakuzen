@@ -615,6 +615,7 @@ export const ja: Partial<Dict> = {
   "daily.adminReview": "確認して公開",
   "daily.safetyNoteWork": "必ず職場の安全ルールとリーダーの指示に従ってください。このレッスンは理解を助けるためのもので、ルールの代わりにはなりません。",
   "daily.safetyNoteDisaster": "本当の災害の時は、まず公式の放送や市の指示に従ってください。今のうちに住んでいる地域のハザードマップと近くの避難所を確認しましょう。",
+  "daily.safetyNoteHealth": "このレッスンは医師や薬剤師と話すためのものです。医療のアドバイスではありません。具合が悪い時は病院で診てもらってください。緊急の時は119に電話してください。",
   "daily.listen": "聞く",
   "daily.listenExample": "例文を聞く",
   "daily.listenOnly": "聞くだけモード",
