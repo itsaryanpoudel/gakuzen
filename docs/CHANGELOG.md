@@ -2,6 +2,25 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-21 — Daily life (日常) section, theme 1
+
+- New MENU tile **Daily life** → `/daily`: 10 themes in a 3-column animated
+  grid with a progress % (themes with nothing published say "Coming soon").
+- Theme page: lesson parts, word cards with 🔊 (reading + example
+  sentence), meaning, tip; **Listen only** hides the Japanese until "Show";
+  "Done with this part" → progress. Whole lesson read = 50 % (+2 credits),
+  quiz passed (70 %) = 100 % (+5 credits), credits once. Food: lesson only.
+- Quiz (10 questions from the published words): meaning, which Japanese,
+  listening, fill-the-gap (with the sentence's translation as a hint).
+- Admin → Daily life: drafts / published / learners per theme, credits and
+  pass mark; per theme review list (edit any word, publish/unpublish one
+  word, a part or the whole theme) and a student preview with DRAFT badges.
+- Theme 1 **Numbers, time & dates** written: 9 parts, 125 words (en/ne),
+  all drafts until the owner publishes them.
+- Migrations `0058_daily_life.sql`, `0059_daily_numbers_time.sql`; seed
+  generator `scripts/build-daily-seed.mjs`; e2e group `daily`. The home
+  page lists Daily life as available.
+
 ## 2026-12-21 — JLPT "How to apply" guide
 
 - New "📝 How to apply" button next to the JLPT countdown (dashboard and JLPT

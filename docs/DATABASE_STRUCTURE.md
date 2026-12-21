@@ -45,6 +45,8 @@ English.
 | `event_targets` | The classes or students an entry is for. Class targets are checked against current membership, so students who join later see it and students who leave stop seeing it. | The sender; admins |
 | `event_confirmations` | Who pressed "OK, got it" and when. | The student; the sender; admins |
 | `jlpt_exams` | Official JLPT dates with start times in Japan (N1/N2 morning, N3–N5 afternoon); since 0057 also the Japan application guide numbers (application period, fee in yen, voucher arrival, results date, note). | Logged-in users (changes: admins via functions) |
+| `daily_themes`, `daily_parts`, `daily_items` | Daily life (日常) themes, lesson parts and words (draft / published). | Published words: logged-in users; drafts: admins |
+| `daily_settings`, `daily_progress` | Daily life credits + pass mark; each learner's parts read and quiz result per theme. | Settings: logged-in users; progress: own rows, admins |
 | `countries` | 250 countries (ISO code + English name). | Everyone |
 | `referrals` | Who brought whom: one row per referred account (so at most one referrer), how (`link`/`code`), the code used. Written only by the sign-up trigger; nobody can change it. | The referrer; the referred person; admins |
 | `admin_logs` | Every admin action: admin, action, student, reason, details. Kept even if the student is deleted. | Admins |
@@ -609,6 +611,36 @@ time from lifetime credits and the level floor, so it follows increases).
   `my_zero_progress()` also returns `passed_on` per lesson (the Japan-time
   date it was first passed; the certificate shows lesson 50's). Badges from
   `get_badge_extras` → `zero`: hira (13), kata (21), kanji (42), grad (50).
+
+### Daily life 日常 (migrations 0058, 0059)
+
+- `daily_themes` (10 rows, fixed order): `numbers_time`, `greetings`,
+  `factory_safety`, `disaster`, `work_manners`, `health`, `living`,
+  `transport`, `food` (`has_quiz` false), `money`.
+- `daily_parts` (theme, position, title en/ja/ne) and `daily_items` (part,
+  theme, position, `ja`, `kana` (what the voice reads), `meaning_en/ne`,
+  `example_ja/en/ne`, `note_en/ne`, `status` draft/published, updated_by).
+  Students only ever see **published** items (RLS); admins also see drafts.
+  Writes only through admin functions.
+- `daily_settings` (one row): credits for a read lesson (2) and a passed
+  quiz (5), pass mark 70 %.
+- `daily_progress` (user, theme, `read_parts` uuid[], `lesson_done_at`,
+  `quiz_best`, `quiz_tries`, `quiz_passed_at`). Own rows / admins.
+- `daily_read_part(part)`: marks a published part read; when every
+  published part is read → `lesson_done_at` + lesson credits once (kind
+  `daily_life`, key `daily:<user>:<theme>:lesson`).
+- `daily_quiz_complete(theme, correct, total)`: total 4–30, needs the
+  lesson read first, pass at `pass_pct`, credits once (`…:<theme>:quiz`).
+- Progress % (`my_daily_progress()`): 50 × parts read / published parts,
+  + 50 when the quiz is passed; food: 100 × parts read / published parts.
+- Admin: `admin_daily_overview()`, `admin_daily_set_status(ids, status)`,
+  `admin_daily_save_item(...)`, `admin_daily_save_settings(...)` (logged).
+- 0059 = theme 1 content (9 parts, 125 words), all drafts. Made by
+  `node scripts/build-daily-seed.mjs` from `content/daily/numbers_time.json`;
+  fixed ids, so running it again never overwrites edits made in Admin.
+- The quiz is made in the app from the published words
+  (`src/lib/daily/themes.ts`): meaning, reverse, listening, fill-the-gap.
+  The JLPT `questions` table is not used.
 
 ### Treasure Hunt save (migration 0054)
 

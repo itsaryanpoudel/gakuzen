@@ -1,0 +1,193 @@
+{
+  "theme": "numbers_time",
+  "parts": [
+    {
+      "en": "Numbers 0–10",
+      "ja": "数字 0〜10",
+      "ne": "अङ्क ०–१०",
+      "items": [
+        { "ja": "ゼロ", "kana": "ぜろ", "en": "zero (0)", "ne": "शून्य (०)", "ex": "電話番号はゼロ、ゼロ、ゼロです。", "exEn": "The phone number is zero, zero, zero.", "exNe": "फोन नम्बर शून्य, शून्य, शून्य हो।", "tip": "You also hear れい (rei), e.g. in weather: れい度 = 0 degrees.", "tipNe": "れい (रेइ) पनि सुनिन्छ, जस्तै मौसममा: れい度 = ० डिग्री।" },
+        { "ja": "一", "kana": "いち", "en": "one (1)", "ne": "एक (१)", "ex": "一番のボタンを押してください。", "exEn": "Please press button number one.", "exNe": "एक नम्बरको बटन थिच्नुहोस्।" },
+        { "ja": "二", "kana": "に", "en": "two (2)", "ne": "दुई (२)", "ex": "二階に行ってください。", "exEn": "Please go to the 2nd floor.", "exNe": "दोस्रो तलामा जानुहोस्।" },
+        { "ja": "三", "kana": "さん", "en": "three (3)", "ne": "तीन (३)", "ex": "三番の部屋です。", "exEn": "It is room number three.", "exNe": "तीन नम्बरको कोठा हो।" },
+        { "ja": "四", "kana": "よん", "en": "four (4)", "ne": "चार (४)", "ex": "四番の機械を使います。", "exEn": "We use machine number four.", "exNe": "चार नम्बरको मेसिन प्रयोग गर्छौँ।", "tip": "Also read し (shi), but people prefer よん because し sounds like 'death'.", "tipNe": "し (सि) पनि पढिन्छ, तर し को अर्थ 'मृत्यु' जस्तो सुनिने भएकाले よん धेरै प्रयोग हुन्छ।" },
+        { "ja": "五", "kana": "ご", "en": "five (5)", "ne": "पाँच (५)", "ex": "五分待ってください。", "exEn": "Please wait five minutes.", "exNe": "पाँच मिनेट पर्खनुहोस्।" },
+        { "ja": "六", "kana": "ろく", "en": "six (6)", "ne": "छ (६)", "ex": "六番線の電車に乗ります。", "exEn": "I take the train on track six.", "exNe": "छ नम्बर प्लेटफर्मको रेल चढ्छु।" },
+        { "ja": "七", "kana": "なな", "en": "seven (7)", "ne": "सात (७)", "ex": "七番の窓口へどうぞ。", "exEn": "Please go to counter number seven.", "exNe": "सात नम्बर काउन्टरमा जानुहोस्।", "tip": "Also read しち (shichi). In phone numbers people say なな.", "tipNe": "しち (सिचि) पनि पढिन्छ। फोन नम्बरमा なな भनिन्छ।" },
+        { "ja": "八", "kana": "はち", "en": "eight (8)", "ne": "आठ (८)", "ex": "八時に来てください。", "exEn": "Please come at eight o'clock.", "exNe": "आठ बजे आउनुहोस्।" },
+        { "ja": "九", "kana": "きゅう", "en": "nine (9)", "ne": "नौ (९)", "ex": "九番のロッカーを使ってください。", "exEn": "Please use locker number nine.", "exNe": "नौ नम्बरको लकर प्रयोग गर्नुहोस्।", "tip": "Also read く (ku), e.g. 九時 (くじ) = 9 o'clock.", "tipNe": "く (कु) पनि पढिन्छ, जस्तै 九時 (くじ) = ९ बजे।" },
+        { "ja": "十", "kana": "じゅう", "en": "ten (10)", "ne": "दस (१०)", "ex": "十個ください。", "exEn": "Ten pieces, please.", "exNe": "दस वटा दिनुहोस्।" }
+      ]
+    },
+    {
+      "en": "Numbers 11 to 1,000,000",
+      "ja": "大きい数字",
+      "ne": "११ देखि १०,००,००० सम्म",
+      "items": [
+        { "ja": "十一", "kana": "じゅういち", "en": "eleven (11)", "ne": "एघार (११)", "ex": "十一番の人、どうぞ。", "exEn": "Number eleven, please come in.", "exNe": "एघार नम्बरको मान्छे, आउनुहोस्।", "tip": "11–19 = 十 + the number: 十二 = 12, 十五 = 15.", "tipNe": "११–१९ = 十 + अङ्क: 十二 = १२, 十五 = १५।" },
+        { "ja": "二十", "kana": "にじゅう", "en": "twenty (20)", "ne": "बीस (२०)", "ex": "二十歳です。", "exEn": "I am twenty years old.", "exNe": "म बीस वर्षको हुँ।", "tip": "20, 30 … = number + 十: 三十 = 30, 二十五 = 25.", "tipNe": "२०, ३० … = अङ्क + 十: 三十 = ३०, 二十五 = २५।" },
+        { "ja": "五十", "kana": "ごじゅう", "en": "fifty (50)", "ne": "पचास (५०)", "ex": "五十キロです。", "exEn": "It is fifty kilograms.", "exNe": "पचास किलो हो।" },
+        { "ja": "百", "kana": "ひゃく", "en": "one hundred (100)", "ne": "एक सय (१००)", "ex": "百円ショップで買いました。", "exEn": "I bought it at a 100-yen shop.", "exNe": "१०० येन पसलमा किनेँ।" },
+        { "ja": "三百", "kana": "さんびゃく", "en": "three hundred (300)", "ne": "तीन सय (३००)", "ex": "三百円です。", "exEn": "It is 300 yen.", "exNe": "३०० येन हो।", "tip": "The sound changes: さんびゃく, not さんひゃく.", "tipNe": "आवाज फेरिन्छ: さんひゃく होइन, さんびゃく।" },
+        { "ja": "六百", "kana": "ろっぴゃく", "en": "six hundred (600)", "ne": "छ सय (६००)", "ex": "六百メートル歩きます。", "exEn": "I walk 600 metres.", "exNe": "६०० मिटर हिँड्छु।", "tip": "Special sound: ろっぴゃく.", "tipNe": "विशेष आवाज: ろっぴゃく।" },
+        { "ja": "八百", "kana": "はっぴゃく", "en": "eight hundred (800)", "ne": "आठ सय (८००)", "ex": "八百円のお弁当です。", "exEn": "It is an 800-yen lunch box.", "exNe": "८०० येनको बेन्तो (खाना) हो।", "tip": "Special sound: はっぴゃく.", "tipNe": "विशेष आवाज: はっぴゃく।" },
+        { "ja": "千", "kana": "せん", "en": "one thousand (1,000)", "ne": "एक हजार (१,०००)", "ex": "千円札を持っていますか。", "exEn": "Do you have a 1,000-yen note?", "exNe": "तपाईंसँग १,००० येनको नोट छ?" },
+        { "ja": "三千", "kana": "さんぜん", "en": "three thousand (3,000)", "ne": "तीन हजार (३,०००)", "ex": "三千円になります。", "exEn": "That will be 3,000 yen.", "exNe": "३,००० येन हुन्छ।", "tip": "The sound changes: さんぜん.", "tipNe": "आवाज फेरिन्छ: さんぜん।" },
+        { "ja": "八千", "kana": "はっせん", "en": "eight thousand (8,000)", "ne": "आठ हजार (८,०००)", "ex": "八千歩歩きました。", "exEn": "I walked 8,000 steps.", "exNe": "८,००० पाइला हिँडेँ।", "tip": "Special sound: はっせん.", "tipNe": "विशेष आवाज: はっせん।" },
+        { "ja": "一万", "kana": "いちまん", "en": "ten thousand (10,000)", "ne": "दस हजार (१०,०००)", "ex": "一万円札しかありません。", "exEn": "I only have a 10,000-yen note.", "exNe": "मसँग १०,००० येनको नोट मात्र छ।", "tip": "Japanese counts big numbers in 万 (10,000), not in thousands.", "tipNe": "जापानीमा ठूला सङ्ख्या 万 (१०,०००) मा गनिन्छ, हजारमा होइन।" },
+        { "ja": "十万", "kana": "じゅうまん", "en": "one hundred thousand (100,000)", "ne": "एक लाख (१,००,०००)", "ex": "家賃は十万円です。", "exEn": "The rent is 100,000 yen.", "exNe": "घरभाडा एक लाख येन हो।" },
+        { "ja": "百万", "kana": "ひゃくまん", "en": "one million (1,000,000)", "ne": "दस लाख (१०,००,०००)", "ex": "車は百万円ぐらいです。", "exEn": "The car is about one million yen.", "exNe": "गाडी करिब दस लाख येनको छ।" },
+        { "ja": "何番", "kana": "なんばん", "en": "what number?", "ne": "कति नम्बर?", "ex": "電話番号は何番ですか。", "exEn": "What is your phone number?", "exNe": "तपाईंको फोन नम्बर कति हो?" }
+      ]
+    },
+    {
+      "en": "Prices",
+      "ja": "値段",
+      "ne": "मूल्य",
+      "items": [
+        { "ja": "円", "kana": "えん", "en": "yen (¥)", "ne": "येन (¥)", "ex": "これは五百円です。", "exEn": "This is 500 yen.", "exNe": "यो ५०० येन हो।" },
+        { "ja": "いくらですか", "kana": "いくらですか", "en": "How much is it?", "ne": "कति पर्छ?", "ex": "すみません、これはいくらですか。", "exEn": "Excuse me, how much is this?", "exNe": "माफ गर्नुहोस्, यो कति पर्छ?" },
+        { "ja": "五百円", "kana": "ごひゃくえん", "en": "500 yen", "ne": "५०० येन", "ex": "五百円玉で払います。", "exEn": "I pay with a 500-yen coin.", "exNe": "५०० येनको सिक्काले तिर्छु।" },
+        { "ja": "千円", "kana": "せんえん", "en": "1,000 yen", "ne": "१,००० येन", "ex": "千円からお預かりします。", "exEn": "Out of 1,000 yen (said by the cashier when taking your money).", "exNe": "१,००० येन लिएँ (क्यासियरले पैसा लिँदा भन्छ)।" },
+        { "ja": "五千円", "kana": "ごせんえん", "en": "5,000 yen", "ne": "५,००० येन", "ex": "五千円札でお願いします。", "exEn": "A 5,000-yen note, please.", "exNe": "५,००० येनको नोटमा दिनुहोस्।" },
+        { "ja": "一万円", "kana": "いちまんえん", "en": "10,000 yen", "ne": "१०,००० येन", "ex": "一万円でおつりはありますか。", "exEn": "Do you have change for 10,000 yen?", "exNe": "१०,००० येनको खुद्रा छ?" },
+        { "ja": "税込み", "kana": "ぜいこみ", "en": "tax included", "ne": "कर सहित", "ex": "税込みで千百円です。", "exEn": "It is 1,100 yen with tax.", "exNe": "कर सहित १,१०० येन हो।", "tip": "税抜き (ぜいぬき) = before tax. Check which one the price tag shows.", "tipNe": "税抜き (ぜいぬき) = कर बाहेक। मूल्य ट्यागमा कुन लेखिएको छ हेर्नुहोस्।" },
+        { "ja": "おつり", "kana": "おつり", "en": "change (money back)", "ne": "फिर्ता पैसा (खुद्रा)", "ex": "おつりは二百円です。", "exEn": "Your change is 200 yen.", "exNe": "तपाईंको फिर्ता पैसा २०० येन हो।" }
+      ]
+    },
+    {
+      "en": "Counting things and people",
+      "ja": "数え方",
+      "ne": "चीज र मान्छे गन्ने तरिका",
+      "items": [
+        { "ja": "一つ", "kana": "ひとつ", "en": "one (thing)", "ne": "एउटा", "ex": "りんごを一つください。", "exEn": "One apple, please.", "exNe": "एउटा स्याउ दिनुहोस्।", "tip": "This 'つ' set works for almost any thing, from 1 to 9.", "tipNe": "यो 'つ' गन्ती १ देखि ९ सम्म लगभग जुनसुकै चीजमा चल्छ।" },
+        { "ja": "二つ", "kana": "ふたつ", "en": "two (things)", "ne": "दुईवटा", "ex": "箱を二つ持ってきてください。", "exEn": "Please bring two boxes.", "exNe": "दुईवटा बाकस ल्याउनुहोस्।" },
+        { "ja": "三つ", "kana": "みっつ", "en": "three (things)", "ne": "तीनवटा", "ex": "質問が三つあります。", "exEn": "I have three questions.", "exNe": "मसँग तीनवटा प्रश्न छन्।" },
+        { "ja": "四つ", "kana": "よっつ", "en": "four (things)", "ne": "चारवटा", "ex": "椅子を四つ並べてください。", "exEn": "Please line up four chairs.", "exNe": "चारवटा कुर्सी लाइनमा राख्नुहोस्।" },
+        { "ja": "五つ", "kana": "いつつ", "en": "five (things)", "ne": "पाँचवटा", "ex": "部品を五つ取ってください。", "exEn": "Please take five parts.", "exNe": "पाँचवटा पार्ट्स लिनुहोस्।" },
+        { "ja": "六つ", "kana": "むっつ", "en": "six (things)", "ne": "छवटा", "ex": "卵を六つ使います。", "exEn": "We use six eggs.", "exNe": "छवटा अण्डा प्रयोग गर्छौँ।" },
+        { "ja": "七つ", "kana": "ななつ", "en": "seven (things)", "ne": "सातवटा", "ex": "袋が七つあります。", "exEn": "There are seven bags.", "exNe": "सातवटा झोला छन्।" },
+        { "ja": "八つ", "kana": "やっつ", "en": "eight (things)", "ne": "आठवटा", "ex": "おにぎりを八つ作りました。", "exEn": "I made eight rice balls.", "exNe": "आठवटा ओनिगिरी (भातको डल्लो) बनाएँ।" },
+        { "ja": "九つ", "kana": "ここのつ", "en": "nine (things)", "ne": "नौवटा", "ex": "九つ目の箱が最後です。", "exEn": "The ninth box is the last one.", "exNe": "नवौँ बाकस अन्तिम हो।" },
+        { "ja": "とお", "kana": "とお", "en": "ten (things)", "ne": "दसवटा", "ex": "みかんがとおあります。", "exEn": "There are ten mandarins.", "exNe": "दसवटा सुन्तला छन्।", "tip": "Written 十 but read とお when counting things. After ten, use normal numbers: 十一個, 十二個 …", "tipNe": "十 लेखिन्छ तर चीज गन्दा とお पढिन्छ। दस पछि सामान्य अङ्क प्रयोग गर्नुहोस्: 十一個, 十二個 …" },
+        { "ja": "一人", "kana": "ひとり", "en": "one person", "ne": "एक जना", "ex": "一人で来ました。", "exEn": "I came alone.", "exNe": "म एक्लै आएँ।" },
+        { "ja": "二人", "kana": "ふたり", "en": "two people", "ne": "दुई जना", "ex": "二人で運んでください。", "exEn": "Please carry it with two people.", "exNe": "दुई जना मिलेर बोक्नुहोस्।" },
+        { "ja": "三人", "kana": "さんにん", "en": "three people", "ne": "तीन जना", "ex": "家族は三人です。", "exEn": "There are three people in my family.", "exNe": "मेरो परिवारमा तीन जना छन्।", "tip": "From three on: number + にん (四人 = よにん).", "tipNe": "तीनदेखि: अङ्क + にん (四人 = よにん)।" },
+        { "ja": "何人", "kana": "なんにん", "en": "how many people?", "ne": "कति जना?", "ex": "何人いますか。", "exEn": "How many people are there?", "exNe": "कति जना हुनुहुन्छ?" },
+        { "ja": "一枚", "kana": "いちまい", "en": "one (flat thing: paper, shirt, ticket)", "ne": "एउटा (चेप्टो चीज: कागज, सर्ट, टिकट)", "ex": "紙を一枚ください。", "exEn": "One sheet of paper, please.", "exNe": "एउटा कागज दिनुहोस्।" },
+        { "ja": "二本", "kana": "にほん", "en": "two (long thing: bottle, pen, umbrella)", "ne": "दुईवटा (लामो चीज: बोतल, कलम, छाता)", "ex": "水を二本買いました。", "exEn": "I bought two bottles of water.", "exNe": "दुई बोतल पानी किनेँ।", "tip": "一本 = いっぽん, 三本 = さんぼん: the sound changes.", "tipNe": "一本 = いっぽん, 三本 = さんぼん: आवाज फेरिन्छ।" },
+        { "ja": "三個", "kana": "さんこ", "en": "three (small thing: parts, fruit)", "ne": "तीनवटा (सानो चीज: पार्ट्स, फलफूल)", "ex": "ねじを三個使います。", "exEn": "We use three screws.", "exNe": "तीनवटा पेच प्रयोग गर्छौँ।" },
+        { "ja": "一台", "kana": "いちだい", "en": "one (machine or car)", "ne": "एउटा (मेसिन वा गाडी)", "ex": "機械が一台止まっています。", "exEn": "One machine has stopped.", "exNe": "एउटा मेसिन बन्द भएको छ।" },
+        { "ja": "二回", "kana": "にかい", "en": "two times", "ne": "दुई पटक", "ex": "一日に二回確認します。", "exEn": "We check twice a day.", "exNe": "दिनमा दुई पटक जाँच गर्छौँ।" },
+        { "ja": "何歳", "kana": "なんさい", "en": "how old?", "ne": "कति वर्षको?", "ex": "何歳ですか。", "exEn": "How old are you?", "exNe": "तपाईं कति वर्षको हुनुभयो?", "tip": "Twenty years old has a special word: 二十歳 (はたち).", "tipNe": "बीस वर्षको लागि विशेष शब्द छ: 二十歳 (はたち)।" }
+      ]
+    },
+    {
+      "en": "Telling the time",
+      "ja": "時間",
+      "ne": "समय भन्ने",
+      "items": [
+        { "ja": "何時", "kana": "なんじ", "en": "what time?", "ne": "कति बजे?", "ex": "今、何時ですか。", "exEn": "What time is it now?", "exNe": "अहिले कति बज्यो?" },
+        { "ja": "一時", "kana": "いちじ", "en": "one o'clock", "ne": "एक बजे", "ex": "一時から会議です。", "exEn": "The meeting is from one o'clock.", "exNe": "एक बजेदेखि मिटिङ छ।" },
+        { "ja": "四時", "kana": "よじ", "en": "four o'clock", "ne": "चार बजे", "ex": "四時に終わります。", "exEn": "It finishes at four o'clock.", "exNe": "चार बजे सकिन्छ।", "tip": "Special: よじ (not よんじ).", "tipNe": "विशेष: よんじ होइन, よじ।" },
+        { "ja": "七時", "kana": "しちじ", "en": "seven o'clock", "ne": "सात बजे", "ex": "毎朝七時に起きます。", "exEn": "I get up at seven every morning.", "exNe": "हरेक बिहान सात बजे उठ्छु।" },
+        { "ja": "九時", "kana": "くじ", "en": "nine o'clock", "ne": "नौ बजे", "ex": "九時までに来てください。", "exEn": "Please come by nine o'clock.", "exNe": "नौ बजेसम्ममा आउनुहोस्।", "tip": "Special: くじ (not きゅうじ).", "tipNe": "विशेष: きゅうじ होइन, くじ।" },
+        { "ja": "五分", "kana": "ごふん", "en": "five minutes", "ne": "पाँच मिनेट", "ex": "あと五分です。", "exEn": "Five more minutes.", "exNe": "अझै पाँच मिनेट।", "tip": "分 is read ふん or ぷん: 一分 いっぷん, 三分 さんぷん, 十分 じゅっぷん.", "tipNe": "分 लाई ふん वा ぷん पढिन्छ: 一分 いっぷん, 三分 さんぷん, 十分 じゅっぷん।" },
+        { "ja": "十分", "kana": "じゅっぷん", "en": "ten minutes", "ne": "दस मिनेट", "ex": "十分休憩してください。", "exEn": "Please take a ten-minute break.", "exNe": "दस मिनेट आराम गर्नुहोस्।", "tip": "Careful: 十分 read じゅうぶん means 'enough'.", "tipNe": "ध्यान दिनुहोस्: 十分 लाई じゅうぶん पढे 'पर्याप्त' भन्ने अर्थ हुन्छ।" },
+        { "ja": "半", "kana": "はん", "en": "half past (:30)", "ne": "साढे (:३०)", "ex": "八時半に始まります。", "exEn": "It starts at half past eight.", "exNe": "साढे आठ बजे सुरु हुन्छ।" },
+        { "ja": "午前", "kana": "ごぜん", "en": "a.m. (morning)", "ne": "बिहान (a.m.)", "ex": "午前十時に来てください。", "exEn": "Please come at 10 a.m.", "exNe": "बिहान दस बजे आउनुहोस्।" },
+        { "ja": "午後", "kana": "ごご", "en": "p.m. (afternoon)", "ne": "दिउँसो (p.m.)", "ex": "午後三時に終わります。", "exEn": "It ends at 3 p.m.", "exNe": "दिउँसो तीन बजे सकिन्छ।" },
+        { "ja": "〜時間", "kana": "じかん", "en": "… hours (length of time)", "ne": "… घण्टा (समयको लम्बाइ)", "ex": "八時間働きます。", "exEn": "I work eight hours.", "exNe": "आठ घण्टा काम गर्छु।", "tip": "八時 = 8 o'clock, but 八時間 = for 8 hours.", "tipNe": "八時 = ८ बजे, तर 八時間 = ८ घण्टासम्म।" },
+        { "ja": "〜から〜まで", "kana": "から まで", "en": "from … to …", "ne": "… देखि … सम्म", "ex": "九時から五時まで働きます。", "exEn": "I work from nine to five.", "exNe": "नौ बजेदेखि पाँच बजेसम्म काम गर्छु।" },
+        { "ja": "ごろ", "kana": "ごろ", "en": "about (a time)", "ne": "तिर (करिब समय)", "ex": "三時ごろ電話します。", "exEn": "I will call around three o'clock.", "exNe": "करिब तीन बजेतिर फोन गर्छु।" },
+        { "ja": "朝", "kana": "あさ", "en": "morning", "ne": "बिहान", "ex": "朝ご飯を食べましたか。", "exEn": "Did you eat breakfast?", "exNe": "बिहानको खाना खानुभयो?" },
+        { "ja": "昼", "kana": "ひる", "en": "noon, daytime", "ne": "दिउँसो", "ex": "昼休みは十二時からです。", "exEn": "Lunch break is from twelve.", "exNe": "दिउँसोको खाजा बिदा बाह्र बजेदेखि हो।" },
+        { "ja": "夜", "kana": "よる", "en": "night, evening", "ne": "राति", "ex": "夜は寒いです。", "exEn": "It is cold at night.", "exNe": "राति जाडो हुन्छ।" }
+      ]
+    },
+    {
+      "en": "Days of the week",
+      "ja": "曜日",
+      "ne": "हप्ताका दिन",
+      "items": [
+        { "ja": "月曜日", "kana": "げつようび", "en": "Monday", "ne": "सोमबार", "ex": "月曜日から仕事です。", "exEn": "Work starts on Monday.", "exNe": "सोमबारदेखि काम छ।" },
+        { "ja": "火曜日", "kana": "かようび", "en": "Tuesday", "ne": "मङ्गलबार", "ex": "火曜日は燃えるごみの日です。", "exEn": "Tuesday is burnable-garbage day.", "exNe": "मङ्गलबार जलाउन मिल्ने फोहोर फाल्ने दिन हो।" },
+        { "ja": "水曜日", "kana": "すいようび", "en": "Wednesday", "ne": "बुधबार", "ex": "水曜日に病院へ行きます。", "exEn": "I go to the hospital on Wednesday.", "exNe": "बुधबार अस्पताल जान्छु।" },
+        { "ja": "木曜日", "kana": "もくようび", "en": "Thursday", "ne": "बिहिबार", "ex": "木曜日は休みです。", "exEn": "Thursday is my day off.", "exNe": "बिहिबार बिदा हो।" },
+        { "ja": "金曜日", "kana": "きんようび", "en": "Friday", "ne": "शुक्रबार", "ex": "金曜日に給料が出ます。", "exEn": "We get paid on Friday.", "exNe": "शुक्रबार तलब आउँछ।" },
+        { "ja": "土曜日", "kana": "どようび", "en": "Saturday", "ne": "शनिबार", "ex": "土曜日も出勤です。", "exEn": "I also work on Saturday.", "exNe": "शनिबार पनि काममा जानुपर्छ।" },
+        { "ja": "日曜日", "kana": "にちようび", "en": "Sunday", "ne": "आइतबार", "ex": "日曜日は家で休みます。", "exEn": "I rest at home on Sunday.", "exNe": "आइतबार घरमा आराम गर्छु।" },
+        { "ja": "何曜日", "kana": "なんようび", "en": "what day of the week?", "ne": "कुन बार?", "ex": "今日は何曜日ですか。", "exEn": "What day is it today?", "exNe": "आज कुन बार हो?" },
+        { "ja": "平日", "kana": "へいじつ", "en": "weekday (Mon–Fri)", "ne": "कामको दिन (सोम–शुक्र)", "ex": "平日は六時に起きます。", "exEn": "On weekdays I get up at six.", "exNe": "कामका दिनमा छ बजे उठ्छु।" },
+        { "ja": "週末", "kana": "しゅうまつ", "en": "weekend", "ne": "सप्ताहान्त (शनि–आइत)", "ex": "週末は何をしますか。", "exEn": "What do you do at the weekend?", "exNe": "सप्ताहान्तमा के गर्नुहुन्छ?" }
+      ]
+    },
+    {
+      "en": "Months and dates",
+      "ja": "月と日付",
+      "ne": "महिना र मिति",
+      "items": [
+        { "ja": "一月", "kana": "いちがつ", "en": "January", "ne": "जनवरी", "ex": "一月はとても寒いです。", "exEn": "January is very cold.", "exNe": "जनवरी धेरै जाडो हुन्छ।", "tip": "Months are just number + 月: 二月 = February, 十二月 = December.", "tipNe": "महिना = अङ्क + 月: 二月 = फेब्रुअरी, 十二月 = डिसेम्बर।" },
+        { "ja": "四月", "kana": "しがつ", "en": "April", "ne": "अप्रिल", "ex": "四月に日本に来ました。", "exEn": "I came to Japan in April.", "exNe": "म अप्रिलमा जापान आएँ।", "tip": "Special: しがつ (not よんがつ).", "tipNe": "विशेष: よんがつ होइन, しがつ।" },
+        { "ja": "七月", "kana": "しちがつ", "en": "July", "ne": "जुलाई", "ex": "七月は暑いです。", "exEn": "July is hot.", "exNe": "जुलाईमा गर्मी हुन्छ।" },
+        { "ja": "九月", "kana": "くがつ", "en": "September", "ne": "सेप्टेम्बर", "ex": "九月に台風が来ます。", "exEn": "Typhoons come in September.", "exNe": "सेप्टेम्बरमा आँधी (टाइफुन) आउँछ।", "tip": "Special: くがつ (not きゅうがつ).", "tipNe": "विशेष: きゅうがつ होइन, くがつ।" },
+        { "ja": "何月", "kana": "なんがつ", "en": "what month?", "ne": "कुन महिना?", "ex": "誕生日は何月ですか。", "exEn": "What month is your birthday?", "exNe": "तपाईंको जन्मदिन कुन महिनामा हो?" },
+        { "ja": "一日", "kana": "ついたち", "en": "the 1st (of the month)", "ne": "महिनाको १ गते", "ex": "四月一日から働きます。", "exEn": "I start work on April 1st.", "exNe": "अप्रिल १ गतेदेखि काम गर्छु।", "tip": "Days 1–10 have special words. 一日 as a length (いちにち) = one day.", "tipNe": "१–१० गतेका विशेष शब्द छन्। समयको लम्बाइमा 一日 (いちにち) = एक दिन।" },
+        { "ja": "二日", "kana": "ふつか", "en": "the 2nd / two days", "ne": "२ गते / दुई दिन", "ex": "二日休みます。", "exEn": "I will take two days off.", "exNe": "दुई दिन बिदा लिन्छु।" },
+        { "ja": "三日", "kana": "みっか", "en": "the 3rd / three days", "ne": "३ गते / तीन दिन", "ex": "三日までに出してください。", "exEn": "Please hand it in by the 3rd.", "exNe": "३ गतेसम्ममा बुझाउनुहोस्।" },
+        { "ja": "四日", "kana": "よっか", "en": "the 4th / four days", "ne": "४ गते / चार दिन", "ex": "四日は休みです。", "exEn": "The 4th is a day off.", "exNe": "४ गते बिदा हो।" },
+        { "ja": "五日", "kana": "いつか", "en": "the 5th / five days", "ne": "५ गते / पाँच दिन", "ex": "給料日は五日です。", "exEn": "Payday is the 5th.", "exNe": "तलब आउने दिन ५ गते हो।" },
+        { "ja": "六日", "kana": "むいか", "en": "the 6th / six days", "ne": "६ गते / छ दिन", "ex": "六日に引っ越します。", "exEn": "I move house on the 6th.", "exNe": "६ गते घर सर्छु।" },
+        { "ja": "七日", "kana": "なのか", "en": "the 7th / seven days", "ne": "७ गते / सात दिन", "ex": "七日間の研修です。", "exEn": "It is a seven-day training.", "exNe": "सात दिनको तालिम हो।" },
+        { "ja": "八日", "kana": "ようか", "en": "the 8th / eight days", "ne": "८ गते / आठ दिन", "ex": "八日に会いましょう。", "exEn": "Let's meet on the 8th.", "exNe": "८ गते भेटौँ।" },
+        { "ja": "九日", "kana": "ここのか", "en": "the 9th / nine days", "ne": "९ गते / नौ दिन", "ex": "九日は雨です。", "exEn": "It will rain on the 9th.", "exNe": "९ गते पानी पर्छ।" },
+        { "ja": "十日", "kana": "とおか", "en": "the 10th / ten days", "ne": "१० गते / दस दिन", "ex": "十日に支払います。", "exEn": "I will pay on the 10th.", "exNe": "१० गते तिर्छु।" },
+        { "ja": "十四日", "kana": "じゅうよっか", "en": "the 14th", "ne": "१४ गते", "ex": "十四日は会議です。", "exEn": "There is a meeting on the 14th.", "exNe": "१४ गते मिटिङ छ।", "tip": "After the 10th: number + にち (十五日 = じゅうごにち). Except 14th, 20th (はつか) and 24th.", "tipNe": "१० गतेपछि: अङ्क + にち (十五日 = じゅうごにち)। तर १४, २० (はつか) र २४ गते विशेष हुन्।" },
+        { "ja": "二十日", "kana": "はつか", "en": "the 20th", "ne": "२० गते", "ex": "二十日が締め切りです。", "exEn": "The 20th is the deadline.", "exNe": "२० गते अन्तिम मिति हो।" },
+        { "ja": "何日", "kana": "なんにち", "en": "what date? / how many days?", "ne": "कति गते? / कति दिन?", "ex": "今日は何日ですか。", "exEn": "What is the date today?", "exNe": "आज कति गते हो?" },
+        { "ja": "年", "kana": "ねん", "en": "year", "ne": "वर्ष (साल)", "ex": "二〇二六年に来ました。", "exEn": "I came in 2026.", "exNe": "म २०२६ सालमा आएँ।", "tip": "Dates go big to small: 年 → 月 → 日 (2026年4月1日).", "tipNe": "मिति ठूलोबाट सानो क्रममा लेखिन्छ: 年 → 月 → 日 (2026年4月1日)।" }
+      ]
+    },
+    {
+      "en": "Today, tomorrow, next week",
+      "ja": "時の言葉",
+      "ne": "आज, भोलि, अर्को हप्ता",
+      "items": [
+        { "ja": "今日", "kana": "きょう", "en": "today", "ne": "आज", "ex": "今日は忙しいです。", "exEn": "I am busy today.", "exNe": "आज म व्यस्त छु।" },
+        { "ja": "明日", "kana": "あした", "en": "tomorrow", "ne": "भोलि", "ex": "明日は八時に来てください。", "exEn": "Please come at eight tomorrow.", "exNe": "भोलि आठ बजे आउनुहोस्।" },
+        { "ja": "昨日", "kana": "きのう", "en": "yesterday", "ne": "हिजो", "ex": "昨日は休みでした。", "exEn": "Yesterday was my day off.", "exNe": "हिजो बिदा थियो।" },
+        { "ja": "あさって", "kana": "あさって", "en": "the day after tomorrow", "ne": "पर्सि", "ex": "あさって健康診断があります。", "exEn": "There is a health check the day after tomorrow.", "exNe": "पर्सि स्वास्थ्य जाँच छ।" },
+        { "ja": "おととい", "kana": "おととい", "en": "the day before yesterday", "ne": "अस्ति", "ex": "おととい日本に着きました。", "exEn": "I arrived in Japan the day before yesterday.", "exNe": "अस्ति जापान आइपुगेँ।" },
+        { "ja": "今週", "kana": "こんしゅう", "en": "this week", "ne": "यो हप्ता", "ex": "今週は夜勤です。", "exEn": "This week I am on the night shift.", "exNe": "यो हप्ता राति काम (नाइट सिफ्ट) छ।" },
+        { "ja": "来週", "kana": "らいしゅう", "en": "next week", "ne": "अर्को हप्ता", "ex": "来週の予定を見てください。", "exEn": "Please look at next week's schedule.", "exNe": "अर्को हप्ताको तालिका हेर्नुहोस्।" },
+        { "ja": "先週", "kana": "せんしゅう", "en": "last week", "ne": "गएको हप्ता", "ex": "先週、風邪をひきました。", "exEn": "I caught a cold last week.", "exNe": "गएको हप्ता रुघा लाग्यो।" },
+        { "ja": "今月", "kana": "こんげつ", "en": "this month", "ne": "यो महिना", "ex": "今月は残業が多いです。", "exEn": "There is a lot of overtime this month.", "exNe": "यो महिना ओभरटाइम धेरै छ।" },
+        { "ja": "来月", "kana": "らいげつ", "en": "next month", "ne": "अर्को महिना", "ex": "来月、ビザを更新します。", "exEn": "I renew my visa next month.", "exNe": "अर्को महिना भिसा नवीकरण गर्छु।" },
+        { "ja": "毎日", "kana": "まいにち", "en": "every day", "ne": "हरेक दिन", "ex": "毎日日本語を勉強します。", "exEn": "I study Japanese every day.", "exNe": "हरेक दिन जापानी भाषा पढ्छु।" },
+        { "ja": "今年", "kana": "ことし", "en": "this year", "ne": "यो वर्ष", "ex": "今年、JLPTを受けます。", "exEn": "I take the JLPT this year.", "exNe": "यो वर्ष JLPT दिन्छु।" },
+        { "ja": "来年", "kana": "らいねん", "en": "next year", "ne": "अर्को वर्ष", "ex": "来年、国に帰ります。", "exEn": "I go back to my country next year.", "exNe": "अर्को वर्ष देश फर्कन्छु।" },
+        { "ja": "今", "kana": "いま", "en": "now", "ne": "अहिले", "ex": "今、行きます。", "exEn": "I'm coming now.", "exNe": "अहिले आउँदैछु।" }
+      ]
+    },
+    {
+      "en": "Work time words",
+      "ja": "仕事の時間",
+      "ne": "कामको समयका शब्द",
+      "items": [
+        { "ja": "シフト", "kana": "しふと", "en": "shift (work schedule)", "ne": "सिफ्ट (कामको पालो)", "ex": "来週のシフトを確認してください。", "exEn": "Please check next week's shifts.", "exNe": "अर्को हप्ताको सिफ्ट जाँच गर्नुहोस्।" },
+        { "ja": "日勤", "kana": "にっきん", "en": "day shift", "ne": "दिउँसोको काम (डे सिफ्ट)", "ex": "今週は日勤です。", "exEn": "This week I am on the day shift.", "exNe": "यो हप्ता दिउँसोको सिफ्ट छ।" },
+        { "ja": "夜勤", "kana": "やきん", "en": "night shift", "ne": "रातिको काम (नाइट सिफ्ट)", "ex": "夜勤は十時からです。", "exEn": "The night shift starts at ten.", "exNe": "नाइट सिफ्ट दस बजेदेखि हो।" },
+        { "ja": "出勤", "kana": "しゅっきん", "en": "going to work, clocking in", "ne": "काममा आउनु (हाजिर)", "ex": "八時までに出勤してください。", "exEn": "Please come to work by eight.", "exNe": "आठ बजेसम्ममा काममा आउनुहोस्।" },
+        { "ja": "退勤", "kana": "たいきん", "en": "leaving work, clocking out", "ne": "काम सकेर जानु", "ex": "退勤の時にカードを押してください。", "exEn": "Please punch your card when you leave work.", "exNe": "काम सकेर जाँदा कार्ड पन्च गर्नुहोस्।" },
+        { "ja": "休憩", "kana": "きゅうけい", "en": "break, rest", "ne": "आराम (ब्रेक)", "ex": "十二時から一時間休憩です。", "exEn": "There is a one-hour break from twelve.", "exNe": "बाह्र बजेदेखि एक घण्टा आराम छ।" },
+        { "ja": "残業", "kana": "ざんぎょう", "en": "overtime work", "ne": "ओभरटाइम (थप काम)", "ex": "今日は二時間残業できますか。", "exEn": "Can you do two hours of overtime today?", "exNe": "आज दुई घण्टा ओभरटाइम गर्न सक्नुहुन्छ?" },
+        { "ja": "定時", "kana": "ていじ", "en": "normal finishing time", "ne": "सामान्य काम सकिने समय", "ex": "今日は定時で帰ります。", "exEn": "Today I go home at the normal time.", "exNe": "आज सामान्य समयमै घर जान्छु।" },
+        { "ja": "遅刻", "kana": "ちこく", "en": "being late", "ne": "ढिला आउनु", "ex": "遅刻する時は電話してください。", "exEn": "Please phone when you will be late.", "exNe": "ढिला हुने भए फोन गर्नुहोस्।", "tip": "Always call before your start time if you will be late.", "tipNe": "ढिला हुने भए काम सुरु हुनुअघि नै सधैँ फोन गर्नुहोस्।" },
+        { "ja": "早退", "kana": "そうたい", "en": "leaving early", "ne": "चाँडै घर जानु", "ex": "熱があるので早退します。", "exEn": "I have a fever, so I will leave early.", "exNe": "ज्वरो आएकाले चाँडै घर जान्छु।" },
+        { "ja": "休み", "kana": "やすみ", "en": "day off, holiday", "ne": "बिदा", "ex": "明日は休みです。", "exEn": "Tomorrow is a day off.", "exNe": "भोलि बिदा हो।" },
+        { "ja": "有給", "kana": "ゆうきゅう", "en": "paid leave", "ne": "तलबी बिदा", "ex": "来月、有給を取りたいです。", "exEn": "I want to take paid leave next month.", "exNe": "अर्को महिना तलबी बिदा लिन चाहन्छु।", "tip": "Short for 有給休暇 (ゆうきゅうきゅうか).", "tipNe": "有給休暇 (ゆうきゅうきゅうか) को छोटो रूप।" },
+        { "ja": "締め切り", "kana": "しめきり", "en": "deadline", "ne": "अन्तिम मिति", "ex": "書類の締め切りは金曜日です。", "exEn": "The deadline for the papers is Friday.", "exNe": "कागजात बुझाउने अन्तिम मिति शुक्रबार हो।" }
+      ]
+    }
+  ]
+}

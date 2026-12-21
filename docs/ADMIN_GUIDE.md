@@ -234,6 +234,28 @@ date by itself.
 future date is saved, students see the usual first Sunday of July or
 December marked "estimated".
 
+## Daily life (日常)
+
+Admin → **📚 Learning → Daily life**. The table shows, for each of the 10
+themes, how many words are drafts (yellow) and published, and how many
+learners started, read the lesson and passed the quiz.
+
+New words always arrive as **drafts**: students cannot see them. To check
+and publish a theme:
+
+1. Click **Review →** next to the theme.
+2. Click **👀 Preview and listen as a student** to see the lesson the way
+   students will, with yellow DRAFT badges, and tap 🔊 to hear each word.
+3. Back on the review page, open **✏️ Fix this word** under any word to
+   change the Japanese, the reading (kana: the voice reads this), the
+   meanings, the example or the tip, then **Save**.
+4. Publish one word (**Publish**), one part (**Publish this part**) or
+   everything (**Publish all … drafts**). **Unpublish** hides it again.
+
+Please ask a teacher to check the safety and disaster themes before you
+publish them. Under the table you can change the credits (lesson read /
+quiz passed, given once per theme) and the quiz pass mark.
+
 ## Referrals
 
 Every account has its own referral code and link (`…/r/CODE`), shown on

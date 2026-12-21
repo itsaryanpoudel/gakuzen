@@ -894,3 +894,38 @@ Add to what you know about Gakuzen:
 - Changes to anything described earlier: the countdown bar now has the
   "How to apply" button beside it.
 ```
+
+```
+Gakuzen Update 33 (2026-12-21) — Daily life (日常) section, theme 1
+Add to what you know about Gakuzen:
+- What users see: a new MENU tile "Daily life" opens 日常: 10 theme cards
+  in a 3-column animated grid, each with a progress %. Order: 1 Numbers,
+  time & dates; 2 Greetings & introducing yourself; 3 Factory safety & work
+  instructions; 4 Disasters; 5 Workplace manners; 6 Health & hospital;
+  7 Everyday living; 8 Transport, directions & road safety; 9 Food (lesson
+  only); 10 Money. Themes with nothing published yet say "Coming soon".
+  Theme 1 (Numbers, time & dates: 0–10, big numbers, prices, counters,
+  telling the time, days, months and dates, today/tomorrow…, work-time
+  words like 残業, 夜勤, 早退) is written.
+- A theme = a lesson in parts. Each word card has 🔊 (reads the word and
+  the example sentence), the reading, the meaning (English or Nepali), an
+  example sentence and a tip. "Listen only" hides the Japanese until you
+  tap Show. "Done with this part" counts a part.
+- Progress: reading every part = 50 % (+2 credits), passing the quiz with
+  70 % or more = 100 % (+5 credits). Credits only the first time. Food has
+  no quiz: its lesson is 100 %. The quiz opens after the lesson.
+- The quiz: 10 questions made from the theme's words — what does it mean,
+  which is the Japanese, listen and choose, fill the gap (with the
+  sentence's translation as a hint). No listening questions on devices
+  without a Japanese voice.
+- What teachers see: the same as students.
+- What the admin sees: Admin → Learning → Daily life: per theme the
+  drafts, published words and learners; credits and pass mark. "Review"
+  lists every word: fix it, publish or unpublish one word, a part or the
+  whole theme, and preview it as a student with DRAFT badges. New words are
+  always drafts; students see only published words.
+- Database files: 0058_daily_life.sql (tables, progress, credits kind
+  daily_life) and 0059_daily_numbers_time.sql (theme 1 words, all drafts).
+- Changes to anything described earlier: the home page now lists Daily
+  Life as available; it was removed from the "Coming soon" line on My Page.
+```

@@ -654,6 +654,14 @@ that hasn't seen the earlier discussion.
   and saved as **drafts** that students cannot see until the owner reviews
   and publishes them (safety themes especially). Not in scope: driving
   test, teacher Excel upload, lottery/gacha prizes.
+  **How it was built (Claude, 2026-12-21):** the lesson words live in their
+  own tables (`daily_parts`/`daily_items`, migration 0058) and the quiz is
+  made in the app from the *published* words (meaning, which Japanese,
+  listening, fill-the-gap), so the owner reviews one list per theme and
+  the JLPT question bank and quiz engine stay untouched. Credits once per
+  theme: lesson 2, quiz 5 (pass mark 70 %), changeable in Admin → Daily
+  life. Readings (kana) are what the voice reads. PR order: theme 1 first,
+  then themes 2–4, then 5–10.
 
 ## Provisional — chosen during the overnight build (Nov 2026), please review
 

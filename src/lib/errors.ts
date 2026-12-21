@@ -30,6 +30,7 @@ const CODES = [
   'contact_invalid_name', 'contact_invalid_email', 'contact_message_length', 'contact_too_many',
   'invalid_role',
   'invalid_fee', 'invalid_guide_dates',
+  'daily_bad_part', 'daily_no_quiz', 'daily_bad_score', 'daily_lesson_first', 'daily_bad_status', 'daily_item_required', 'daily_bad_item', 'daily_bad_settings',
   'zero_closed', 'zero_locked', 'zero_bad_lesson', 'zero_bad_score', 'zero_bad_credits', 'bad_start_path',
 ] as const
 
