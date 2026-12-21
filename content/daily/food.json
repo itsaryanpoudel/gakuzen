@@ -1,0 +1,127 @@
+{
+  "theme": "food",
+  "parts": [
+    {
+      "en": "Everyday Japanese food",
+      "ja": "日本のいつもの食べ物",
+      "ne": "जापानको दैनिक खाना",
+      "items": [
+        { "ja": "ご飯", "kana": "ごはん", "en": "cooked rice / a meal", "ne": "भात / खाना", "ex": "ご飯を大盛りでお願いします。", "exEn": "A large portion of rice, please.", "exNe": "भात धेरै दिनुहोस्।" },
+        { "ja": "おにぎり", "en": "rice ball", "ne": "भातको डल्लो (ओनिगिरी)", "ex": "昼はコンビニのおにぎりを食べます。", "exEn": "For lunch I eat a convenience-store rice ball.", "exNe": "दिउँसो कन्भिनियन्स स्टोरको ओनिगिरी खान्छु।" },
+        { "ja": "お弁当", "kana": "おべんとう", "en": "lunch box", "ne": "खाजाको बट्टा (बेन्तो)", "ex": "毎日お弁当を作ります。", "exEn": "I make a lunch box every day.", "exNe": "हरेक दिन खाजा बनाउँछु।" },
+        { "ja": "味噌汁", "kana": "みそしる", "en": "miso soup", "ne": "मिसो सुप", "ex": "朝ご飯は味噌汁とご飯です。", "exEn": "Breakfast is miso soup and rice.", "exNe": "बिहानको खाना मिसो सुप र भात हो।" },
+        { "ja": "ラーメン", "en": "ramen noodles", "ne": "रामेन चाउचाउ", "ex": "寒い日はラーメンが食べたいです。", "exEn": "On cold days I want ramen.", "exNe": "जाडो दिनमा रामेन खान मन लाग्छ।" },
+        { "ja": "うどん", "en": "udon (thick wheat noodles)", "ne": "उडोन (मोटो गहुँको चाउचाउ)", "ex": "うどんは安くておいしいです。", "exEn": "Udon is cheap and tasty.", "exNe": "उडोन सस्तो र मिठो हुन्छ।" },
+        { "ja": "そば", "en": "soba (buckwheat noodles)", "ne": "सोबा (फापरको चाउचाउ)", "ex": "そばアレルギーの人は注意してください。", "exEn": "People with a buckwheat allergy, be careful.", "exNe": "फापर एलर्जी हुनेले ध्यान दिनुहोस्।" },
+        { "ja": "カレーライス", "en": "Japanese curry rice", "ne": "जापानी करी र भात", "ex": "日本のカレーライスは少し甘いです。", "exEn": "Japanese curry rice is a little sweet.", "exNe": "जापानी करी अलि गुलियो हुन्छ।" },
+        { "ja": "寿司", "kana": "すし", "en": "sushi", "ne": "सुसी", "ex": "回転寿司に行きましょう。", "exEn": "Let's go to a conveyor-belt sushi place.", "exNe": "घुम्ने सुसी पसलमा जाऔँ।" },
+        { "ja": "刺身", "kana": "さしみ", "en": "sashimi (raw fish slices)", "ne": "साशिमी (काँचो माछाका टुक्रा)", "ex": "刺身は生の魚です。", "exEn": "Sashimi is raw fish.", "exNe": "साशिमी काँचो माछा हो।" },
+        { "ja": "焼き鳥", "kana": "やきとり", "en": "grilled chicken skewers", "ne": "पोलेको कुखुराको सेकुवा", "ex": "焼き鳥を五本ください。", "exEn": "Five chicken skewers, please.", "exNe": "पाँचवटा कुखुराको सेकुवा दिनुहोस्।" },
+        { "ja": "定食", "kana": "ていしょく", "en": "set meal", "ne": "सेट खाना (थाली)", "ex": "昼は焼き魚定食にします。", "exEn": "For lunch I'll have the grilled-fish set meal.", "exNe": "दिउँसो पोलेको माछाको थाली खान्छु।" },
+        { "ja": "納豆", "kana": "なっとう", "en": "natto (fermented soybeans)", "ne": "नात्तो (कुहाएको भटमास)", "ex": "納豆はにおいが強いです。", "exEn": "Natto has a strong smell.", "exNe": "नात्तोको गन्ध कडा हुन्छ।" },
+        { "ja": "豆腐", "kana": "とうふ", "en": "tofu", "ne": "तोफु (भटमासको पनिर)", "ex": "豆腐は体にいいです。", "exEn": "Tofu is good for you.", "exNe": "तोफु स्वास्थ्यका लागि राम्रो हुन्छ।" }
+      ]
+    },
+    {
+      "en": "Ingredients",
+      "ja": "材料",
+      "ne": "खानाका सामग्री",
+      "items": [
+        { "ja": "肉", "kana": "にく", "en": "meat", "ne": "मासु", "ex": "スーパーで肉を買います。", "exEn": "I buy meat at the supermarket.", "exNe": "सुपरमार्केटमा मासु किन्छु।" },
+        { "ja": "豚肉", "kana": "ぶたにく", "en": "pork", "ne": "सुँगुरको मासु", "ex": "これは豚肉ですか。", "exEn": "Is this pork?", "exNe": "यो सुँगुरको मासु हो?" },
+        { "ja": "牛肉", "kana": "ぎゅうにく", "en": "beef", "ne": "गाईको मासु", "ex": "牛肉は食べられません。", "exEn": "I can't eat beef.", "exNe": "म गाईको मासु खान सक्दिनँ।" },
+        { "ja": "鶏肉", "kana": "とりにく", "en": "chicken", "ne": "कुखुराको मासु", "ex": "鶏肉のカレーが好きです。", "exEn": "I like chicken curry.", "exNe": "मलाई कुखुराको करी मन पर्छ।" },
+        { "ja": "魚", "kana": "さかな", "en": "fish", "ne": "माछा", "ex": "日本では魚をよく食べます。", "exEn": "People eat a lot of fish in Japan.", "exNe": "जापानमा माछा धेरै खाइन्छ।" },
+        { "ja": "卵", "kana": "たまご", "en": "egg", "ne": "अण्डा", "ex": "卵を二つ使います。", "exEn": "Use two eggs.", "exNe": "दुईवटा अण्डा प्रयोग गर्नुहोस्।" },
+        { "ja": "野菜", "kana": "やさい", "en": "vegetables", "ne": "तरकारी", "ex": "野菜をたくさん食べましょう。", "exEn": "Let's eat lots of vegetables.", "exNe": "धेरै तरकारी खाऔँ।" },
+        { "ja": "玉ねぎ", "kana": "たまねぎ", "en": "onion", "ne": "प्याज", "ex": "玉ねぎを細かく切ります。", "exEn": "Chop the onion finely.", "exNe": "प्याज मसिनो काट्नुहोस्।" },
+        { "ja": "じゃがいも", "en": "potato", "ne": "आलु", "ex": "じゃがいもでカレーを作ります。", "exEn": "I make curry with potatoes.", "exNe": "आलुले करी बनाउँछु।" },
+        { "ja": "米", "kana": "こめ", "en": "uncooked rice", "ne": "चामल", "ex": "米を五キロ買いました。", "exEn": "I bought five kilos of rice.", "exNe": "पाँच किलो चामल किनेँ।" },
+        { "ja": "醤油", "kana": "しょうゆ", "en": "soy sauce", "ne": "सोया सस", "ex": "醤油を少し入れます。", "exEn": "Add a little soy sauce.", "exNe": "अलिकति सोया सस हाल्नुहोस्।" },
+        { "ja": "塩", "kana": "しお", "en": "salt", "ne": "नुन", "ex": "塩を入れすぎました。", "exEn": "I put in too much salt.", "exNe": "नुन धेरै हालेँ।" },
+        { "ja": "砂糖", "kana": "さとう", "en": "sugar", "ne": "चिनी", "ex": "コーヒーに砂糖は要りません。", "exEn": "No sugar in my coffee.", "exNe": "कफीमा चिनी चाहिँदैन।" },
+        { "ja": "油", "kana": "あぶら", "en": "oil", "ne": "तेल", "ex": "フライパンに油をひきます。", "exEn": "Put oil in the frying pan.", "exNe": "फ्राइ प्यानमा तेल हाल्नुहोस्।", "tip": "Never pour used oil down the sink. Soak it up with paper or use an oil hardener, then put it in burnable rubbish.", "tipNe": "प्रयोग गरेको तेल सिंकमा नखन्याउनुहोस्। कागजले सोसेर वा तेल जमाउने औषधि प्रयोग गरेर जल्ने फोहोरमा फाल्नुहोस्।" },
+        { "ja": "辛い", "kana": "からい", "en": "spicy, hot", "ne": "पिरो", "ex": "日本の料理はあまり辛くないです。", "exEn": "Japanese food is not very spicy.", "exNe": "जापानी खाना धेरै पिरो हुँदैन।" },
+        { "ja": "甘い", "kana": "あまい", "en": "sweet", "ne": "गुलियो", "ex": "このお菓子は甘いです。", "exEn": "This snack is sweet.", "exNe": "यो मिठाई गुलियो छ।" },
+        { "ja": "しょっぱい", "en": "salty", "ne": "नुनिलो", "ex": "このスープはちょっとしょっぱいです。", "exEn": "This soup is a bit salty.", "exNe": "यो सुप अलि नुनिलो छ।" }
+      ]
+    },
+    {
+      "en": "Cooking",
+      "ja": "料理する",
+      "ne": "खाना पकाउने",
+      "items": [
+        { "ja": "料理", "kana": "りょうり", "en": "cooking, a dish", "ne": "खाना पकाउनु, परिकार", "ex": "ネパール料理を作りました。", "exEn": "I made Nepali food.", "exNe": "नेपाली खाना बनाएँ।" },
+        { "ja": "切る", "kana": "きる", "en": "to cut", "ne": "काट्नु", "ex": "野菜を小さく切ります。", "exEn": "Cut the vegetables small.", "exNe": "तरकारी सानो काट्नुहोस्।" },
+        { "ja": "焼く", "kana": "やく", "en": "to grill, fry, bake", "ne": "पोल्नु / सेक्नु", "ex": "魚を焼きます。", "exEn": "I grill the fish.", "exNe": "माछा पोल्छु।" },
+        { "ja": "煮る", "kana": "にる", "en": "to simmer, boil (with flavour)", "ne": "उमाल्दै पकाउनु", "ex": "弱火で二十分煮ます。", "exEn": "Simmer on low heat for twenty minutes.", "exNe": "मधुरो आगोमा बीस मिनेट पकाउनुहोस्।" },
+        { "ja": "炒める", "kana": "いためる", "en": "to stir-fry", "ne": "भुट्नु", "ex": "肉と野菜を炒めます。", "exEn": "Stir-fry the meat and vegetables.", "exNe": "मासु र तरकारी भुट्नुहोस्।" },
+        { "ja": "ゆでる", "en": "to boil (in water)", "ne": "पानीमा उमाल्नु", "ex": "卵を十分ゆでます。", "exEn": "Boil the eggs for ten minutes.", "exNe": "अण्डा दस मिनेट उमाल्नुहोस्।" },
+        { "ja": "揚げる", "kana": "あげる", "en": "to deep-fry", "ne": "तेलमा तार्नु", "ex": "天ぷらを揚げます。", "exEn": "I deep-fry tempura.", "exNe": "टेम्पुरा तेलमा तार्छु।" },
+        { "ja": "電子レンジ", "kana": "でんしれんじ", "en": "microwave", "ne": "माइक्रोवेभ", "ex": "電子レンジで二分温めます。", "exEn": "Heat it in the microwave for two minutes.", "exNe": "माइक्रोवेभमा दुई मिनेट तताउनुहोस्।", "tip": "No metal or foil in the microwave. Eggs in their shell can explode.", "tipNe": "माइक्रोवेभमा धातु वा फोइल नहाल्नुहोस्। बोक्रासहितको अण्डा पड्किन सक्छ।" },
+        { "ja": "冷蔵庫", "kana": "れいぞうこ", "en": "fridge", "ne": "फ्रिज", "ex": "残りは冷蔵庫に入れてください。", "exEn": "Put the leftovers in the fridge.", "exNe": "बाँकी खाना फ्रिजमा राख्नुहोस्।" },
+        { "ja": "冷凍", "kana": "れいとう", "en": "frozen, freezing", "ne": "जमाइएको", "ex": "冷凍のギョーザは便利です。", "exEn": "Frozen dumplings are handy.", "exNe": "जमाइएको मःम सजिलो हुन्छ।" },
+        { "ja": "コンロ", "en": "stove, hob", "ne": "चुलो", "ex": "コンロの火を消し忘れないでください。", "exEn": "Don't forget to turn off the stove.", "exNe": "चुलो निभाउन नबिर्सनुहोस्।" },
+        { "ja": "賞味期限", "kana": "しょうみきげん", "en": "best-before date", "ne": "स्वाद राम्रो रहने अन्तिम मिति", "ex": "賞味期限が明日までです。", "exEn": "The best-before date is tomorrow.", "exNe": "अन्तिम मिति भोलिसम्म हो।" },
+        { "ja": "消費期限", "kana": "しょうひきげん", "en": "use-by date (eat by this day)", "ne": "खाइसक्नुपर्ने अन्तिम मिति", "ex": "消費期限が過ぎた物は食べないでください。", "exEn": "Don't eat food past its use-by date.", "exNe": "खाइसक्नुपर्ने मिति नाघेको खाना नखानुहोस्।", "tip": "賞味期限 = still OK a bit after, just less tasty. 消費期限 = for safety, eat before this date.", "tipNe": "賞味期限 = केही दिनपछि पनि ठिक, स्वाद मात्र कम। 消費期限 = सुरक्षाका लागि यो मितिअघि नै खानुहोस्।" }
+      ]
+    },
+    {
+      "en": "At a restaurant",
+      "ja": "レストランで",
+      "ne": "रेस्टुरेन्टमा",
+      "items": [
+        { "ja": "いらっしゃいませ", "en": "Welcome (said by staff)", "ne": "स्वागत छ (कर्मचारीले भन्ने)", "ex": "いらっしゃいませ。何名様ですか。", "exEn": "Welcome. How many people?", "exNe": "स्वागत छ। कति जना हुनुहुन्छ?" },
+        { "ja": "何名様ですか", "kana": "なんめいさまですか", "en": "How many in your group?", "ne": "कति जना हुनुहुन्छ?", "ex": "何名様ですか。―二人です。", "exEn": "How many? — Two.", "exNe": "कति जना? — दुई जना।" },
+        { "ja": "メニュー", "en": "menu", "ne": "मेनु", "ex": "英語のメニューはありますか。", "exEn": "Do you have an English menu?", "exNe": "अंग्रेजी मेनु छ?" },
+        { "ja": "注文", "kana": "ちゅうもん", "en": "order", "ne": "अर्डर", "ex": "注文をお願いします。", "exEn": "We'd like to order, please.", "exNe": "अर्डर गर्न चाहन्छौँ।" },
+        { "ja": "これをください", "en": "This one, please", "ne": "यो दिनुहोस्", "ex": "すみません、これをください。", "exEn": "Excuse me, this one, please.", "exNe": "माफ गर्नुहोस्, यो दिनुहोस्।" },
+        { "ja": "おすすめ", "en": "recommendation", "ne": "सिफारिस", "ex": "おすすめは何ですか。", "exEn": "What do you recommend?", "exNe": "के सिफारिस गर्नुहुन्छ?" },
+        { "ja": "食券", "kana": "しょっけん", "en": "meal ticket (from a machine)", "ne": "खानाको टिकट (मेसिनबाट)", "ex": "先に食券を買ってください。", "exEn": "Buy a meal ticket first.", "exNe": "पहिले खानाको टिकट किन्नुहोस्।" },
+        { "ja": "お水", "kana": "おみず", "en": "water (polite)", "ne": "पानी (विनम्र)", "ex": "お水はセルフサービスです。", "exEn": "Water is self-service.", "exNe": "पानी आफैँ लिनुपर्छ।" },
+        { "ja": "おかわり", "en": "a refill, second helping", "ne": "थप (फेरि दिने)", "ex": "ご飯のおかわりは無料です。", "exEn": "Rice refills are free.", "exNe": "भात थप्दा पैसा लाग्दैन।" },
+        { "ja": "お会計", "kana": "おかいけい", "en": "the bill", "ne": "बिल", "ex": "お会計をお願いします。", "exEn": "The bill, please.", "exNe": "बिल दिनुहोस्।", "tip": "There is no tipping in Japan. You usually pay at the counter by the door.", "tipNe": "जापानमा टिप दिने चलन छैन। सामान्यतया ढोकाछेउको काउन्टरमा तिरिन्छ।" },
+        { "ja": "別々で", "kana": "べつべつで", "en": "separately (paying)", "ne": "छुट्टाछुट्टै (तिर्दा)", "ex": "支払いは別々でお願いします。", "exEn": "We'll pay separately, please.", "exNe": "छुट्टाछुट्टै तिर्छौँ।" },
+        { "ja": "持ち帰り", "kana": "もちかえり", "en": "takeaway", "ne": "लैजाने (प्याक)", "ex": "持ち帰りでお願いします。", "exEn": "To take away, please.", "exNe": "प्याक गरिदिनुहोस्।" },
+        { "ja": "店内", "kana": "てんない", "en": "eat in (inside the shop)", "ne": "पसलभित्रै खाने", "ex": "店内でお召し上がりですか。", "exEn": "Will you eat in?", "exNe": "यहीँ खानुहुन्छ?" },
+        { "ja": "おいしい", "en": "delicious", "ne": "मिठो", "ex": "このラーメン、とてもおいしいです。", "exEn": "This ramen is really delicious.", "exNe": "यो रामेन धेरै मिठो छ।" }
+      ]
+    },
+    {
+      "en": "Allergies and what you can't eat",
+      "ja": "アレルギーと食べられない物",
+      "ne": "एलर्जी र खान नमिल्ने खाना",
+      "items": [
+        { "ja": "食べられません", "kana": "たべられません", "en": "I can't eat (it)", "ne": "म खान सक्दिनँ", "ex": "宗教で豚肉が食べられません。", "exEn": "I can't eat pork for religious reasons.", "exNe": "धर्मका कारण सुँगुरको मासु खान सक्दिनँ।" },
+        { "ja": "入っていますか", "kana": "はいっていますか", "en": "Does it contain…?", "ne": "यसमा … छ?", "ex": "これに牛肉は入っていますか。", "exEn": "Does this contain beef?", "exNe": "यसमा गाईको मासु छ?" },
+        { "ja": "抜きで", "kana": "ぬきで", "en": "without …", "ne": "… बिना", "ex": "肉抜きでお願いします。", "exEn": "Without meat, please.", "exNe": "मासु बिना दिनुहोस्।" },
+        { "ja": "ベジタリアン", "en": "vegetarian", "ne": "शाकाहारी", "ex": "私はベジタリアンです。", "exEn": "I'm vegetarian.", "exNe": "म शाकाहारी हुँ।", "tip": "Many Japanese soups and sauces use fish stock (だし). Ask if it matters to you.", "tipNe": "धेरै जापानी सुप र ससमा माछाको झोल (だし) प्रयोग हुन्छ। तपाईंलाई फरक पर्छ भने सोध्नुहोस्।" },
+        { "ja": "ハラール", "en": "halal", "ne": "हलाल", "ex": "ハラールの店はありますか。", "exEn": "Is there a halal restaurant?", "exNe": "हलाल पसल छ?" },
+        { "ja": "原材料", "kana": "げんざいりょう", "en": "ingredients (on a label)", "ne": "सामग्री (लेबलमा)", "ex": "原材料を見て確認します。", "exEn": "I check the ingredients on the label.", "exNe": "लेबलमा सामग्री हेरेर जाँच्छु।" },
+        { "ja": "小麦", "kana": "こむぎ", "en": "wheat", "ne": "गहुँ", "ex": "小麦のアレルギーがあります。", "exEn": "I'm allergic to wheat.", "exNe": "मलाई गहुँको एलर्जी छ।", "tip": "Packaged food in Japan must show 8 main allergens: egg, milk, wheat, buckwheat, peanut, shrimp, crab and walnut.", "tipNe": "जापानमा प्याकेट खानामा ८ मुख्य एलर्जी सामग्री देखाउनैपर्छ: अण्डा, दूध, गहुँ, फापर, बदाम, झिँगे माछा, गँगटा र ओखर।" },
+        { "ja": "乳製品", "kana": "にゅうせいひん", "en": "dairy products", "ne": "दुग्ध पदार्थ", "ex": "乳製品が苦手です。", "exEn": "Dairy doesn't agree with me.", "exNe": "दुग्ध पदार्थ मलाई सुहाउँदैन।" },
+        { "ja": "えび", "en": "shrimp, prawn", "ne": "झिँगे माछा", "ex": "えびが入っていますか。", "exEn": "Does it have shrimp in it?", "exNe": "यसमा झिँगे माछा छ?" },
+        { "ja": "ピーナッツ", "en": "peanut", "ne": "बदाम", "ex": "ピーナッツアレルギーなので、確認してください。", "exEn": "I have a peanut allergy, so please check.", "exNe": "बदामको एलर्जी भएकाले जाँचिदिनुहोस्।" },
+        { "ja": "苦手です", "kana": "にがてです", "en": "I don't like it / it's not for me", "ne": "मलाई मन पर्दैन", "ex": "生の魚は苦手です。", "exEn": "Raw fish isn't for me.", "exNe": "काँचो माछा मलाई मन पर्दैन।" },
+        { "ja": "お酒", "kana": "おさけ", "en": "alcohol (also: Japanese sake)", "ne": "रक्सी (जापानी साके पनि)", "ex": "この料理にお酒は入っていますか。", "exEn": "Is there alcohol in this dish?", "exNe": "यो परिकारमा रक्सी हालिएको छ?" }
+      ]
+    },
+    {
+      "en": "Table manners",
+      "ja": "食事のマナー",
+      "ne": "खाना खाने शिष्टाचार",
+      "items": [
+        { "ja": "いただきます", "en": "(said before eating, with hands together)", "ne": "(खानुअघि हात जोडेर भनिने)", "ex": "みんなでいただきますと言います。", "exEn": "Everyone says itadakimasu together.", "exNe": "सबै मिलेर इतादाकिमास भन्छौँ।" },
+        { "ja": "ごちそうさま", "en": "(said after eating)", "ne": "(खाइसकेपछि भनिने)", "ex": "ごちそうさま。おいしかったです。", "exEn": "Thanks for the meal. It was delicious.", "exNe": "खानाका लागि धन्यवाद। मिठो थियो।" },
+        { "ja": "箸", "kana": "はし", "en": "chopsticks", "ne": "चपस्टिक", "ex": "箸の使い方を練習しています。", "exEn": "I'm practising using chopsticks.", "exNe": "चपस्टिक चलाउन अभ्यास गर्दैछु।", "tip": "Don't stand chopsticks up in rice or pass food chopstick-to-chopstick. Both remind people of funerals.", "tipNe": "भातमा चपस्टिक ठाडो नगाड्नुहोस्, चपस्टिकबाट चपस्टिकमा खाना नसार्नुहोस्। दुवैले मृत्यु संस्कार सम्झाउँछ।" },
+        { "ja": "スプーン", "en": "spoon", "ne": "चम्चा", "ex": "スプーンをもらえますか。", "exEn": "Could I have a spoon?", "exNe": "चम्चा पाउँ?" },
+        { "ja": "お皿", "kana": "おさら", "en": "plate, dish", "ne": "थाल / प्लेट", "ex": "お皿を片付けます。", "exEn": "I'll clear the plates.", "exNe": "थाल मिलाएर राख्छु।" },
+        { "ja": "すする", "en": "to slurp (noodles)", "ne": "सुरुप्प तान्नु (चाउचाउ)", "ex": "日本ではそばをすすって食べます。", "exEn": "In Japan people slurp soba.", "exNe": "जापानमा सोबा सुरुप्प तानेर खाइन्छ।" },
+        { "ja": "おしぼり", "en": "hand towel (given at restaurants)", "ne": "हात पुछ्ने भिजेको रुमाल", "ex": "おしぼりで手をふきます。", "exEn": "Wipe your hands with the oshibori.", "exNe": "भिजेको रुमालले हात पुछ्नुहोस्।" },
+        { "ja": "乾杯", "kana": "かんぱい", "en": "Cheers!", "ne": "चियर्स!", "ex": "皆さん、乾杯！", "exEn": "Cheers, everyone!", "exNe": "सबैलाई चियर्स!" },
+        { "ja": "食べ歩き", "kana": "たべあるき", "en": "eating while walking", "ne": "हिँड्दै खानु", "ex": "この辺りは食べ歩き禁止です。", "exEn": "Eating while walking is not allowed around here.", "exNe": "यता हिँड्दै खान निषेध छ।" },
+        { "ja": "残さないで", "kana": "のこさないで", "en": "Don't leave food", "ne": "खाना नछोड्नुहोस्", "ex": "食べ物を残さないで食べましょう。", "exEn": "Let's not leave any food.", "exNe": "खाना नछोडी खाऔँ।" }
+      ]
+    }
+  ]
+}

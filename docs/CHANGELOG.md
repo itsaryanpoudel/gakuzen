@@ -2,6 +2,32 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-21 — Daily life themes 5–10: workplace manners, health, living, transport, food, money
+
+- Theme 5 **Workplace manners**: 7 parts, 83 words (start and end of the
+  shift, late / absent / time off, 報連相 reporting, polite words at work,
+  workplace rules, talking with coworkers, problems and your rights).
+- Theme 6 **Health & hospital**: 6 parts, 89 words (the body, saying how
+  you feel, hospital reception and departments, with the doctor, medicine
+  and the pharmacy, emergencies (#7119) and staying healthy).
+- Theme 7 **Everyday living**: 6 parts, 73 words (home and rent, rubbish
+  sorting, neighbours and noise, electricity/gas/water, city hall papers,
+  post, parcels and shopping).
+- Theme 8 **Transport, directions & road safety**: 5 parts, 62 words
+  (trains, buses and taxis, asking the way, bicycle rules, road safety
+  and signs).
+- Theme 9 **Food** (lesson only): 6 parts, 80 words (everyday dishes,
+  ingredients and tastes, cooking, restaurants, allergies / halal /
+  vegetarian, table manners). Pictures come later.
+- Theme 10 **Money**: 5 parts, 60 words (paying, bank and ATM, the pay
+  slip and taxes, bills and saving, scam warnings).
+- All words are **drafts** until the owner reviews and publishes them.
+  Every theme now has lesson content.
+- The Health lesson shows a red note: it helps you talk with doctors, it is
+  not medical advice; in an emergency call 119 (en/ja/ne).
+- Migration `0061_daily_work_health_living_transport_food_money.sql`;
+  content in `content/daily/*.json`.
+
 ## 2026-12-21 — Daily life themes 2–4: greetings, factory safety, disasters
 
 - Theme 2 **Greetings & introducing yourself**: 8 parts, 118 words (greetings

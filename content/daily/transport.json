@@ -1,0 +1,102 @@
+{
+  "theme": "transport",
+  "parts": [
+    {
+      "en": "Trains and stations",
+      "ja": "電車と駅",
+      "ne": "रेल र स्टेसन",
+      "items": [
+        { "ja": "駅", "kana": "えき", "en": "station", "ne": "स्टेसन", "ex": "駅まで歩いて十分です。", "exEn": "It's a ten-minute walk to the station.", "exNe": "स्टेसनसम्म हिँडेर दस मिनेट लाग्छ।" },
+        { "ja": "電車", "kana": "でんしゃ", "en": "train", "ne": "रेल", "ex": "毎朝電車で会社に行きます。", "exEn": "I go to work by train every morning.", "exNe": "हरेक बिहान रेलमा कम्पनी जान्छु।" },
+        { "ja": "切符", "kana": "きっぷ", "en": "ticket", "ne": "टिकट", "ex": "切符はどこで買えますか。", "exEn": "Where can I buy a ticket?", "exNe": "टिकट कहाँ किन्न सकिन्छ?" },
+        { "ja": "ICカード", "kana": "あいしーかーど", "en": "IC card (tap-to-pay travel card)", "ne": "आईसी कार्ड (छुवाएर तिर्ने यात्रा कार्ड)", "ex": "ICカードにチャージしてください。", "exEn": "Please top up your IC card.", "exNe": "आईसी कार्डमा पैसा हाल्नुहोस्।", "tip": "Cards like Suica or ICOCA work on most trains and buses, and in many shops.", "tipNe": "Suica वा ICOCA जस्ता कार्ड धेरैजसो रेल, बस र पसलमा चल्छन्।" },
+        { "ja": "チャージ", "en": "top-up (add money)", "ne": "पैसा थप्नु (रिचार्ज)", "ex": "千円チャージします。", "exEn": "I'll top up 1,000 yen.", "exNe": "हजार येन रिचार्ज गर्छु।" },
+        { "ja": "改札", "kana": "かいさつ", "en": "ticket gate", "ne": "टिकट गेट", "ex": "改札の前で会いましょう。", "exEn": "Let's meet in front of the ticket gates.", "exNe": "टिकट गेट अगाडि भेटौँ।" },
+        { "ja": "ホーム", "en": "platform", "ne": "प्लेटफर्म", "ex": "三番ホームから電車が出ます。", "exEn": "The train leaves from platform 3.", "exNe": "रेल तीन नम्बर प्लेटफर्मबाट छुट्छ।" },
+        { "ja": "乗り換え", "kana": "のりかえ", "en": "changing trains, transfer", "ne": "रेल फेर्नु", "ex": "次の駅で乗り換えです。", "exEn": "Change trains at the next station.", "exNe": "अर्को स्टेसनमा रेल फेर्नुपर्छ।" },
+        { "ja": "各駅停車", "kana": "かくえきていしゃ", "en": "local train (stops at every station)", "ne": "हरेक स्टेसनमा रोकिने रेल", "ex": "小さい駅には各駅停車しか止まりません。", "exEn": "Only local trains stop at small stations.", "exNe": "सानो स्टेसनमा हरेक स्टेसन रोकिने रेल मात्र रोकिन्छ।" },
+        { "ja": "快速", "kana": "かいそく", "en": "rapid train (skips some stations)", "ne": "छिटो रेल (केही स्टेसन छोड्ने)", "ex": "快速に乗ると早く着きます。", "exEn": "The rapid train gets there sooner.", "exNe": "छिटो रेल चढे चाँडो पुगिन्छ।" },
+        { "ja": "終電", "kana": "しゅうでん", "en": "last train", "ne": "अन्तिम रेल", "ex": "終電は十二時です。", "exEn": "The last train is at midnight.", "exNe": "अन्तिम रेल रातको बाह्र बजे हो।" },
+        { "ja": "遅延", "kana": "ちえん", "en": "delay", "ne": "ढिलाइ", "ex": "事故で電車が遅延しています。", "exEn": "The train is delayed because of an accident.", "exNe": "दुर्घटनाले रेल ढिला भइरहेको छ।" },
+        { "ja": "遅延証明書", "kana": "ちえんしょうめいしょ", "en": "delay certificate", "ne": "ढिलाइ प्रमाणपत्र", "ex": "遅延証明書を会社に出します。", "exEn": "I give the delay certificate to my company.", "exNe": "ढिलाइ प्रमाणपत्र कम्पनीमा बुझाउँछु।", "tip": "Stations give it out (or post it online) when trains are late. Many companies accept it for being late.", "tipNe": "रेल ढिला हुँदा स्टेसनले दिन्छ (वा अनलाइन राख्छ)। धेरै कम्पनीले ढिला आएको कारणका रूपमा स्वीकार्छन्।" },
+        { "ja": "優先席", "kana": "ゆうせんせき", "en": "priority seats", "ne": "प्राथमिकता सिट", "ex": "優先席はお年寄りに譲りましょう。", "exEn": "Give priority seats to elderly people.", "exNe": "प्राथमिकता सिट वृद्धवृद्धालाई दिऔँ।" },
+        { "ja": "マナーモード", "en": "silent mode (phone)", "ne": "साइलेन्ट मोड (फोन)", "ex": "電車の中では携帯をマナーモードにします。", "exEn": "On the train, put your phone on silent.", "exNe": "रेलभित्र फोन साइलेन्टमा राख्छु।", "tip": "Phone calls on trains are not polite in Japan. Text instead.", "tipNe": "जापानमा रेलभित्र फोनमा कुरा गर्नु शिष्ट मानिँदैन। सन्देश पठाउनुहोस्।" }
+      ]
+    },
+    {
+      "en": "Buses and taxis",
+      "ja": "バスとタクシー",
+      "ne": "बस र ट्याक्सी",
+      "items": [
+        { "ja": "バス停", "kana": "ばすてい", "en": "bus stop", "ne": "बस बिसौनी", "ex": "バス停はあそこです。", "exEn": "The bus stop is over there.", "exNe": "बस बिसौनी त्यहाँ छ।" },
+        { "ja": "時刻表", "kana": "じこくひょう", "en": "timetable", "ne": "समय तालिका", "ex": "バスの時刻表を見ます。", "exEn": "I'll look at the bus timetable.", "exNe": "बसको समय तालिका हेर्छु।" },
+        { "ja": "整理券", "kana": "せいりけん", "en": "numbered ticket (take when you get on)", "ne": "नम्बर टिकट (चढ्दा लिने)", "ex": "乗る時に整理券を取ってください。", "exEn": "Take a numbered ticket when you get on.", "exNe": "चढ्दा नम्बर टिकट लिनुहोस्।", "tip": "On some buses you pay when you get off. The screen shows the fare for your ticket number.", "tipNe": "केही बसमा ओर्लँदा पैसा तिरिन्छ। स्क्रिनले तपाईंको टिकट नम्बरको भाडा देखाउँछ।" },
+        { "ja": "運賃", "kana": "うんちん", "en": "fare", "ne": "भाडा", "ex": "運賃は二百三十円です。", "exEn": "The fare is 230 yen.", "exNe": "भाडा २३० येन हो।" },
+        { "ja": "降ります", "kana": "おります", "en": "I'm getting off", "ne": "म ओर्लन्छु", "ex": "すみません、次で降ります。", "exEn": "Excuse me, I'm getting off at the next stop.", "exNe": "माफ गर्नुहोस्, अर्कोमा ओर्लन्छु।" },
+        { "ja": "降車ボタン", "kana": "こうしゃぼたん", "en": "stop button (on a bus)", "ne": "बस रोक्ने बटन", "ex": "降りる時は降車ボタンを押してください。", "exEn": "Press the stop button when you want to get off.", "exNe": "ओर्लँदा रोक्ने बटन थिच्नुहोस्।" },
+        { "ja": "両替", "kana": "りょうがえ", "en": "change (coins for a note)", "ne": "खुद्रा साट्नु", "ex": "千円札を両替できますか。", "exEn": "Can I change a 1,000-yen note?", "exNe": "हजार येनको नोट खुद्रा गर्न सकिन्छ?" },
+        { "ja": "タクシー乗り場", "kana": "たくしーのりば", "en": "taxi stand", "ne": "ट्याक्सी स्ट्यान्ड", "ex": "タクシー乗り場は駅の東口です。", "exEn": "The taxi stand is at the east exit.", "exNe": "ट्याक्सी स्ट्यान्ड स्टेसनको पूर्वी ढोकामा छ।" },
+        { "ja": "ここまでお願いします", "kana": "ここまでおねがいします", "en": "To this place, please (showing an address)", "ne": "यो ठाउँसम्म जानुहोस् (ठेगाना देखाउँदै)", "ex": "この住所までお願いします。", "exEn": "To this address, please.", "exNe": "यो ठेगानासम्म जानुहोस्।" },
+        { "ja": "ここで止めてください", "kana": "ここでとめてください", "en": "Please stop here", "ne": "यहाँ रोक्नुहोस्", "ex": "あの信号の前で止めてください。", "exEn": "Please stop before that traffic light.", "exNe": "त्यो ट्राफिक बत्ती अगाडि रोक्नुहोस्।" },
+        { "ja": "領収書", "kana": "りょうしゅうしょ", "en": "receipt", "ne": "रसिद", "ex": "領収書をください。", "exEn": "A receipt, please.", "exNe": "रसिद दिनुहोस्।" }
+      ]
+    },
+    {
+      "en": "Directions",
+      "ja": "道を聞く",
+      "ne": "बाटो सोध्ने",
+      "items": [
+        { "ja": "どこですか", "en": "Where is it?", "ne": "कहाँ छ?", "ex": "トイレはどこですか。", "exEn": "Where is the toilet?", "exNe": "शौचालय कहाँ छ?" },
+        { "ja": "道に迷いました", "kana": "みちにまよいました", "en": "I'm lost", "ne": "म बाटो बिराएँ", "ex": "すみません、道に迷いました。", "exEn": "Excuse me, I'm lost.", "exNe": "माफ गर्नुहोस्, म बाटो बिराएँ।" },
+        { "ja": "まっすぐ", "en": "straight ahead", "ne": "सिधा", "ex": "この道をまっすぐ行ってください。", "exEn": "Go straight along this road.", "exNe": "यो बाटो सिधा जानुहोस्।" },
+        { "ja": "右", "kana": "みぎ", "en": "right", "ne": "दायाँ", "ex": "二つ目の角を右に曲がってください。", "exEn": "Turn right at the second corner.", "exNe": "दोस्रो मोडमा दायाँ मोडिनुहोस्।" },
+        { "ja": "左", "kana": "ひだり", "en": "left", "ne": "बायाँ", "ex": "銀行は左にあります。", "exEn": "The bank is on the left.", "exNe": "बैंक बायाँपट्टि छ।" },
+        { "ja": "曲がる", "kana": "まがる", "en": "to turn", "ne": "मोडिनु", "ex": "コンビニの角で曲がります。", "exEn": "Turn at the convenience store corner.", "exNe": "कन्भिनियन्स स्टोरको मोडमा मोडिनुहोस्।" },
+        { "ja": "角", "kana": "かど", "en": "corner", "ne": "मोड (कुना)", "ex": "角にポストがあります。", "exEn": "There's a postbox on the corner.", "exNe": "कुनामा पत्रपेटिका छ।" },
+        { "ja": "向かい", "kana": "むかい", "en": "opposite, across from", "ne": "ठिक अगाडि (पारिपट्टि)", "ex": "病院は駅の向かいです。", "exEn": "The hospital is across from the station.", "exNe": "अस्पताल स्टेसनको पारिपट्टि छ।" },
+        { "ja": "隣", "kana": "となり", "en": "next to", "ne": "छेउमा", "ex": "郵便局はスーパーの隣です。", "exEn": "The post office is next to the supermarket.", "exNe": "हुलाक सुपरमार्केटको छेउमा छ।" },
+        { "ja": "近い", "kana": "ちかい", "en": "near, close", "ne": "नजिक", "ex": "駅から近いですか。", "exEn": "Is it near the station?", "exNe": "स्टेसनबाट नजिक छ?" },
+        { "ja": "遠い", "kana": "とおい", "en": "far", "ne": "टाढा", "ex": "歩くと遠いですよ。", "exEn": "It's far if you walk.", "exNe": "हिँडेर जाँदा टाढा पर्छ।" },
+        { "ja": "北口", "kana": "きたぐち", "en": "north exit", "ne": "उत्तर ढोका", "ex": "北口を出て、右です。", "exEn": "Leave by the north exit and go right.", "exNe": "उत्तर ढोकाबाट निस्केर दायाँ।" },
+        { "ja": "地図", "kana": "ちず", "en": "map", "ne": "नक्सा", "ex": "地図を見せてもいいですか。", "exEn": "May I show you the map?", "exNe": "नक्सा देखाऊँ?" },
+        { "ja": "何分ぐらいかかりますか", "kana": "なんぷんぐらいかかりますか", "en": "About how many minutes does it take?", "ne": "करिब कति मिनेट लाग्छ?", "ex": "ここから何分ぐらいかかりますか。", "exEn": "About how long does it take from here?", "exNe": "यहाँबाट करिब कति मिनेट लाग्छ?" }
+      ]
+    },
+    {
+      "en": "Bicycles",
+      "ja": "自転車",
+      "ne": "साइकल",
+      "items": [
+        { "ja": "自転車", "kana": "じてんしゃ", "en": "bicycle", "ne": "साइकल", "ex": "自転車で会社に行きます。", "exEn": "I cycle to work.", "exNe": "साइकलमा कम्पनी जान्छु।" },
+        { "ja": "防犯登録", "kana": "ぼうはんとうろく", "en": "bicycle anti-theft registration", "ne": "साइकल चोरी रोकथाम दर्ता", "ex": "自転車を買ったら防犯登録をします。", "exEn": "Register your bicycle when you buy it.", "exNe": "साइकल किन्दा दर्ता गर्नुपर्छ।", "tip": "Registration is required. If you get a used bike from a friend, change the registration to your name.", "tipNe": "दर्ता अनिवार्य हो। साथीबाट पुरानो साइकल लिनुभयो भने दर्ता आफ्नो नाममा सार्नुहोस्।" },
+        { "ja": "左側通行", "kana": "ひだりがわつうこう", "en": "keep to the left", "ne": "बायाँ लागेर हिँड्नु", "ex": "自転車は車道の左側を走ります。", "exEn": "Bicycles ride on the left side of the road.", "exNe": "साइकल सडकको बायाँपट्टि चलाइन्छ।" },
+        { "ja": "二人乗り禁止", "kana": "ふたりのりきんし", "en": "no riding two on a bike", "ne": "साइकलमा दुई जना चढ्न निषेध", "ex": "自転車の二人乗りは禁止です。", "exEn": "Riding two on a bicycle is not allowed.", "exNe": "साइकलमा दुई जना चढ्न निषेध छ।" },
+        { "ja": "ながらスマホ", "en": "using a phone while riding/walking", "ne": "चलाउँदै (हिँड्दै) मोबाइल चलाउनु", "ex": "自転車のながらスマホは危険です。", "exEn": "Using your phone while cycling is dangerous.", "exNe": "साइकल चलाउँदै मोबाइल चलाउनु खतरनाक छ।", "tip": "Phone use and riding drunk are against the law and fines are heavy. Earphones can also be a problem.", "tipNe": "मोबाइल चलाउँदै वा मादक सेवन गरेर चलाउनु कानुनविरुद्ध हो, जरिवाना ठूलो छ। इयरफोन पनि समस्या हुन सक्छ।" },
+        { "ja": "ライトをつける", "kana": "らいとをつける", "en": "to turn on the light", "ne": "बत्ती बाल्नु", "ex": "夜はライトをつけてください。", "exEn": "Turn on your light at night.", "exNe": "राति बत्ती बाल्नुहोस्।" },
+        { "ja": "ヘルメット", "en": "helmet", "ne": "हेलमेट", "ex": "自転車でもヘルメットをかぶりましょう。", "exEn": "Wear a helmet even on a bicycle.", "exNe": "साइकलमा पनि हेलमेट लगाऔँ।" },
+        { "ja": "放置自転車", "kana": "ほうちじてんしゃ", "en": "abandoned / illegally parked bicycle", "ne": "छाडिएको (गलत ठाउँमा राखिएको) साइकल", "ex": "駅前の放置自転車は撤去されます。", "exEn": "Bicycles left in front of the station get removed.", "exNe": "स्टेसन अगाडि छाडिएका साइकल हटाइन्छ।" },
+        { "ja": "パンク", "en": "flat tyre", "ne": "पङ्चर", "ex": "自転車がパンクしました。", "exEn": "My bicycle has a flat tyre.", "exNe": "साइकल पङ्चर भयो।" }
+      ]
+    },
+    {
+      "en": "Road safety and signs",
+      "ja": "交通安全と標識",
+      "ne": "सडक सुरक्षा र चिन्ह",
+      "items": [
+        { "ja": "信号", "kana": "しんごう", "en": "traffic light", "ne": "ट्राफिक बत्ती", "ex": "信号が青になってから渡ります。", "exEn": "Cross after the light turns green.", "exNe": "बत्ती हरियो भएपछि मात्र बाटो काट्छु।", "tip": "In Japanese the green light is called 青 (blue).", "tipNe": "जापानीमा हरियो बत्तीलाई 青 (नीलो) भनिन्छ।" },
+        { "ja": "赤信号", "kana": "あかしんごう", "en": "red light", "ne": "रातो बत्ती", "ex": "赤信号では止まってください。", "exEn": "Stop at a red light.", "exNe": "रातो बत्तीमा रोकिनुहोस्।" },
+        { "ja": "横断歩道", "kana": "おうだんほどう", "en": "pedestrian crossing", "ne": "जेब्रा क्रसिङ", "ex": "道は横断歩道を渡ってください。", "exEn": "Cross the road at the pedestrian crossing.", "exNe": "बाटो जेब्रा क्रसिङबाट काट्नुहोस्।" },
+        { "ja": "歩道", "kana": "ほどう", "en": "pavement, sidewalk", "ne": "पैदल मार्ग", "ex": "歩道を歩きましょう。", "exEn": "Let's walk on the pavement.", "exNe": "पैदल मार्गमा हिँडौँ।" },
+        { "ja": "車道", "kana": "しゃどう", "en": "roadway (for cars)", "ne": "सवारी बाटो", "ex": "車道に出ないでください。", "exEn": "Don't step into the road.", "exNe": "सवारी बाटोमा ननिस्कनुहोस्।" },
+        { "ja": "一時停止", "kana": "いちじていし", "en": "stop (sign: stop once)", "ne": "एकपटक रोकिनुहोस् (चिन्ह)", "ex": "「止まれ」の標識で一時停止します。", "exEn": "Stop at the 'tomare' sign.", "exNe": "'तोमारे' चिन्हमा एकपटक रोकिन्छ।", "tip": "The stop sign is a red upside-down triangle with 止まれ written on it. Bicycles must stop too.", "tipNe": "रोकिने चिन्ह उल्टो रातो त्रिकोण हो, त्यसमा 止まれ लेखिएको हुन्छ। साइकल पनि रोकिनुपर्छ।" },
+        { "ja": "通行止め", "kana": "つうこうどめ", "en": "road closed", "ne": "बाटो बन्द", "ex": "工事で通行止めです。", "exEn": "The road is closed for construction.", "exNe": "निर्माणले बाटो बन्द छ।" },
+        { "ja": "一方通行", "kana": "いっぽうつうこう", "en": "one-way", "ne": "एकतर्फी बाटो", "ex": "この道は一方通行です。", "exEn": "This road is one-way.", "exNe": "यो बाटो एकतर्फी हो।" },
+        { "ja": "踏切", "kana": "ふみきり", "en": "railway crossing", "ne": "रेलवे क्रसिङ", "ex": "踏切の前で止まって、左右を見ます。", "exEn": "Stop before the railway crossing and look both ways.", "exNe": "रेलवे क्रसिङ अगाडि रोकिएर दायाँबायाँ हेर्नुहोस्।", "tip": "When the bell rings and the bar comes down, never go in.", "tipNe": "घण्टी बज्दा र बार खस्दा कहिल्यै भित्र नपस्नुहोस्।" },
+        { "ja": "交通事故", "kana": "こうつうじこ", "en": "traffic accident", "ne": "सडक दुर्घटना", "ex": "交通事故にあったら、警察に連絡します。", "exEn": "If you have a traffic accident, call the police.", "exNe": "सडक दुर्घटना भयो भने प्रहरीलाई खबर गर्नुहोस्।", "tip": "Even a small accident must be reported to the police (110). Don't just settle it on the spot.", "tipNe": "सानो दुर्घटनाको पनि प्रहरी (110) लाई खबर गर्नैपर्छ। त्यहीँ मिलाएर नछोड्नुहोस्।" },
+        { "ja": "運転免許証", "kana": "うんてんめんきょしょう", "en": "driver's licence", "ne": "सवारी चालक अनुमतिपत्र", "ex": "日本の運転免許証を取りたいです。", "exEn": "I want to get a Japanese driver's licence.", "exNe": "जापानी ड्राइभिङ लाइसेन्स लिन चाहन्छु।" },
+        { "ja": "飲酒運転", "kana": "いんしゅうんてん", "en": "drunk driving", "ne": "मादक सेवन गरी गाडी चलाउनु", "ex": "飲酒運転は絶対にだめです。", "exEn": "Drunk driving is never OK.", "exNe": "मादक सेवन गरी गाडी चलाउनु कहिल्यै हुँदैन।", "tip": "In Japan this includes bicycles, and passengers and the person who served the drink can be punished too.", "tipNe": "जापानमा यसमा साइकल पनि पर्छ, र सँगै चढ्ने तथा रक्सी दिनेलाई पनि सजाय हुन सक्छ।" },
+        { "ja": "シートベルト", "en": "seat belt", "ne": "सिट बेल्ट", "ex": "後ろの席でもシートベルトをしてください。", "exEn": "Wear a seat belt in the back seat too.", "exNe": "पछाडिको सिटमा पनि सिट बेल्ट लगाउनुहोस्।" }
+      ]
+    }
+  ]
+}

@@ -957,3 +957,37 @@ Add to what you know about Gakuzen:
 - Database file: 0060_daily_greetings_safety_disaster.sql (all drafts).
 - Changes to anything described earlier: none.
 ```
+
+```
+Gakuzen Update 35 (2026-12-21) — Daily life themes 5–10
+Add to what you know about Gakuzen:
+- What users see: all 10 Daily life (日常) themes now have lessons. New:
+  5 Workplace manners (83 words: お疲れさまです / お先に失礼します, shifts,
+  being late or absent and calling before your start time, paid leave,
+  報連相 (report, contact, consult), polite words, workplace rules, talking
+  with coworkers, and your rights: pay problems, harassment, the Labour
+  Standards Office, your passport stays yours); 6 Health & hospital
+  (89 words: body parts, symptoms, hospital reception and departments,
+  insurance card, the doctor, pharmacy and medicine times, #7119 advice
+  line, 119, mental health); 7 Everyday living (73 words: rent and
+  housing, rubbish sorting, neighbours and noise, electricity/gas/water,
+  city hall and moving-in notice within 14 days, residence card, parcels
+  and shopping); 8 Transport, directions & road safety (62 words: trains,
+  IC cards, buses, taxis, asking the way, bicycle rules (registration,
+  no phone, no riding drunk), traffic lights, crossings, railway
+  crossings, accidents); 9 Food (80 words, lesson only, no quiz: dishes,
+  ingredients and tastes, cooking, restaurants, allergies, halal and
+  vegetarian, table manners; pictures will come later); 10 Money
+  (60 words: paying and tax, bank and ATM, never sell your bank account,
+  the pay slip, income/resident tax, pension, sending money home only
+  through banks or registered companies, scams and the 188 hotline).
+- The Health lesson shows a red note: it helps you talk with doctors and
+  pharmacists, it is not medical advice; if unwell see a doctor; in an
+  emergency call 119.
+- What teachers see: the same as students.
+- What the admin sees: the new words arrive as drafts in Admin → Daily
+  life. Students see a theme only after the owner reviews and publishes it.
+- Database file: 0061_daily_work_health_living_transport_food_money.sql
+  (all drafts).
+- Changes to anything described earlier: none.
+```

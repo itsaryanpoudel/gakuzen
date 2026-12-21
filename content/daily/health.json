@@ -1,0 +1,136 @@
+{
+  "theme": "health",
+  "parts": [
+    {
+      "en": "The body",
+      "ja": "体",
+      "ne": "शरीर",
+      "items": [
+        { "ja": "頭", "kana": "あたま", "en": "head", "ne": "टाउको", "ex": "頭が痛いです。", "exEn": "I have a headache.", "exNe": "टाउको दुख्छ।" },
+        { "ja": "目", "kana": "め", "en": "eye", "ne": "आँखा", "ex": "目がかゆいです。", "exEn": "My eyes are itchy.", "exNe": "आँखा चिलाउँछ।" },
+        { "ja": "耳", "kana": "みみ", "en": "ear", "ne": "कान", "ex": "耳が痛いです。", "exEn": "My ear hurts.", "exNe": "कान दुख्छ।" },
+        { "ja": "鼻", "kana": "はな", "en": "nose", "ne": "नाक", "ex": "鼻が詰まっています。", "exEn": "My nose is blocked.", "exNe": "नाक बन्द छ।" },
+        { "ja": "口", "kana": "くち", "en": "mouth", "ne": "मुख", "ex": "口を開けてください。", "exEn": "Please open your mouth.", "exNe": "मुख खोल्नुहोस्।" },
+        { "ja": "歯", "kana": "は", "en": "tooth, teeth", "ne": "दाँत", "ex": "歯が痛いので、歯医者に行きます。", "exEn": "My tooth hurts, so I'm going to the dentist.", "exNe": "दाँत दुखेकाले दन्त चिकित्सककहाँ जान्छु।" },
+        { "ja": "喉", "kana": "のど", "en": "throat", "ne": "घाँटी (भित्री)", "ex": "喉が痛くて、声が出ません。", "exEn": "My throat hurts and I've lost my voice.", "exNe": "घाँटी दुखेर आवाज निस्कँदैन।" },
+        { "ja": "首", "kana": "くび", "en": "neck", "ne": "गर्दन", "ex": "首が回りません。", "exEn": "I can't turn my neck.", "exNe": "गर्दन घुमाउन सक्दिनँ।" },
+        { "ja": "肩", "kana": "かた", "en": "shoulder", "ne": "काँध", "ex": "重い物を持って、肩が痛いです。", "exEn": "I carried something heavy and my shoulder hurts.", "exNe": "गह्रौँ सामान बोकेर काँध दुख्यो।" },
+        { "ja": "胸", "kana": "むね", "en": "chest", "ne": "छाती", "ex": "胸が苦しいです。", "exEn": "My chest feels tight.", "exNe": "छाती गाह्रो भएको छ।", "tip": "Sudden chest pain or trouble breathing: call 119 at once.", "tipNe": "अचानक छाती दुखे वा सास फेर्न गाह्रो भए तुरुन्तै 119 मा फोन गर्नुहोस्।" },
+        { "ja": "お腹", "kana": "おなか", "en": "stomach, belly", "ne": "पेट", "ex": "お腹が痛いです。", "exEn": "I have a stomach ache.", "exNe": "पेट दुख्छ।" },
+        { "ja": "背中", "kana": "せなか", "en": "back (upper)", "ne": "ढाड (माथिल्लो)", "ex": "背中がかゆいです。", "exEn": "My back is itchy.", "exNe": "ढाड चिलाउँछ।" },
+        { "ja": "腰", "kana": "こし", "en": "lower back, hips", "ne": "कम्मर", "ex": "仕事で腰を痛めました。", "exEn": "I hurt my lower back at work.", "exNe": "कामले कम्मर दुखायो।" },
+        { "ja": "手", "kana": "て", "en": "hand", "ne": "हात", "ex": "手がしびれます。", "exEn": "My hand feels numb.", "exNe": "हात झमझमाउँछ।" },
+        { "ja": "足", "kana": "あし", "en": "leg, foot", "ne": "खुट्टा", "ex": "足をけがしました。", "exEn": "I hurt my leg.", "exNe": "खुट्टामा चोट लाग्यो।" },
+        { "ja": "膝", "kana": "ひざ", "en": "knee", "ne": "घुँडा", "ex": "階段で膝が痛くなります。", "exEn": "My knee hurts on the stairs.", "exNe": "भर्याङमा घुँडा दुख्छ।" },
+        { "ja": "皮膚", "kana": "ひふ", "en": "skin", "ne": "छाला", "ex": "皮膚が赤くなりました。", "exEn": "My skin went red.", "exNe": "छाला रातो भयो।" }
+      ]
+    },
+    {
+      "en": "Saying how you feel",
+      "ja": "症状を言う",
+      "ne": "लक्षण भन्ने",
+      "items": [
+        { "ja": "痛い", "kana": "いたい", "en": "it hurts, painful", "ne": "दुख्छ", "ex": "ここが痛いです。", "exEn": "It hurts here.", "exNe": "यहाँ दुख्छ।" },
+        { "ja": "熱があります", "kana": "ねつがあります", "en": "I have a fever", "ne": "मलाई ज्वरो आएको छ", "ex": "昨日から熱があります。", "exEn": "I've had a fever since yesterday.", "exNe": "हिजोदेखि ज्वरो आएको छ।", "tip": "In Japan, temperature is in °C. 37.5 °C or more usually counts as a fever.", "tipNe": "जापानमा तापक्रम °C मा नापिन्छ। ३७.५ °C वा बढीलाई सामान्यतया ज्वरो मानिन्छ।" },
+        { "ja": "咳が出ます", "kana": "せきがでます", "en": "I have a cough", "ne": "खोकी लागेको छ", "ex": "夜になると咳が出ます。", "exEn": "I cough at night.", "exNe": "राति खोकी लाग्छ।" },
+        { "ja": "鼻水が出ます", "kana": "はなみずがでます", "en": "I have a runny nose", "ne": "सिँगान बग्छ", "ex": "くしゃみと鼻水が出ます。", "exEn": "I'm sneezing and have a runny nose.", "exNe": "हाच्छ्युँ आउँछ र सिँगान बग्छ।" },
+        { "ja": "吐き気がします", "kana": "はきけがします", "en": "I feel like vomiting", "ne": "बान्ता आउला जस्तो छ", "ex": "朝から吐き気がします。", "exEn": "I've felt sick since the morning.", "exNe": "बिहानदेखि बान्ता आउला जस्तो छ।" },
+        { "ja": "吐きました", "kana": "はきました", "en": "I vomited", "ne": "बान्ता भयो", "ex": "昨日の夜、二回吐きました。", "exEn": "I vomited twice last night.", "exNe": "हिजो राति दुई पटक बान्ता भयो।" },
+        { "ja": "下痢", "kana": "げり", "en": "diarrhoea", "ne": "पखाला", "ex": "下痢が続いています。", "exEn": "I keep having diarrhoea.", "exNe": "पखाला लागिरहेको छ।" },
+        { "ja": "めまいがします", "en": "I feel dizzy", "ne": "रिँगटा लाग्छ", "ex": "立つと、めまいがします。", "exEn": "I feel dizzy when I stand up.", "exNe": "उठ्दा रिँगटा लाग्छ।" },
+        { "ja": "だるいです", "en": "I feel tired and heavy", "ne": "शरीर गलेको छ", "ex": "体がだるいです。", "exEn": "My whole body feels heavy.", "exNe": "शरीर गलेको छ।" },
+        { "ja": "寒気がします", "kana": "さむけがします", "en": "I have chills", "ne": "जाडो लागेर काँप्छु", "ex": "熱があって、寒気がします。", "exEn": "I have a fever and chills.", "exNe": "ज्वरो आएर जाडो लाग्छ।" },
+        { "ja": "かゆいです", "en": "It's itchy", "ne": "चिलाउँछ", "ex": "腕がかゆいです。", "exEn": "My arm is itchy.", "exNe": "पाखुरा चिलाउँछ।" },
+        { "ja": "眠れません", "kana": "ねむれません", "en": "I can't sleep", "ne": "निद्रा लाग्दैन", "ex": "最近、夜眠れません。", "exEn": "Lately I can't sleep at night.", "exNe": "आजकल राति निद्रा लाग्दैन।" },
+        { "ja": "ずきずき", "en": "throbbing (pain)", "ne": "टन्टनाउने (दुखाइ)", "ex": "頭がずきずき痛みます。", "exEn": "My head is throbbing.", "exNe": "टाउको टन्टनाएर दुख्छ।", "tip": "Japanese uses sound words for pain: ずきずき = throbbing, ちくちく = prickly, ひりひり = stinging.", "tipNe": "जापानीमा दुखाइका लागि ध्वनि शब्द प्रयोग हुन्छ: ずきずき = टन्टनाउने, ちくちく = घोचेजस्तो, ひりひり = पोलेजस्तो।" },
+        { "ja": "いつからですか", "en": "Since when?", "ne": "कहिलेदेखि?", "ex": "痛みはいつからですか。", "exEn": "Since when have you had the pain?", "exNe": "दुखाइ कहिलेदेखि हो?" },
+        { "ja": "三日前から", "kana": "みっかまえから", "en": "since three days ago", "ne": "तीन दिन अगाडिदेखि", "ex": "三日前から熱があります。", "exEn": "I've had a fever for three days.", "exNe": "तीन दिनदेखि ज्वरो छ।" }
+      ]
+    },
+    {
+      "en": "At the hospital reception",
+      "ja": "病院の受付",
+      "ne": "अस्पतालको रिसेप्सन",
+      "items": [
+        { "ja": "病院", "kana": "びょういん", "en": "hospital, clinic", "ne": "अस्पताल", "ex": "近くの病院に行きます。", "exEn": "I'll go to a nearby clinic.", "exNe": "नजिकको अस्पताल जान्छु।" },
+        { "ja": "受付", "kana": "うけつけ", "en": "reception", "ne": "रिसेप्सन (दर्ता)", "ex": "まず受付で名前を言ってください。", "exEn": "First tell your name at reception.", "exNe": "पहिले रिसेप्सनमा नाम भन्नुहोस्।" },
+        { "ja": "保険証", "kana": "ほけんしょう", "en": "health insurance card", "ne": "स्वास्थ्य बीमा कार्ड", "ex": "保険証を見せてください。", "exEn": "Please show your insurance card.", "exNe": "बीमा कार्ड देखाउनुहोस्।", "tip": "With insurance you usually pay 30% of the cost. Many clinics now also read the My Number card as an insurance card.", "tipNe": "बीमा भए सामान्यतया खर्चको ३०% मात्र तिर्नुपर्छ। धेरै क्लिनिकले अहिले माइनम्बर कार्डलाई पनि बीमा कार्डको रूपमा पढ्छन्।" },
+        { "ja": "初診", "kana": "しょしん", "en": "first visit", "ne": "पहिलो पटकको जाँच", "ex": "初診ですが、大丈夫ですか。", "exEn": "It's my first visit. Is that OK?", "exNe": "पहिलो पटक आएको, हुन्छ?" },
+        { "ja": "問診票", "kana": "もんしんひょう", "en": "medical questionnaire (form)", "ne": "स्वास्थ्य प्रश्नावली फारम", "ex": "問診票に書いてください。", "exEn": "Please fill in the questionnaire.", "exNe": "स्वास्थ्य प्रश्नावली भर्नुहोस्।" },
+        { "ja": "予約", "kana": "よやく", "en": "appointment, booking", "ne": "बुकिङ (समय लिनु)", "ex": "予約はしていません。", "exEn": "I don't have an appointment.", "exNe": "मैले समय लिएको छैन।" },
+        { "ja": "内科", "kana": "ないか", "en": "internal medicine (general doctor)", "ne": "सामान्य रोग विभाग", "ex": "風邪の時は内科に行きます。", "exEn": "For a cold, go to internal medicine.", "exNe": "रुघाखोकीमा सामान्य रोग विभाग जानुहोस्।" },
+        { "ja": "外科", "kana": "げか", "en": "surgery (injuries)", "ne": "सर्जरी विभाग (चोटपटक)", "ex": "けがをしたので外科に行きます。", "exEn": "I got hurt, so I'm going to surgery.", "exNe": "चोट लागेकाले सर्जरी विभाग जान्छु।" },
+        { "ja": "整形外科", "kana": "せいけいげか", "en": "orthopaedics (bones, joints, back)", "ne": "हड्डी तथा जोर्नी विभाग", "ex": "腰が痛いので整形外科に行きます。", "exEn": "My back hurts, so I'll see an orthopaedist.", "exNe": "कम्मर दुखेकाले हड्डी विभाग जान्छु।" },
+        { "ja": "歯医者", "kana": "はいしゃ", "en": "dentist", "ne": "दन्त चिकित्सक", "ex": "歯医者の予約をしました。", "exEn": "I made a dentist appointment.", "exNe": "दन्त चिकित्सकको समय लिएँ।" },
+        { "ja": "皮膚科", "kana": "ひふか", "en": "dermatology (skin)", "ne": "छाला विभाग", "ex": "皮膚科でかゆみの薬をもらいました。", "exEn": "I got medicine for the itching at the skin clinic.", "exNe": "छाला विभागमा चिलाउने औषधि पाएँ।" },
+        { "ja": "耳鼻科", "kana": "じびか", "en": "ear, nose and throat clinic", "ne": "नाक, कान, घाँटी विभाग", "ex": "鼻が詰まるので耳鼻科に行きます。", "exEn": "My nose is blocked, so I'll go to the ENT clinic.", "exNe": "नाक बन्द भएकाले नाक-कान-घाँटी विभाग जान्छु।" },
+        { "ja": "眼科", "kana": "がんか", "en": "eye clinic", "ne": "आँखा विभाग", "ex": "目が赤いので眼科に行きます。", "exEn": "My eye is red, so I'll go to the eye clinic.", "exNe": "आँखा रातो भएकाले आँखा विभाग जान्छु।" },
+        { "ja": "産婦人科", "kana": "さんふじんか", "en": "obstetrics and gynaecology", "ne": "प्रसूति तथा स्त्रीरोग विभाग", "ex": "妊娠したので産婦人科に行きます。", "exEn": "I'm pregnant, so I'm going to the OB-GYN.", "exNe": "गर्भवती भएकाले प्रसूति विभाग जान्छु।" },
+        { "ja": "小児科", "kana": "しょうにか", "en": "paediatrics (children's doctor)", "ne": "बाल रोग विभाग", "ex": "子どもが熱を出したので小児科に行きます。", "exEn": "My child has a fever, so we're going to the paediatrician.", "exNe": "बच्चालाई ज्वरो आएकाले बाल रोग विभाग जान्छौँ।" },
+        { "ja": "診察券", "kana": "しんさつけん", "en": "patient card (from that clinic)", "ne": "बिरामी कार्ड (त्यो क्लिनिकको)", "ex": "次から診察券を持ってきてください。", "exEn": "Bring your patient card from next time.", "exNe": "अर्को पटकदेखि बिरामी कार्ड ल्याउनुहोस्।" }
+      ]
+    },
+    {
+      "en": "With the doctor",
+      "ja": "診察",
+      "ne": "डाक्टरसँग",
+      "items": [
+        { "ja": "診察", "kana": "しんさつ", "en": "medical examination", "ne": "स्वास्थ्य जाँच", "ex": "診察室にお入りください。", "exEn": "Please come into the examination room.", "exNe": "जाँच कोठामा आउनुहोस्।" },
+        { "ja": "医者", "kana": "いしゃ", "en": "doctor", "ne": "डाक्टर", "ex": "医者に診てもらいました。", "exEn": "I saw a doctor.", "exNe": "डाक्टरलाई देखाएँ।" },
+        { "ja": "看護師", "kana": "かんごし", "en": "nurse", "ne": "नर्स", "ex": "看護師さんが熱を測ります。", "exEn": "The nurse takes your temperature.", "exNe": "नर्सले ज्वरो नाप्नुहुन्छ।" },
+        { "ja": "熱を測る", "kana": "ねつをはかる", "en": "to take your temperature", "ne": "ज्वरो नाप्नु", "ex": "まず熱を測ってください。", "exEn": "First, please take your temperature.", "exNe": "पहिले ज्वरो नाप्नुहोस्।" },
+        { "ja": "血圧", "kana": "けつあつ", "en": "blood pressure", "ne": "रक्तचाप", "ex": "血圧を測ります。", "exEn": "I'll check your blood pressure.", "exNe": "रक्तचाप नाप्छु।" },
+        { "ja": "検査", "kana": "けんさ", "en": "test, examination", "ne": "परीक्षण (जाँच)", "ex": "血液検査をします。", "exEn": "We'll do a blood test.", "exNe": "रगत जाँच गर्छौँ।" },
+        { "ja": "レントゲン", "en": "X-ray", "ne": "एक्सरे", "ex": "レントゲンを撮りましょう。", "exEn": "Let's take an X-ray.", "exNe": "एक्सरे खिचौँ।" },
+        { "ja": "注射", "kana": "ちゅうしゃ", "en": "injection, shot", "ne": "सुई", "ex": "注射をします。少し痛いですよ。", "exEn": "I'll give you a shot. It will hurt a little.", "exNe": "सुई लगाउँछु। अलिकति दुख्छ है।" },
+        { "ja": "点滴", "kana": "てんてき", "en": "IV drip", "ne": "सलाइन (ड्रिप)", "ex": "点滴を一時間します。", "exEn": "You'll have an IV drip for an hour.", "exNe": "एक घण्टा सलाइन चढाइन्छ।" },
+        { "ja": "入院", "kana": "にゅういん", "en": "being admitted to hospital", "ne": "अस्पताल भर्ना", "ex": "三日間入院することになりました。", "exEn": "I have to stay in hospital for three days.", "exNe": "तीन दिन अस्पताल भर्ना हुनुपर्ने भयो।" },
+        { "ja": "手術", "kana": "しゅじゅつ", "en": "operation, surgery", "ne": "शल्यक्रिया (अपरेसन)", "ex": "来週、手術をします。", "exEn": "I'll have an operation next week.", "exNe": "अर्को हप्ता अपरेसन हुन्छ।" },
+        { "ja": "アレルギー", "en": "allergy", "ne": "एलर्जी", "ex": "薬のアレルギーはありますか。", "exEn": "Are you allergic to any medicine?", "exNe": "कुनै औषधिको एलर्जी छ?", "tip": "Always tell the doctor about allergies, pregnancy and medicines you already take.", "tipNe": "एलर्जी, गर्भावस्था र अहिले खाइरहेको औषधिबारे सधैँ डाक्टरलाई भन्नुहोस्।" },
+        { "ja": "妊娠", "kana": "にんしん", "en": "pregnancy", "ne": "गर्भावस्था", "ex": "妊娠の可能性はありますか。", "exEn": "Could you be pregnant?", "exNe": "गर्भवती हुने सम्भावना छ?" },
+        { "ja": "診断書", "kana": "しんだんしょ", "en": "medical certificate", "ne": "मेडिकल प्रमाणपत्र", "ex": "会社に出す診断書をください。", "exEn": "Could I have a medical certificate for my company?", "exNe": "कम्पनीमा बुझाउने मेडिकल प्रमाणपत्र दिनुहोस्।" },
+        { "ja": "大丈夫でしょうか", "kana": "だいじょうぶでしょうか", "en": "Will it be all right?", "ne": "ठिक होला?", "ex": "仕事に行っても大丈夫でしょうか。", "exEn": "Will it be all right to go to work?", "exNe": "काममा जाँदा ठिक होला?" }
+      ]
+    },
+    {
+      "en": "Medicine and the pharmacy",
+      "ja": "薬と薬局",
+      "ne": "औषधि र औषधि पसल",
+      "items": [
+        { "ja": "薬局", "kana": "やっきょく", "en": "pharmacy", "ne": "औषधि पसल (फार्मेसी)", "ex": "処方箋を薬局に出します。", "exEn": "I hand the prescription in at the pharmacy.", "exNe": "प्रेस्क्रिप्सन फार्मेसीमा दिन्छु।" },
+        { "ja": "ドラッグストア", "en": "drugstore", "ne": "ड्रगस्टोर (औषधि र सामान पसल)", "ex": "風邪薬はドラッグストアでも買えます。", "exEn": "You can also buy cold medicine at a drugstore.", "exNe": "रुघाको औषधि ड्रगस्टोरमा पनि किन्न सकिन्छ।" },
+        { "ja": "処方箋", "kana": "しょほうせん", "en": "prescription", "ne": "प्रेस्क्रिप्सन (औषधि पुर्जा)", "ex": "これは処方箋です。", "exEn": "This is the prescription.", "exNe": "यो औषधि पुर्जा हो।" },
+        { "ja": "お薬手帳", "kana": "おくすりてちょう", "en": "medicine notebook (record of your medicines)", "ne": "औषधि पुस्तिका (खाएका औषधिको रेकर्ड)", "ex": "お薬手帳はお持ちですか。", "exEn": "Do you have your medicine notebook?", "exNe": "औषधि पुस्तिका ल्याउनुभएको छ?", "tip": "Ask for one at the pharmacy and bring it every time. It shows doctors what you already take.", "tipNe": "फार्मेसीमा माग्नुहोस् र हरेक पटक ल्याउनुहोस्। यसले डाक्टरलाई तपाईंले के औषधि खाइरहनुभएको छ देखाउँछ।" },
+        { "ja": "飲み薬", "kana": "のみぐすり", "en": "medicine to swallow", "ne": "खाने औषधि", "ex": "飲み薬を三日分出します。", "exEn": "I'll give you three days of medicine.", "exNe": "तीन दिनलाई खाने औषधि दिन्छु।" },
+        { "ja": "塗り薬", "kana": "ぬりぐすり", "en": "ointment, cream", "ne": "लगाउने औषधि (मलम)", "ex": "この塗り薬を一日二回塗ってください。", "exEn": "Put this cream on twice a day.", "exNe": "यो मलम दिनमा दुई पटक लगाउनुहोस्।" },
+        { "ja": "目薬", "kana": "めぐすり", "en": "eye drops", "ne": "आँखाको थोपा", "ex": "寝る前に目薬をさします。", "exEn": "I put in eye drops before bed.", "exNe": "सुत्नुअघि आँखामा थोपा हाल्छु।" },
+        { "ja": "湿布", "kana": "しっぷ", "en": "medicated patch (for pain)", "ne": "दुखाइको प्याच", "ex": "腰に湿布を貼ります。", "exEn": "I put a pain patch on my lower back.", "exNe": "कम्मरमा दुखाइको प्याच टाँस्छु।" },
+        { "ja": "食後", "kana": "しょくご", "en": "after meals", "ne": "खाना खाएपछि", "ex": "この薬は食後に飲んでください。", "exEn": "Take this medicine after meals.", "exNe": "यो औषधि खाना खाएपछि खानुहोस्।" },
+        { "ja": "食前", "kana": "しょくぜん", "en": "before meals", "ne": "खाना खानुअघि", "ex": "食前に一錠飲みます。", "exEn": "Take one tablet before meals.", "exNe": "खाना खानुअघि एक चक्की खानुहोस्।" },
+        { "ja": "一日三回", "kana": "いちにちさんかい", "en": "three times a day", "ne": "दिनमा तीन पटक", "ex": "一日三回、朝昼晩に飲んでください。", "exEn": "Take it three times a day: morning, noon and night.", "exNe": "दिनमा तीन पटक, बिहान, दिउँसो र बेलुका खानुहोस्।" },
+        { "ja": "錠", "kana": "じょう", "en": "tablet (counter)", "ne": "चक्की (गन्ने शब्द)", "ex": "一回二錠です。", "exEn": "Two tablets each time.", "exNe": "एक पटकमा दुई चक्की।" },
+        { "ja": "副作用", "kana": "ふくさよう", "en": "side effect", "ne": "साइड इफेक्ट (नराम्रो असर)", "ex": "眠くなる副作用があります。", "exEn": "It can make you sleepy.", "exNe": "निद्रा लाग्ने असर हुन सक्छ।" },
+        { "ja": "眠くなる", "kana": "ねむくなる", "en": "to get sleepy", "ne": "निद्रा लाग्नु", "ex": "この薬を飲むと眠くなるので、運転しないでください。", "exEn": "This medicine makes you sleepy, so don't drive.", "exNe": "यो औषधिले निद्रा लाग्ने भएकाले गाडी नचलाउनुहोस्।" }
+      ]
+    },
+    {
+      "en": "Emergencies and staying healthy",
+      "ja": "救急と健康",
+      "ne": "आपत्काल र स्वस्थ रहने",
+      "items": [
+        { "ja": "救急病院", "kana": "きゅうきゅうびょういん", "en": "emergency hospital", "ne": "आपत्कालीन अस्पताल", "ex": "夜は救急病院に行ってください。", "exEn": "At night, go to the emergency hospital.", "exNe": "राति आपत्कालीन अस्पताल जानुहोस्।" },
+        { "ja": "救急安心センター", "kana": "きゅうきゅうあんしんせんたー", "en": "#7119: advice line (should I call an ambulance?)", "ne": "#7119: सल्लाह लाइन (एम्बुलेन्स बोलाउने कि नबोलाउने?)", "ex": "迷ったら、＃７１１９に電話してください。", "exEn": "If you're not sure, call #7119.", "exNe": "दुविधा भए #7119 मा फोन गर्नुहोस्।", "tip": "#7119 works in many (not all) areas. For a clear emergency, call 119 straight away.", "tipNe": "#7119 धेरै (सबै होइन) क्षेत्रमा चल्छ। स्पष्ट आपत्कालमा सिधै 119 मा फोन गर्नुहोस्।" },
+        { "ja": "健康診断", "kana": "けんこうしんだん", "en": "health check-up", "ne": "स्वास्थ्य परीक्षण", "ex": "会社で毎年健康診断があります。", "exEn": "There's a health check-up at work every year.", "exNe": "कम्पनीमा हरेक वर्ष स्वास्थ्य परीक्षण हुन्छ।" },
+        { "ja": "風邪", "kana": "かぜ", "en": "a cold", "ne": "रुघा", "ex": "風邪をひきました。", "exEn": "I've caught a cold.", "exNe": "मलाई रुघा लाग्यो।" },
+        { "ja": "インフルエンザ", "en": "influenza, flu", "ne": "इन्फ्लुएन्जा (फ्लु)", "ex": "インフルエンザで五日間休みました。", "exEn": "I was off for five days with the flu.", "exNe": "फ्लुले पाँच दिन बिदा बसेँ।" },
+        { "ja": "予防接種", "kana": "よぼうせっしゅ", "en": "vaccination", "ne": "खोप", "ex": "子どもの予防接種は市から案内が来ます。", "exEn": "The city sends a notice about children's vaccinations.", "exNe": "बच्चाको खोपबारे नगरपालिकाबाट सूचना आउँछ।" },
+        { "ja": "うがい", "en": "gargling", "ne": "कुल्ला (घाँटी)", "ex": "家に帰ったら、手洗いとうがいをします。", "exEn": "When I get home, I wash my hands and gargle.", "exNe": "घर पुगेपछि हात धुन्छु र कुल्ला गर्छु।" },
+        { "ja": "睡眠", "kana": "すいみん", "en": "sleep", "ne": "निद्रा", "ex": "夜勤の後は睡眠をしっかりとってください。", "exEn": "Get enough sleep after a night shift.", "exNe": "रातको सिफ्टपछि राम्रोसँग सुत्नुहोस्।" },
+        { "ja": "水分", "kana": "すいぶん", "en": "fluids, water (to drink)", "ne": "पानी (झोल पदार्थ)", "ex": "暑い日はこまめに水分をとりましょう。", "exEn": "On hot days, drink water often.", "exNe": "गर्मी दिनमा बारम्बार पानी पिऔँ।" },
+        { "ja": "ストレス", "en": "stress", "ne": "तनाव", "ex": "仕事のストレスで眠れません。", "exEn": "I can't sleep because of work stress.", "exNe": "कामको तनावले निद्रा लाग्दैन।" },
+        { "ja": "心の相談", "kana": "こころのそうだん", "en": "mental-health consultation", "ne": "मानसिक स्वास्थ्य सल्लाह", "ex": "つらい時は心の相談窓口に電話できます。", "exEn": "When things are hard, you can call a mental-health line.", "exNe": "गाह्रो हुँदा मानसिक स्वास्थ्य सल्लाह लाइनमा फोन गर्न सकिन्छ।", "tip": "Feeling very sad or alone far from home is common. Talking to someone, a friend, a clinic or a helpline, really helps.", "tipNe": "घरदेखि टाढा धेरै दुःखी वा एक्लो महसुस हुनु सामान्य हो। साथी, क्लिनिक वा हेल्पलाइनसँग कुरा गर्दा साँच्चै मद्दत हुन्छ।" },
+        { "ja": "元気になりました", "kana": "げんきになりました", "en": "I'm better now", "ne": "अहिले ठिक भएँ", "ex": "薬を飲んで、元気になりました。", "exEn": "I took the medicine and I'm better now.", "exNe": "औषधि खाएर अहिले ठिक भएँ।" }
+      ]
+    }
+  ]
+}

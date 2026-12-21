@@ -1,0 +1,120 @@
+{
+  "theme": "living",
+  "parts": [
+    {
+      "en": "Home and rooms",
+      "ja": "家と部屋",
+      "ne": "घर र कोठा",
+      "items": [
+        { "ja": "アパート", "en": "apartment (small building)", "ne": "अपार्टमेन्ट (सानो भवन)", "ex": "会社の近くのアパートに住んでいます。", "exEn": "I live in an apartment near my company.", "exNe": "कम्पनी नजिकको अपार्टमेन्टमा बस्छु।" },
+        { "ja": "寮", "kana": "りょう", "en": "dormitory, company housing", "ne": "छात्रावास (कम्पनीको आवास)", "ex": "最初の一年は会社の寮に住みます。", "exEn": "For the first year I live in the company dorm.", "exNe": "पहिलो वर्ष कम्पनीको आवासमा बस्छु।" },
+        { "ja": "家賃", "kana": "やちん", "en": "rent", "ne": "घरभाडा", "ex": "家賃は毎月四万円です。", "exEn": "The rent is 40,000 yen a month.", "exNe": "घरभाडा महिनाको ४० हजार येन हो।" },
+        { "ja": "大家さん", "kana": "おおやさん", "en": "landlord", "ne": "घरधनी", "ex": "水が漏れたので大家さんに連絡しました。", "exEn": "Water was leaking, so I contacted the landlord.", "exNe": "पानी चुहिएकाले घरधनीलाई खबर गरेँ।" },
+        { "ja": "管理会社", "kana": "かんりがいしゃ", "en": "property management company", "ne": "घर व्यवस्थापन कम्पनी", "ex": "鍵をなくしたら管理会社に電話してください。", "exEn": "If you lose your key, call the management company.", "exNe": "साँचो हरायो भने व्यवस्थापन कम्पनीलाई फोन गर्नुहोस्।" },
+        { "ja": "契約", "kana": "けいやく", "en": "contract", "ne": "सम्झौता", "ex": "部屋の契約は二年です。", "exEn": "The flat contract is for two years.", "exNe": "कोठाको सम्झौता दुई वर्षको हो।" },
+        { "ja": "敷金", "kana": "しききん", "en": "deposit", "ne": "धरौटी रकम", "ex": "敷金は出る時に一部返ってきます。", "exEn": "Part of the deposit comes back when you move out.", "exNe": "धरौटीको केही भाग घर छोड्दा फिर्ता आउँछ।" },
+        { "ja": "鍵", "kana": "かぎ", "en": "key", "ne": "साँचो", "ex": "出かける時は鍵をかけてください。", "exEn": "Lock the door when you go out.", "exNe": "बाहिर जाँदा ढोकामा ताल्चा लगाउनुहोस्।" },
+        { "ja": "玄関", "kana": "げんかん", "en": "entrance (where you take off shoes)", "ne": "मूल ढोका (जुत्ता फुकाल्ने ठाउँ)", "ex": "玄関で靴を脱いでください。", "exEn": "Take off your shoes at the entrance.", "exNe": "मूल ढोकामा जुत्ता फुकाल्नुहोस्।", "tip": "In Japanese homes, shoes always come off at the 玄関.", "tipNe": "जापानी घरमा 玄関 मा सधैँ जुत्ता फुकालिन्छ।" },
+        { "ja": "台所", "kana": "だいどころ", "en": "kitchen", "ne": "भान्सा", "ex": "台所で料理をします。", "exEn": "I cook in the kitchen.", "exNe": "भान्सामा खाना पकाउँछु।" },
+        { "ja": "お風呂", "kana": "おふろ", "en": "bath", "ne": "नुहाउने ठाउँ (बाथटब)", "ex": "毎晩お風呂に入ります。", "exEn": "I take a bath every night.", "exNe": "हरेक राति नुहाउँछु।" },
+        { "ja": "トイレ", "en": "toilet", "ne": "शौचालय", "ex": "トイレットペーパー以外は流さないでください。", "exEn": "Flush nothing but toilet paper.", "exNe": "ट्वाइलेट पेपरबाहेक केही नबगाउनुहोस्।" },
+        { "ja": "ベランダ", "en": "balcony", "ne": "बार्दली", "ex": "ベランダで洗濯物を干します。", "exEn": "I hang the laundry on the balcony.", "exNe": "बार्दलीमा लुगा सुकाउँछु।" },
+        { "ja": "引っ越し", "kana": "ひっこし", "en": "moving house", "ne": "घर सर्नु", "ex": "来月引っ越しします。", "exEn": "I'm moving next month.", "exNe": "अर्को महिना घर सर्छु।" }
+      ]
+    },
+    {
+      "en": "Rubbish and recycling",
+      "ja": "ゴミの出し方",
+      "ne": "फोहोर फाल्ने तरिका",
+      "items": [
+        { "ja": "ゴミ", "kana": "ごみ", "en": "rubbish, garbage", "ne": "फोहोर", "ex": "ゴミは朝八時までに出してください。", "exEn": "Put the rubbish out by 8 a.m.", "exNe": "फोहोर बिहान ८ बजेभित्र निकाल्नुहोस्।" },
+        { "ja": "分別", "kana": "ぶんべつ", "en": "sorting (rubbish into types)", "ne": "छुट्याउनु (फोहोरको प्रकार)", "ex": "日本ではゴミの分別が大切です。", "exEn": "Sorting rubbish is important in Japan.", "exNe": "जापानमा फोहोर छुट्याउनु महत्त्वपूर्ण छ।", "tip": "Rules are different in every city. Get your city's rubbish calendar from city hall or the landlord.", "tipNe": "हरेक सहरको नियम फरक हुन्छ। नगरपालिका वा घरधनीबाट फोहोर तालिका लिनुहोस्।" },
+        { "ja": "燃えるゴミ", "kana": "もえるごみ", "en": "burnable rubbish", "ne": "जल्ने फोहोर", "ex": "燃えるゴミは月曜日と木曜日です。", "exEn": "Burnable rubbish is Monday and Thursday.", "exNe": "जल्ने फोहोर सोमबार र बिहीबार हो।" },
+        { "ja": "燃えないゴミ", "kana": "もえないごみ", "en": "non-burnable rubbish", "ne": "नजल्ने फोहोर", "ex": "割れたお皿は燃えないゴミです。", "exEn": "Broken plates are non-burnable rubbish.", "exNe": "फुटेको थाल नजल्ने फोहोर हो।" },
+        { "ja": "資源ゴミ", "kana": "しげんごみ", "en": "recyclables", "ne": "पुनः प्रयोग गर्न मिल्ने फोहोर", "ex": "新聞や段ボールは資源ゴミです。", "exEn": "Newspapers and cardboard are recyclables.", "exNe": "पत्रिका र कार्टुन पुनः प्रयोगको फोहोर हो।" },
+        { "ja": "粗大ゴミ", "kana": "そだいごみ", "en": "large items (furniture etc.)", "ne": "ठूला सामान (फर्निचर आदि)", "ex": "粗大ゴミは予約してから出します。", "exEn": "Book a pickup before putting out large items.", "exNe": "ठूलो सामान फाल्नुअघि बुकिङ गर्नुपर्छ।", "tip": "Large items need a booking and a paid sticker. Leaving them on the street can lead to a fine.", "tipNe": "ठूलो सामानका लागि बुकिङ र शुल्क तिरेको स्टिकर चाहिन्छ। बाटोमा छोडे जरिवाना हुन सक्छ।" },
+        { "ja": "ペットボトル", "en": "plastic (PET) bottle", "ne": "प्लास्टिक बोतल", "ex": "ペットボトルはキャップを外して出します。", "exEn": "Take the cap off plastic bottles before putting them out.", "exNe": "प्लास्टिक बोतलको बिर्को खोलेर फाल्नुहोस्।" },
+        { "ja": "缶", "kana": "かん", "en": "can (drink can)", "ne": "क्यान (टिनको बट्टा)", "ex": "缶は水で洗ってから出してください。", "exEn": "Rinse cans before putting them out.", "exNe": "क्यान पानीले पखालेर फाल्नुहोस्।" },
+        { "ja": "瓶", "kana": "びん", "en": "glass bottle", "ne": "सिसाको बोतल", "ex": "瓶は資源ゴミの日に出します。", "exEn": "Glass bottles go out on recycling day.", "exNe": "सिसाको बोतल पुनः प्रयोग फोहोरको दिन निकाल्छु।" },
+        { "ja": "ゴミ袋", "kana": "ごみぶくろ", "en": "rubbish bag", "ne": "फोहोरको झोला", "ex": "市の指定のゴミ袋を使ってください。", "exEn": "Use the city's official rubbish bags.", "exNe": "नगरपालिकाले तोकेको फोहोर झोला प्रयोग गर्नुहोस्।" },
+        { "ja": "ゴミ置き場", "kana": "ごみおきば", "en": "rubbish collection point", "ne": "फोहोर राख्ने ठाउँ", "ex": "ゴミ置き場はアパートの前です。", "exEn": "The collection point is in front of the apartment.", "exNe": "फोहोर राख्ने ठाउँ अपार्टमेन्ट अगाडि छ।" },
+        { "ja": "収集日", "kana": "しゅうしゅうび", "en": "collection day", "ne": "फोहोर उठाउने दिन", "ex": "収集日以外にゴミを出さないでください。", "exEn": "Don't put rubbish out except on collection day.", "exNe": "फोहोर उठाउने दिनबाहेक फोहोर ननिकाल्नुहोस्।" }
+      ]
+    },
+    {
+      "en": "Neighbours",
+      "ja": "近所の人",
+      "ne": "छिमेकी",
+      "items": [
+        { "ja": "近所", "kana": "きんじょ", "en": "neighbourhood", "ne": "छिमेक", "ex": "近所にスーパーがあります。", "exEn": "There's a supermarket in the neighbourhood.", "exNe": "छिमेकमा सुपरमार्केट छ।" },
+        { "ja": "隣の人", "kana": "となりのひと", "en": "the person next door", "ne": "छेउको छिमेकी", "ex": "隣の人に挨拶しました。", "exEn": "I said hello to my next-door neighbour.", "exNe": "छेउको छिमेकीलाई अभिवादन गरेँ।" },
+        { "ja": "挨拶", "kana": "あいさつ", "en": "greeting", "ne": "अभिवादन", "ex": "引っ越したら、近所に挨拶しましょう。", "exEn": "After you move in, greet your neighbours.", "exNe": "घर सरेपछि छिमेकीलाई अभिवादन गरौँ।" },
+        { "ja": "騒音", "kana": "そうおん", "en": "noise", "ne": "हल्ला", "ex": "夜の騒音に気をつけてください。", "exEn": "Be careful about noise at night.", "exNe": "राति हल्ला नगर्न ध्यान दिनुहोस्।", "tip": "Walls are thin. After about 10 p.m., keep voices, music and the washing machine quiet.", "tipNe": "भित्ता पातलो हुन्छ। राति करिब १० बजेपछि आवाज, गीत र वासिङ मेसिन चुप राख्नुहोस्।" },
+        { "ja": "うるさい", "en": "noisy, loud", "ne": "हल्ला धेरै", "ex": "夜中に大きい声で話すと、うるさいです。", "exEn": "Talking loudly late at night is noisy.", "exNe": "मध्यरातमा ठूलो स्वरमा बोल्दा हल्ला हुन्छ।" },
+        { "ja": "静かにしてください", "kana": "しずかにしてください", "en": "Please be quiet", "ne": "कृपया चुप लाग्नुहोस्", "ex": "夜ですから、静かにしてください。", "exEn": "It's night time, so please be quiet.", "exNe": "राति भएकाले कृपया चुप लाग्नुहोस्।" },
+        { "ja": "回覧板", "kana": "かいらんばん", "en": "neighbourhood notice board (passed house to house)", "ne": "छिमेकमा घुमाइने सूचना पाटी", "ex": "回覧板を読んだら、隣の家に回してください。", "exEn": "After reading the notice board, pass it next door.", "exNe": "सूचना पाटी पढेपछि छेउको घरमा दिनुहोस्।" },
+        { "ja": "町内会", "kana": "ちょうないかい", "en": "neighbourhood association", "ne": "टोल सुधार समिति", "ex": "町内会のお祭りに参加しました。", "exEn": "I joined the neighbourhood festival.", "exNe": "टोलको चाडमा सहभागी भएँ।" },
+        { "ja": "駐輪場", "kana": "ちゅうりんじょう", "en": "bicycle parking", "ne": "साइकल पार्किङ", "ex": "自転車は駐輪場に止めてください。", "exEn": "Park bicycles in the bicycle parking.", "exNe": "साइकल पार्किङमा राख्नुहोस्।" },
+        { "ja": "迷惑", "kana": "めいわく", "en": "trouble, nuisance (to others)", "ne": "अरूलाई असुविधा", "ex": "近所に迷惑をかけないようにしましょう。", "exEn": "Let's not cause trouble for the neighbours.", "exNe": "छिमेकीलाई असुविधा नदिऔँ।" }
+      ]
+    },
+    {
+      "en": "Electricity, gas, water, internet",
+      "ja": "電気・ガス・水道",
+      "ne": "बिजुली, ग्यास, पानी, इन्टरनेट",
+      "items": [
+        { "ja": "電気", "kana": "でんき", "en": "electricity, light", "ne": "बिजुली", "ex": "電気をつけてください。", "exEn": "Please turn on the light.", "exNe": "बत्ती बाल्नुहोस्।" },
+        { "ja": "ガス", "en": "gas", "ne": "ग्यास", "ex": "引っ越したら、ガスの開栓を頼みます。", "exEn": "After moving in, ask for the gas to be turned on.", "exNe": "घर सरेपछि ग्यास खोल्न अनुरोध गर्नुहोस्।", "tip": "If you smell gas: don't touch switches, open the windows, go outside and call the gas company.", "tipNe": "ग्यासको गन्ध आए स्विच नछुनुहोस्, झ्याल खोल्नुहोस्, बाहिर जानुहोस् र ग्यास कम्पनीलाई फोन गर्नुहोस्।" },
+        { "ja": "水道", "kana": "すいどう", "en": "water supply, tap water", "ne": "धाराको पानी", "ex": "日本の水道の水は飲めます。", "exEn": "Japanese tap water is safe to drink.", "exNe": "जापानको धाराको पानी पिउन मिल्छ।" },
+        { "ja": "料金", "kana": "りょうきん", "en": "charge, fee, bill", "ne": "शुल्क (बिल)", "ex": "今月の電気料金が高いです。", "exEn": "This month's electricity bill is high.", "exNe": "यो महिनाको बिजुली बिल महँगो छ।" },
+        { "ja": "払い込み用紙", "kana": "はらいこみようし", "en": "payment slip (pay at a convenience store)", "ne": "भुक्तानी पुर्जा (कन्भिनियन्स स्टोरमा तिर्ने)", "ex": "払い込み用紙はコンビニで払えます。", "exEn": "You can pay the slip at a convenience store.", "exNe": "भुक्तानी पुर्जा कन्भिनियन्स स्टोरमा तिर्न सकिन्छ।" },
+        { "ja": "止まる", "kana": "とまる", "en": "to stop (be cut off)", "ne": "बन्द हुनु (काटिनु)", "ex": "払わないと電気が止まります。", "exEn": "If you don't pay, the electricity is cut off.", "exNe": "नतिरे बिजुली काटिन्छ।" },
+        { "ja": "ブレーカー", "en": "circuit breaker", "ne": "ब्रेकर (बिजुली स्विच बक्स)", "ex": "ブレーカーが落ちました。", "exEn": "The breaker tripped.", "exNe": "ब्रेकर खस्यो।", "tip": "Too many machines at once (heater + microwave + dryer) can trip it. Turn some off, then push the switch back up.", "tipNe": "एकैचोटि धेरै मेसिन (हिटर + माइक्रोवेभ + ड्रायर) चलाउँदा खस्न सक्छ। केही बन्द गरेर स्विच माथि गर्नुहोस्।" },
+        { "ja": "エアコン", "en": "air conditioner", "ne": "एयर कन्डिसनर", "ex": "夏はエアコンを使います。", "exEn": "I use the air conditioner in summer.", "exNe": "गर्मीमा एसी प्रयोग गर्छु।" },
+        { "ja": "暖房", "kana": "だんぼう", "en": "heating", "ne": "तातो पार्ने (हिटिङ)", "ex": "寒いので暖房をつけます。", "exEn": "It's cold, so I'll turn on the heating.", "exNe": "जाडो भएकाले हिटर बाल्छु।" },
+        { "ja": "インターネット", "en": "internet", "ne": "इन्टरनेट", "ex": "部屋にインターネットはありますか。", "exEn": "Does the room have internet?", "exNe": "कोठामा इन्टरनेट छ?" },
+        { "ja": "故障しています", "kana": "こしょうしています", "en": "It's broken / out of order", "ne": "बिग्रिएको छ", "ex": "お湯が出ません。故障しています。", "exEn": "No hot water comes out. It's broken.", "exNe": "तातो पानी आउँदैन। बिग्रिएको छ।" }
+      ]
+    },
+    {
+      "en": "City hall and papers",
+      "ja": "市役所と手続き",
+      "ne": "नगरपालिका र कागजात",
+      "items": [
+        { "ja": "市役所", "kana": "しやくしょ", "en": "city hall", "ne": "नगरपालिका कार्यालय", "ex": "住所の登録は市役所でします。", "exEn": "You register your address at city hall.", "exNe": "ठेगाना दर्ता नगरपालिकामा गरिन्छ।" },
+        { "ja": "区役所", "kana": "くやくしょ", "en": "ward office", "ne": "वडा कार्यालय", "ex": "区役所の窓口で聞いてください。", "exEn": "Ask at the ward office counter.", "exNe": "वडा कार्यालयको काउन्टरमा सोध्नुहोस्।" },
+        { "ja": "転入届", "kana": "てんにゅうとどけ", "en": "moving-in notice (register your new address)", "ne": "बसाइँ सरेर आएको सूचना (नयाँ ठेगाना दर्ता)", "ex": "引っ越したら、十四日以内に転入届を出します。", "exEn": "After moving, submit a moving-in notice within 14 days.", "exNe": "घर सरेपछि १४ दिनभित्र नयाँ ठेगाना दर्ता गर्नुहोस्।", "tip": "The 14-day rule is the law. Bring your residence card; the new address is written on its back.", "tipNe": "१४ दिनको नियम कानुन हो। बसोबास कार्ड लैजानुहोस्; नयाँ ठेगाना कार्डको पछाडि लेखिन्छ।" },
+        { "ja": "転出届", "kana": "てんしゅつとどけ", "en": "moving-out notice", "ne": "बसाइँ सरेर जाने सूचना", "ex": "別の市に引っ越す時は転出届が必要です。", "exEn": "When moving to another city you need a moving-out notice.", "exNe": "अर्को सहरमा सर्दा बसाइँ सर्ने सूचना चाहिन्छ।" },
+        { "ja": "住民票", "kana": "じゅうみんひょう", "en": "certificate of residence", "ne": "बसोबास प्रमाणपत्र", "ex": "銀行で住民票が必要です。", "exEn": "The bank needs a certificate of residence.", "exNe": "बैंकमा बसोबास प्रमाणपत्र चाहिन्छ।" },
+        { "ja": "マイナンバーカード", "en": "My Number card (national ID number card)", "ne": "माइनम्बर कार्ड (राष्ट्रिय परिचय नम्बर कार्ड)", "ex": "マイナンバーカードを作りました。", "exEn": "I got my My Number card.", "exNe": "माइनम्बर कार्ड बनाएँ।" },
+        { "ja": "在留カード", "kana": "ざいりゅうかーど", "en": "residence card", "ne": "बसोबास कार्ड", "ex": "在留カードはいつも持っていてください。", "exEn": "Always carry your residence card.", "exNe": "बसोबास कार्ड सधैँ साथमा राख्नुहोस्।", "tip": "Carrying it is required by law. Check the expiry date and renew before it ends.", "tipNe": "साथमा राख्नु कानुनी रूपमा अनिवार्य छ। म्याद हेर्नुहोस् र सकिनुअघि नवीकरण गर्नुहोस्।" },
+        { "ja": "国民健康保険", "kana": "こくみんけんこうほけん", "en": "National Health Insurance", "ne": "राष्ट्रिय स्वास्थ्य बीमा", "ex": "会社の保険がない人は国民健康保険に入ります。", "exEn": "People without company insurance join National Health Insurance.", "exNe": "कम्पनीको बीमा नभएकाहरू राष्ट्रिय स्वास्थ्य बीमामा जोडिन्छन्।" },
+        { "ja": "窓口", "kana": "まどぐち", "en": "counter, window (at an office)", "ne": "काउन्टर (कार्यालयमा)", "ex": "三番の窓口へどうぞ。", "exEn": "Please go to counter 3.", "exNe": "तीन नम्बर काउन्टरमा जानुहोस्।" },
+        { "ja": "番号札", "kana": "ばんごうふだ", "en": "number ticket (for waiting)", "ne": "पालो नम्बर टिकट", "ex": "番号札を取って、待ってください。", "exEn": "Take a number ticket and wait.", "exNe": "पालो नम्बर लिएर पर्खनुहोस्।" },
+        { "ja": "記入", "kana": "きにゅう", "en": "filling in (a form)", "ne": "फारम भर्नु", "ex": "この用紙に記入してください。", "exEn": "Please fill in this form.", "exNe": "यो फारम भर्नुहोस्।" },
+        { "ja": "印鑑", "kana": "いんかん", "en": "personal seal, stamp", "ne": "व्यक्तिगत छाप", "ex": "ここに印鑑を押してください。", "exEn": "Please stamp your seal here.", "exNe": "यहाँ छाप लगाउनुहोस्।" },
+        { "ja": "サイン", "en": "signature", "ne": "हस्ताक्षर", "ex": "印鑑がなければ、サインでもいいです。", "exEn": "If you don't have a seal, a signature is fine.", "exNe": "छाप छैन भने हस्ताक्षर गरे पनि हुन्छ।" }
+      ]
+    },
+    {
+      "en": "Post, parcels, shopping",
+      "ja": "郵便と買い物",
+      "ne": "हुलाक, पार्सल, किनमेल",
+      "items": [
+        { "ja": "郵便局", "kana": "ゆうびんきょく", "en": "post office", "ne": "हुलाक कार्यालय", "ex": "郵便局で荷物を送ります。", "exEn": "I send parcels at the post office.", "exNe": "हुलाकबाट पार्सल पठाउँछु।" },
+        { "ja": "荷物", "kana": "にもつ", "en": "parcel, luggage", "ne": "पार्सल, सामान", "ex": "ネパールに荷物を送りたいです。", "exEn": "I want to send a parcel to Nepal.", "exNe": "नेपालमा पार्सल पठाउन चाहन्छु।" },
+        { "ja": "不在票", "kana": "ふざいひょう", "en": "missed-delivery slip", "ne": "डेलिभरी छुटेको सूचना पर्ची", "ex": "ポストに不在票が入っていました。", "exEn": "There was a missed-delivery slip in my mailbox.", "exNe": "पत्रपेटिकामा डेलिभरी छुटेको पर्ची थियो।", "tip": "Use the QR code or phone number on the slip to choose a new delivery time.", "tipNe": "नयाँ डेलिभरी समय छान्न पर्चीको QR कोड वा फोन नम्बर प्रयोग गर्नुहोस्।" },
+        { "ja": "再配達", "kana": "さいはいたつ", "en": "redelivery", "ne": "फेरि डेलिभरी", "ex": "明日の夜に再配達をお願いします。", "exEn": "Please redeliver tomorrow evening.", "exNe": "भोलि बेलुका फेरि डेलिभरी गर्नुहोस्।" },
+        { "ja": "切手", "kana": "きって", "en": "stamp (postage)", "ne": "हुलाक टिकट", "ex": "この手紙に切手をはります。", "exEn": "I'll put a stamp on this letter.", "exNe": "यो चिठीमा टिकट टाँस्छु।" },
+        { "ja": "コンビニ", "en": "convenience store", "ne": "कन्भिनियन्स स्टोर (२४ घण्टे पसल)", "ex": "コンビニは二十四時間開いています。", "exEn": "Convenience stores are open 24 hours.", "exNe": "कन्भिनियन्स स्टोर २४ घण्टा खुला हुन्छ।" },
+        { "ja": "スーパー", "en": "supermarket", "ne": "सुपरमार्केट", "ex": "夜はスーパーの弁当が安くなります。", "exEn": "Supermarket lunch boxes get cheaper in the evening.", "exNe": "बेलुका सुपरमार्केटको खाना सस्तो हुन्छ।" },
+        { "ja": "百円ショップ", "kana": "ひゃくえんしょっぷ", "en": "100-yen shop", "ne": "१०० येन पसल", "ex": "皿は百円ショップで買いました。", "exEn": "I bought the plates at a 100-yen shop.", "exNe": "थाल १०० येन पसलबाट किनेँ।" },
+        { "ja": "レジ袋", "kana": "れじぶくろ", "en": "plastic shopping bag", "ne": "प्लास्टिक झोला", "ex": "レジ袋は要りますか。", "exEn": "Do you need a plastic bag?", "exNe": "प्लास्टिक झोला चाहिन्छ?", "tip": "Shop bags cost a few yen. Many people bring their own bag (エコバッグ).", "tipNe": "पसलको झोला केही येन पर्छ। धेरैले आफ्नै झोला (エコバッグ) ल्याउँछन्।" },
+        { "ja": "いくらですか", "en": "How much is it?", "ne": "कति हो?", "ex": "これはいくらですか。", "exEn": "How much is this?", "exNe": "यो कति हो?" },
+        { "ja": "温めますか", "kana": "あたためますか", "en": "Shall I heat it up?", "ne": "तताइदिऊँ?", "ex": "お弁当は温めますか。", "exEn": "Shall I heat up your lunch box?", "exNe": "खाना तताइदिऊँ?" },
+        { "ja": "洗濯", "kana": "せんたく", "en": "laundry, washing clothes", "ne": "लुगा धुनु", "ex": "週末に洗濯をします。", "exEn": "I do the laundry at the weekend.", "exNe": "सप्ताहन्तमा लुगा धुन्छु।" },
+        { "ja": "コインランドリー", "en": "coin laundry, laundromat", "ne": "सिक्का हालेर चलाउने लुगा धुने पसल", "ex": "大きい毛布はコインランドリーで洗います。", "exEn": "I wash big blankets at the coin laundry.", "exNe": "ठूलो कम्बल सिक्का लुगा धुने पसलमा धुन्छु।" }
+      ]
+    }
+  ]
+}

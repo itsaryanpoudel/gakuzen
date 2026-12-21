@@ -1,0 +1,137 @@
+{
+  "theme": "work_manners",
+  "parts": [
+    {
+      "en": "Start and end of the day",
+      "ja": "一日の始まりと終わり",
+      "ne": "दिनको सुरु र अन्त्य",
+      "items": [
+        { "ja": "おはようございます", "en": "Good morning (also the first greeting of a shift, any time)", "ne": "शुभ प्रभात (सिफ्टको पहिलो अभिवादन, जुनसुकै बेला)", "ex": "おはようございます。今日もよろしくお願いします。", "exEn": "Good morning. I look forward to working with you today.", "exNe": "शुभ प्रभात। आज पनि सहयोगको अपेक्षा गर्छु।", "tip": "Many workplaces say おはようございます at the start of any shift, even a night shift.", "tipNe": "धेरै कार्यस्थलमा रातको सिफ्टमा पनि सुरुमा おはようございます भनिन्छ।" },
+        { "ja": "お疲れ様です", "kana": "おつかれさまです", "en": "Thanks for your hard work (greeting between coworkers)", "ne": "मेहनतका लागि धन्यवाद (सहकर्मीबीचको अभिवादन)", "ex": "お疲れ様です。休憩に行ってきます。", "exEn": "Thanks for your work. I'm going on my break.", "exNe": "मेहनतको लागि धन्यवाद। म विश्राममा जाँदैछु।" },
+        { "ja": "お先に失礼します", "kana": "おさきにしつれいします", "en": "Excuse me for leaving before you", "ne": "म पहिले जान्छु, माफ गर्नुहोस्", "ex": "今日はこれで終わりです。お先に失礼します。", "exEn": "That's all for today. Excuse me for leaving first.", "exNe": "आजको काम सकियो। म पहिले जान्छु।", "tip": "Say this when you go home while others are still working. They answer お疲れ様でした.", "tipNe": "अरू काम गर्दै गर्दा घर जाँदा यो भन्नुहोस्। उनीहरू お疲れ様でした भनेर जवाफ दिन्छन्।" },
+        { "ja": "お疲れ様でした", "kana": "おつかれさまでした", "en": "Thank you for today's work (said at the end)", "ne": "आजको मेहनतका लागि धन्यवाद (अन्त्यमा)", "ex": "皆さん、お疲れ様でした。", "exEn": "Thank you for your work today, everyone.", "exNe": "सबैलाई आजको मेहनतका लागि धन्यवाद।" },
+        { "ja": "出勤", "kana": "しゅっきん", "en": "coming to work, start of shift", "ne": "काममा आउनु (सिफ्ट सुरु)", "ex": "明日は七時に出勤してください。", "exEn": "Please come to work at seven tomorrow.", "exNe": "भोलि सात बजे काममा आउनुहोस्।" },
+        { "ja": "退勤", "kana": "たいきん", "en": "leaving work, end of shift", "ne": "काम सकेर जानु", "ex": "退勤の時にカードを押してください。", "exEn": "Clock out with your card when you leave.", "exNe": "काम सकेर जाँदा कार्ड थिच्नुहोस्।" },
+        { "ja": "タイムカード", "en": "time card (clock in / out)", "ne": "टाइम कार्ड (हाजिरी)", "ex": "タイムカードを忘れないでください。", "exEn": "Don't forget your time card.", "exNe": "टाइम कार्ड नबिर्सनुहोस्।", "tip": "Clock in only when you start and out when you stop. Your pay is counted from it.", "tipNe": "काम सुरु गर्दा मात्र हाजिरी लगाउनुहोस्, सकेपछि बाहिर। तलब यसैबाट गनिन्छ।" },
+        { "ja": "朝礼", "kana": "ちょうれい", "en": "morning meeting", "ne": "बिहानको भेला", "ex": "朝礼で今日の予定を聞きます。", "exEn": "We hear today's plan at the morning meeting.", "exNe": "बिहानको भेलामा आजको योजना सुनिन्छ।" },
+        { "ja": "シフト", "en": "shift, work schedule", "ne": "सिफ्ट (कामको तालिका)", "ex": "来週のシフトが出ました。", "exEn": "Next week's shifts are out.", "exNe": "अर्को हप्ताको सिफ्ट आयो।" },
+        { "ja": "夜勤", "kana": "やきん", "en": "night shift", "ne": "रातको सिफ्ट", "ex": "今週は夜勤です。", "exEn": "I'm on the night shift this week.", "exNe": "यो हप्ता रातको सिफ्ट छ।" },
+        { "ja": "日勤", "kana": "にっきん", "en": "day shift", "ne": "दिउँसोको सिफ्ट", "ex": "来週から日勤になります。", "exEn": "I'm on the day shift from next week.", "exNe": "अर्को हप्तादेखि दिउँसोको सिफ्ट हुन्छ।" },
+        { "ja": "休憩", "kana": "きゅうけい", "en": "break", "ne": "विश्राम (ब्रेक)", "ex": "十二時から一時間休憩です。", "exEn": "There's a one-hour break from twelve.", "exNe": "बाह्र बजेदेखि एक घण्टा विश्राम छ।" },
+        { "ja": "残業", "kana": "ざんぎょう", "en": "overtime", "ne": "ओभरटाइम (थप काम)", "ex": "今日は一時間残業できますか。", "exEn": "Can you do one hour of overtime today?", "exNe": "आज एक घण्टा ओभरटाइम गर्न सक्नुहुन्छ?", "tip": "Overtime must be paid. Write down your own hours too.", "tipNe": "ओभरटाइमको तलब पाउनुपर्छ। आफ्नो कामको समय आफैँ पनि लेखेर राख्नुहोस्।" }
+      ]
+    },
+    {
+      "en": "Late, absent, time off",
+      "ja": "遅刻・欠勤・休み",
+      "ne": "ढिला, अनुपस्थित, बिदा",
+      "items": [
+        { "ja": "遅刻", "kana": "ちこく", "en": "being late", "ne": "ढिला आउनु", "ex": "電車が遅れて、遅刻しました。", "exEn": "The train was delayed and I was late.", "exNe": "रेल ढिला भएर म ढिला आएँ।" },
+        { "ja": "遅れます", "kana": "おくれます", "en": "I will be late", "ne": "म ढिला हुन्छु", "ex": "すみません、十分ぐらい遅れます。", "exEn": "Sorry, I'll be about ten minutes late.", "exNe": "माफ गर्नुहोस्, म दस मिनेट जति ढिला हुन्छु।", "tip": "Call BEFORE your start time, not after. A late call is a bigger problem than being late.", "tipNe": "काम सुरु हुनुअघि नै फोन गर्नुहोस्, पछि होइन। ढिलो खबर ढिला आउनुभन्दा ठूलो समस्या हो।" },
+        { "ja": "欠勤", "kana": "けっきん", "en": "absence from work", "ne": "कामबाट अनुपस्थित", "ex": "無断欠勤はしないでください。", "exEn": "Never miss work without telling us.", "exNe": "खबर नगरी अनुपस्थित नहुनुहोस्।" },
+        { "ja": "休ませてください", "kana": "やすませてください", "en": "Please let me take the day off", "ne": "मलाई बिदा दिनुहोस्", "ex": "熱があるので、今日は休ませてください。", "exEn": "I have a fever, so please let me take today off.", "exNe": "ज्वरो आएकाले आज बिदा दिनुहोस्।" },
+        { "ja": "早退", "kana": "そうたい", "en": "leaving early", "ne": "चाँडै घर जानु", "ex": "体調が悪いので、早退してもいいですか。", "exEn": "I feel unwell. May I leave early?", "exNe": "सन्चो नभएकाले चाँडै जान सक्छु?" },
+        { "ja": "有給休暇", "kana": "ゆうきゅうきゅうか", "en": "paid leave", "ne": "तलबी बिदा", "ex": "来月、有給休暇を取りたいです。", "exEn": "I'd like to take paid leave next month.", "exNe": "अर्को महिना तलबी बिदा लिन चाहन्छु।", "tip": "After six months of work (if you came on at least 80% of work days), you get paid leave by law. Part-time and foreign workers too.", "tipNe": "६ महिना काम गरेपछि (कम्तीमा ८०% दिन उपस्थित भए) कानुनअनुसार तलबी बिदा पाइन्छ। पार्टटाइम र विदेशी कामदारले पनि।" },
+        { "ja": "休みの日", "kana": "やすみのひ", "en": "day off", "ne": "बिदाको दिन", "ex": "休みの日は何をしますか。", "exEn": "What do you do on your day off?", "exNe": "बिदाको दिन के गर्नुहुन्छ?" },
+        { "ja": "一時帰国", "kana": "いちじきこく", "en": "a trip back home (temporary)", "ne": "केही समयका लागि देश फर्कनु", "ex": "お正月に一時帰国したいです。", "exEn": "I'd like to go home for a while at New Year.", "exNe": "नयाँ वर्षमा केही समय देश जान चाहन्छु।" },
+        { "ja": "連絡します", "kana": "れんらくします", "en": "I will contact you / let you know", "ne": "म खबर गर्छु", "ex": "病院に行ったら、また連絡します。", "exEn": "I'll contact you again after the hospital.", "exNe": "अस्पताल गएपछि फेरि खबर गर्छु।" },
+        { "ja": "代わりに", "kana": "かわりに", "en": "instead (of someone)", "ne": "सट्टामा", "ex": "明日、田中さんの代わりに入れますか。", "exEn": "Can you work tomorrow instead of Tanaka-san?", "exNe": "भोलि तानाका सानको सट्टामा काम गर्न सक्नुहुन्छ?" },
+        { "ja": "申し訳ありません", "kana": "もうしわけありません", "en": "I am very sorry (polite)", "ne": "म अत्यन्तै माफी चाहन्छु (विनम्र)", "ex": "遅れて申し訳ありません。", "exEn": "I'm very sorry for being late.", "exNe": "ढिला भएकोमा अत्यन्तै माफी चाहन्छु।" },
+        { "ja": "気をつけます", "kana": "きをつけます", "en": "I will be careful (next time)", "ne": "अबदेखि ध्यान दिन्छु", "ex": "すみません。次から気をつけます。", "exEn": "Sorry. I'll be careful from next time.", "exNe": "माफ गर्नुहोस्। अर्को पटकदेखि ध्यान दिन्छु।" }
+      ]
+    },
+    {
+      "en": "Hō-ren-sō: report, update, ask",
+      "ja": "報連相",
+      "ne": "होउ-रेन-सोउ: रिपोर्ट, खबर, सल्लाह",
+      "items": [
+        { "ja": "報連相", "kana": "ほうれんそう", "en": "report, contact, consult (the basic rule of Japanese work)", "ne": "रिपोर्ट, खबर, सल्लाह (जापानी कामको आधारभूत नियम)", "ex": "仕事では報連相が大切です。", "exEn": "Hō-ren-sō is important at work.", "exNe": "काममा होउरेनसोउ महत्त्वपूर्ण छ।", "tip": "報告 = report what you did, 連絡 = share news, 相談 = ask before you decide alone. (ほうれんそう also means spinach!)", "tipNe": "報告 = गरेको काम भन्नु, 連絡 = खबर दिनु, 相談 = आफैँ निर्णय गर्नुअघि सोध्नु। (ほうれんそう को अर्को अर्थ पालुंगो पनि हो!)" },
+        { "ja": "報告", "kana": "ほうこく", "en": "report", "ne": "रिपोर्ट (जानकारी दिनु)", "ex": "終わったら、班長に報告してください。", "exEn": "When you finish, report to the team leader.", "exNe": "सकिएपछि टोली नेतालाई जानकारी दिनुहोस्।" },
+        { "ja": "連絡", "kana": "れんらく", "en": "contact, notice", "ne": "खबर, सम्पर्क", "ex": "休む時は必ず連絡してください。", "exEn": "Always tell us when you are absent.", "exNe": "बिदा बस्दा सधैँ खबर गर्नुहोस्।" },
+        { "ja": "相談", "kana": "そうだん", "en": "consultation, asking for advice", "ne": "सल्लाह", "ex": "ちょっと相談があるんですが。", "exEn": "There's something I'd like to ask your advice on.", "exNe": "अलिकति सल्लाह लिनु थियो।" },
+        { "ja": "今よろしいですか", "kana": "いまよろしいですか", "en": "Do you have a moment now?", "ne": "अहिले एकछिन समय छ?", "ex": "すみません、今よろしいですか。", "exEn": "Excuse me, do you have a moment?", "exNe": "माफ गर्नुहोस्, अहिले एकछिन समय छ?" },
+        { "ja": "わかりました", "en": "I understand / Got it", "ne": "बुझेँ", "ex": "はい、わかりました。すぐやります。", "exEn": "Yes, got it. I'll do it right away.", "exNe": "हुन्छ, बुझेँ। तुरुन्तै गर्छु।" },
+        { "ja": "かしこまりました", "en": "Certainly (very polite 'understood')", "ne": "हवस् (धेरै विनम्र 'बुझेँ')", "ex": "かしこまりました。少々お待ちください。", "exEn": "Certainly. Please wait a moment.", "exNe": "हवस्। एकछिन पर्खनुहोस्।" },
+        { "ja": "もう一度お願いします", "kana": "もういちどおねがいします", "en": "Once more, please", "ne": "फेरि एक पटक भन्नुहोस्", "ex": "すみません、もう一度お願いします。", "exEn": "Sorry, once more please.", "exNe": "माफ गर्नुहोस्, फेरि एक पटक भन्नुहोस्।", "tip": "It is always OK to ask again. Guessing and doing it wrong is worse.", "tipNe": "फेरि सोध्नु सधैँ ठिक हो। अड्कलेर गलत गर्नु झन् नराम्रो हो।" },
+        { "ja": "ゆっくり話してください", "kana": "ゆっくりはなしてください", "en": "Please speak slowly", "ne": "बिस्तारै बोल्नुहोस्", "ex": "すみません、ゆっくり話してください。", "exEn": "Sorry, please speak slowly.", "exNe": "माफ गर्नुहोस्, बिस्तारै बोल्नुहोस्।" },
+        { "ja": "メモしてもいいですか", "en": "May I take notes?", "ne": "टिपोट गर्न सक्छु?", "ex": "大事なので、メモしてもいいですか。", "exEn": "It's important. May I take notes?", "exNe": "महत्त्वपूर्ण भएकाले टिपोट गर्न सक्छु?" },
+        { "ja": "確認させてください", "kana": "かくにんさせてください", "en": "Let me check / confirm", "ne": "मलाई जाँच्न दिनुहोस्", "ex": "明日は八時ですね。確認させてください。", "exEn": "Tomorrow is at eight, right? Let me confirm.", "exNe": "भोलि आठ बजे हो नि? पक्का गर्न दिनुहोस्।" },
+        { "ja": "教えていただけませんか", "kana": "おしえていただけませんか", "en": "Could you please teach / tell me?", "ne": "मलाई सिकाइदिनुहुन्छ कि?", "ex": "この機械の使い方を教えていただけませんか。", "exEn": "Could you please show me how to use this machine?", "exNe": "यो मेसिन कसरी चलाउने, सिकाइदिनुहुन्छ कि?" }
+      ]
+    },
+    {
+      "en": "Polite words at work",
+      "ja": "職場の丁寧な言葉",
+      "ne": "कार्यस्थलका विनम्र शब्द",
+      "items": [
+        { "ja": "失礼します", "kana": "しつれいします", "en": "Excuse me (entering a room, interrupting)", "ne": "माफ गर्नुहोस् (कोठामा पस्दा, बीचमा बोल्दा)", "ex": "失礼します。山田です。", "exEn": "Excuse me. It's Yamada.", "exNe": "माफ गर्नुहोस्। म यामादा हुँ।" },
+        { "ja": "失礼しました", "kana": "しつれいしました", "en": "Excuse me (leaving a room) / Sorry for that", "ne": "माफ गर्नुहोस् (कोठाबाट निस्कँदा)", "ex": "ありがとうございました。失礼しました。", "exEn": "Thank you very much. Excuse me.", "exNe": "धन्यवाद। अनुमति पाऊँ।" },
+        { "ja": "よろしくお願いします", "kana": "よろしくおねがいします", "en": "I'm counting on you / Please treat me well", "ne": "सहयोगको अपेक्षा गर्छु", "ex": "新しく入りました。よろしくお願いします。", "exEn": "I'm new here. I look forward to working with you.", "exNe": "म नयाँ आएँ। सहयोगको अपेक्षा गर्छु।" },
+        { "ja": "お願いします", "kana": "おねがいします", "en": "Please (asking for something)", "ne": "कृपया (केही माग्दा)", "ex": "チェックをお願いします。", "exEn": "Please check this.", "exNe": "कृपया जाँचिदिनुहोस्।" },
+        { "ja": "ありがとうございます", "en": "Thank you", "ne": "धन्यवाद", "ex": "手伝ってくれて、ありがとうございます。", "exEn": "Thank you for helping me.", "exNe": "सहयोग गर्नुभएकोमा धन्यवाद।" },
+        { "ja": "すみません", "en": "Excuse me / Sorry", "ne": "माफ गर्नुहोस्", "ex": "すみません、ちょっといいですか。", "exEn": "Excuse me, have you got a second?", "exNe": "माफ गर्नुहोस्, एकछिन मिल्छ?" },
+        { "ja": "大丈夫です", "kana": "だいじょうぶです", "en": "I'm OK / That's fine", "ne": "ठिक छ", "ex": "はい、一人で大丈夫です。", "exEn": "Yes, I'm fine on my own.", "exNe": "हो, म एक्लै ठिक छु।" },
+        { "ja": "できません", "en": "I can't (do it)", "ne": "म सक्दिनँ", "ex": "すみません、まだ一人ではできません。", "exEn": "Sorry, I can't do it alone yet.", "exNe": "माफ गर्नुहोस्, म अझै एक्लै सक्दिनँ।", "tip": "Saying できません honestly is safer than saying はい and not understanding.", "tipNe": "नबुझी はい भन्नुभन्दा इमानदारीपूर्वक できません भन्नु सुरक्षित हो।" },
+        { "ja": "社長", "kana": "しゃちょう", "en": "company president", "ne": "कम्पनीका अध्यक्ष", "ex": "社長は今日、会議です。", "exEn": "The president is in a meeting today.", "exNe": "अध्यक्ष आज बैठकमा हुनुहुन्छ।" },
+        { "ja": "上司", "kana": "じょうし", "en": "boss, supervisor", "ne": "हाकिम", "ex": "上司に相談してから決めます。", "exEn": "I'll decide after asking my boss.", "exNe": "हाकिमसँग सल्लाह गरेर निर्णय गर्छु।" },
+        { "ja": "先輩", "kana": "せんぱい", "en": "senior coworker", "ne": "सिनियर सहकर्मी", "ex": "先輩に仕事を教えてもらいました。", "exEn": "A senior coworker taught me the job.", "exNe": "सिनियर सहकर्मीले काम सिकाउनुभयो।" },
+        { "ja": "同僚", "kana": "どうりょう", "en": "coworker, colleague", "ne": "सहकर्मी", "ex": "同僚と一緒に昼ご飯を食べます。", "exEn": "I eat lunch with my coworkers.", "exNe": "सहकर्मीसँग दिउँसोको खाना खान्छु।" },
+        { "ja": "お客様", "kana": "おきゃくさま", "en": "customer, guest (polite)", "ne": "ग्राहक (विनम्र)", "ex": "お客様、こちらへどうぞ。", "exEn": "This way, please (to a customer).", "exNe": "ग्राहकज्यू, यता आउनुहोस्।" }
+      ]
+    },
+    {
+      "en": "Workplace rules",
+      "ja": "職場のルール",
+      "ne": "कार्यस्थलका नियम",
+      "items": [
+        { "ja": "時間を守る", "kana": "じかんをまもる", "en": "to be on time", "ne": "समय पालना गर्नु", "ex": "日本の会社では時間を守ることが大切です。", "exEn": "Being on time is important in Japanese companies.", "exNe": "जापानी कम्पनीमा समय पालना गर्नु महत्त्वपूर्ण छ।", "tip": "Arrive 5–10 minutes early so you are ready at the start time.", "tipNe": "सुरु हुने समयमा तयार हुन ५–१० मिनेट अगाडि पुग्नुहोस्।" },
+        { "ja": "ルールを守る", "kana": "るーるをまもる", "en": "to follow the rules", "ne": "नियम पालना गर्नु", "ex": "会社のルールを守ってください。", "exEn": "Please follow the company rules.", "exNe": "कम्पनीको नियम पालना गर्नुहोस्।" },
+        { "ja": "身だしなみ", "kana": "みだしなみ", "en": "neat appearance, grooming", "ne": "सफा सुग्घर रूप", "ex": "仕事の前に身だしなみをチェックします。", "exEn": "I check my appearance before work.", "exNe": "कामअघि आफ्नो रूप जाँच्छु।" },
+        { "ja": "私語禁止", "kana": "しごきんし", "en": "no chatting (during work)", "ne": "काम गर्दा गफ गर्न निषेध", "ex": "ラインでは私語禁止です。", "exEn": "No chatting on the line.", "exNe": "लाइनमा गफ गर्न निषेध छ।" },
+        { "ja": "携帯電話", "kana": "けいたいでんわ", "en": "mobile phone", "ne": "मोबाइल फोन", "ex": "作業中は携帯電話を使わないでください。", "exEn": "Don't use your phone while working.", "exNe": "काम गर्दा मोबाइल प्रयोग नगर्नुहोस्।" },
+        { "ja": "ロッカー", "en": "locker", "ne": "लकर", "ex": "荷物はロッカーに入れてください。", "exEn": "Put your things in the locker.", "exNe": "सामान लकरमा राख्नुहोस्।" },
+        { "ja": "喫煙所", "kana": "きつえんじょ", "en": "smoking area", "ne": "धूमपान गर्ने ठाउँ", "ex": "たばこは喫煙所で吸ってください。", "exEn": "Please smoke only in the smoking area.", "exNe": "चुरोट धूमपान गर्ने ठाउँमा मात्र पिउनुहोस्।" },
+        { "ja": "写真禁止", "kana": "しゃしんきんし", "en": "no photos", "ne": "फोटो खिच्न निषेध", "ex": "工場の中は写真禁止です。", "exEn": "No photos inside the factory.", "exNe": "कारखानाभित्र फोटो खिच्न निषेध छ।", "tip": "Don't post photos of your workplace or products on social media. It can break company secrets.", "tipNe": "कार्यस्थल वा उत्पादनको फोटो सामाजिक सञ्जालमा नहाल्नुहोस्। कम्पनीको गोपनीयता भंग हुन सक्छ।" },
+        { "ja": "持ち帰り禁止", "kana": "もちかえりきんし", "en": "do not take home", "ne": "घर लैजान निषेध", "ex": "会社の物は持ち帰り禁止です。", "exEn": "Company items must not be taken home.", "exNe": "कम्पनीको सामान घर लैजान निषेध छ।" },
+        { "ja": "就業規則", "kana": "しゅうぎょうきそく", "en": "work rules (official company rulebook)", "ne": "कम्पनीको आधिकारिक नियमावली", "ex": "就業規則をよく読んでください。", "exEn": "Please read the work rules carefully.", "exNe": "कम्पनीको नियमावली राम्ररी पढ्नुहोस्।" },
+        { "ja": "雇用契約書", "kana": "こようけいやくしょ", "en": "employment contract", "ne": "रोजगार सम्झौतापत्र", "ex": "雇用契約書をもう一度確認します。", "exEn": "I'll check my employment contract again.", "exNe": "रोजगार सम्झौतापत्र फेरि जाँच्छु।", "tip": "Keep a copy of your contract. You have the right to get it in writing and to understand it.", "tipNe": "आफ्नो सम्झौतापत्रको प्रति राख्नुहोस्। लिखित रूपमा पाउने र बुझ्ने अधिकार तपाईंको हो।" },
+        { "ja": "整理整頓", "kana": "せいりせいとん", "en": "keeping things tidy and in order", "ne": "सामान मिलाएर सफा राख्नु", "ex": "自分の机を整理整頓しましょう。", "exEn": "Keep your own desk tidy.", "exNe": "आफ्नो टेबल सफा र मिलाएर राखौँ।" }
+      ]
+    },
+    {
+      "en": "Talking with coworkers",
+      "ja": "同僚との会話",
+      "ne": "सहकर्मीसँग कुराकानी",
+      "items": [
+        { "ja": "手伝いましょうか", "kana": "てつだいましょうか", "en": "Shall I help you?", "ne": "म सहयोग गरूँ?", "ex": "重そうですね。手伝いましょうか。", "exEn": "That looks heavy. Shall I help?", "exNe": "गह्रौँ जस्तो छ। सहयोग गरूँ?" },
+        { "ja": "助かりました", "kana": "たすかりました", "en": "That really helped", "ne": "धेरै सहयोग भयो", "ex": "ありがとうございます。本当に助かりました。", "exEn": "Thank you. That really helped.", "exNe": "धन्यवाद। साँच्चै धेरै सहयोग भयो।" },
+        { "ja": "いただきます", "en": "(said before eating)", "ne": "(खाना खानुअघि भनिने)", "ex": "お弁当、いただきます。", "exEn": "(Before eating my lunch box.)", "exNe": "(खाजा खानुअघि भनिन्छ।)" },
+        { "ja": "ごちそうさまでした", "en": "Thank you for the meal (after eating, or when someone paid)", "ne": "खानाका लागि धन्यवाद (खाएपछि, वा कसैले तिरिदिँदा)", "ex": "部長、ごちそうさまでした。", "exEn": "Thank you for the meal, sir.", "exNe": "हाकिमज्यू, खानाका लागि धन्यवाद।" },
+        { "ja": "お土産", "kana": "おみやげ", "en": "souvenir, small gift from a trip", "ne": "उपहार (यात्राबाट ल्याएको)", "ex": "ネパールのお土産です。皆さんでどうぞ。", "exEn": "It's a souvenir from Nepal. Please share it, everyone.", "exNe": "नेपालबाट ल्याएको उपहार हो। सबैले खानुहोस्।", "tip": "After a trip home, many people bring small snacks to share at work.", "tipNe": "देशबाट फर्केपछि धेरैले काममा बाँड्न सानो खाजा ल्याउँछन्।" },
+        { "ja": "飲み会", "kana": "のみかい", "en": "drinking party (with coworkers)", "ne": "सहकर्मीसँगको भोज", "ex": "金曜日に飲み会がありますが、来ますか。", "exEn": "There's a work party on Friday. Will you come?", "exNe": "शुक्रबार भोज छ, आउनुहुन्छ?" },
+        { "ja": "お酒が飲めません", "kana": "おさけがのめません", "en": "I can't drink alcohol", "ne": "म रक्सी पिउन सक्दिनँ", "ex": "すみません、お酒が飲めません。ジュースでお願いします。", "exEn": "Sorry, I can't drink alcohol. Juice, please.", "exNe": "माफ गर्नुहोस्, म रक्सी पिउँदिनँ। जुस दिनुहोस्।", "tip": "It is fine to refuse alcohol. You can still join and drink juice or tea.", "tipNe": "रक्सी अस्वीकार गर्नु ठिक हो। जुस वा चिया पिएर पनि सहभागी हुन सकिन्छ।" },
+        { "ja": "また今度", "kana": "またこんど", "en": "Maybe next time", "ne": "अर्को पटक", "ex": "今日は用事があるので、また今度お願いします。", "exEn": "I have plans today, so next time, please.", "exNe": "आज काम छ, अर्को पटक जाऔँ।" },
+        { "ja": "おめでとうございます", "en": "Congratulations", "ne": "बधाई छ", "ex": "結婚、おめでとうございます。", "exEn": "Congratulations on your wedding.", "exNe": "विवाहको बधाई छ।" },
+        { "ja": "お大事に", "kana": "おだいじに", "en": "Take care (to someone sick)", "ne": "आफ्नो ख्याल राख्नुहोस् (बिरामीलाई)", "ex": "風邪ですか。お大事に。", "exEn": "A cold? Take care of yourself.", "exNe": "रुघा लाग्यो? ख्याल राख्नुहोस्।" },
+        { "ja": "お世話になりました", "kana": "おせわになりました", "en": "Thank you for everything (when leaving a job)", "ne": "सबै कुराका लागि धन्यवाद (काम छोड्दा)", "ex": "三年間、お世話になりました。", "exEn": "Thank you for everything over these three years.", "exNe": "तीन वर्षसम्म सबै कुराका लागि धन्यवाद।" }
+      ]
+    },
+    {
+      "en": "Problems and your rights",
+      "ja": "困った時と権利",
+      "ne": "समस्या र तपाईंको अधिकार",
+      "items": [
+        { "ja": "困っています", "kana": "こまっています", "en": "I'm in trouble / I have a problem", "ne": "म समस्यामा छु", "ex": "給料のことで困っています。", "exEn": "I have a problem with my pay.", "exNe": "तलबको विषयमा समस्या छ।" },
+        { "ja": "給料", "kana": "きゅうりょう", "en": "salary, wages", "ne": "तलब", "ex": "給料は毎月二十五日です。", "exEn": "Pay day is the 25th of every month.", "exNe": "तलब हरेक महिनाको २५ गते आउँछ।" },
+        { "ja": "パワハラ", "en": "power harassment (bullying by a boss)", "ne": "पावर हराशमेन्ट (हाकिमको दुर्व्यवहार)", "ex": "パワハラを受けたら、相談してください。", "exEn": "If you face harassment, talk to someone.", "exNe": "दुर्व्यवहार भयो भने कसैसँग सल्लाह गर्नुहोस्।", "tip": "Shouting insults, hitting, or forcing you to work unpaid is not allowed. Write down dates and what happened.", "tipNe": "गाली गर्ने, कुट्ने वा तलब नदिई काम गराउने अनुमति छैन। मिति र के भयो लेखेर राख्नुहोस्।" },
+        { "ja": "セクハラ", "en": "sexual harassment", "ne": "यौन दुर्व्यवहार", "ex": "セクハラは絶対にだめです。", "exEn": "Sexual harassment is never OK.", "exNe": "यौन दुर्व्यवहार कहिल्यै स्वीकार्य छैन।" },
+        { "ja": "労働基準監督署", "kana": "ろうどうきじゅんかんとくしょ", "en": "Labour Standards Inspection Office", "ne": "श्रम मापदण्ड निरीक्षण कार्यालय", "ex": "給料が払われない時は、労働基準監督署に相談できます。", "exEn": "If you are not paid, you can consult the Labour Standards Office.", "exNe": "तलब नपाए श्रम मापदण्ड निरीक्षण कार्यालयमा सल्लाह लिन सकिन्छ।", "tip": "It is a free government office. Some offices have advice in foreign languages.", "tipNe": "यो निःशुल्क सरकारी कार्यालय हो। केही कार्यालयमा विदेशी भाषामा पनि सल्लाह पाइन्छ।" },
+        { "ja": "相談窓口", "kana": "そうだんまどぐち", "en": "help desk, consultation counter", "ne": "सल्लाह केन्द्र", "ex": "外国人のための相談窓口があります。", "exEn": "There is a help desk for foreign residents.", "exNe": "विदेशीका लागि सल्लाह केन्द्र छ।" },
+        { "ja": "辞めたいです", "kana": "やめたいです", "en": "I want to quit", "ne": "म काम छोड्न चाहन्छु", "ex": "来月で辞めたいです。", "exEn": "I'd like to quit at the end of next month.", "exNe": "अर्को महिनादेखि काम छोड्न चाहन्छु।" },
+        { "ja": "退職", "kana": "たいしょく", "en": "leaving a job, resignation", "ne": "जागिर छोड्नु", "ex": "退職の一か月前に言ってください。", "exEn": "Tell us one month before you leave.", "exNe": "जागिर छोड्नुभन्दा एक महिना अगाडि भन्नुहोस्।" },
+        { "ja": "パスポートを返してください", "kana": "ぱすぽーとをかえしてください", "en": "Please give my passport back", "ne": "मेरो राहदानी फिर्ता दिनुहोस्", "ex": "すみません、パスポートを返してください。", "exEn": "Excuse me, please give me back my passport.", "exNe": "माफ गर्नुहोस्, मेरो राहदानी फिर्ता दिनुहोस्।", "tip": "In Japan, an employer must not keep your passport or residence card against your will.", "tipNe": "जापानमा रोजगारदाताले तपाईंको इच्छाविरुद्ध राहदानी वा बसोबास कार्ड राख्न पाउँदैन।" },
+        { "ja": "通訳", "kana": "つうやく", "en": "interpreter", "ne": "दोभाषे", "ex": "ネパール語の通訳をお願いできますか。", "exEn": "Could I have a Nepali interpreter?", "exNe": "नेपाली दोभाषे पाउन सकिन्छ?" }
+      ]
+    }
+  ]
+}

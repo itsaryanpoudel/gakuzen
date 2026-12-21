@@ -5593,4 +5593,23 @@ do $$ begin
   raise notice 'OK 0060: greetings 118, factory_safety 125, disaster 80 words (all drafts, runs twice)';
 end $$;
 
+-- 0061: work_manners, health, living, transport, food, money lesson content, all drafts, safe to run twice
+\ir ../migrations/0061_daily_work_health_living_transport_food_money.sql
+\ir ../migrations/0061_daily_work_health_living_transport_food_money.sql
+do $$
+declare
+  want constant jsonb := '{"work_manners":[7,83],"health":[6,89],"living":[6,73],"transport":[5,62],"food":[6,80],"money":[5,60]}';
+  k text;
+begin
+  for k in select jsonb_object_keys(want) loop
+    assert (select count(*) from public.daily_parts where theme = k and position < 900) = (want -> k ->> 0)::int, k || ' parts';
+    assert (select count(*) from public.daily_items i join public.daily_parts p on p.id = i.part_id
+            where p.theme = k and p.position < 900 and i.status = 'draft') = (want -> k ->> 1)::int, k || ' drafts';
+  end loop;
+  assert not exists (select 1 from public.daily_items i join public.daily_parts p on p.id = i.part_id where i.theme <> p.theme), 'items sit in their own theme';
+  assert (select count(*) from public.daily_items where theme in ('greetings', 'factory_safety', 'disaster')) = 323, 'themes 2-4 untouched';
+  assert (select count(*) from public.daily_themes t where exists (select 1 from public.daily_parts p where p.theme = t.code and p.position < 900)) = 10, 'all 10 themes have lessons';
+  raise notice 'OK 0061: work_manners 83, health 89, living 73, transport 62, food 80, money 60 words (all drafts, runs twice)';
+end $$;
+
 \echo 'ALL TESTS PASSED'
