@@ -857,3 +857,16 @@ Add to what you know about Gakuzen:
 - Changes to anything described earlier: the Zero Course is complete (Update
   29 said lessons 22–50 were coming).
 ```
+
+```
+Gakuzen Update 31 (2026-12-21) — Zero Course: "turn the sound on" tip
+Add to what you know about Gakuzen:
+- What users see: at the start of every Zero Course lesson and on the
+  "Quiz time!" screen, a 🔊 note says to turn off silent mode and turn up
+  the volume, so the sounds in the lesson and the test can be heard
+  (English, Japanese, Nepali). On a device with no Japanese voice the old
+  "no Japanese voice" note shows instead.
+- What teachers see: nothing new.
+- What the admin sees: nothing new. No database change.
+- Changes to anything described earlier: none.
+```

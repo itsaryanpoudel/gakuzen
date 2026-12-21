@@ -2714,6 +2714,7 @@ export const ja: Partial<Dict> = {
   "zero.grad": "卒業テスト",
   "zero.moreSoon": "単語・数字・漢字・文のレッスンも準備中です。",
   "zero.backMap": "マップに戻る",
+  "zero.soundTip": "マナーモード（消音）をオフにして、音量を上げてください。レッスンとテストの音が聞こえるようになります。",
   "zero.noVoice": "この端末には日本語の音声がないので、音なしで進みます。読むだけでも全部学べます。",
   "zero.begin": "始めよう",
   "zero.cardOf": "{n} / {total}",

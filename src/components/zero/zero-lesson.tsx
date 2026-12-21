@@ -238,7 +238,14 @@ export function ZeroLesson({
               {text.intro}
             </Speech>
           </div>
-          {!voice.ready && <p className="mt-3 rounded-xl bg-sun/10 px-3 py-2 text-xs text-ink/70">{t('zero.noVoice')}</p>}
+          {voice.ready ? (
+            <p className="mt-3 flex items-start gap-2 rounded-xl bg-indigo/5 px-3 py-2.5 text-sm text-ink/80 ring-1 ring-indigo/15" data-testid="zero-sound-tip">
+              <span aria-hidden className="text-lg leading-none">🔊</span>
+              <span>{t('zero.soundTip')}</span>
+            </p>
+          ) : (
+            <p className="mt-3 rounded-xl bg-sun/10 px-3 py-2 text-xs text-ink/70">{t('zero.noVoice')}</p>
+          )}
           <button
             type="button"
             onClick={() => {
@@ -282,6 +289,12 @@ export function ZeroLesson({
           <Speech pose="cheer" size={140}>
             {t('zero.quizTime', { n: def.size })}
           </Speech>
+          {voice.ready && (
+            <p className="mt-3 flex items-start gap-2 rounded-xl bg-indigo/5 px-3 py-2.5 text-sm text-ink/80 ring-1 ring-indigo/15" data-testid="zero-sound-tip-quiz">
+              <span aria-hidden className="text-lg leading-none">🔊</span>
+              <span>{t('zero.soundTip')}</span>
+            </p>
+          )}
           <button type="button" onClick={startQuiz} className="mt-6 w-full rounded-2xl bg-vermillion py-4 font-heading text-lg text-white shadow-sm transition active:scale-[0.97]" data-testid="zero-start-quiz">
             {t('zero.startQuiz')} ✏️
           </button>

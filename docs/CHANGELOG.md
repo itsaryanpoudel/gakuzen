@@ -2,6 +2,13 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-21 — Zero Course: "turn the sound on" tip
+
+- Lesson start screen and "Quiz time!" screen now show a 🔊 tip: turn off
+  silent mode and turn up the volume to hear the sounds in the lesson and
+  the test (en/ja/ne, key `zero.soundTip`). It shows only when the device
+  has a Japanese voice; otherwise the existing "no Japanese voice" note shows.
+
 ## 2026-12-21 — Japanese Zero Course (part 2: words, numbers, kanji, sentences, graduation)
 
 - Lessons **22–50** are now ready, so the whole course (50 lessons) can be

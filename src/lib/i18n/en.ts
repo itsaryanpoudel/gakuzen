@@ -2742,6 +2742,7 @@ export const en = {
   "zero.grad": "Graduation",
   "zero.moreSoon": "More lessons are on the way: words, numbers, kanji and sentences.",
   "zero.backMap": "Back to the map",
+  "zero.soundTip": "Turn off silent mode and turn up the volume, so you can hear the sounds in the lesson and the test.",
   "zero.noVoice": "This device has no Japanese voice, so the lesson runs without sound. You can still learn everything by reading.",
   "zero.begin": "Let's begin",
   "zero.cardOf": "{n} / {total}",
