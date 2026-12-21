@@ -1,0 +1,1218 @@
+{
+  "theme": "factory_safety",
+  "parts": [
+    {
+      "en": "Danger! Stop! (words to react to fast)",
+      "ja": "危ない！止めて！",
+      "ne": "खतरा! रोक्नुहोस्! (तुरुन्तै बुझ्नुपर्ने शब्द)",
+      "items": [
+        {
+          "ja": "危ない",
+          "kana": "あぶない",
+          "en": "Watch out! / Dangerous!",
+          "ne": "होसियार! / खतरा!",
+          "ex": "危ない！下がって！",
+          "exEn": "Watch out! Step back!",
+          "exNe": "होसियार! पछाडि हट्नुहोस्!",
+          "tip": "If you hear 危ない, stop moving and look around first.",
+          "tipNe": "危ない सुन्नुभयो भने पहिले रोकिनुहोस् र वरिपरि हेर्नुहोस्।"
+        },
+        {
+          "ja": "止めて",
+          "kana": "とめて",
+          "en": "Stop it! (stop the machine / the action)",
+          "ne": "रोक्नुहोस्! (मेसिन वा काम)",
+          "ex": "機械を止めて！",
+          "exEn": "Stop the machine!",
+          "exNe": "मेसिन रोक्नुहोस्!"
+        },
+        {
+          "ja": "止まれ",
+          "kana": "とまれ",
+          "en": "Stop! (you, stop moving)",
+          "ne": "रोकिनुहोस्! (हिँड्न बन्द)",
+          "ex": "フォークリフトが来る！止まれ！",
+          "exEn": "A forklift is coming! Stop!",
+          "exNe": "फोर्कलिफ्ट आउँदैछ! रोकिनुहोस्!",
+          "tip": "止めて = stop something. 止まれ = stop yourself (also on red road signs).",
+          "tipNe": "止めて = केही रोक्नु। 止まれ = आफैँ रोकिनु (रातो सडक चिन्हमा पनि हुन्छ)।"
+        },
+        {
+          "ja": "待って",
+          "kana": "まって",
+          "en": "Wait!",
+          "ne": "पर्खनुहोस्!",
+          "ex": "待って！まだ電源が入っています。",
+          "exEn": "Wait! The power is still on.",
+          "exNe": "पर्खनुहोस्! अझै बिजुली चालु छ।"
+        },
+        {
+          "ja": "下がって",
+          "kana": "さがって",
+          "en": "Step back!",
+          "ne": "पछाडि हट्नुहोस्!",
+          "ex": "危ないから、下がってください。",
+          "exEn": "It's dangerous, so please step back.",
+          "exNe": "खतरा भएकाले पछाडि हट्नुहोस्।"
+        },
+        {
+          "ja": "離れて",
+          "kana": "はなれて",
+          "en": "Move away! / Keep away!",
+          "ne": "टाढा जानुहोस्!",
+          "ex": "機械から離れてください。",
+          "exEn": "Please move away from the machine.",
+          "exNe": "मेसिनबाट टाढा जानुहोस्।"
+        },
+        {
+          "ja": "触らないで",
+          "kana": "さわらないで",
+          "en": "Don't touch!",
+          "ne": "नछुनुहोस्!",
+          "ex": "熱いから触らないでください。",
+          "exEn": "It's hot, so don't touch it.",
+          "exNe": "तातो छ, नछुनुहोस्।"
+        },
+        {
+          "ja": "近づかないで",
+          "kana": "ちかづかないで",
+          "en": "Don't come near!",
+          "ne": "नजिक नआउनुहोस्!",
+          "ex": "作業中は近づかないでください。",
+          "exEn": "Don't come near while work is going on.",
+          "exNe": "काम चलिरहेको बेला नजिक नआउनुहोस्।"
+        },
+        {
+          "ja": "逃げて",
+          "kana": "にげて",
+          "en": "Run! / Get out!",
+          "ne": "भाग्नुहोस्!",
+          "ex": "火事だ！逃げて！",
+          "exEn": "Fire! Get out!",
+          "exNe": "आगो लाग्यो! भाग्नुहोस्!"
+        },
+        {
+          "ja": "気をつけて",
+          "kana": "きをつけて",
+          "en": "Be careful",
+          "ne": "ध्यान दिनुहोस्",
+          "ex": "床が濡れているので気をつけて。",
+          "exEn": "The floor is wet, so be careful.",
+          "exNe": "भुइँ भिजेको छ, ध्यान दिनुहोस्।"
+        },
+        {
+          "ja": "注意",
+          "kana": "ちゅうい",
+          "en": "caution, attention",
+          "ne": "सावधानी",
+          "ex": "ここは段差に注意してください。",
+          "exEn": "Watch the step here.",
+          "exNe": "यहाँ खुड्किलोमा सावधानी अपनाउनुहोस्।"
+        },
+        {
+          "ja": "危険",
+          "kana": "きけん",
+          "en": "danger",
+          "ne": "खतरा",
+          "ex": "この中は危険です。入らないでください。",
+          "exEn": "It is dangerous inside. Please do not enter.",
+          "exNe": "यसभित्र खतरा छ। भित्र नपस्नुहोस्।"
+        },
+        {
+          "ja": "急いで",
+          "kana": "いそいで",
+          "en": "Hurry!",
+          "ne": "छिटो गर्नुहोस्!",
+          "ex": "急いで班長を呼んで！",
+          "exEn": "Hurry and call the team leader!",
+          "exNe": "छिटो टोली नेतालाई बोलाउनुहोस्!"
+        },
+        {
+          "ja": "大丈夫ですか",
+          "kana": "だいじょうぶですか",
+          "en": "Are you OK?",
+          "ne": "ठिक हुनुहुन्छ?",
+          "ex": "けがはありませんか。大丈夫ですか。",
+          "exEn": "Are you hurt? Are you OK?",
+          "exNe": "चोट लागेन? ठिक हुनुहुन्छ?"
+        },
+        {
+          "ja": "やめて",
+          "en": "Stop doing that! / Don't!",
+          "ne": "त्यसो नगर्नुहोस्!",
+          "ex": "手で押すのはやめてください。",
+          "exEn": "Please stop pushing it by hand.",
+          "exNe": "हातले धकेल्न बन्द गर्नुहोस्।"
+        }
+      ]
+    },
+    {
+      "en": "Safety gear",
+      "ja": "保護具",
+      "ne": "सुरक्षा सामग्री",
+      "items": [
+        {
+          "ja": "ヘルメット",
+          "en": "helmet, hard hat",
+          "ne": "हेलमेट",
+          "ex": "倉庫ではヘルメットをかぶってください。",
+          "exEn": "Please wear a helmet in the warehouse.",
+          "exNe": "गोदाममा हेलमेट लगाउनुहोस्।",
+          "tip": "Fasten the chin strap. A loose helmet falls off when you need it.",
+          "tipNe": "चिउँडोको पट्टा कस्नुहोस्। खुकुलो हेलमेट चाहिएकै बेला खस्छ।"
+        },
+        {
+          "ja": "安全靴",
+          "kana": "あんぜんぐつ",
+          "en": "safety shoes",
+          "ne": "सुरक्षा जुत्ता",
+          "ex": "工場の中では安全靴をはきます。",
+          "exEn": "We wear safety shoes inside the factory.",
+          "exNe": "कारखानाभित्र सुरक्षा जुत्ता लगाउँछौँ।"
+        },
+        {
+          "ja": "手袋",
+          "kana": "てぶくろ",
+          "en": "gloves",
+          "ne": "पन्जा",
+          "ex": "手袋をしてから箱を持ってください。",
+          "exEn": "Put on gloves before you pick up the box.",
+          "exNe": "पन्जा लगाएर मात्र बाकस उठाउनुहोस्।",
+          "tip": "Some machines (drills, lathes) are used WITHOUT cotton gloves, because gloves can get caught. Follow the sign at each machine.",
+          "tipNe": "केही मेसिन (ड्रिल, खराद) मा कपडाको पन्जा लगाउनु हुँदैन, किनकि पन्जा अड्किन सक्छ। हरेक मेसिनको सूचना पालना गर्नुहोस्।"
+        },
+        {
+          "ja": "軍手",
+          "kana": "ぐんて",
+          "en": "cotton work gloves",
+          "ne": "कपडाको काम गर्ने पन्जा",
+          "ex": "軍手を一組ください。",
+          "exEn": "One pair of cotton gloves, please.",
+          "exNe": "एक जोर कपडाको पन्जा दिनुहोस्।"
+        },
+        {
+          "ja": "保護メガネ",
+          "kana": "ほごめがね",
+          "en": "safety glasses, goggles",
+          "ne": "सुरक्षा चस्मा",
+          "ex": "削る時は保護メガネをかけてください。",
+          "exEn": "Wear safety glasses when grinding.",
+          "exNe": "घोट्दा (ग्राइन्ड गर्दा) सुरक्षा चस्मा लगाउनुहोस्।"
+        },
+        {
+          "ja": "マスク",
+          "en": "mask",
+          "ne": "मास्क",
+          "ex": "粉が多いので、マスクをしてください。",
+          "exEn": "There is a lot of dust, so wear a mask.",
+          "exNe": "धुलो धेरै भएकाले मास्क लगाउनुहोस्।"
+        },
+        {
+          "ja": "耳栓",
+          "kana": "みみせん",
+          "en": "earplugs",
+          "ne": "कानको प्लग",
+          "ex": "音が大きいので、耳栓をしてください。",
+          "exEn": "It's loud, so please wear earplugs.",
+          "exNe": "आवाज ठूलो भएकाले कानमा प्लग लगाउनुहोस्।"
+        },
+        {
+          "ja": "作業服",
+          "kana": "さぎょうふく",
+          "en": "work clothes, uniform",
+          "ne": "काम गर्ने लुगा (युनिफर्म)",
+          "ex": "更衣室で作業服に着替えます。",
+          "exEn": "We change into work clothes in the locker room.",
+          "exNe": "लुगा फेर्ने कोठामा काम गर्ने लुगा लगाउँछौँ।"
+        },
+        {
+          "ja": "安全帯",
+          "kana": "あんぜんたい",
+          "en": "safety harness (for work at height)",
+          "ne": "सुरक्षा बेल्ट (उचाइमा काम गर्दा)",
+          "ex": "高い所では必ず安全帯を使います。",
+          "exEn": "Always use a safety harness at height.",
+          "exNe": "अग्लो ठाउँमा सधैँ सुरक्षा बेल्ट प्रयोग गर्नुहोस्।",
+          "tip": "Today it is often called フルハーネス (full harness).",
+          "tipNe": "आजकल यसलाई フルハーネス (फुल हार्नेस) पनि भनिन्छ।"
+        },
+        {
+          "ja": "着用",
+          "kana": "ちゃくよう",
+          "en": "wearing (on signs: must be worn)",
+          "ne": "लगाउनु (सूचनामा: अनिवार्य लगाउनुहोस्)",
+          "ex": "ヘルメット着用",
+          "exEn": "Helmets must be worn.",
+          "exNe": "हेलमेट अनिवार्य लगाउनुहोस्।"
+        },
+        {
+          "ja": "かぶる",
+          "en": "to put on (a hat, helmet)",
+          "ne": "(टोपी, हेलमेट) लगाउनु",
+          "ex": "帽子をかぶってください。",
+          "exEn": "Please put on your cap.",
+          "exNe": "टोपी लगाउनुहोस्।"
+        },
+        {
+          "ja": "外さないで",
+          "kana": "はずさないで",
+          "en": "Don't take it off",
+          "ne": "नखोल्नुहोस्",
+          "ex": "作業中はメガネを外さないでください。",
+          "exEn": "Don't take off your glasses while working.",
+          "exNe": "काम गर्दा चस्मा नखोल्नुहोस्।"
+        }
+      ]
+    },
+    {
+      "en": "Machines and tools",
+      "ja": "機械と道具",
+      "ne": "मेसिन र औजार",
+      "items": [
+        {
+          "ja": "機械",
+          "kana": "きかい",
+          "en": "machine",
+          "ne": "मेसिन",
+          "ex": "この機械は使い方が難しいです。",
+          "exEn": "This machine is hard to use.",
+          "exNe": "यो मेसिन चलाउन गाह्रो छ।"
+        },
+        {
+          "ja": "電源",
+          "kana": "でんげん",
+          "en": "power (supply)",
+          "ne": "बिजुली (पावर)",
+          "ex": "掃除の前に電源を切ってください。",
+          "exEn": "Turn off the power before cleaning.",
+          "exNe": "सफा गर्नुअघि पावर बन्द गर्नुहोस्।",
+          "tip": "Turn the power OFF before cleaning, fixing or removing a stuck part. Never reach into a moving machine.",
+          "tipNe": "सफा गर्दा, मर्मत गर्दा वा अड्किएको चीज निकाल्दा पहिले पावर बन्द गर्नुहोस्। चलिरहेको मेसिनभित्र कहिल्यै हात नहाल्नुहोस्।"
+        },
+        {
+          "ja": "スイッチを入れる",
+          "kana": "すいっちをいれる",
+          "en": "to switch on",
+          "ne": "स्विच अन गर्नु",
+          "ex": "合図をしてからスイッチを入れます。",
+          "exEn": "Give a signal, then switch it on.",
+          "exNe": "संकेत दिएर मात्र स्विच अन गर्नुहोस्।"
+        },
+        {
+          "ja": "スイッチを切る",
+          "kana": "すいっちをきる",
+          "en": "to switch off",
+          "ne": "स्विच अफ गर्नु",
+          "ex": "帰る前にスイッチを切ってください。",
+          "exEn": "Switch it off before you go home.",
+          "exNe": "घर जानुअघि स्विच अफ गर्नुहोस्।"
+        },
+        {
+          "ja": "非常停止ボタン",
+          "kana": "ひじょうていしぼたん",
+          "en": "emergency stop button",
+          "ne": "आपत्कालीन रोक्ने बटन",
+          "ex": "何かあったら、非常停止ボタンを押してください。",
+          "exEn": "If anything happens, press the emergency stop button.",
+          "exNe": "केही भयो भने आपत्कालीन रोक्ने बटन थिच्नुहोस्।",
+          "tip": "Usually a big red button. Learn where it is on every machine you use.",
+          "tipNe": "प्रायः ठूलो रातो बटन हुन्छ। आफूले चलाउने हरेक मेसिनमा यो कहाँ छ, थाहा पाउनुहोस्।"
+        },
+        {
+          "ja": "運転中",
+          "kana": "うんてんちゅう",
+          "en": "running, in operation",
+          "ne": "चलिरहेको",
+          "ex": "運転中は手を入れないでください。",
+          "exEn": "Do not put your hand in while it is running.",
+          "exNe": "चलिरहेको बेला हात नहाल्नुहोस्।"
+        },
+        {
+          "ja": "点検中",
+          "kana": "てんけんちゅう",
+          "en": "under inspection / maintenance",
+          "ne": "जाँच (मर्मत) हुँदैछ",
+          "ex": "点検中のため、スイッチを入れないでください。",
+          "exEn": "Under maintenance: do not switch on.",
+          "exNe": "जाँच हुँदैछ, स्विच अन नगर्नुहोस्।",
+          "tip": "If you see a 点検中 tag on a switch, never turn it on. Someone may be inside the machine.",
+          "tipNe": "स्विचमा 点検中 लेखिएको ट्याग देख्नुभयो भने कहिल्यै अन नगर्नुहोस्। मेसिनभित्र कोही हुन सक्छ।"
+        },
+        {
+          "ja": "故障",
+          "kana": "こしょう",
+          "en": "breakdown, out of order",
+          "ne": "बिग्रिएको",
+          "ex": "この機械は故障しています。",
+          "exEn": "This machine is broken.",
+          "exNe": "यो मेसिन बिग्रिएको छ।"
+        },
+        {
+          "ja": "はさまれる",
+          "en": "to get caught / trapped (between parts)",
+          "ne": "च्यापिनु",
+          "ex": "手をはさまれないように気をつけて。",
+          "exEn": "Be careful not to get your hand caught.",
+          "exNe": "हात नच्यापियोस् भनेर ध्यान दिनुहोस्।"
+        },
+        {
+          "ja": "巻き込まれる",
+          "kana": "まきこまれる",
+          "en": "to get pulled into (a turning part)",
+          "ne": "घुमिरहेको भागमा तानिनु",
+          "ex": "長い髪は機械に巻き込まれます。",
+          "exEn": "Long hair can get pulled into the machine.",
+          "exNe": "लामो कपाल मेसिनमा तानिन सक्छ।",
+          "tip": "Tie back long hair and keep sleeves and towels away from turning parts.",
+          "tipNe": "लामो कपाल बाँध्नुहोस्, बाहुला र रुमाल घुम्ने भागबाट टाढा राख्नुहोस्।"
+        },
+        {
+          "ja": "ベルトコンベア",
+          "en": "conveyor belt",
+          "ne": "कन्भेयर बेल्ट",
+          "ex": "ベルトコンベアの上に乗らないでください。",
+          "exEn": "Do not climb onto the conveyor belt.",
+          "exNe": "कन्भेयर बेल्टमाथि नचढ्नुहोस्।"
+        },
+        {
+          "ja": "フォークリフト",
+          "en": "forklift",
+          "ne": "फोर्कलिफ्ट",
+          "ex": "フォークリフトの近くを歩かないでください。",
+          "exEn": "Do not walk near the forklift.",
+          "exNe": "फोर्कलिफ्ट नजिक नहिँड्नुहोस्।",
+          "tip": "Only people with a licence may drive a forklift.",
+          "tipNe": "लाइसेन्स भएका मान्छेले मात्र फोर्कलिफ्ट चलाउन पाउँछन्।"
+        },
+        {
+          "ja": "台車",
+          "kana": "だいしゃ",
+          "en": "hand cart, trolley",
+          "ne": "सामान बोक्ने ठेला (ट्रली)",
+          "ex": "重い物は台車で運んでください。",
+          "exEn": "Move heavy things with a cart.",
+          "exNe": "गह्रौँ सामान ट्रलीमा बोक्नुहोस्।"
+        },
+        {
+          "ja": "工具",
+          "kana": "こうぐ",
+          "en": "tools",
+          "ne": "औजार",
+          "ex": "使った工具は元の場所に戻してください。",
+          "exEn": "Put the tools back where they were.",
+          "exNe": "प्रयोग गरेको औजार पहिलेकै ठाउँमा राख्नुहोस्।"
+        },
+        {
+          "ja": "カッター",
+          "en": "box cutter, utility knife",
+          "ne": "कटर (काट्ने चक्कु)",
+          "ex": "カッターは体の外に向けて使います。",
+          "exEn": "Use the cutter pointing away from your body.",
+          "exNe": "कटर शरीरभन्दा बाहिरतिर फर्काएर प्रयोग गर्नुहोस्।"
+        },
+        {
+          "ja": "刃物",
+          "kana": "はもの",
+          "en": "blades, cutting tools",
+          "ne": "धारिलो औजार",
+          "ex": "刃物を使う時は手袋をしてください。",
+          "exEn": "Wear gloves when using blades.",
+          "exNe": "धारिलो औजार प्रयोग गर्दा पन्जा लगाउनुहोस्।"
+        },
+        {
+          "ja": "重い",
+          "kana": "おもい",
+          "en": "heavy",
+          "ne": "गह्रौँ",
+          "ex": "重いので、二人で持ちましょう。",
+          "exEn": "It's heavy, so let's carry it with two people.",
+          "exNe": "गह्रौँ भएकाले दुई जना मिलेर बोकौँ।",
+          "tip": "Bend your knees, not your back, when you lift.",
+          "tipNe": "उठाउँदा ढाड होइन, घुँडा खुम्च्याउनुहोस्।"
+        },
+        {
+          "ja": "熱い",
+          "kana": "あつい",
+          "en": "hot (to touch)",
+          "ne": "तातो (छुँदा)",
+          "ex": "このパイプは熱いです。",
+          "exEn": "This pipe is hot.",
+          "exNe": "यो पाइप तातो छ।"
+        }
+      ]
+    },
+    {
+      "en": "Work instructions",
+      "ja": "作業の指示",
+      "ne": "कामको निर्देशन",
+      "items": [
+        {
+          "ja": "運んでください",
+          "kana": "はこんでください",
+          "en": "Please carry (it)",
+          "ne": "बोक्नुहोस्",
+          "ex": "この箱を倉庫に運んでください。",
+          "exEn": "Please carry this box to the warehouse.",
+          "exNe": "यो बाकस गोदाममा बोक्नुहोस्।"
+        },
+        {
+          "ja": "置いてください",
+          "kana": "おいてください",
+          "en": "Please put (it) down",
+          "ne": "राख्नुहोस्",
+          "ex": "ここに置いてください。",
+          "exEn": "Please put it here.",
+          "exNe": "यहाँ राख्नुहोस्।"
+        },
+        {
+          "ja": "並べてください",
+          "kana": "ならべてください",
+          "en": "Please line (them) up",
+          "ne": "लाइनमा मिलाउनुहोस्",
+          "ex": "部品をきれいに並べてください。",
+          "exEn": "Please line up the parts neatly.",
+          "exNe": "पार्ट्स राम्ररी लाइनमा मिलाउनुहोस्।"
+        },
+        {
+          "ja": "数えてください",
+          "kana": "かぞえてください",
+          "en": "Please count (them)",
+          "ne": "गन्नुहोस्",
+          "ex": "箱の数を数えてください。",
+          "exEn": "Please count the boxes.",
+          "exNe": "बाकस कति छन् गन्नुहोस्।"
+        },
+        {
+          "ja": "確認してください",
+          "kana": "かくにんしてください",
+          "en": "Please check",
+          "ne": "जाँच गर्नुहोस्",
+          "ex": "数を確認してから送ってください。",
+          "exEn": "Check the number before you send it.",
+          "exNe": "सङ्ख्या जाँचेर मात्र पठाउनुहोस्।"
+        },
+        {
+          "ja": "持ってきてください",
+          "kana": "もってきてください",
+          "en": "Please bring (it)",
+          "ne": "ल्याउनुहोस्",
+          "ex": "テープを持ってきてください。",
+          "exEn": "Please bring the tape.",
+          "exNe": "टेप ल्याउनुहोस्।"
+        },
+        {
+          "ja": "片付けてください",
+          "kana": "かたづけてください",
+          "en": "Please tidy up / put away",
+          "ne": "मिलाएर राख्नुहोस्",
+          "ex": "終わったら、道具を片付けてください。",
+          "exEn": "When you finish, please put the tools away.",
+          "exNe": "सकिएपछि औजार मिलाएर राख्नुहोस्।"
+        },
+        {
+          "ja": "掃除してください",
+          "kana": "そうじしてください",
+          "en": "Please clean",
+          "ne": "सफा गर्नुहोस्",
+          "ex": "床を掃除してください。",
+          "exEn": "Please clean the floor.",
+          "exNe": "भुइँ सफा गर्नुहोस्।"
+        },
+        {
+          "ja": "交換してください",
+          "kana": "こうかんしてください",
+          "en": "Please replace / change",
+          "ne": "फेर्नुहोस्",
+          "ex": "刃を新しいのに交換してください。",
+          "exEn": "Please change the blade for a new one.",
+          "exNe": "ब्लेड नयाँसँग फेर्नुहोस्।"
+        },
+        {
+          "ja": "やり直してください",
+          "kana": "やりなおしてください",
+          "en": "Please do it again",
+          "ne": "फेरि गर्नुहोस्",
+          "ex": "曲がっているので、やり直してください。",
+          "exEn": "It's crooked, so please do it again.",
+          "exNe": "बाङ्गो भएकाले फेरि गर्नुहोस्।"
+        },
+        {
+          "ja": "終わったら教えてください",
+          "kana": "おわったらおしえてください",
+          "en": "Tell me when you finish",
+          "ne": "सकिएपछि भन्नुहोस्",
+          "ex": "この作業が終わったら教えてください。",
+          "exEn": "Tell me when you finish this job.",
+          "exNe": "यो काम सकिएपछि मलाई भन्नुहोस्।"
+        },
+        {
+          "ja": "見本",
+          "kana": "みほん",
+          "en": "sample, model to copy",
+          "ne": "नमुना",
+          "ex": "見本と同じように作ってください。",
+          "exEn": "Please make it the same as the sample.",
+          "exNe": "नमुनाजस्तै बनाउनुहोस्।"
+        },
+        {
+          "ja": "手順",
+          "kana": "てじゅん",
+          "en": "procedure, steps",
+          "ne": "कामको क्रम (प्रक्रिया)",
+          "ex": "手順を守ってください。",
+          "exEn": "Please follow the procedure.",
+          "exNe": "प्रक्रिया पालना गर्नुहोस्।"
+        },
+        {
+          "ja": "順番",
+          "kana": "じゅんばん",
+          "en": "order, turn",
+          "ne": "क्रम / पालो",
+          "ex": "順番に並んでください。",
+          "exEn": "Please line up in order.",
+          "exNe": "पालैपालो लाइन लाग्नुहोस्।"
+        },
+        {
+          "ja": "検査",
+          "kana": "けんさ",
+          "en": "inspection, check",
+          "ne": "जाँच (निरीक्षण)",
+          "ex": "検査で傷を見つけました。",
+          "exEn": "I found a scratch during the inspection.",
+          "exNe": "जाँचको बेला खत (दाग) भेटेँ।"
+        },
+        {
+          "ja": "不良品",
+          "kana": "ふりょうひん",
+          "en": "defective product, reject",
+          "ne": "बिग्रिएको सामान (रिजेक्ट)",
+          "ex": "不良品はこの箱に入れてください。",
+          "exEn": "Put defective items in this box.",
+          "exNe": "बिग्रिएको सामान यो बाकसमा राख्नुहोस्।"
+        },
+        {
+          "ja": "良品",
+          "kana": "りょうひん",
+          "en": "good (passed) product",
+          "ne": "राम्रो (पास भएको) सामान",
+          "ex": "良品と不良品を分けてください。",
+          "exEn": "Separate good items from defective ones.",
+          "exNe": "राम्रो र बिग्रिएको सामान छुट्याउनुहोस्।"
+        },
+        {
+          "ja": "ライン",
+          "en": "production line",
+          "ne": "उत्पादन लाइन",
+          "ex": "今日は二番のラインに入ってください。",
+          "exEn": "Today please work on line 2.",
+          "exNe": "आज दुई नम्बर लाइनमा काम गर्नुहोस्।"
+        },
+        {
+          "ja": "一緒にやりましょう",
+          "kana": "いっしょにやりましょう",
+          "en": "Let's do it together",
+          "ne": "सँगै गरौँ",
+          "ex": "初めてだから、一緒にやりましょう。",
+          "exEn": "It's your first time, so let's do it together.",
+          "exNe": "पहिलो पटक भएकाले सँगै गरौँ।"
+        }
+      ]
+    },
+    {
+      "en": "Questions and reporting at work",
+      "ja": "質問と報告",
+      "ne": "काममा प्रश्न र जानकारी",
+      "items": [
+        {
+          "ja": "どうやってやりますか",
+          "en": "How do I do it?",
+          "ne": "यो कसरी गर्ने?",
+          "ex": "すみません、これはどうやってやりますか。",
+          "exEn": "Excuse me, how do I do this?",
+          "exNe": "माफ गर्नुहोस्, यो कसरी गर्ने?"
+        },
+        {
+          "ja": "これでいいですか",
+          "en": "Is this OK?",
+          "ne": "यस्तो ठिक छ?",
+          "ex": "確認をお願いします。これでいいですか。",
+          "exEn": "Please check. Is this OK?",
+          "exNe": "जाँचिदिनुहोस्। यस्तो ठिक छ?"
+        },
+        {
+          "ja": "終わりました",
+          "kana": "おわりました",
+          "en": "I've finished",
+          "ne": "सकियो",
+          "ex": "班長、この作業は終わりました。",
+          "exEn": "Team leader, I've finished this job.",
+          "exNe": "टोली नेता ज्यू, यो काम सकियो।"
+        },
+        {
+          "ja": "次は何をしますか",
+          "kana": "つぎはなにをしますか",
+          "en": "What should I do next?",
+          "ne": "अब के गर्ने?",
+          "ex": "終わりました。次は何をしますか。",
+          "exEn": "I've finished. What should I do next?",
+          "exNe": "सकियो। अब के गर्ने?"
+        },
+        {
+          "ja": "手伝ってください",
+          "kana": "てつだってください",
+          "en": "Please help me",
+          "ne": "सहयोग गर्नुहोस्",
+          "ex": "重いので、手伝ってください。",
+          "exEn": "It's heavy, so please help me.",
+          "exNe": "गह्रौँ छ, सहयोग गर्नुहोस्।"
+        },
+        {
+          "ja": "報告",
+          "kana": "ほうこく",
+          "en": "report (telling your boss)",
+          "ne": "जानकारी दिनु (रिपोर्ट)",
+          "ex": "問題があったら、すぐ報告してください。",
+          "exEn": "If there is a problem, report it right away.",
+          "exNe": "समस्या भयो भने तुरुन्तै जानकारी दिनुहोस्।"
+        },
+        {
+          "ja": "班長",
+          "kana": "はんちょう",
+          "en": "team leader, group leader",
+          "ne": "टोली नेता",
+          "ex": "わからない時は班長に聞いてください。",
+          "exEn": "When you don't know, ask the team leader.",
+          "exNe": "थाहा नभए टोली नेतालाई सोध्नुहोस्।"
+        },
+        {
+          "ja": "リーダー",
+          "en": "leader",
+          "ne": "लिडर (नेता)",
+          "ex": "ラインのリーダーは山本さんです。",
+          "exEn": "The line leader is Yamamoto-san.",
+          "exNe": "लाइनका लिडर यामामोतो सान हुनुहुन्छ।"
+        },
+        {
+          "ja": "ミスをしました",
+          "kana": "みすをしました",
+          "en": "I made a mistake",
+          "ne": "मैले गल्ती गरेँ",
+          "ex": "すみません、数のミスをしました。",
+          "exEn": "Sorry, I made a mistake with the number.",
+          "exNe": "माफ गर्नुहोस्, सङ्ख्यामा गल्ती गरेँ।",
+          "tip": "Report mistakes at once. Hiding a mistake causes bigger problems later.",
+          "tipNe": "गल्ती तुरुन्तै भन्नुहोस्। लुकायो भने पछि झन् ठूलो समस्या हुन्छ।"
+        },
+        {
+          "ja": "足りません",
+          "kana": "たりません",
+          "en": "There isn't enough",
+          "ne": "पुग्दैन",
+          "ex": "部品が三個足りません。",
+          "exEn": "We are three parts short.",
+          "exNe": "तीनवटा पार्ट्स पुग्दैन।"
+        },
+        {
+          "ja": "壊れました",
+          "kana": "こわれました",
+          "en": "It broke",
+          "ne": "बिग्रियो / फुट्यो",
+          "ex": "このカッターが壊れました。",
+          "exEn": "This cutter broke.",
+          "exNe": "यो कटर बिग्रियो।"
+        },
+        {
+          "ja": "変な音がします",
+          "kana": "へんなおとがします",
+          "en": "It's making a strange noise",
+          "ne": "अनौठो आवाज आउँदैछ",
+          "ex": "機械から変な音がします。",
+          "exEn": "The machine is making a strange noise.",
+          "exNe": "मेसिनबाट अनौठो आवाज आउँदैछ।"
+        },
+        {
+          "ja": "ヒヤリハット",
+          "en": "near miss (almost an accident)",
+          "ne": "दुर्घटना हुन लागेको घटना",
+          "ex": "ヒヤリハットも報告してください。",
+          "exEn": "Please report near misses too.",
+          "exNe": "दुर्घटना हुन लागेको घटनाको पनि जानकारी दिनुहोस्।",
+          "tip": "Reporting a near miss helps stop a real accident next time.",
+          "tipNe": "दुर्घटना हुन लागेको कुरा भन्दा अर्को पटक वास्तविक दुर्घटना रोक्न मद्दत हुन्छ।"
+        }
+      ]
+    },
+    {
+      "en": "Point and call, 5S",
+      "ja": "指差し確認・５Ｓ",
+      "ne": "औँला देखाएर जाँच, ५S",
+      "items": [
+        {
+          "ja": "指差し確認",
+          "kana": "ゆびさしかくにん",
+          "en": "pointing and calling (safety check)",
+          "ne": "औँला देखाएर बोल्दै जाँच गर्ने",
+          "ex": "スイッチを入れる前に指差し確認をします。",
+          "exEn": "We point and call before switching on.",
+          "exNe": "स्विच अन गर्नुअघि औँला देखाएर जाँच गर्छौँ।",
+          "tip": "Point at the thing, say what it is, then say ヨシ! It really reduces mistakes.",
+          "tipNe": "चीजतिर औँला देखाउनुहोस्, के हो भन्नुहोस्, अनि ヨシ! भन्नुहोस्। यसले साँच्चै गल्ती घटाउँछ।"
+        },
+        {
+          "ja": "ヨシ",
+          "en": "OK! / Check! (said when pointing)",
+          "ne": "ठिक छ! (औँला देखाउँदा)",
+          "ex": "電源オフ、ヨシ！",
+          "exEn": "Power off, check!",
+          "exNe": "पावर अफ, ठिक छ!"
+        },
+        {
+          "ja": "整理",
+          "kana": "せいり",
+          "en": "sort (remove what you don't need)",
+          "ne": "छुट्याउनु (नचाहिने हटाउनु)",
+          "ex": "いらない物を整理しましょう。",
+          "exEn": "Let's sort out the things we don't need.",
+          "exNe": "नचाहिने सामान हटाऔँ।",
+          "tip": "5S = 整理, 整頓, 清掃, 清潔, しつけ. Every Japanese factory uses it.",
+          "tipNe": "5S = 整理, 整頓, 清掃, 清潔, しつけ। जापानका हरेक कारखानामा यो प्रयोग हुन्छ।"
+        },
+        {
+          "ja": "整頓",
+          "kana": "せいとん",
+          "en": "set in order (a place for everything)",
+          "ne": "मिलाउनु (हरेक चीजको ठाउँ)",
+          "ex": "工具を整頓すると、すぐ見つかります。",
+          "exEn": "When tools are in order, you find them fast.",
+          "exNe": "औजार मिलाएर राखे छिटो भेटिन्छ।"
+        },
+        {
+          "ja": "清掃",
+          "kana": "せいそう",
+          "en": "cleaning",
+          "ne": "सरसफाइ",
+          "ex": "毎日、仕事の後に清掃します。",
+          "exEn": "We clean after work every day.",
+          "exNe": "हरेक दिन काम सकेपछि सरसफाइ गर्छौँ।"
+        },
+        {
+          "ja": "清潔",
+          "kana": "せいけつ",
+          "en": "clean, hygienic (keeping it clean)",
+          "ne": "सफा (सफा राखिराख्नु)",
+          "ex": "作業場を清潔に保ちましょう。",
+          "exEn": "Let's keep the workplace clean.",
+          "exNe": "काम गर्ने ठाउँ सफा राखौँ।"
+        },
+        {
+          "ja": "しつけ",
+          "en": "discipline (following the rules every day)",
+          "ne": "अनुशासन (हरेक दिन नियम पालना)",
+          "ex": "５Ｓの最後はしつけです。",
+          "exEn": "The last of the 5S is discipline.",
+          "exNe": "५S को अन्तिम अनुशासन हो।"
+        },
+        {
+          "ja": "ＫＹ活動",
+          "kana": "けーわいかつどう",
+          "en": "danger-prediction talk (before work)",
+          "ne": "खतरा पूर्वानुमान छलफल (काम अघि)",
+          "ex": "朝礼の後にＫＹ活動をします。",
+          "exEn": "After the morning meeting we do a danger-prediction talk.",
+          "exNe": "बिहानको भेलापछि खतरा पूर्वानुमान छलफल गर्छौँ।",
+          "tip": "K = 危険 (kiken, danger), Y = 予知 (yochi, prediction): you talk about what could go wrong today.",
+          "tipNe": "K = 危険 (खतरा), Y = 予知 (पूर्वानुमान): आज के गल्ती हुन सक्छ भनेर कुरा गरिन्छ।"
+        },
+        {
+          "ja": "朝礼",
+          "kana": "ちょうれい",
+          "en": "morning meeting",
+          "ne": "बिहानको भेला",
+          "ex": "八時から朝礼があります。",
+          "exEn": "There is a morning meeting from eight.",
+          "exNe": "आठ बजेदेखि बिहानको भेला हुन्छ।"
+        },
+        {
+          "ja": "安全第一",
+          "kana": "あんぜんだいいち",
+          "en": "safety first",
+          "ne": "सुरक्षा पहिलो",
+          "ex": "工場では安全第一です。",
+          "exEn": "In the factory, safety comes first.",
+          "exNe": "कारखानामा सुरक्षा पहिलो हो।"
+        }
+      ]
+    },
+    {
+      "en": "Hygiene (food factories)",
+      "ja": "衛生（食品工場）",
+      "ne": "सरसफाइ (खाद्य कारखाना)",
+      "items": [
+        {
+          "ja": "手を洗って",
+          "kana": "てをあらって",
+          "en": "Wash your hands",
+          "ne": "हात धुनुहोस्",
+          "ex": "トイレの後は必ず手を洗ってください。",
+          "exEn": "Always wash your hands after the toilet.",
+          "exNe": "शौचालयपछि सधैँ हात धुनुहोस्।",
+          "tip": "Wash for about 30 seconds, including between the fingers and under the nails.",
+          "tipNe": "औँलाको बीच र नङमुनि समेत करिब ३० सेकेन्ड हात धुनुहोस्।"
+        },
+        {
+          "ja": "消毒",
+          "kana": "しょうどく",
+          "en": "disinfection",
+          "ne": "किटाणुनाशक (सफा गर्नु)",
+          "ex": "手を洗ったら、アルコールで消毒します。",
+          "exEn": "After washing your hands, disinfect them with alcohol.",
+          "exNe": "हात धोएपछि अल्कोहलले किटाणुरहित गर्नुहोस्।"
+        },
+        {
+          "ja": "衛生",
+          "kana": "えいせい",
+          "en": "hygiene",
+          "ne": "स्वच्छता",
+          "ex": "食品工場は衛生がとても大切です。",
+          "exEn": "Hygiene is very important in a food factory.",
+          "exNe": "खाद्य कारखानामा स्वच्छता धेरै महत्त्वपूर्ण छ।"
+        },
+        {
+          "ja": "髪の毛",
+          "kana": "かみのけ",
+          "en": "hair (on the head)",
+          "ne": "कपाल",
+          "ex": "髪の毛が出ないように帽子をかぶります。",
+          "exEn": "We wear a cap so no hair comes out.",
+          "exNe": "कपाल बाहिर ननिस्कियोस् भनेर टोपी लगाउँछौँ।"
+        },
+        {
+          "ja": "異物",
+          "kana": "いぶつ",
+          "en": "foreign object (something that must not get into food)",
+          "ne": "बाहिरी वस्तु (खानामा पर्न नहुने चीज)",
+          "ex": "異物が入らないように注意してください。",
+          "exEn": "Be careful that nothing gets into the product.",
+          "exNe": "उत्पादनमा कुनै बाहिरी वस्तु नपरोस् भनेर ध्यान दिनुहोस्।"
+        },
+        {
+          "ja": "粘着ローラー",
+          "kana": "ねんちゃくろーらー",
+          "en": "lint roller (sticky roller)",
+          "ne": "टाँसिने रोलर (कपाल, धुलो हटाउने)",
+          "ex": "入る前に粘着ローラーをかけてください。",
+          "exEn": "Use the sticky roller before you go in.",
+          "exNe": "भित्र पस्नुअघि टाँसिने रोलर लगाउनुहोस्।"
+        },
+        {
+          "ja": "爪",
+          "kana": "つめ",
+          "en": "nail (finger)",
+          "ne": "नङ",
+          "ex": "爪を短く切ってください。",
+          "exEn": "Please cut your nails short.",
+          "exNe": "नङ छोटो काट्नुहोस्।"
+        },
+        {
+          "ja": "アクセサリー禁止",
+          "kana": "あくせさりーきんし",
+          "en": "no jewellery",
+          "ne": "गहना लगाउन निषेध",
+          "ex": "指輪やピアスは外してください。アクセサリー禁止です。",
+          "exEn": "Remove rings and earrings. No jewellery.",
+          "exNe": "औँठी र कानको गहना खोल्नुहोस्। गहना निषेध छ।"
+        },
+        {
+          "ja": "手袋を替えて",
+          "kana": "てぶくろをかえて",
+          "en": "Change your gloves",
+          "ne": "पन्जा फेर्नुहोस्",
+          "ex": "破れたら、手袋を替えてください。",
+          "exEn": "If they tear, change your gloves.",
+          "exNe": "च्यातियो भने पन्जा फेर्नुहोस्।"
+        },
+        {
+          "ja": "賞味期限",
+          "kana": "しょうみきげん",
+          "en": "best-before date",
+          "ne": "राम्रो स्वाद रहने अन्तिम मिति",
+          "ex": "ラベルの賞味期限を確認してください。",
+          "exEn": "Check the best-before date on the label.",
+          "exNe": "लेबलमा अन्तिम मिति जाँच गर्नुहोस्।"
+        },
+        {
+          "ja": "温度",
+          "kana": "おんど",
+          "en": "temperature",
+          "ne": "तापक्रम",
+          "ex": "冷蔵庫の温度を記録してください。",
+          "exEn": "Please record the fridge temperature.",
+          "exNe": "फ्रिजको तापक्रम लेख्नुहोस्।"
+        }
+      ]
+    },
+    {
+      "en": "Signs and places",
+      "ja": "表示と場所",
+      "ne": "सूचना चिन्ह र ठाउँ",
+      "items": [
+        {
+          "ja": "立入禁止",
+          "kana": "たちいりきんし",
+          "en": "No entry",
+          "ne": "प्रवेश निषेध",
+          "ex": "ここは立入禁止です。",
+          "exEn": "No entry here.",
+          "exNe": "यहाँ प्रवेश निषेध छ।"
+        },
+        {
+          "ja": "禁煙",
+          "kana": "きんえん",
+          "en": "No smoking",
+          "ne": "धूमपान निषेध",
+          "ex": "工場の中は全部禁煙です。",
+          "exEn": "No smoking anywhere in the factory.",
+          "exNe": "कारखानाभित्र सबै ठाउँमा धूमपान निषेध छ।"
+        },
+        {
+          "ja": "火気厳禁",
+          "kana": "かきげんきん",
+          "en": "No open flames (fire strictly forbidden)",
+          "ne": "आगो पूर्ण निषेध",
+          "ex": "火気厳禁の場所でライターを使わないでください。",
+          "exEn": "Don't use a lighter where flames are forbidden.",
+          "exNe": "आगो निषेध भएको ठाउँमा लाइटर प्रयोग नगर्नुहोस्।"
+        },
+        {
+          "ja": "頭上注意",
+          "kana": "ずじょうちゅうい",
+          "en": "Watch overhead",
+          "ne": "माथि ध्यान दिनुहोस्",
+          "ex": "クレーンがあるので頭上注意です。",
+          "exEn": "There is a crane, so watch overhead.",
+          "exNe": "क्रेन भएकाले माथि ध्यान दिनुहोस्।"
+        },
+        {
+          "ja": "足元注意",
+          "kana": "あしもとちゅうい",
+          "en": "Watch your step",
+          "ne": "खुट्टामुनि ध्यान दिनुहोस्",
+          "ex": "段差があります。足元注意。",
+          "exEn": "There's a step. Watch your step.",
+          "exNe": "खुड्किलो छ। खुट्टामुनि ध्यान दिनुहोस्।"
+        },
+        {
+          "ja": "非常口",
+          "kana": "ひじょうぐち",
+          "en": "emergency exit",
+          "ne": "आपत्कालीन निकास",
+          "ex": "非常口の前に物を置かないでください。",
+          "exEn": "Do not put things in front of the emergency exit.",
+          "exNe": "आपत्कालीन निकासअगाडि सामान नराख्नुहोस्।",
+          "tip": "The green running-man sign shows the emergency exit.",
+          "tipNe": "हरियो रङमा दौडिरहेको मान्छेको चिन्हले आपत्कालीन निकास देखाउँछ।"
+        },
+        {
+          "ja": "消火器",
+          "kana": "しょうかき",
+          "en": "fire extinguisher",
+          "ne": "आगो निभाउने यन्त्र",
+          "ex": "消火器の場所を覚えてください。",
+          "exEn": "Remember where the fire extinguishers are.",
+          "exNe": "आगो निभाउने यन्त्र कहाँ छ, सम्झनुहोस्।"
+        },
+        {
+          "ja": "通路",
+          "kana": "つうろ",
+          "en": "passage, walkway",
+          "ne": "बाटो (हिँड्ने ठाउँ)",
+          "ex": "通路に箱を置かないでください。",
+          "exEn": "Do not leave boxes in the walkway.",
+          "exNe": "हिँड्ने बाटोमा बाकस नराख्नुहोस्।"
+        },
+        {
+          "ja": "作業場",
+          "kana": "さぎょうば",
+          "en": "work area",
+          "ne": "काम गर्ने ठाउँ",
+          "ex": "作業場では走らないでください。",
+          "exEn": "Do not run in the work area.",
+          "exNe": "काम गर्ने ठाउँमा नदौडिनुहोस्।"
+        },
+        {
+          "ja": "更衣室",
+          "kana": "こういしつ",
+          "en": "changing room, locker room",
+          "ne": "लुगा फेर्ने कोठा",
+          "ex": "更衣室はこちらです。",
+          "exEn": "The changing room is this way.",
+          "exNe": "लुगा फेर्ने कोठा यता छ।"
+        },
+        {
+          "ja": "休憩室",
+          "kana": "きゅうけいしつ",
+          "en": "break room",
+          "ne": "आराम गर्ने कोठा",
+          "ex": "お昼は休憩室で食べます。",
+          "exEn": "We eat lunch in the break room.",
+          "exNe": "दिउँसोको खाना आराम कोठामा खान्छौँ।"
+        },
+        {
+          "ja": "倉庫",
+          "kana": "そうこ",
+          "en": "warehouse, storeroom",
+          "ne": "गोदाम",
+          "ex": "材料は倉庫にあります。",
+          "exEn": "The materials are in the warehouse.",
+          "exNe": "कच्चा सामान गोदाममा छ।"
+        },
+        {
+          "ja": "事務所",
+          "kana": "じむしょ",
+          "en": "office",
+          "ne": "कार्यालय (अफिस)",
+          "ex": "書類を事務所に出してください。",
+          "exEn": "Please hand in the papers at the office.",
+          "exNe": "कागजात अफिसमा बुझाउनुहोस्।"
+        },
+        {
+          "ja": "危険物",
+          "kana": "きけんぶつ",
+          "en": "hazardous materials",
+          "ne": "खतरनाक पदार्थ",
+          "ex": "危険物の近くで火を使わないでください。",
+          "exEn": "Do not use fire near hazardous materials.",
+          "exNe": "खतरनाक पदार्थ नजिक आगो प्रयोग नगर्नुहोस्।"
+        }
+      ]
+    },
+    {
+      "en": "Accidents and injuries",
+      "ja": "事故・けが",
+      "ne": "दुर्घटना र चोटपटक",
+      "items": [
+        {
+          "ja": "けが",
+          "en": "injury",
+          "ne": "चोट",
+          "ex": "けがをしたら、すぐ言ってください。",
+          "exEn": "If you get hurt, tell us right away.",
+          "exNe": "चोट लाग्यो भने तुरुन्तै भन्नुहोस्।",
+          "tip": "Even a small cut must be reported. It is not a reason to get angry at you.",
+          "tipNe": "सानो काटिएको पनि भन्नैपर्छ। यसमा तपाईंलाई कोही रिसाउँदैन।"
+        },
+        {
+          "ja": "けがをしました",
+          "en": "I got hurt",
+          "ne": "मलाई चोट लाग्यो",
+          "ex": "すみません、手にけがをしました。",
+          "exEn": "Sorry, I hurt my hand.",
+          "exNe": "माफ गर्नुहोस्, मेरो हातमा चोट लाग्यो।"
+        },
+        {
+          "ja": "指を切りました",
+          "kana": "ゆびをきりました",
+          "en": "I cut my finger",
+          "ne": "मेरो औँला काटियो",
+          "ex": "カッターで指を切りました。",
+          "exEn": "I cut my finger with the cutter.",
+          "exNe": "कटरले मेरो औँला काटियो।"
+        },
+        {
+          "ja": "血が出ています",
+          "kana": "ちがでています",
+          "en": "It's bleeding",
+          "ne": "रगत बगिरहेको छ",
+          "ex": "血が出ています。救急箱はどこですか。",
+          "exEn": "It's bleeding. Where is the first-aid kit?",
+          "exNe": "रगत बगिरहेको छ। प्राथमिक उपचार बाकस कहाँ छ?"
+        },
+        {
+          "ja": "やけど",
+          "en": "burn",
+          "ne": "पोलेको घाउ",
+          "ex": "やけどをしたら、すぐ水で冷やしてください。",
+          "exEn": "If you burn yourself, cool it with water at once.",
+          "exNe": "पोल्यो भने तुरुन्तै पानीले चिसो पार्नुहोस्।"
+        },
+        {
+          "ja": "転びました",
+          "kana": "ころびました",
+          "en": "I fell down",
+          "ne": "म लडेँ",
+          "ex": "床が濡れていて転びました。",
+          "exEn": "The floor was wet and I fell.",
+          "exNe": "भुइँ भिजेकाले म लडेँ।"
+        },
+        {
+          "ja": "気分が悪いです",
+          "kana": "きぶんがわるいです",
+          "en": "I feel sick / unwell",
+          "ne": "मलाई सन्चो भएन",
+          "ex": "すみません、気分が悪いです。",
+          "exEn": "Excuse me, I feel unwell.",
+          "exNe": "माफ गर्नुहोस्, मलाई सन्चो भएन।"
+        },
+        {
+          "ja": "熱中症",
+          "kana": "ねっちゅうしょう",
+          "en": "heatstroke",
+          "ne": "गर्मीले लाग्ने रोग (हिटस्ट्रोक)",
+          "ex": "熱中症にならないように水を飲んでください。",
+          "exEn": "Drink water so you don't get heatstroke.",
+          "exNe": "हिटस्ट्रोक नहोस् भनेर पानी पिउनुहोस्।",
+          "tip": "Dizziness, headache or cramps in summer can be heatstroke. Tell someone and rest in a cool place.",
+          "tipNe": "गर्मीमा रिँगटा, टाउको दुख्ने वा मांसपेशी बाउँडिने हिटस्ट्रोक हुन सक्छ। कसैलाई भन्नुहोस् र चिसो ठाउँमा आराम गर्नुहोस्।"
+        },
+        {
+          "ja": "事故",
+          "kana": "じこ",
+          "en": "accident",
+          "ne": "दुर्घटना",
+          "ex": "事故が起きたら、まず機械を止めます。",
+          "exEn": "If an accident happens, first stop the machine.",
+          "exNe": "दुर्घटना भयो भने पहिले मेसिन रोक्नुहोस्।"
+        },
+        {
+          "ja": "救急箱",
+          "kana": "きゅうきゅうばこ",
+          "en": "first-aid kit",
+          "ne": "प्राथमिक उपचार बाकस",
+          "ex": "救急箱は事務所にあります。",
+          "exEn": "The first-aid kit is in the office.",
+          "exNe": "प्राथमिक उपचार बाकस अफिसमा छ।"
+        },
+        {
+          "ja": "救急車",
+          "kana": "きゅうきゅうしゃ",
+          "en": "ambulance",
+          "ne": "एम्बुलेन्स",
+          "ex": "救急車を呼んでください！",
+          "exEn": "Call an ambulance!",
+          "exNe": "एम्बुलेन्स बोलाउनुहोस्!",
+          "tip": "In Japan, call 119 for an ambulance or fire.",
+          "tipNe": "जापानमा एम्बुलेन्स वा आगोको लागि 119 मा फोन गर्नुहोस्।"
+        },
+        {
+          "ja": "すぐに",
+          "en": "right away, immediately",
+          "ne": "तुरुन्तै",
+          "ex": "すぐに班長に知らせてください。",
+          "exEn": "Tell the team leader immediately.",
+          "exNe": "तुरुन्तै टोली नेतालाई खबर गर्नुहोस्।"
+        },
+        {
+          "ja": "労災",
+          "kana": "ろうさい",
+          "en": "work-injury insurance",
+          "ne": "कामको बेला लागेको चोटको बीमा",
+          "ex": "仕事中のけがは労災になります。",
+          "exEn": "Injuries at work are covered by work-injury insurance.",
+          "exNe": "काम गर्दा लागेको चोट कामदार बीमाले समेट्छ।",
+          "tip": "Foreign workers are covered too. A hospital visit for a work injury should be reported to the company.",
+          "tipNe": "विदेशी कामदार पनि यो बीमामा पर्छन्। कामको चोटले अस्पताल गए कम्पनीलाई जानकारी दिनुहोस्।"
+        }
+      ]
+    }
+  ]
+}

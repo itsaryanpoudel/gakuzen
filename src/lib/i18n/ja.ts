@@ -613,6 +613,8 @@ export const ja: Partial<Dict> = {
   "daily.draft": "下書き",
   "daily.adminPreview": "管理者プレビュー: {n}語が下書き（黄色）です。学生にはまだ見えません。",
   "daily.adminReview": "確認して公開",
+  "daily.safetyNoteWork": "必ず職場の安全ルールとリーダーの指示に従ってください。このレッスンは理解を助けるためのもので、ルールの代わりにはなりません。",
+  "daily.safetyNoteDisaster": "本当の災害の時は、まず公式の放送や市の指示に従ってください。今のうちに住んでいる地域のハザードマップと近くの避難所を確認しましょう。",
   "daily.listen": "聞く",
   "daily.listenExample": "例文を聞く",
   "daily.listenOnly": "聞くだけモード",

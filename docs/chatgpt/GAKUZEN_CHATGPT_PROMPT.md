@@ -929,3 +929,31 @@ Add to what you know about Gakuzen:
 - Changes to anything described earlier: the home page now lists Daily
   Life as available; it was removed from the "Coming soon" line on My Page.
 ```
+
+```
+Gakuzen Update 34 (2026-12-21) — Daily life themes 2–4
+Add to what you know about Gakuzen:
+- What users see: in Daily life (日常), three more themes are written:
+  2 Greetings & introducing yourself (118 words: greetings through the
+  day, thank you / sorry / please, work greetings like お疲れさまです and
+  お先に失礼します, self-introduction with 〜と申します, asking about others,
+  family and people at work like 先輩 / 上司, small talk, countries and
+  languages); 3 Factory safety & work instructions (125 words: 危ない,
+  止めて, 離れて, safety gear, machines and the emergency stop button,
+  work instructions, reporting mistakes and near misses (ヒヤリハット),
+  pointing-and-calling (指差し確認, ヨシ!) and 5S, food-factory hygiene,
+  signs like 立入禁止 and 火気厳禁, accidents and injuries); 4 Disasters
+  (80 words: earthquakes and 震度, what to do in a quake, evacuation and
+  おはしも, typhoons/floods/fire, 注意報 → 警報 → 特別警報 and alert level
+  4 = 避難指示, the emergency bag, calling 119 / 110 and the 171 message
+  dial). They work like theme 1: lesson parts with voice, then the quiz.
+- The Factory safety and Disasters lessons show a red note: always follow
+  your workplace's safety rules and your leader / official announcements
+  first; the lesson helps you understand them and does not replace them.
+- What teachers see: the same as students.
+- What the admin sees: the new words arrive as drafts in Admin → Daily
+  life (Greetings 118, Factory safety 125, Disasters 80). Students see a
+  theme only after the owner reviews and publishes it.
+- Database file: 0060_daily_greetings_safety_disaster.sql (all drafts).
+- Changes to anything described earlier: none.
+```

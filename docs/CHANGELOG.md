@@ -2,6 +2,25 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-21 — Daily life themes 2–4: greetings, factory safety, disasters
+
+- Theme 2 **Greetings & introducing yourself**: 8 parts, 118 words (greetings
+  through the day, thank you / sorry / please, work greetings like
+  お疲れさまです and お先に失礼します, self-introduction, asking about others,
+  family and people at work, small talk, countries and languages).
+- Theme 3 **Factory safety & work instructions**: 9 parts, 125 words (danger
+  and stop words, safety gear, machines and tools, work instructions,
+  questions and reporting, pointing-and-calling and 5S, food-factory
+  hygiene, signs and places, accidents and injuries).
+- Theme 4 **Disasters**: 7 parts, 80 words (earthquakes, what to do in a
+  quake, evacuation, storms/floods/fire, warnings and alert levels,
+  emergency bag, calling 119 / 110 / 171).
+- All words are **drafts** until the owner reviews and publishes them.
+- Factory safety and Disasters lessons show a red safety note: follow your
+  workplace's rules / official announcements first (en/ja/ne).
+- Migration `0060_daily_greetings_safety_disaster.sql`; content in
+  `content/daily/{greetings,factory_safety,disaster}.json`.
+
 ## 2026-12-21 — Daily life (日常) section, theme 1
 
 - New MENU tile **Daily life** → `/daily`: 10 themes in a 3-column animated

@@ -5475,8 +5475,8 @@ insert into public.daily_items (id, part_id, theme, position, ja, kana, meaning_
   ('00000000-0000-0000-0000-0000000d2005', '00000000-0000-0000-0000-0000000d1004', 'food', 1, 'ご飯', 'ごはん', 'rice'),
   ('00000000-0000-0000-0000-0000000d2006', '00000000-0000-0000-0000-0000000d1005', 'food', 1, 'パン', 'ぱん', 'bread');
 do $$ begin
-  -- (0059's 125 lesson words are loaded too: all drafts as well)
-  assert (select count(*) from public.daily_items where status = 'draft') = 6 + 125, 'new items start as drafts';
+  -- (the seeded lesson words from 0059/0060 are loaded too: all drafts as well)
+  assert (select count(*) from public.daily_items where status = 'draft') = 6 + (select count(*) from public.daily_items i join public.daily_parts p on p.id = i.part_id where p.position < 900), 'new items start as drafts';
 end $$;
 -- a student sees no drafts
 select pg_temp.as_user('00000000-0000-0000-0000-0000000055a1');
@@ -5496,7 +5496,7 @@ reset role;
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000ad');
 set role authenticated;
 do $$ declare n int; r jsonb; begin
-  assert (select count(*) from public.daily_items) = 6 + 125, 'admins see drafts';
+  assert (select count(*) from public.daily_items) = 6 + (select count(*) from public.daily_items i join public.daily_parts p on p.id = i.part_id where p.position < 900), 'admins see drafts';
   perform public.admin_daily_save_item('00000000-0000-0000-0000-0000000d2002', ' 二 ', 'に', ' two (2) ', 'दुई', '二人です。', 'Two people.', null, '', null);
   assert (select meaning_en from public.daily_items where id = '00000000-0000-0000-0000-0000000d2002') = 'two (2)';
   assert (select note_en from public.daily_items where id = '00000000-0000-0000-0000-0000000d2002') is null, 'empty = no tip';
@@ -5576,6 +5576,21 @@ do $$ begin
   assert (select count(*) from public.daily_items i join public.daily_parts p on p.id = i.part_id
           where p.theme = 'numbers_time' and p.position < 900 and i.status = 'draft' and i.theme = p.theme) = 125, '125 draft words';
   raise notice 'OK 0059: numbers_time content (9 parts, 125 words, all drafts, runs twice)';
+end $$;
+
+-- 0060: greetings, factory_safety, disaster lesson content, all drafts, safe to run twice
+\ir ../migrations/0060_daily_greetings_safety_disaster.sql
+\ir ../migrations/0060_daily_greetings_safety_disaster.sql
+do $$ begin
+  assert (select count(*) from public.daily_parts where theme = 'greetings') = 8, '8 greetings parts';
+  assert (select count(*) from public.daily_parts where theme = 'factory_safety') = 9, '9 safety parts';
+  assert (select count(*) from public.daily_parts where theme = 'disaster') = 7, '7 disaster parts';
+  assert (select count(*) from public.daily_items where theme = 'greetings' and status = 'draft') = 118, '118 greetings drafts';
+  assert (select count(*) from public.daily_items where theme = 'factory_safety' and status = 'draft') = 125, '125 safety drafts';
+  assert (select count(*) from public.daily_items where theme = 'disaster' and status = 'draft') = 80, '80 disaster drafts';
+  assert not exists (select 1 from public.daily_items i join public.daily_parts p on p.id = i.part_id where i.theme <> p.theme), 'items sit in their own theme';
+  assert (select count(*) from public.daily_items where theme = 'numbers_time' and status = 'draft' and position < 900) >= 125, 'theme 1 untouched';
+  raise notice 'OK 0060: greetings 118, factory_safety 125, disaster 80 words (all drafts, runs twice)';
 end $$;
 
 \echo 'ALL TESTS PASSED'
