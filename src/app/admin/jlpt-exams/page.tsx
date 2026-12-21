@@ -2,7 +2,7 @@ import { requireAdmin } from '@/lib/auth'
 import { Notice } from '@/components/admin/notice'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { ConfirmSubmit } from '@/components/events/confirm-submit'
-import { deleteJlptExamAction, saveJlptExamAction } from '@/app/admin/actions'
+import { deleteJlptExamAction, saveJlptExamAction, saveJlptGuideAction } from '@/app/admin/actions'
 import { examStart } from '@/lib/jlpt-exams'
 
 export const dynamic = 'force-dynamic'
@@ -13,6 +13,12 @@ interface Exam {
   morning_start: string
   afternoon_start: string
   note: string | null
+  apply_from?: string | null
+  apply_until?: string | null
+  fee_yen?: number | null
+  voucher_from?: string | null
+  results_from?: string | null
+  guide_note?: string | null
 }
 
 const dateLabel = (d: string) =>
@@ -26,7 +32,13 @@ const dateLabel = (d: string) =>
 
 export default async function JlptExamsPage({ searchParams }: { searchParams: { ok?: string; error?: string } }) {
   const { supabase } = await requireAdmin()
-  const { data } = await supabase.from('jlpt_exams').select('id, exam_date, morning_start, afternoon_start, note').order('exam_date')
+  const full = await supabase
+    .from('jlpt_exams')
+    .select('id, exam_date, morning_start, afternoon_start, note, apply_from, apply_until, fee_yen, voucher_from, results_from, guide_note')
+    .order('exam_date')
+  // Before migration 0057: no guide columns yet.
+  const guideReady = !full.error
+  const { data } = guideReady ? full : await supabase.from('jlpt_exams').select('id, exam_date, morning_start, afternoon_start, note').order('exam_date')
   const exams = (data ?? []) as Exam[]
   const now = Date.now()
   const isPast = (e: Exam) =>
@@ -61,7 +73,8 @@ export default async function JlptExamsPage({ searchParams }: { searchParams: { 
         The JLPT page counts down to the next exam below (Japan time; in Japan N1/N2 start in the morning and N3–N5 in
         the afternoon). When an exam has started, the countdown moves to the next date by itself. If no future date is
         entered, it shows the usual date (first Sunday of July / December) marked “estimated”. Add each new official
-        date when JEES announces it (jlpt.jp).
+        date when JEES announces it (jlpt.jp). Under each date, “Japan application guide” holds the numbers that change every
+        exam (application period, fee, voucher, results) for the students’ “How to apply” page.
       </p>
       <div className="mt-6">
         <Notice ok={searchParams.ok} error={searchParams.error} />
@@ -94,6 +107,43 @@ export default async function JlptExamsPage({ searchParams }: { searchParams: { 
                 <SubmitButton className="rounded-xl px-4 py-1.5 text-sm text-indigo ring-1 ring-indigo/30 hover:bg-indigo/5">Save</SubmitButton>
               </div>
             </form>
+            {guideReady && (
+              <details className="mt-3 rounded-xl bg-sand/15 p-3" open={!isPast(e)} data-testid="exam-guide">
+                <summary className="cursor-pointer text-sm font-semibold text-ink">
+                  📝 Japan application guide <span className="font-normal text-ink/50">(shown on “How to apply”; leave empty if not announced yet)</span>
+                </summary>
+                <form action={saveJlptGuideAction} className="mt-3 grid gap-3 sm:grid-cols-6 sm:items-end">
+                  <input type="hidden" name="id" value={e.id} />
+                  <label className="block sm:col-span-2">
+                    <span className="mb-1 block text-xs text-ink/60">Applications open</span>
+                    <input type="date" name="apply_from" defaultValue={e.apply_from ?? ''} className="input py-1.5 text-sm" />
+                  </label>
+                  <label className="block sm:col-span-2">
+                    <span className="mb-1 block text-xs text-ink/60">Applications close</span>
+                    <input type="date" name="apply_until" defaultValue={e.apply_until ?? ''} className="input py-1.5 text-sm" />
+                  </label>
+                  <label className="block sm:col-span-2">
+                    <span className="mb-1 block text-xs text-ink/60">Fee in Japan (yen)</span>
+                    <input name="fee_yen" inputMode="numeric" defaultValue={e.fee_yen ?? ''} placeholder="e.g. 7500" className="input py-1.5 text-sm" />
+                  </label>
+                  <label className="block sm:col-span-2">
+                    <span className="mb-1 block text-xs text-ink/60">Exam voucher arrives (around)</span>
+                    <input type="date" name="voucher_from" defaultValue={e.voucher_from ?? ''} className="input py-1.5 text-sm" />
+                  </label>
+                  <label className="block sm:col-span-2">
+                    <span className="mb-1 block text-xs text-ink/60">Results online from</span>
+                    <input type="date" name="results_from" defaultValue={e.results_from ?? ''} className="input py-1.5 text-sm" />
+                  </label>
+                  <label className="block sm:col-span-6">
+                    <span className="mb-1 block text-xs text-ink/60">Note for students (optional, e.g. “Applications close at 17:00”)</span>
+                    <input name="guide_note" maxLength={300} defaultValue={e.guide_note ?? ''} className="input py-1.5 text-sm" />
+                  </label>
+                  <div className="sm:col-span-6">
+                    <SubmitButton className="rounded-xl px-4 py-1.5 text-sm text-indigo ring-1 ring-indigo/30 hover:bg-indigo/5">Save guide</SubmitButton>
+                  </div>
+                </form>
+              </details>
+            )}
             <form action={deleteJlptExamAction} className="mt-2">
               <input type="hidden" name="id" value={e.id} />
               <ConfirmSubmit

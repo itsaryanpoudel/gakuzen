@@ -471,6 +471,33 @@ export async function saveJlptExamAction(fd: FormData) {
   back(path, { ok: id ? 'Exam date updated.' : 'Exam date added.' })
 }
 
+export async function saveJlptGuideAction(fd: FormData) {
+  const { supabase } = await requireAdmin()
+  const path = '/admin/jlpt-exams'
+  const id = str(fd, 'id')
+  if (!UUID.test(id)) back(path, { error: 'Invalid request.' })
+  const day = (k: string) => {
+    const v = str(fd, k)
+    if (v && !DATE.test(v)) back(path, { error: 'Please use real dates.' })
+    return v || null
+  }
+  const feeRaw = str(fd, 'fee_yen').replace(/[,\s円¥]/g, '')
+  if (feeRaw && !/^\d{1,6}$/.test(feeRaw)) back(path, { error: 'Please enter the fee as a number of yen, e.g. 7500.' })
+  const { error } = await supabase.rpc('admin_save_jlpt_guide', {
+    p_id: id,
+    p_apply_from: day('apply_from'),
+    p_apply_until: day('apply_until'),
+    p_fee_yen: feeRaw ? Number(feeRaw) : null,
+    p_voucher_from: day('voucher_from'),
+    p_results_from: day('results_from'),
+    p_note: str(fd, 'guide_note'),
+  })
+  if (error) back(path, { error: friendlyError(error) })
+  revalidatePath(path)
+  revalidatePath('/jlpt/apply')
+  back(path, { ok: 'Application guide saved.' })
+}
+
 export async function deleteJlptExamAction(fd: FormData) {
   const { supabase } = await requireAdmin()
   const path = '/admin/jlpt-exams'

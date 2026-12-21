@@ -21,6 +21,7 @@ export function JlptCountdown({
   href,
   sticky = false,
   className = '',
+  applyHref = '/jlpt/apply',
 }: {
   exams: ExamDate[]
   lang: Lang
@@ -29,6 +30,8 @@ export function JlptCountdown({
   /** Stay just below the top header while the page scrolls. */
   sticky?: boolean
   className?: string
+  /** "How to apply" button next to the bar (null = none). */
+  applyHref?: string | null
 }) {
   const t = useMemo(() => makeT(lang), [lang])
   const [now, setNow] = useState<number | null>(null)
@@ -100,7 +103,7 @@ export function JlptCountdown({
   )
 
   const title = [date({ weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' }), details].filter(Boolean).join(' — ')
-  const cls = `flex items-center gap-1.5 rounded-full bg-gradient-to-r from-indigo to-grape px-3 py-1.5 text-xs text-white shadow-sm sm:gap-2 sm:px-4 sm:text-sm ${sticky ? '' : className}`
+  const cls = `flex min-w-0 flex-1 items-center gap-1.5 rounded-full bg-gradient-to-r from-indigo to-grape px-3 py-1.5 text-xs text-white shadow-sm sm:gap-2 sm:px-4 sm:text-sm`
   const bar = href ? (
     <Link href={href} title={title} className={`${cls} transition active:scale-[0.99]`} data-testid="jlpt-countdown">
       {body}
@@ -110,7 +113,22 @@ export function JlptCountdown({
       {body}
     </div>
   )
-  if (!sticky) return bar
+  const row = (
+    <div className={`flex items-center gap-1.5 sm:gap-2 ${sticky ? '' : className}`}>
+      {bar}
+      {applyHref && (
+        <Link
+          href={applyHref}
+          className="flex shrink-0 items-center gap-1 rounded-full bg-sun px-2.5 py-1.5 text-xs font-bold text-ink shadow-sm transition hover:brightness-105 active:scale-[0.97] sm:px-3.5 sm:text-sm"
+          data-testid="jlpt-apply-btn"
+        >
+          <span aria-hidden="true">📝</span>
+          {t('apply.button')}
+        </Link>
+      )}
+    </div>
+  )
+  if (!sticky) return row
   // Full-width strip (page background) so content scrolls underneath it.
   return (
     <div
@@ -118,7 +136,7 @@ export function JlptCountdown({
       style={{ top: 'var(--header-h, 64px)' }}
       data-testid="countdown-sticky"
     >
-      {bar}
+      {row}
     </div>
   )
 }

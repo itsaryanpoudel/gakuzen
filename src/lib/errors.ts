@@ -29,6 +29,7 @@ const CODES = [
   'fishing_closed', 'fishing_no_days', 'fishing_bad_hours', 'species_gone', 'species_not_caught', 'species_fed_today', 'species_full_grown', 'round_not_found', 'species_name_taken', 'species_not_found', 'event_has_catches', 'invalid_items',
   'contact_invalid_name', 'contact_invalid_email', 'contact_message_length', 'contact_too_many',
   'invalid_role',
+  'invalid_fee', 'invalid_guide_dates',
   'zero_closed', 'zero_locked', 'zero_bad_lesson', 'zero_bad_score', 'zero_bad_credits', 'bad_start_path',
 ] as const
 

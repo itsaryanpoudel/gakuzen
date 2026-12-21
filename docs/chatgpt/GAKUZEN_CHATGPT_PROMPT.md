@@ -870,3 +870,27 @@ Add to what you know about Gakuzen:
 - What the admin sees: nothing new. No database change.
 - Changes to anything described earlier: none.
 ```
+
+```
+Gakuzen Update 32 (2026-12-21) — JLPT "How to apply" guide
+Add to what you know about Gakuzen:
+- What users see: next to the JLPT countdown (dashboard and JLPT page) there
+  is a yellow "📝 How to apply" button. It opens a guide with two tabs:
+  - In Japan: the next exam, whether applications are open (opens on … /
+    open now / closed), the application period, fee in yen, when the exam
+    voucher (受験票) arrives, when results come out, and 7 steps (check the
+    dates, make a MyJLPT account, apply for your level and area, pay, get
+    the voucher, exam day (what to bring, start times), results).
+  - Outside Japan: 4 steps (find your country's organiser on jlpt.jp, ask
+    them the dates/fee/photo, same test days but local times, results).
+  - It always ends with "this can change — check the official site" and
+    links to jlpt.jp and MyJLPT. Numbers not yet entered show "Not
+    announced yet — check the official site". English, Japanese, Nepali.
+- What teachers see: the same guide.
+- What the admin sees: Admin → JLPT Exam Dates → under each date, "Japan
+  application guide" (applications open/close, fee in yen, voucher arrives,
+  results online from, a note for students). Update these each exam.
+  Database file: 0057_jlpt_apply_guide.sql.
+- Changes to anything described earlier: the countdown bar now has the
+  "How to apply" button beside it.
+```
