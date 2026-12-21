@@ -814,3 +814,46 @@ Add to what you know about Gakuzen:
 - Changes to anything described earlier: sign-up has the new required
   "How do you want to start?" question; MENU has one more tile (🌱).
 ```
+
+```
+Gakuzen Update 30 (2026-12-21) — Japanese Zero Course (part 2: lessons 22–50 + certificate)
+Add to what you know about Gakuzen:
+- What users see:
+  - All 50 Zero Course lessons are ready now (no more "Coming soon").
+  - First words (22–27): greetings, introducing yourself (はじめまして /
+    わたしは … です / よろしくおねがいします), family (my family vs. someone
+    else's), food and drinks, things and places in town, colours and
+    describing words (big, small, new, old, cheap, expensive). 28 = review.
+  - Numbers & time (29–34): 0–10, up to 99, hundreds, thousands, 10,000
+    (まん), yen and prices ("これは いくらですか"), days of the week, months,
+    dates, telling the time. 35 = review.
+  - First kanji (36–41), about 40: 一 to 十, 百 千 万 円, the week kanji
+    (日 月 火 水 木 金 土), nature (山 川 田 林 森), people and body (人 口 目
+    手 子 女 男) and 大 小 上 下 中 本. Each kanji has a memory trick and
+    example words. 42 = review → new "Kanji Starter" badge.
+  - First sentences (43–48): これ・それ・あれ, "A は B です", questions with
+    か, polite verbs (〜ます), the small words を・に・で・と, past and "not"
+    (ました・ません). Sentences show small spaces between words to help
+    beginners. 49 = review.
+  - 50 = graduation test: 30 questions from the whole course; more than
+    half right to pass. Passing gives the new "Graduate" badge, +20 credits
+    and a graduation certificate.
+  - Question types now also include: what does this mean, which one means
+    this, which word did you hear, how do you read this kanji, choose the
+    missing word, what does this sentence mean, match words to meanings.
+  - The certificate (Zero Course map → "🎓 See my certificate", or the
+    dashboard card) is a washi-paper style picture with the learner's name,
+    graduation date, stars, Gakuzen Sensei, the logo and a red 学善 stamp.
+    "💾 Save picture" saves it (on iPhone/iPad: choose "Save Image" in the
+    menu that opens).
+  - After graduating, Sensei congratulates the learner on the map and
+    suggests the JLPT N5 quizzes next; the dashboard card says
+    "Graduated 🎓".
+  - English, Japanese, Nepali. There are now 64 badges.
+- What teachers see: nothing new (the class column now counts up to 50).
+- What the admin sees: Admin → Zero Course now shows all 50 lessons in
+  "Where learners stop", and "Graduated" counts people who passed lesson 50.
+  Database file: 0056_zero_course_part2.sql.
+- Changes to anything described earlier: the Zero Course is complete (Update
+  29 said lessons 22–50 were coming).
+```

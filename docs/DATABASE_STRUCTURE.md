@@ -589,7 +589,7 @@ time from lifetime credits and the level floor, so it follows increases).
   JLPT), `zero` (new to Japanese) or `jlpt`. Set from the sign-up choice
   (`handle_new_user` reads `start_path` from the sign-up data; anything else
   → null) and changed with `set_start_path(p_path)` (Settings).
-- `zero_settings` (one row): `enabled`, `max_lesson` (21 now), credits for a
+- `zero_settings` (one row): `enabled`, `max_lesson` (21 in 0055, 50 from 0056), credits for a
   lesson / review test / graduation (0–1000).
 - `zero_progress` (user_id, lesson 1–50, best_stars 0–3, tries, passed_at,
   last_at). Closed table.
@@ -603,7 +603,12 @@ time from lifetime credits and the level floor, so it follows increases).
   counts, passed/stuck per lesson), `admin_zero_students(search, limit)`,
   `admin_zero_save_settings(enabled, lesson, review, grad)`.
 - The lessons themselves (cards, words, memory tricks, quizzes) are in the
-  app: `src/lib/zero/kana.ts`, `course.ts`, `text-en/ja/ne.ts`.
+  app: `src/lib/zero/kana.ts`, `course.ts`, `items.ts`, `text-en/ja/ne.ts`
+  (lessons 1–21) and `text2-en/ja/ne.ts` (lessons 22–50).
+- Migration 0056 (part 2): `max_lesson` is 50 (all lessons open), and
+  `my_zero_progress()` also returns `passed_on` per lesson (the Japan-time
+  date it was first passed; the certificate shows lesson 50's). Badges from
+  `get_badge_extras` → `zero`: hira (13), kata (21), kanji (42), grad (50).
 
 ### Treasure Hunt save (migration 0054)
 
