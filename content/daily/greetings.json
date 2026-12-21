@@ -1,0 +1,1139 @@
+{
+  "theme": "greetings",
+  "parts": [
+    {
+      "en": "Greetings through the day",
+      "ja": "一日のあいさつ",
+      "ne": "दिनभरिका अभिवादन",
+      "items": [
+        {
+          "ja": "おはようございます",
+          "en": "Good morning",
+          "ne": "शुभ प्रभात (बिहानको नमस्कार)",
+          "ex": "部長、おはようございます。",
+          "exEn": "Good morning, manager.",
+          "exNe": "म्यानेजर ज्यू, शुभ प्रभात।",
+          "tip": "At many workplaces people say おはようございます when they arrive, even for a night shift.",
+          "tipNe": "धेरै काम गर्ने ठाउँमा आइपुग्दा, नाइट सिफ्टमा पनि, おはようございます भनिन्छ।"
+        },
+        {
+          "ja": "こんにちは",
+          "en": "Hello / Good afternoon",
+          "ne": "नमस्ते (दिउँसो)",
+          "ex": "こんにちは、いい天気ですね。",
+          "exEn": "Hello, nice weather, isn't it?",
+          "exNe": "नमस्ते, राम्रो मौसम छ, होइन?",
+          "tip": "Used with neighbours and shop staff. Colleagues usually say お疲れさまです instead.",
+          "tipNe": "छिमेकी र पसलका मान्छेसँग प्रयोग हुन्छ। सहकर्मीबीच प्रायः お疲れさまです भनिन्छ।"
+        },
+        {
+          "ja": "こんばんは",
+          "en": "Good evening",
+          "ne": "शुभ सन्ध्या (बेलुकाको नमस्कार)",
+          "ex": "こんばんは、今帰りですか。",
+          "exEn": "Good evening, are you on your way home now?",
+          "exNe": "शुभ सन्ध्या, अहिले घर फर्किँदै हुनुहुन्छ?"
+        },
+        {
+          "ja": "おやすみなさい",
+          "en": "Good night",
+          "ne": "शुभ रात्री",
+          "ex": "じゃあ、おやすみなさい。",
+          "exEn": "Well then, good night.",
+          "exNe": "ल त, शुभ रात्री।"
+        },
+        {
+          "ja": "さようなら",
+          "en": "Goodbye",
+          "ne": "बिदा (फेरि भेटौँला)",
+          "ex": "先生、さようなら。",
+          "exEn": "Goodbye, teacher.",
+          "exNe": "गुरु, बिदा पाऊँ।",
+          "tip": "Sounds a bit final. With friends, じゃあ、また is more natural.",
+          "tipNe": "यो अलि लामो बिदा जस्तो सुनिन्छ। साथीसँग じゃあ、また बढी स्वाभाविक हुन्छ।"
+        },
+        {
+          "ja": "じゃあ、また",
+          "kana": "じゃあ また",
+          "en": "See you",
+          "ne": "फेरि भेटौँला",
+          "ex": "じゃあ、また明日。",
+          "exEn": "See you tomorrow.",
+          "exNe": "भोलि फेरि भेटौँला।"
+        },
+        {
+          "ja": "いってきます",
+          "en": "I'm off (said when leaving home)",
+          "ne": "म गएँ है (घरबाट निस्कँदा)",
+          "ex": "仕事に行ってきます。",
+          "exEn": "I'm off to work.",
+          "exNe": "म काममा गएँ है।"
+        },
+        {
+          "ja": "いってらっしゃい",
+          "en": "Take care, see you later (to someone leaving)",
+          "ne": "जानुहोस्, राम्ररी फर्कनुहोस् (जानेलाई)",
+          "ex": "いってらっしゃい、気をつけて。",
+          "exEn": "See you later, take care.",
+          "exNe": "जानुहोस्, ध्यान दिनुहोस्।"
+        },
+        {
+          "ja": "ただいま",
+          "en": "I'm home",
+          "ne": "म आइपुगेँ (घर फर्कँदा)",
+          "ex": "ただいま、今帰りました。",
+          "exEn": "I'm home, I just got back.",
+          "exNe": "म आइपुगेँ, भर्खर फर्किएँ।"
+        },
+        {
+          "ja": "おかえりなさい",
+          "en": "Welcome back",
+          "ne": "स्वागत छ, फर्कनुभयो",
+          "ex": "おかえりなさい、お疲れさま。",
+          "exEn": "Welcome back, you must be tired.",
+          "exNe": "फर्कनुभयो, थाक्नुभयो होला।"
+        },
+        {
+          "ja": "いただきます",
+          "en": "Thank you for the food (before eating)",
+          "ne": "खाना सुरु गर्दा भनिने शब्द",
+          "ex": "では、いただきます。",
+          "exEn": "Well then, let's eat.",
+          "exNe": "ल त, खाना सुरु गरौँ।"
+        },
+        {
+          "ja": "ごちそうさまでした",
+          "en": "Thank you for the meal (after eating)",
+          "ne": "खाना खाइसकेपछि भनिने धन्यवाद",
+          "ex": "おいしかったです。ごちそうさまでした。",
+          "exEn": "It was delicious. Thank you for the meal.",
+          "exNe": "मीठो थियो। खानाको लागि धन्यवाद।",
+          "tip": "Also said to the staff when leaving a small restaurant.",
+          "tipNe": "सानो रेस्टुरेन्टबाट निस्कँदा कर्मचारीलाई पनि भनिन्छ।"
+        }
+      ]
+    },
+    {
+      "en": "Thank you, sorry, please",
+      "ja": "お礼・おわび・お願い",
+      "ne": "धन्यवाद, माफ गर्नुहोस्, कृपया",
+      "items": [
+        {
+          "ja": "ありがとうございます",
+          "en": "Thank you (polite)",
+          "ne": "धन्यवाद (आदरपूर्वक)",
+          "ex": "手伝ってくれて、ありがとうございます。",
+          "exEn": "Thank you for helping me.",
+          "exNe": "मलाई सहयोग गर्नुभएकोमा धन्यवाद।"
+        },
+        {
+          "ja": "ありがとう",
+          "en": "Thanks (casual)",
+          "ne": "धन्यवाद (साथीसँग)",
+          "ex": "ペン、ありがとう。",
+          "exEn": "Thanks for the pen.",
+          "exNe": "कलमको लागि धन्यवाद।",
+          "tip": "Use ありがとうございます with your boss and seniors.",
+          "tipNe": "हाकिम र सिनियरलाई ありがとうございます भन्नुहोस्।"
+        },
+        {
+          "ja": "どういたしまして",
+          "en": "You're welcome",
+          "ne": "केही छैन (स्वागत छ)",
+          "ex": "いいえ、どういたしまして。",
+          "exEn": "Not at all, you're welcome.",
+          "exNe": "होइन, केही छैन।"
+        },
+        {
+          "ja": "すみません",
+          "en": "Excuse me / I'm sorry",
+          "ne": "माफ गर्नुहोस् / सुन्नुहोस् त",
+          "ex": "すみません、トイレはどこですか。",
+          "exEn": "Excuse me, where is the toilet?",
+          "exNe": "माफ गर्नुहोस्, शौचालय कहाँ छ?",
+          "tip": "Very useful: to call someone, to say sorry, and even to say thanks.",
+          "tipNe": "धेरै काम लाग्ने शब्द: कसैलाई बोलाउन, माफी माग्न, र धन्यवाद भन्न पनि।"
+        },
+        {
+          "ja": "ごめんなさい",
+          "en": "I'm sorry (to friends, family)",
+          "ne": "माफ गर (साथी, परिवारलाई)",
+          "ex": "遅れてごめんなさい。",
+          "exEn": "Sorry I'm late.",
+          "exNe": "ढिला भएकोमा माफ गर।"
+        },
+        {
+          "ja": "申し訳ありません",
+          "kana": "もうしわけありません",
+          "en": "I am very sorry (very polite)",
+          "ne": "म साह्रै क्षमा चाहन्छु (धेरै आदरपूर्वक)",
+          "ex": "ミスをして、申し訳ありません。",
+          "exEn": "I am very sorry for the mistake.",
+          "exNe": "गल्ती गरेकोमा साह्रै क्षमा चाहन्छु।",
+          "tip": "Use this at work when you made a mistake.",
+          "tipNe": "काममा गल्ती हुँदा यो प्रयोग गर्नुहोस्।"
+        },
+        {
+          "ja": "お願いします",
+          "kana": "おねがいします",
+          "en": "Please (asking for something)",
+          "ne": "कृपया (केही माग्दा)",
+          "ex": "コーヒーを一つお願いします。",
+          "exEn": "One coffee, please.",
+          "exNe": "एउटा कफी दिनुहोस्।"
+        },
+        {
+          "ja": "どうぞ",
+          "en": "Please, go ahead / here you are",
+          "ne": "लिनुहोस् / अगाडि जानुहोस्",
+          "ex": "どうぞ、座ってください。",
+          "exEn": "Please, have a seat.",
+          "exNe": "बस्नुहोस्।"
+        },
+        {
+          "ja": "大丈夫です",
+          "kana": "だいじょうぶです",
+          "en": "I'm fine / it's OK / no thank you",
+          "ne": "ठिक छ / चाहिँदैन",
+          "ex": "いいえ、大丈夫です。",
+          "exEn": "No, it's OK.",
+          "exNe": "होइन, ठिक छ।",
+          "tip": "Careful: 大丈夫です can mean 'no thanks'. If you want it, say お願いします.",
+          "tipNe": "ध्यान दिनुहोस्: 大丈夫です को अर्थ 'चाहिँदैन' पनि हुन्छ। चाहियो भने お願いします भन्नुहोस्।"
+        },
+        {
+          "ja": "いいですよ",
+          "en": "Sure, that's fine",
+          "ne": "हुन्छ, ठिक छ",
+          "ex": "窓を開けてもいいですか。—いいですよ。",
+          "exEn": "May I open the window? — Sure.",
+          "exNe": "झ्याल खोल्दा हुन्छ? — हुन्छ।"
+        },
+        {
+          "ja": "おかげさまで",
+          "en": "Thanks to you (I'm well)",
+          "ne": "तपाईंको कृपाले (म ठिक छु)",
+          "ex": "おかげさまで、元気です。",
+          "exEn": "I'm well, thank you.",
+          "exNe": "तपाईंको कृपाले ठिक छु।"
+        },
+        {
+          "ja": "お世話になっています",
+          "kana": "おせわになっています",
+          "en": "Thank you for your support (business greeting)",
+          "ne": "तपाईंको सहयोगको लागि धन्यवाद (कामको अभिवादन)",
+          "ex": "いつもお世話になっています。",
+          "exEn": "Thank you, as always, for your support.",
+          "exNe": "सधैँको सहयोगको लागि धन्यवाद।",
+          "tip": "Common at the start of a work phone call or email.",
+          "tipNe": "कामसम्बन्धी फोन वा इमेलको सुरुमा धेरै प्रयोग हुन्छ।"
+        }
+      ]
+    },
+    {
+      "en": "Greetings at work",
+      "ja": "職場のあいさつ",
+      "ne": "काम गर्ने ठाउँका अभिवादन",
+      "items": [
+        {
+          "ja": "お疲れさまです",
+          "kana": "おつかれさまです",
+          "en": "Hello / good work (to colleagues)",
+          "ne": "नमस्ते / राम्रो काम (सहकर्मीलाई)",
+          "ex": "あ、田中さん、お疲れさまです。",
+          "exEn": "Oh, Tanaka-san, hello.",
+          "exNe": "ए, तानाका सान, नमस्ते।",
+          "tip": "The most used greeting between colleagues, at any time of day.",
+          "tipNe": "सहकर्मीबीच दिनको जुनसुकै बेला सबैभन्दा धेरै प्रयोग हुने अभिवादन।"
+        },
+        {
+          "ja": "お疲れさまでした",
+          "kana": "おつかれさまでした",
+          "en": "Thanks for your hard work (at the end)",
+          "ne": "मेहनतको लागि धन्यवाद (काम सकिँदा)",
+          "ex": "今日もお疲れさまでした。",
+          "exEn": "Thanks for your hard work today too.",
+          "exNe": "आज पनि मेहनत गर्नुभयो, धन्यवाद।"
+        },
+        {
+          "ja": "お先に失礼します",
+          "kana": "おさきにしつれいします",
+          "en": "Excuse me for leaving first",
+          "ne": "म पहिले जान्छु है (अनुमति माग्दै)",
+          "ex": "すみません、お先に失礼します。",
+          "exEn": "Sorry, I'm leaving before you.",
+          "exNe": "माफ गर्नुहोस्, म पहिले जान्छु।",
+          "tip": "Say this when you go home and others are still working. They answer お疲れさまでした.",
+          "tipNe": "अरू काम गरिरहेका बेला घर जाँदा भन्नुहोस्। उनीहरू お疲れさまでした भन्छन्।"
+        },
+        {
+          "ja": "失礼します",
+          "kana": "しつれいします",
+          "en": "Excuse me (entering or leaving a room)",
+          "ne": "अनुमति पाऊँ (कोठा पस्दा वा निस्कँदा)",
+          "ex": "失礼します。入ってもいいですか。",
+          "exEn": "Excuse me. May I come in?",
+          "exNe": "अनुमति पाऊँ। भित्र आउँ?",
+          "tip": "Knock, say 失礼します, then enter the office.",
+          "tipNe": "ढोका ढकढक्याउनुहोस्, 失礼します भन्नुहोस्, अनि अफिसमा पस्नुहोस्।"
+        },
+        {
+          "ja": "よろしくお願いします",
+          "kana": "よろしくおねがいします",
+          "en": "I look forward to working with you / please treat me well",
+          "ne": "कृपया सहयोग गर्नुहोला",
+          "ex": "今日からよろしくお願いします。",
+          "exEn": "I look forward to working with you from today.",
+          "exNe": "आजदेखि कृपया सहयोग गर्नुहोला।",
+          "tip": "Said at the end of a self-introduction and when asking for help with a task.",
+          "tipNe": "आफ्नो परिचयको अन्त्यमा र कुनै कामको सहयोग माग्दा भनिन्छ।"
+        },
+        {
+          "ja": "おはようございます、今日もよろしくお願いします",
+          "kana": "おはようございます きょうもよろしくおねがいします",
+          "en": "Good morning, let's work well today too",
+          "ne": "शुभ प्रभात, आज पनि सहयोग गर्नुहोला",
+          "ex": "皆さん、おはようございます、今日もよろしくお願いします。",
+          "exEn": "Good morning everyone, let's work well today too.",
+          "exNe": "सबैलाई शुभ प्रभात, आज पनि सहयोग गर्नुहोला।"
+        },
+        {
+          "ja": "はい",
+          "en": "Yes",
+          "ne": "हो / हजुर",
+          "ex": "はい、わかりました。",
+          "exEn": "Yes, I understand.",
+          "exNe": "हजुर, बुझेँ।",
+          "tip": "Answer はい clearly when your name is called.",
+          "tipNe": "आफ्नो नाम बोलाउँदा प्रस्ट はい भन्नुहोस्।"
+        },
+        {
+          "ja": "いいえ",
+          "en": "No",
+          "ne": "होइन",
+          "ex": "いいえ、違います。",
+          "exEn": "No, that's not right.",
+          "exNe": "होइन, त्यस्तो होइन।"
+        },
+        {
+          "ja": "わかりました",
+          "en": "I understand / OK",
+          "ne": "बुझेँ / हुन्छ",
+          "ex": "はい、わかりました。すぐやります。",
+          "exEn": "Yes, understood. I'll do it now.",
+          "exNe": "हजुर, बुझेँ। तुरुन्तै गर्छु।"
+        },
+        {
+          "ja": "わかりません",
+          "en": "I don't understand / I don't know",
+          "ne": "बुझिनँ / थाहा छैन",
+          "ex": "すみません、わかりません。",
+          "exEn": "Sorry, I don't understand.",
+          "exNe": "माफ गर्नुहोस्, मैले बुझिनँ।",
+          "tip": "Saying わかりません is better than guessing. Nobody gets angry at an honest question.",
+          "tipNe": "अनुमान गर्नुभन्दा わかりません भन्नु राम्रो। इमानदार प्रश्नमा कोही रिसाउँदैन।"
+        },
+        {
+          "ja": "もう一度お願いします",
+          "kana": "もういちどおねがいします",
+          "en": "Once more, please",
+          "ne": "फेरि एक पटक भन्नुहोस्",
+          "ex": "すみません、もう一度お願いします。",
+          "exEn": "Sorry, once more, please.",
+          "exNe": "माफ गर्नुहोस्, फेरि एक पटक भन्नुहोस्।"
+        },
+        {
+          "ja": "ゆっくり話してください",
+          "kana": "ゆっくりはなしてください",
+          "en": "Please speak slowly",
+          "ne": "बिस्तारै बोल्नुहोस्",
+          "ex": "日本語が下手なので、ゆっくり話してください。",
+          "exEn": "My Japanese is poor, so please speak slowly.",
+          "exNe": "मेरो जापानी कमजोर भएकाले बिस्तारै बोल्नुहोस्।"
+        },
+        {
+          "ja": "ちょっと待ってください",
+          "kana": "ちょっとまってください",
+          "en": "Please wait a moment",
+          "ne": "एकछिन पर्खनुहोस्",
+          "ex": "ちょっと待ってください。すぐ行きます。",
+          "exEn": "Please wait a moment. I'm coming right away.",
+          "exNe": "एकछिन पर्खनुहोस्। तुरुन्तै आउँछु।"
+        },
+        {
+          "ja": "おめでとうございます",
+          "en": "Congratulations",
+          "ne": "बधाई छ",
+          "ex": "合格、おめでとうございます。",
+          "exEn": "Congratulations on passing.",
+          "exNe": "पास हुनुभएकोमा बधाई छ।"
+        },
+        {
+          "ja": "お大事に",
+          "kana": "おだいじに",
+          "en": "Get well soon / take care of yourself",
+          "ne": "छिटो निको हुनुहोस्",
+          "ex": "風邪ですか。お大事に。",
+          "exEn": "You have a cold? Get well soon.",
+          "exNe": "रुघा लाग्यो? छिटो निको हुनुहोस्।"
+        }
+      ]
+    },
+    {
+      "en": "Introducing yourself",
+      "ja": "自己紹介",
+      "ne": "आफ्नो परिचय",
+      "items": [
+        {
+          "ja": "はじめまして",
+          "en": "Nice to meet you (first meeting)",
+          "ne": "पहिलो पटक भेट्दा भनिने नमस्कार",
+          "ex": "はじめまして、ラムです。",
+          "exEn": "Nice to meet you, I'm Ram.",
+          "exNe": "नमस्कार, म राम हुँ।",
+          "tip": "A self-introduction: はじめまして → name → country → よろしくお願いします.",
+          "tipNe": "परिचयको क्रम: はじめまして → नाम → देश → よろしくお願いします।"
+        },
+        {
+          "ja": "自己紹介",
+          "kana": "じこしょうかい",
+          "en": "self-introduction",
+          "ne": "आफ्नो परिचय",
+          "ex": "では、自己紹介をお願いします。",
+          "exEn": "Now, please introduce yourself.",
+          "exNe": "ल, आफ्नो परिचय दिनुहोस्।"
+        },
+        {
+          "ja": "私",
+          "kana": "わたし",
+          "en": "I, me",
+          "ne": "म",
+          "ex": "私はネパール人です。",
+          "exEn": "I am Nepali.",
+          "exNe": "म नेपाली हुँ।"
+        },
+        {
+          "ja": "名前",
+          "kana": "なまえ",
+          "en": "name",
+          "ne": "नाम",
+          "ex": "ここに名前を書いてください。",
+          "exEn": "Please write your name here.",
+          "exNe": "यहाँ नाम लेख्नुहोस्।"
+        },
+        {
+          "ja": "〜と申します",
+          "kana": "ともうします",
+          "en": "My name is … (very polite)",
+          "ne": "मेरो नाम … हो (धेरै आदरपूर्वक)",
+          "ex": "グルンと申します。",
+          "exEn": "My name is Gurung.",
+          "exNe": "मेरो नाम गुरुङ हो।",
+          "tip": "More polite than 〜です. Good for interviews and the first day at work.",
+          "tipNe": "〜です भन्दा बढी आदरपूर्ण। अन्तर्वार्ता र कामको पहिलो दिनमा राम्रो।"
+        },
+        {
+          "ja": "〜から来ました",
+          "kana": "からきました",
+          "en": "I came from …",
+          "ne": "म … बाट आएँ",
+          "ex": "ネパールから来ました。",
+          "exEn": "I came from Nepal.",
+          "exNe": "म नेपालबाट आएँ।"
+        },
+        {
+          "ja": "出身",
+          "kana": "しゅっしん",
+          "en": "hometown, where you are from",
+          "ne": "जन्मथलो / कहाँको",
+          "ex": "出身はポカラです。",
+          "exEn": "I am from Pokhara.",
+          "exNe": "म पोखराको हुँ।"
+        },
+        {
+          "ja": "〜に住んでいます",
+          "kana": "にすんでいます",
+          "en": "I live in …",
+          "ne": "म … मा बस्छु",
+          "ex": "今、大阪に住んでいます。",
+          "exEn": "I live in Osaka now.",
+          "exNe": "अहिले म ओसाकामा बस्छु।"
+        },
+        {
+          "ja": "〜で働いています",
+          "kana": "ではたらいています",
+          "en": "I work at …",
+          "ne": "म … मा काम गर्छु",
+          "ex": "食品工場で働いています。",
+          "exEn": "I work at a food factory.",
+          "exNe": "म खाद्य कारखानामा काम गर्छु।"
+        },
+        {
+          "ja": "会社",
+          "kana": "かいしゃ",
+          "en": "company",
+          "ne": "कम्पनी",
+          "ex": "会社は駅の近くです。",
+          "exEn": "The company is near the station.",
+          "exNe": "कम्पनी स्टेसन नजिकै छ।"
+        },
+        {
+          "ja": "工場",
+          "kana": "こうじょう",
+          "en": "factory",
+          "ne": "कारखाना (फ्याक्ट्री)",
+          "ex": "工場で部品を作っています。",
+          "exEn": "We make parts in the factory.",
+          "exNe": "कारखानामा पार्ट्स बनाउँछौँ।"
+        },
+        {
+          "ja": "特定技能",
+          "kana": "とくていぎのう",
+          "en": "Specified Skilled Worker (visa)",
+          "ne": "विशिष्ट सीप कामदार (भिसा)",
+          "ex": "特定技能で日本に来ました。",
+          "exEn": "I came to Japan on a Specified Skilled Worker visa.",
+          "exNe": "म विशिष्ट सीप भिसामा जापान आएँ।"
+        },
+        {
+          "ja": "技能実習生",
+          "kana": "ぎのうじっしゅうせい",
+          "en": "technical intern trainee",
+          "ne": "प्राविधिक प्रशिक्षार्थी",
+          "ex": "前は技能実習生でした。",
+          "exEn": "I used to be a technical intern trainee.",
+          "exNe": "पहिले म प्राविधिक प्रशिक्षार्थी थिएँ।"
+        },
+        {
+          "ja": "留学生",
+          "kana": "りゅうがくせい",
+          "en": "international student",
+          "ne": "विदेशी विद्यार्थी",
+          "ex": "日本語学校の留学生です。",
+          "exEn": "I am a student at a Japanese language school.",
+          "exNe": "म जापानी भाषा स्कुलको विदेशी विद्यार्थी हुँ।"
+        },
+        {
+          "ja": "日本に来て〜年です",
+          "kana": "にほんにきて ねんです",
+          "en": "It's been … years since I came to Japan",
+          "ne": "जापान आएको … वर्ष भयो",
+          "ex": "日本に来て二年です。",
+          "exEn": "It's been two years since I came to Japan.",
+          "exNe": "जापान आएको दुई वर्ष भयो।"
+        },
+        {
+          "ja": "趣味",
+          "kana": "しゅみ",
+          "en": "hobby",
+          "ne": "सोख",
+          "ex": "趣味はサッカーです。",
+          "exEn": "My hobby is football.",
+          "exNe": "मेरो सोख फुटबल हो।"
+        },
+        {
+          "ja": "好きです",
+          "kana": "すきです",
+          "en": "I like it",
+          "ne": "मलाई मन पर्छ",
+          "ex": "日本の料理が好きです。",
+          "exEn": "I like Japanese food.",
+          "exNe": "मलाई जापानी खाना मन पर्छ।"
+        },
+        {
+          "ja": "日本語を勉強しています",
+          "kana": "にほんごをべんきょうしています",
+          "en": "I am studying Japanese",
+          "ne": "म जापानी भाषा पढ्दैछु",
+          "ex": "毎日、日本語を勉強しています。",
+          "exEn": "I study Japanese every day.",
+          "exNe": "म हरेक दिन जापानी भाषा पढ्छु।"
+        },
+        {
+          "ja": "まだ下手です",
+          "kana": "まだへたです",
+          "en": "I'm still not good at it",
+          "ne": "अझै राम्रो छैन",
+          "ex": "日本語はまだ下手です。",
+          "exEn": "My Japanese is still not good.",
+          "exNe": "मेरो जापानी अझै राम्रो छैन।"
+        },
+        {
+          "ja": "頑張ります",
+          "kana": "がんばります",
+          "en": "I'll do my best",
+          "ne": "म मेहनत गर्छु",
+          "ex": "仕事を一生懸命頑張ります。",
+          "exEn": "I will work as hard as I can.",
+          "exNe": "म काममा पूरा मेहनत गर्छु।"
+        }
+      ]
+    },
+    {
+      "en": "Asking about other people",
+      "ja": "相手に聞く",
+      "ne": "अरूबारे सोध्ने",
+      "items": [
+        {
+          "ja": "お名前は何ですか",
+          "kana": "おなまえはなんですか",
+          "en": "What is your name?",
+          "ne": "तपाईंको नाम के हो?",
+          "ex": "すみません、お名前は何ですか。",
+          "exEn": "Excuse me, what is your name?",
+          "exNe": "माफ गर्नुहोस्, तपाईंको नाम के हो?"
+        },
+        {
+          "ja": "どこから来ましたか",
+          "kana": "どこからきましたか",
+          "en": "Where are you from?",
+          "ne": "तपाईं कहाँबाट आउनुभएको?",
+          "ex": "ラムさんはどこから来ましたか。",
+          "exEn": "Ram-san, where are you from?",
+          "exNe": "राम जी, तपाईं कहाँबाट आउनुभएको?"
+        },
+        {
+          "ja": "お国はどちらですか",
+          "kana": "おくにはどちらですか",
+          "en": "Which country are you from? (polite)",
+          "ne": "तपाईं कुन देशको हुनुहुन्छ? (आदरपूर्वक)",
+          "ex": "失礼ですが、お国はどちらですか。",
+          "exEn": "Excuse me, which country are you from?",
+          "exNe": "माफ गर्नुहोस्, तपाईं कुन देशको हुनुहुन्छ?"
+        },
+        {
+          "ja": "お仕事は何ですか",
+          "kana": "おしごとはなんですか",
+          "en": "What is your job?",
+          "ne": "तपाईं के काम गर्नुहुन्छ?",
+          "ex": "お仕事は何ですか。—工場で働いています。",
+          "exEn": "What is your job? — I work in a factory.",
+          "exNe": "तपाईं के काम गर्नुहुन्छ? — कारखानामा काम गर्छु।"
+        },
+        {
+          "ja": "趣味は何ですか",
+          "kana": "しゅみはなんですか",
+          "en": "What is your hobby?",
+          "ne": "तपाईंको सोख के हो?",
+          "ex": "休みの日の趣味は何ですか。",
+          "exEn": "What is your hobby on days off?",
+          "exNe": "बिदाको दिनमा तपाईंको सोख के हो?"
+        },
+        {
+          "ja": "お元気ですか",
+          "kana": "おげんきですか",
+          "en": "How are you?",
+          "ne": "तपाईंलाई सन्चै छ?",
+          "ex": "お久しぶりです。お元気ですか。",
+          "exEn": "Long time no see. How are you?",
+          "exNe": "धेरै दिनपछि भेट भयो। सन्चै हुनुहुन्छ?",
+          "tip": "Not used every day like 'how are you'. Use it after not meeting for a while.",
+          "tipNe": "यो हरेक दिन भनिँदैन। धेरै समयपछि भेट्दा भनिन्छ।"
+        },
+        {
+          "ja": "元気です",
+          "kana": "げんきです",
+          "en": "I'm fine",
+          "ne": "म सन्चै छु",
+          "ex": "はい、元気です。",
+          "exEn": "Yes, I'm fine.",
+          "exNe": "हजुर, म सन्चै छु।"
+        },
+        {
+          "ja": "お久しぶりです",
+          "kana": "おひさしぶりです",
+          "en": "Long time no see",
+          "ne": "धेरै दिनपछि भेट भयो",
+          "ex": "山田さん、お久しぶりです。",
+          "exEn": "Yamada-san, long time no see.",
+          "exNe": "यामादा सान, धेरै दिनपछि भेट भयो।"
+        },
+        {
+          "ja": "日本語が上手ですね",
+          "kana": "にほんごがじょうずですね",
+          "en": "Your Japanese is good",
+          "ne": "तपाईंको जापानी राम्रो छ",
+          "ex": "わあ、日本語が上手ですね。",
+          "exEn": "Wow, your Japanese is good.",
+          "exNe": "वाह, तपाईंको जापानी राम्रो छ।"
+        },
+        {
+          "ja": "いえいえ、まだまだです",
+          "kana": "いえいえ まだまだです",
+          "en": "No, no, I still have a long way to go",
+          "ne": "होइन होइन, अझै धेरै सिक्न बाँकी छ",
+          "ex": "上手ですね。—いえいえ、まだまだです。",
+          "exEn": "You're good! — No, no, I still have a long way to go.",
+          "exNe": "राम्रो छ! — होइन होइन, अझै धेरै सिक्न बाँकी छ।",
+          "tip": "Japanese people often answer praise modestly like this.",
+          "tipNe": "जापानीहरू प्रशंसाको जवाफ प्रायः यसरी नम्रतापूर्वक दिन्छन्।"
+        },
+        {
+          "ja": "結婚していますか",
+          "kana": "けっこんしていますか",
+          "en": "Are you married?",
+          "ne": "तपाईंको बिहे भएको छ?",
+          "ex": "結婚していますか。—はい、子どもが一人います。",
+          "exEn": "Are you married? — Yes, I have one child.",
+          "exNe": "बिहे भएको छ? — हजुर, एउटा बच्चा छ।"
+        },
+        {
+          "ja": "兄弟はいますか",
+          "kana": "きょうだいはいますか",
+          "en": "Do you have brothers or sisters?",
+          "ne": "तपाईंका दाजुभाइ दिदीबहिनी छन्?",
+          "ex": "兄弟はいますか。—姉が一人います。",
+          "exEn": "Do you have siblings? — I have one older sister.",
+          "exNe": "दाजुभाइ दिदीबहिनी छन्? — एक जना दिदी हुनुहुन्छ।"
+        },
+        {
+          "ja": "連絡先",
+          "kana": "れんらくさき",
+          "en": "contact details",
+          "ne": "सम्पर्क ठेगाना / नम्बर",
+          "ex": "連絡先を教えてください。",
+          "exEn": "Please tell me your contact details.",
+          "exNe": "तपाईंको सम्पर्क नम्बर दिनुहोस्।"
+        }
+      ]
+    },
+    {
+      "en": "Family and people around you",
+      "ja": "家族とまわりの人",
+      "ne": "परिवार र वरपरका मान्छे",
+      "items": [
+        {
+          "ja": "家族",
+          "kana": "かぞく",
+          "en": "family",
+          "ne": "परिवार",
+          "ex": "家族はネパールにいます。",
+          "exEn": "My family is in Nepal.",
+          "exNe": "मेरो परिवार नेपालमा छ।"
+        },
+        {
+          "ja": "父",
+          "kana": "ちち",
+          "en": "(my) father",
+          "ne": "(मेरो) बुबा",
+          "ex": "父は農家です。",
+          "exEn": "My father is a farmer.",
+          "exNe": "मेरो बुबा किसान हुनुहुन्छ।",
+          "tip": "Someone else's father is お父さん (おとうさん).",
+          "tipNe": "अरूको बुबालाई お父さん (おとうさん) भनिन्छ।"
+        },
+        {
+          "ja": "母",
+          "kana": "はは",
+          "en": "(my) mother",
+          "ne": "(मेरी) आमा",
+          "ex": "母に電話しました。",
+          "exEn": "I called my mother.",
+          "exNe": "आमालाई फोन गरेँ।",
+          "tip": "Someone else's mother is お母さん (おかあさん).",
+          "tipNe": "अरूकी आमालाई お母さん (おかあさん) भनिन्छ।"
+        },
+        {
+          "ja": "兄",
+          "kana": "あに",
+          "en": "(my) older brother",
+          "ne": "(मेरो) दाइ",
+          "ex": "兄も日本で働いています。",
+          "exEn": "My older brother also works in Japan.",
+          "exNe": "मेरो दाइ पनि जापानमा काम गर्नुहुन्छ।"
+        },
+        {
+          "ja": "姉",
+          "kana": "あね",
+          "en": "(my) older sister",
+          "ne": "(मेरी) दिदी",
+          "ex": "姉は看護師です。",
+          "exEn": "My older sister is a nurse.",
+          "exNe": "मेरी दिदी नर्स हुनुहुन्छ।"
+        },
+        {
+          "ja": "弟",
+          "kana": "おとうと",
+          "en": "(my) younger brother",
+          "ne": "(मेरो) भाइ",
+          "ex": "弟は高校生です。",
+          "exEn": "My younger brother is a high-school student.",
+          "exNe": "मेरो भाइ हाइस्कुलमा पढ्छ।"
+        },
+        {
+          "ja": "妹",
+          "kana": "いもうと",
+          "en": "(my) younger sister",
+          "ne": "(मेरी) बहिनी",
+          "ex": "妹が二人います。",
+          "exEn": "I have two younger sisters.",
+          "exNe": "मेरा दुई बहिनी छन्।"
+        },
+        {
+          "ja": "夫",
+          "kana": "おっと",
+          "en": "(my) husband",
+          "ne": "(मेरो) श्रीमान्",
+          "ex": "夫と一緒に住んでいます。",
+          "exEn": "I live with my husband.",
+          "exNe": "म श्रीमान्सँग बस्छु।"
+        },
+        {
+          "ja": "妻",
+          "kana": "つま",
+          "en": "(my) wife",
+          "ne": "(मेरी) श्रीमती",
+          "ex": "妻は来年日本に来ます。",
+          "exEn": "My wife comes to Japan next year.",
+          "exNe": "मेरी श्रीमती अर्को वर्ष जापान आउँछिन्।"
+        },
+        {
+          "ja": "子ども",
+          "kana": "こども",
+          "en": "child, children",
+          "ne": "बच्चा",
+          "ex": "子どもは五歳です。",
+          "exEn": "My child is five years old.",
+          "exNe": "मेरो बच्चा पाँच वर्षको छ।"
+        },
+        {
+          "ja": "友だち",
+          "kana": "ともだち",
+          "en": "friend",
+          "ne": "साथी",
+          "ex": "週末、友だちと会います。",
+          "exEn": "I meet a friend at the weekend.",
+          "exNe": "सप्ताहान्तमा साथीलाई भेट्छु।"
+        },
+        {
+          "ja": "上司",
+          "kana": "じょうし",
+          "en": "boss, supervisor",
+          "ne": "हाकिम",
+          "ex": "上司に相談します。",
+          "exEn": "I will talk it over with my boss.",
+          "exNe": "हाकिमसँग सल्लाह गर्छु।"
+        },
+        {
+          "ja": "先輩",
+          "kana": "せんぱい",
+          "en": "senior (someone who started before you)",
+          "ne": "सिनियर (आफूभन्दा पहिले आएका)",
+          "ex": "先輩に仕事を教えてもらいました。",
+          "exEn": "A senior colleague taught me the work.",
+          "exNe": "सिनियरले मलाई काम सिकाउनुभयो।"
+        },
+        {
+          "ja": "後輩",
+          "kana": "こうはい",
+          "en": "junior (someone who started after you)",
+          "ne": "जुनियर (आफूपछि आएका)",
+          "ex": "後輩に道具の場所を教えました。",
+          "exEn": "I showed a junior where the tools are.",
+          "exNe": "जुनियरलाई औजार राख्ने ठाउँ देखाएँ।"
+        },
+        {
+          "ja": "同僚",
+          "kana": "どうりょう",
+          "en": "colleague, co-worker",
+          "ne": "सहकर्मी",
+          "ex": "同僚と昼ご飯を食べます。",
+          "exEn": "I eat lunch with my co-workers.",
+          "exNe": "सहकर्मीसँग दिउँसोको खाना खान्छु।"
+        },
+        {
+          "ja": "社長",
+          "kana": "しゃちょう",
+          "en": "company president",
+          "ne": "कम्पनीका प्रमुख (अध्यक्ष)",
+          "ex": "社長があいさつをします。",
+          "exEn": "The company president will give a speech.",
+          "exNe": "कम्पनीका प्रमुखले भाषण गर्नुहुन्छ।"
+        },
+        {
+          "ja": "〜さん",
+          "kana": "さん",
+          "en": "Mr / Ms … (after a name)",
+          "ne": "… जी (नामपछि)",
+          "ex": "田中さん、電話です。",
+          "exEn": "Tanaka-san, there's a phone call for you.",
+          "exNe": "तानाका जी, तपाईंलाई फोन आयो।",
+          "tip": "Never use さん with your own name.",
+          "tipNe": "आफ्नै नाममा さん कहिल्यै नजोड्नुहोस्।"
+        }
+      ]
+    },
+    {
+      "en": "Small talk and weather",
+      "ja": "ちょっとした会話・天気",
+      "ne": "सानो कुराकानी र मौसम",
+      "items": [
+        {
+          "ja": "いい天気ですね",
+          "kana": "いいてんきですね",
+          "en": "Nice weather, isn't it?",
+          "ne": "राम्रो मौसम छ, होइन?",
+          "ex": "今日はいい天気ですね。",
+          "exEn": "It's nice weather today, isn't it?",
+          "exNe": "आज राम्रो मौसम छ, होइन?"
+        },
+        {
+          "ja": "暑いですね",
+          "kana": "あついですね",
+          "en": "It's hot, isn't it?",
+          "ne": "गर्मी छ, होइन?",
+          "ex": "毎日暑いですね。",
+          "exEn": "It's hot every day, isn't it?",
+          "exNe": "हरेक दिन गर्मी छ, होइन?"
+        },
+        {
+          "ja": "寒いですね",
+          "kana": "さむいですね",
+          "en": "It's cold, isn't it?",
+          "ne": "जाडो छ, होइन?",
+          "ex": "朝は寒いですね。",
+          "exEn": "It's cold in the morning, isn't it?",
+          "exNe": "बिहान जाडो हुन्छ, होइन?"
+        },
+        {
+          "ja": "雨ですね",
+          "kana": "あめですね",
+          "en": "It's raining, isn't it?",
+          "ne": "पानी परिरहेको छ, होइन?",
+          "ex": "今日は一日中雨ですね。",
+          "exEn": "It's raining all day today, isn't it?",
+          "exNe": "आज दिनभरि पानी परिरहेको छ, होइन?"
+        },
+        {
+          "ja": "最近どうですか",
+          "kana": "さいきんどうですか",
+          "en": "How have you been lately?",
+          "ne": "आजकल कस्तो छ?",
+          "ex": "仕事は最近どうですか。",
+          "exEn": "How is work lately?",
+          "exNe": "आजकल काम कस्तो छ?"
+        },
+        {
+          "ja": "週末は何をしましたか",
+          "kana": "しゅうまつはなにをしましたか",
+          "en": "What did you do at the weekend?",
+          "ne": "सप्ताहान्तमा के गर्नुभयो?",
+          "ex": "週末は何をしましたか。—買い物に行きました。",
+          "exEn": "What did you do at the weekend? — I went shopping.",
+          "exNe": "सप्ताहान्तमा के गर्नुभयो? — किनमेल गर्न गएँ।"
+        },
+        {
+          "ja": "気をつけて",
+          "kana": "きをつけて",
+          "en": "Take care / be careful",
+          "ne": "ध्यान दिनुहोस् / होसियार",
+          "ex": "雪だから、気をつけて帰ってね。",
+          "exEn": "It's snowing, so take care going home.",
+          "exNe": "हिउँ परेकाले घर जाँदा होसियार।"
+        },
+        {
+          "ja": "よかったですね",
+          "en": "That's good to hear",
+          "ne": "राम्रो भयो",
+          "ex": "ビザが取れたんですか。よかったですね。",
+          "exEn": "You got your visa? That's good to hear.",
+          "exNe": "भिसा पाउनुभयो? राम्रो भयो।"
+        },
+        {
+          "ja": "大変ですね",
+          "kana": "たいへんですね",
+          "en": "That must be hard",
+          "ne": "गाह्रो भयो होला",
+          "ex": "毎日夜勤ですか。大変ですね。",
+          "exEn": "Night shift every day? That must be hard.",
+          "exNe": "हरेक दिन नाइट सिफ्ट? गाह्रो भयो होला।"
+        },
+        {
+          "ja": "そうですね",
+          "en": "That's right / let me see",
+          "ne": "हो नि / अँ, हेरौँ",
+          "ex": "そうですね、今日は暑いですね。",
+          "exEn": "That's right, it's hot today.",
+          "exNe": "हो नि, आज गर्मी छ।"
+        },
+        {
+          "ja": "本当ですか",
+          "kana": "ほんとうですか",
+          "en": "Really?",
+          "ne": "साँच्चै?",
+          "ex": "明日休みですか。本当ですか。",
+          "exEn": "Tomorrow is a day off? Really?",
+          "exNe": "भोलि बिदा? साँच्चै?"
+        },
+        {
+          "ja": "楽しかったです",
+          "kana": "たのしかったです",
+          "en": "It was fun",
+          "ne": "रमाइलो भयो",
+          "ex": "花見、楽しかったです。",
+          "exEn": "The cherry-blossom party was fun.",
+          "exNe": "चेरी फूल हेर्ने कार्यक्रम रमाइलो भयो।"
+        },
+        {
+          "ja": "また今度",
+          "kana": "またこんど",
+          "en": "Maybe next time",
+          "ne": "अर्को पटक",
+          "ex": "今日はちょっと…。また今度お願いします。",
+          "exEn": "Today is a bit… Next time, please.",
+          "exNe": "आज अलि… अर्को पटक है।",
+          "tip": "A soft, polite way to say no to an invitation.",
+          "tipNe": "निम्तोलाई नरम र आदरपूर्वक अस्वीकार गर्ने तरिका।"
+        }
+      ]
+    },
+    {
+      "en": "Countries and languages",
+      "ja": "国と言葉",
+      "ne": "देश र भाषा",
+      "items": [
+        {
+          "ja": "日本",
+          "kana": "にほん",
+          "en": "Japan",
+          "ne": "जापान",
+          "ex": "日本は四月から新しい年度です。",
+          "exEn": "In Japan the new business year starts in April.",
+          "exNe": "जापानमा नयाँ आर्थिक वर्ष अप्रिलबाट सुरु हुन्छ।"
+        },
+        {
+          "ja": "ネパール",
+          "en": "Nepal",
+          "ne": "नेपाल",
+          "ex": "ネパールには高い山があります。",
+          "exEn": "Nepal has high mountains.",
+          "exNe": "नेपालमा अग्ला हिमाल छन्।"
+        },
+        {
+          "ja": "インド",
+          "en": "India",
+          "ne": "भारत",
+          "ex": "インドの友だちがいます。",
+          "exEn": "I have an Indian friend.",
+          "exNe": "मेरो भारतीय साथी छ।"
+        },
+        {
+          "ja": "ベトナム",
+          "en": "Vietnam",
+          "ne": "भियतनाम",
+          "ex": "同僚はベトナムから来ました。",
+          "exEn": "My co-worker came from Vietnam.",
+          "exNe": "मेरो सहकर्मी भियतनामबाट आएका हुन्।"
+        },
+        {
+          "ja": "フィリピン",
+          "en": "the Philippines",
+          "ne": "फिलिपिन्स",
+          "ex": "フィリピンの人も働いています。",
+          "exEn": "People from the Philippines also work here.",
+          "exNe": "फिलिपिन्सका मान्छे पनि यहाँ काम गर्छन्।"
+        },
+        {
+          "ja": "インドネシア",
+          "en": "Indonesia",
+          "ne": "इन्डोनेसिया",
+          "ex": "インドネシアは暑い国です。",
+          "exEn": "Indonesia is a hot country.",
+          "exNe": "इन्डोनेसिया गर्मी देश हो।"
+        },
+        {
+          "ja": "ミャンマー",
+          "en": "Myanmar",
+          "ne": "म्यानमार",
+          "ex": "ミャンマーの先輩に教えてもらいました。",
+          "exEn": "A senior from Myanmar taught me.",
+          "exNe": "म्यानमारका सिनियरले मलाई सिकाउनुभयो।"
+        },
+        {
+          "ja": "スリランカ",
+          "en": "Sri Lanka",
+          "ne": "श्रीलङ्का",
+          "ex": "スリランカの紅茶はおいしいです。",
+          "exEn": "Sri Lankan tea is delicious.",
+          "exNe": "श्रीलङ्काको चिया मीठो हुन्छ।"
+        },
+        {
+          "ja": "中国",
+          "kana": "ちゅうごく",
+          "en": "China",
+          "ne": "चीन",
+          "ex": "中国から来た人と話しました。",
+          "exEn": "I talked with someone from China.",
+          "exNe": "चीनबाट आएका मान्छेसँग कुरा गरेँ।"
+        },
+        {
+          "ja": "〜人",
+          "kana": "じん",
+          "en": "… person (nationality)",
+          "ne": "… देशको मान्छे (नागरिकता)",
+          "ex": "私はネパール人です。日本人ではありません。",
+          "exEn": "I am Nepali. I am not Japanese.",
+          "exNe": "म नेपाली हुँ। जापानी होइन।",
+          "tip": "Country + 人 (じん): 日本人 = Japanese person.",
+          "tipNe": "देश + 人 (じん): 日本人 = जापानी मान्छे।"
+        },
+        {
+          "ja": "〜語",
+          "kana": "ご",
+          "en": "… language",
+          "ne": "… भाषा",
+          "ex": "何語を話しますか。",
+          "exEn": "What language do you speak?",
+          "exNe": "कुन भाषा बोल्नुहुन्छ?",
+          "tip": "Country + 語 (ご): ネパール語 = Nepali language.",
+          "tipNe": "देश + 語 (ご): ネパール語 = नेपाली भाषा।"
+        },
+        {
+          "ja": "日本語",
+          "kana": "にほんご",
+          "en": "Japanese (language)",
+          "ne": "जापानी भाषा",
+          "ex": "日本語は少しわかります。",
+          "exEn": "I understand a little Japanese.",
+          "exNe": "म अलिअलि जापानी बुझ्छु।"
+        },
+        {
+          "ja": "英語",
+          "kana": "えいご",
+          "en": "English (language)",
+          "ne": "अङ्ग्रेजी भाषा",
+          "ex": "英語、話せますか。",
+          "exEn": "Can you speak English?",
+          "exNe": "अङ्ग्रेजी बोल्न सक्नुहुन्छ?"
+        },
+        {
+          "ja": "ネパール語",
+          "kana": "ねぱーるご",
+          "en": "Nepali (language)",
+          "ne": "नेपाली भाषा",
+          "ex": "家族とはネパール語で話します。",
+          "exEn": "I speak Nepali with my family.",
+          "exNe": "परिवारसँग नेपाली भाषामा कुरा गर्छु।"
+        },
+        {
+          "ja": "外国人",
+          "kana": "がいこくじん",
+          "en": "foreigner, foreign national",
+          "ne": "विदेशी",
+          "ex": "この会社には外国人がたくさんいます。",
+          "exEn": "There are many foreign workers at this company.",
+          "exNe": "यो कम्पनीमा धेरै विदेशी छन्।"
+        },
+        {
+          "ja": "国",
+          "kana": "くに",
+          "en": "country, home country",
+          "ne": "देश (आफ्नो देश)",
+          "ex": "お正月に国に帰ります。",
+          "exEn": "I go back to my country for New Year.",
+          "exNe": "नयाँ वर्षमा आफ्नो देश फर्कन्छु।"
+        }
+      ]
+    }
+  ]
+}

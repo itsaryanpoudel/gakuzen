@@ -612,7 +612,7 @@ time from lifetime credits and the level floor, so it follows increases).
   date it was first passed; the certificate shows lesson 50's). Badges from
   `get_badge_extras` → `zero`: hira (13), kata (21), kanji (42), grad (50).
 
-### Daily life 日常 (migrations 0058, 0059)
+### Daily life 日常 (migrations 0058, 0059, 0060)
 
 - `daily_themes` (10 rows, fixed order): `numbers_time`, `greetings`,
   `factory_safety`, `disaster`, `work_manners`, `health`, `living`,
@@ -638,6 +638,9 @@ time from lifetime credits and the level floor, so it follows increases).
 - 0059 = theme 1 content (9 parts, 125 words), all drafts. Made by
   `node scripts/build-daily-seed.mjs` from `content/daily/numbers_time.json`;
   fixed ids, so running it again never overwrites edits made in Admin.
+- 0060 = themes 2–4 content, all drafts: greetings (8 parts, 118 words),
+  factory_safety (9 parts, 125 words), disaster (7 parts, 80 words). Made
+  the same way from `content/daily/{greetings,factory_safety,disaster}.json`.
 - The quiz is made in the app from the published words
   (`src/lib/daily/themes.ts`): meaning, reverse, listening, fill-the-gap.
   The JLPT `questions` table is not used.

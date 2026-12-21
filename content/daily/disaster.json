@@ -1,0 +1,807 @@
+{
+  "theme": "disaster",
+  "parts": [
+    {
+      "en": "Earthquakes",
+      "ja": "地震",
+      "ne": "भूकम्प",
+      "items": [
+        {
+          "ja": "地震",
+          "kana": "じしん",
+          "en": "earthquake",
+          "ne": "भूकम्प",
+          "ex": "日本は地震が多い国です。",
+          "exEn": "Japan is a country with many earthquakes.",
+          "exNe": "जापान धेरै भूकम्प जाने देश हो।"
+        },
+        {
+          "ja": "揺れ",
+          "kana": "ゆれ",
+          "en": "shaking",
+          "ne": "हल्लाइ (कम्पन)",
+          "ex": "揺れが止まるまで待ってください。",
+          "exEn": "Wait until the shaking stops.",
+          "exNe": "हल्लाइ नरोकिँदासम्म पर्खनुहोस्।"
+        },
+        {
+          "ja": "揺れています",
+          "kana": "ゆれています",
+          "en": "It's shaking",
+          "ne": "हल्लिरहेको छ",
+          "ex": "あ、揺れています！地震です！",
+          "exEn": "Oh, it's shaking! An earthquake!",
+          "exNe": "ए, हल्लिरहेको छ! भूकम्प!"
+        },
+        {
+          "ja": "震度",
+          "kana": "しんど",
+          "en": "seismic intensity (Japan's 0–7 scale of shaking)",
+          "ne": "भूकम्पको तीव्रता (जापानको ०–७ मापन)",
+          "ex": "震度五強の地震がありました。",
+          "exEn": "There was an earthquake of intensity 5-upper.",
+          "exNe": "तीव्रता ५ (बलियो) को भूकम्प गयो।",
+          "tip": "震度 is how strongly it shakes where you are. At 5 and above, furniture can fall.",
+          "tipNe": "震度 भनेको तपाईं भएको ठाउँमा कत्तिको हल्लियो भन्ने हो। ५ वा बढीमा फर्निचर लड्न सक्छ।"
+        },
+        {
+          "ja": "マグニチュード",
+          "en": "magnitude (the size of the earthquake itself)",
+          "ne": "म्याग्निच्युड (भूकम्पको आफ्नै आकार)",
+          "ex": "マグニチュード七の地震です。",
+          "exEn": "It is a magnitude 7 earthquake.",
+          "exNe": "म्याग्निच्युड ७ को भूकम्प हो।"
+        },
+        {
+          "ja": "余震",
+          "kana": "よしん",
+          "en": "aftershock",
+          "ne": "पराकम्प",
+          "ex": "余震に気をつけてください。",
+          "exEn": "Watch out for aftershocks.",
+          "exNe": "पराकम्पबाट सावधान रहनुहोस्।",
+          "tip": "Big aftershocks can come hours or days later. Don't go back into a damaged building.",
+          "tipNe": "ठूला पराकम्प केही घण्टा वा दिनपछि पनि आउन सक्छन्। क्षति भएको भवनमा नफर्कनुहोस्।"
+        },
+        {
+          "ja": "緊急地震速報",
+          "kana": "きんきゅうじしんそくほう",
+          "en": "earthquake early warning",
+          "ne": "भूकम्पको आपत्कालीन पूर्वसूचना",
+          "ex": "スマホから緊急地震速報が鳴りました。",
+          "exEn": "An earthquake early warning sounded on my phone.",
+          "exNe": "मोबाइलमा भूकम्पको पूर्वसूचना बज्यो।",
+          "tip": "A loud alarm on phones and TV, a few seconds before strong shaking. Protect your head at once.",
+          "tipNe": "बलियो कम्पन आउनु केही सेकेन्डअघि मोबाइल र टिभीमा ठूलो अलार्म बज्छ। तुरुन्तै टाउको जोगाउनुहोस्।"
+        },
+        {
+          "ja": "津波",
+          "kana": "つなみ",
+          "en": "tsunami",
+          "ne": "सुनामी",
+          "ex": "海の近くで大きな地震があったら、津波に注意してください。",
+          "exEn": "After a big earthquake near the sea, watch out for a tsunami.",
+          "exNe": "समुद्र नजिक ठूलो भूकम्प गए सुनामीबाट सावधान रहनुहोस्।"
+        },
+        {
+          "ja": "倒れる",
+          "kana": "たおれる",
+          "en": "to fall over",
+          "ne": "ढल्नु",
+          "ex": "棚が倒れるかもしれません。",
+          "exEn": "The shelf might fall over.",
+          "exNe": "दराज ढल्न सक्छ।"
+        },
+        {
+          "ja": "落ちる",
+          "kana": "おちる",
+          "en": "to fall (from above)",
+          "ne": "खस्नु",
+          "ex": "上から物が落ちてきます。",
+          "exEn": "Things fall from above.",
+          "exNe": "माथिबाट सामान खस्छ।"
+        },
+        {
+          "ja": "割れる",
+          "kana": "われる",
+          "en": "to break, shatter (glass)",
+          "ne": "फुट्नु (सिसा)",
+          "ex": "窓ガラスが割れました。",
+          "exEn": "The window glass broke.",
+          "exNe": "झ्यालको सिसा फुट्यो।"
+        }
+      ]
+    },
+    {
+      "en": "What to do in an earthquake",
+      "ja": "地震の時にすること",
+      "ne": "भूकम्प जाँदा के गर्ने",
+      "items": [
+        {
+          "ja": "頭を守って",
+          "kana": "あたまをまもって",
+          "en": "Protect your head",
+          "ne": "टाउको जोगाउनुहोस्",
+          "ex": "かばんで頭を守ってください。",
+          "exEn": "Protect your head with your bag.",
+          "exNe": "झोलाले टाउको जोगाउनुहोस्।"
+        },
+        {
+          "ja": "机の下に入って",
+          "kana": "つくえのしたにはいって",
+          "en": "Get under the desk",
+          "ne": "टेबलमुनि पस्नुहोस्",
+          "ex": "揺れたら、すぐ机の下に入ってください。",
+          "exEn": "When it shakes, get under a desk at once.",
+          "exNe": "हल्लिँदा तुरुन्तै टेबलमुनि पस्नुहोस्।",
+          "tip": "Drop, cover, hold on: get low, cover your head, hold the desk leg.",
+          "tipNe": "झुक्नुहोस्, छोप्नुहोस्, समात्नुहोस्: तल बस्नुहोस्, टाउको छोप्नुहोस्, टेबलको खुट्टा समात्नुहोस्।"
+        },
+        {
+          "ja": "落ち着いて",
+          "kana": "おちついて",
+          "en": "Stay calm",
+          "ne": "शान्त रहनुहोस्",
+          "ex": "落ち着いて行動してください。",
+          "exEn": "Please stay calm and act.",
+          "exNe": "शान्त भएर काम गर्नुहोस्।"
+        },
+        {
+          "ja": "慌てないで",
+          "kana": "あわてないで",
+          "en": "Don't panic",
+          "ne": "नआत्तिनुहोस्",
+          "ex": "慌てないで、外に飛び出さないでください。",
+          "exEn": "Don't panic, and don't rush outside.",
+          "exNe": "नआत्तिनुहोस्, बाहिर हतारमा नदौडिनुहोस्।",
+          "tip": "Running outside during shaking is dangerous: glass and signs fall from buildings.",
+          "tipNe": "हल्लिँदै गर्दा बाहिर दौडिनु खतरनाक हुन्छ: भवनबाट सिसा र बोर्ड खस्छन्।"
+        },
+        {
+          "ja": "窓から離れて",
+          "kana": "まどからはなれて",
+          "en": "Move away from windows",
+          "ne": "झ्यालबाट टाढा जानुहोस्",
+          "ex": "ガラスが割れるので、窓から離れてください。",
+          "exEn": "Glass may break, so move away from the windows.",
+          "exNe": "सिसा फुट्न सक्छ, झ्यालबाट टाढा जानुहोस्।"
+        },
+        {
+          "ja": "火を消して",
+          "kana": "ひをけして",
+          "en": "Turn off the fire / stove",
+          "ne": "आगो (चुलो) निभाउनुहोस्",
+          "ex": "揺れが止まったら、火を消してください。",
+          "exEn": "When the shaking stops, turn off the stove.",
+          "exNe": "हल्लाइ रोकिएपछि चुलो निभाउनुहोस्।",
+          "tip": "Don't run to the stove while it is shaking hard. Turn it off once the shaking stops.",
+          "tipNe": "जोडले हल्लिँदै गर्दा चुलोतिर नदौडिनुहोस्। हल्लाइ रोकिएपछि निभाउनुहोस्।"
+        },
+        {
+          "ja": "ドアを開けて",
+          "kana": "どあをあけて",
+          "en": "Open the door (to keep a way out)",
+          "ne": "ढोका खोल्नुहोस् (निस्कने बाटो राख्न)",
+          "ex": "出口を作るために、ドアを開けてください。",
+          "exEn": "Open the door to keep a way out.",
+          "exNe": "निस्कने बाटो बनाउन ढोका खोल्नुहोस्।"
+        },
+        {
+          "ja": "エレベーターを使わないで",
+          "kana": "えれべーたーをつかわないで",
+          "en": "Don't use the elevator",
+          "ne": "लिफ्ट प्रयोग नगर्नुहोस्",
+          "ex": "地震の時はエレベーターを使わないでください。",
+          "exEn": "Do not use the elevator in an earthquake.",
+          "exNe": "भूकम्पको बेला लिफ्ट प्रयोग नगर्नुहोस्।"
+        },
+        {
+          "ja": "階段",
+          "kana": "かいだん",
+          "en": "stairs",
+          "ne": "भर्याङ",
+          "ex": "階段を使って下に降りてください。",
+          "exEn": "Use the stairs to go down.",
+          "exNe": "भर्याङ प्रयोग गरेर तल झर्नुहोस्।"
+        },
+        {
+          "ja": "高い所へ逃げて",
+          "kana": "たかいところへにげて",
+          "en": "Escape to high ground",
+          "ne": "अग्लो ठाउँमा भाग्नुहोस्",
+          "ex": "津波が来ます！高い所へ逃げて！",
+          "exEn": "A tsunami is coming! Escape to high ground!",
+          "exNe": "सुनामी आउँदैछ! अग्लो ठाउँमा भाग्नुहोस्!",
+          "tip": "For a tsunami, don't wait to see the wave. Go to high ground or the upper floors of a strong building at once.",
+          "tipNe": "सुनामीमा छाल देख्न नपर्खनुहोस्। तुरुन्तै अग्लो ठाउँ वा बलियो भवनको माथिल्लो तलामा जानुहोस्।"
+        },
+        {
+          "ja": "海から離れて",
+          "kana": "うみからはなれて",
+          "en": "Move away from the sea",
+          "ne": "समुद्रबाट टाढा जानुहोस्",
+          "ex": "津波警報です。海から離れてください。",
+          "exEn": "Tsunami warning. Move away from the sea.",
+          "exNe": "सुनामी चेतावनी। समुद्रबाट टाढा जानुहोस्।"
+        },
+        {
+          "ja": "ブロック塀",
+          "kana": "ぶろっくべい",
+          "en": "concrete-block wall",
+          "ne": "ब्लकको पर्खाल",
+          "ex": "ブロック塀の近くは危ないです。",
+          "exEn": "It is dangerous near block walls.",
+          "exNe": "ब्लकको पर्खाल नजिक खतरा हुन्छ।",
+          "tip": "Block walls can fall in a quake. Walk away from them.",
+          "tipNe": "भूकम्पमा ब्लकको पर्खाल ढल्न सक्छ। त्यसबाट टाढा हिँड्नुहोस्।"
+        }
+      ]
+    },
+    {
+      "en": "Evacuation",
+      "ja": "避難",
+      "ne": "सुरक्षित ठाउँमा सर्ने (उद्धार)",
+      "items": [
+        {
+          "ja": "避難",
+          "kana": "ひなん",
+          "en": "evacuation",
+          "ne": "सुरक्षित ठाउँमा सर्नु",
+          "ex": "すぐに避難してください。",
+          "exEn": "Please evacuate immediately.",
+          "exNe": "तुरुन्तै सुरक्षित ठाउँमा जानुहोस्।"
+        },
+        {
+          "ja": "避難所",
+          "kana": "ひなんじょ",
+          "en": "evacuation shelter (place to stay)",
+          "ne": "आश्रय स्थल (बस्ने ठाउँ)",
+          "ex": "近くの小学校が避難所です。",
+          "exEn": "The nearby primary school is the shelter.",
+          "exNe": "नजिकैको प्राथमिक विद्यालय आश्रय स्थल हो।",
+          "tip": "Shelters are free and open to foreign residents too.",
+          "tipNe": "आश्रय स्थल निःशुल्क हुन्छ र विदेशी बासिन्दाका लागि पनि खुला हुन्छ।"
+        },
+        {
+          "ja": "避難場所",
+          "kana": "ひなんばしょ",
+          "en": "evacuation area (open safe place)",
+          "ne": "सुरक्षित खुला ठाउँ",
+          "ex": "避難場所は公園です。",
+          "exEn": "The evacuation area is the park.",
+          "exNe": "सुरक्षित खुला ठाउँ पार्क हो।"
+        },
+        {
+          "ja": "避難経路",
+          "kana": "ひなんけいろ",
+          "en": "evacuation route",
+          "ne": "भाग्ने बाटो",
+          "ex": "避難経路を確認しておきましょう。",
+          "exEn": "Let's check the evacuation route beforehand.",
+          "exNe": "भाग्ने बाटो पहिल्यै हेरौँ।"
+        },
+        {
+          "ja": "集合場所",
+          "kana": "しゅうごうばしょ",
+          "en": "meeting point, assembly point",
+          "ne": "भेला हुने ठाउँ",
+          "ex": "工場の集合場所は駐車場です。",
+          "exEn": "The factory's assembly point is the car park.",
+          "exNe": "कारखानाको भेला हुने ठाउँ पार्किङ हो।"
+        },
+        {
+          "ja": "点呼",
+          "kana": "てんこ",
+          "en": "roll call",
+          "ne": "हाजिरी (गनती)",
+          "ex": "集合場所で点呼をします。",
+          "exEn": "We do a roll call at the assembly point.",
+          "exNe": "भेला हुने ठाउँमा हाजिरी लिन्छौँ।",
+          "tip": "Always go to the meeting point and say your name, so no one goes back inside to look for you.",
+          "tipNe": "सधैँ भेला हुने ठाउँमा गएर आफ्नो नाम भन्नुहोस्, ताकि कोही तपाईंलाई खोज्न भित्र नफर्कोस्।"
+        },
+        {
+          "ja": "指示に従って",
+          "kana": "しじにしたがって",
+          "en": "Follow the instructions",
+          "ne": "निर्देशन पालना गर्नुहोस्",
+          "ex": "係の人の指示に従ってください。",
+          "exEn": "Please follow the staff's instructions.",
+          "exNe": "जिम्मेवार व्यक्तिको निर्देशन पालना गर्नुहोस्।"
+        },
+        {
+          "ja": "避難訓練",
+          "kana": "ひなんくんれん",
+          "en": "evacuation drill",
+          "ne": "उद्धार अभ्यास",
+          "ex": "明日、避難訓練があります。",
+          "exEn": "There is an evacuation drill tomorrow.",
+          "exNe": "भोलि उद्धार अभ्यास छ।"
+        },
+        {
+          "ja": "ハザードマップ",
+          "en": "hazard map",
+          "ne": "जोखिम नक्सा",
+          "ex": "市のハザードマップで家の周りを見てください。",
+          "exEn": "Look at the area around your home on the city hazard map.",
+          "exNe": "नगरपालिकाको जोखिम नक्सामा आफ्नो घर वरपर हेर्नुहोस्।",
+          "tip": "Your city hall's hazard map shows flood and landslide risk and the nearest shelter.",
+          "tipNe": "नगरपालिकाको जोखिम नक्साले बाढी, पहिरोको जोखिम र नजिकको आश्रय स्थल देखाउँछ।"
+        },
+        {
+          "ja": "おはしも",
+          "en": "o-ha-shi-mo: don't push, run, talk, go back",
+          "ne": "ओ-हा-सि-मो: नधकेल्ने, नदौडिने, नबोल्ने, नफर्कने",
+          "ex": "避難の時は「おはしも」を守りましょう。",
+          "exEn": "When evacuating, follow 'o-ha-shi-mo'.",
+          "exNe": "उद्धारको बेला 'ओहासिमो' पालना गरौँ।",
+          "tip": "お = 押さない (don't push), は = 走らない (don't run), し = しゃべらない (don't talk), も = 戻らない (don't go back).",
+          "tipNe": "お = 押さない (नधकेल्ने), は = 走らない (नदौडिने), し = しゃべらない (नबोल्ने), も = 戻らない (नफर्कने)।"
+        },
+        {
+          "ja": "戻らないで",
+          "kana": "もどらないで",
+          "en": "Don't go back (inside)",
+          "ne": "भित्र नफर्कनुहोस्",
+          "ex": "荷物を取りに戻らないでください。",
+          "exEn": "Don't go back for your things.",
+          "exNe": "सामान लिन भित्र नफर्कनुहोस्।"
+        }
+      ]
+    },
+    {
+      "en": "Storms, floods, fire",
+      "ja": "台風・大雨・火事",
+      "ne": "आँधी, बाढी, आगो",
+      "items": [
+        {
+          "ja": "台風",
+          "kana": "たいふう",
+          "en": "typhoon",
+          "ne": "टाइफुन (ठूलो आँधी)",
+          "ex": "明日、台風が来ます。",
+          "exEn": "A typhoon is coming tomorrow.",
+          "exNe": "भोलि टाइफुन आउँदैछ।"
+        },
+        {
+          "ja": "大雨",
+          "kana": "おおあめ",
+          "en": "heavy rain",
+          "ne": "भारी वर्षा",
+          "ex": "大雨で電車が止まりました。",
+          "exEn": "The trains stopped because of heavy rain.",
+          "exNe": "भारी वर्षाले रेल रोकियो।"
+        },
+        {
+          "ja": "洪水",
+          "kana": "こうずい",
+          "en": "flood",
+          "ne": "बाढी",
+          "ex": "川の近くは洪水の危険があります。",
+          "exEn": "There is a flood risk near the river.",
+          "exNe": "नदी नजिक बाढीको खतरा छ।"
+        },
+        {
+          "ja": "土砂崩れ",
+          "kana": "どしゃくずれ",
+          "en": "landslide",
+          "ne": "पहिरो",
+          "ex": "山の近くは土砂崩れに注意してください。",
+          "exEn": "Near mountains, watch out for landslides.",
+          "exNe": "पहाड नजिक पहिरोबाट सावधान रहनुहोस्।"
+        },
+        {
+          "ja": "雷",
+          "kana": "かみなり",
+          "en": "thunder, lightning",
+          "ne": "चट्याङ",
+          "ex": "雷の時は建物の中に入ってください。",
+          "exEn": "In a thunderstorm, go inside a building.",
+          "exNe": "चट्याङ पर्दा भवनभित्र पस्नुहोस्।"
+        },
+        {
+          "ja": "大雪",
+          "kana": "おおゆき",
+          "en": "heavy snow",
+          "ne": "भारी हिमपात",
+          "ex": "大雪で道が危ないです。",
+          "exEn": "The roads are dangerous because of heavy snow.",
+          "exNe": "भारी हिमपातले बाटो खतरनाक छ।"
+        },
+        {
+          "ja": "火事",
+          "kana": "かじ",
+          "en": "fire (a building on fire)",
+          "ne": "आगलागी",
+          "ex": "火事だ！逃げろ！",
+          "exEn": "Fire! Run!",
+          "exNe": "आगो लाग्यो! भाग!"
+        },
+        {
+          "ja": "煙",
+          "kana": "けむり",
+          "en": "smoke",
+          "ne": "धुवाँ",
+          "ex": "煙を吸わないように、低い姿勢で逃げてください。",
+          "exEn": "Stay low as you escape so you don't breathe smoke.",
+          "exNe": "धुवाँ नपसोस् भनेर निहुरिएर भाग्नुहोस्।",
+          "tip": "Cover your nose and mouth with a cloth and stay low. Smoke rises.",
+          "tipNe": "कपडाले नाक र मुख छोप्नुहोस् र निहुरिनुहोस्। धुवाँ माथि जान्छ।"
+        },
+        {
+          "ja": "停電",
+          "kana": "ていでん",
+          "en": "power cut, blackout",
+          "ne": "बिजुली जानु",
+          "ex": "台風で停電しました。",
+          "exEn": "The power went out because of the typhoon.",
+          "exNe": "टाइफुनले बिजुली गयो।"
+        },
+        {
+          "ja": "断水",
+          "kana": "だんすい",
+          "en": "water cut (no tap water)",
+          "ne": "पानी बन्द हुनु",
+          "ex": "地震の後、三日間断水しました。",
+          "exEn": "After the earthquake, there was no water for three days.",
+          "exNe": "भूकम्पपछि तीन दिन पानी आएन।"
+        },
+        {
+          "ja": "川に近づかないで",
+          "kana": "かわにちかづかないで",
+          "en": "Don't go near the river",
+          "ne": "नदी नजिक नजानुहोस्",
+          "ex": "大雨の時は川に近づかないでください。",
+          "exEn": "Don't go near the river in heavy rain.",
+          "exNe": "भारी वर्षामा नदी नजिक नजानुहोस्।"
+        }
+      ]
+    },
+    {
+      "en": "Warnings and alerts",
+      "ja": "警報と情報",
+      "ne": "चेतावनी र सूचना",
+      "items": [
+        {
+          "ja": "注意報",
+          "kana": "ちゅういほう",
+          "en": "advisory (be careful)",
+          "ne": "सावधानी सूचना",
+          "ex": "大雨注意報が出ています。",
+          "exEn": "A heavy-rain advisory is out.",
+          "exNe": "भारी वर्षाको सावधानी सूचना जारी छ।",
+          "tip": "Level up: 注意報 (advisory) → 警報 (warning) → 特別警報 (emergency warning).",
+          "tipNe": "क्रम: 注意報 (सावधानी) → 警報 (चेतावनी) → 特別警報 (विशेष चेतावनी)।"
+        },
+        {
+          "ja": "警報",
+          "kana": "けいほう",
+          "en": "warning",
+          "ne": "चेतावनी",
+          "ex": "暴風警報で会社が休みになりました。",
+          "exEn": "The company closed because of a storm warning.",
+          "exNe": "आँधीको चेतावनीले कम्पनी बन्द भयो।"
+        },
+        {
+          "ja": "特別警報",
+          "kana": "とくべつけいほう",
+          "en": "emergency warning (the highest level)",
+          "ne": "विशेष चेतावनी (सबैभन्दा उच्च)",
+          "ex": "特別警報です。命を守る行動をしてください。",
+          "exEn": "Emergency warning. Act to protect your life.",
+          "exNe": "विशेष चेतावनी। ज्यान जोगाउने काम गर्नुहोस्।"
+        },
+        {
+          "ja": "津波警報",
+          "kana": "つなみけいほう",
+          "en": "tsunami warning",
+          "ne": "सुनामी चेतावनी",
+          "ex": "津波警報が出ました。すぐ避難してください。",
+          "exEn": "A tsunami warning has been issued. Evacuate now.",
+          "exNe": "सुनामी चेतावनी जारी भयो। तुरुन्तै सुरक्षित ठाउँमा जानुहोस्।"
+        },
+        {
+          "ja": "避難指示",
+          "kana": "ひなんしじ",
+          "en": "evacuation order (level 4: everyone must leave)",
+          "ne": "सुरक्षित ठाउँ जाने आदेश (स्तर ४: सबै जानुपर्छ)",
+          "ex": "この地区に避難指示が出ました。",
+          "exEn": "An evacuation order was issued for this area.",
+          "exNe": "यो क्षेत्रमा सुरक्षित ठाउँ जाने आदेश जारी भयो।",
+          "tip": "At 警戒レベル4 (避難指示) everyone in the danger area must evacuate. Don't wait for level 5.",
+          "tipNe": "警戒レベル4 (避難指示) मा खतरा क्षेत्रका सबै जानुपर्छ। स्तर ५ सम्म नपर्खनुहोस्।"
+        },
+        {
+          "ja": "警戒レベル",
+          "kana": "けいかいれべる",
+          "en": "alert level (1–5)",
+          "ne": "सतर्कता स्तर (१–५)",
+          "ex": "警戒レベル３で、お年寄りは避難を始めます。",
+          "exEn": "At alert level 3, elderly people start to evacuate.",
+          "exNe": "सतर्कता स्तर ३ मा वृद्धवृद्धाहरू सर्न थाल्छन्।"
+        },
+        {
+          "ja": "天気予報",
+          "kana": "てんきよほう",
+          "en": "weather forecast",
+          "ne": "मौसम पूर्वानुमान",
+          "ex": "天気予報で台風を確認しました。",
+          "exEn": "I checked the typhoon on the weather forecast.",
+          "exNe": "मौसम पूर्वानुमानमा टाइफुनबारे हेरेँ।"
+        },
+        {
+          "ja": "防災無線",
+          "kana": "ぼうさいむせん",
+          "en": "public emergency loudspeaker",
+          "ne": "आपत्कालीन सार्वजनिक लाउडस्पिकर",
+          "ex": "防災無線の放送をよく聞いてください。",
+          "exEn": "Listen carefully to the emergency loudspeaker.",
+          "exNe": "आपत्कालीन लाउडस्पिकरको घोषणा ध्यान दिएर सुन्नुहोस्।"
+        },
+        {
+          "ja": "ただいま",
+          "en": "right now (in announcements)",
+          "ne": "अहिले (घोषणामा)",
+          "ex": "ただいま、地震がありました。",
+          "exEn": "There has just been an earthquake.",
+          "exNe": "अहिले भर्खरै भूकम्प गयो।",
+          "tip": "In announcements ただいま means 'right now', not 'I'm home'.",
+          "tipNe": "घोषणामा ただいま को अर्थ 'अहिले' हो, 'म आइपुगेँ' होइन।"
+        },
+        {
+          "ja": "直ちに",
+          "kana": "ただちに",
+          "en": "immediately (formal)",
+          "ne": "तुरुन्तै (औपचारिक)",
+          "ex": "直ちに避難してください。",
+          "exEn": "Evacuate immediately.",
+          "exNe": "तुरुन्तै सुरक्षित ठाउँमा जानुहोस्।"
+        },
+        {
+          "ja": "命を守る",
+          "kana": "いのちをまもる",
+          "en": "protect your life",
+          "ne": "ज्यान जोगाउनु",
+          "ex": "命を守る行動をとってください。",
+          "exEn": "Take action to protect your life.",
+          "exNe": "ज्यान जोगाउने काम गर्नुहोस्।"
+        }
+      ]
+    },
+    {
+      "en": "Emergency bag",
+      "ja": "非常持ち出し袋",
+      "ne": "आपत्कालीन झोला",
+      "items": [
+        {
+          "ja": "非常持ち出し袋",
+          "kana": "ひじょうもちだしぶくろ",
+          "en": "emergency grab bag",
+          "ne": "आपत्कालीन झोला",
+          "ex": "玄関に非常持ち出し袋を置いています。",
+          "exEn": "I keep an emergency bag by the front door.",
+          "exNe": "मूल ढोका नजिक आपत्कालीन झोला राखेको छु।"
+        },
+        {
+          "ja": "防災",
+          "kana": "ぼうさい",
+          "en": "disaster preparedness",
+          "ne": "विपद् पूर्वतयारी",
+          "ex": "九月一日は防災の日です。",
+          "exEn": "September 1st is Disaster Preparedness Day.",
+          "exNe": "सेप्टेम्बर १ विपद् पूर्वतयारी दिवस हो।"
+        },
+        {
+          "ja": "懐中電灯",
+          "kana": "かいちゅうでんとう",
+          "en": "flashlight, torch",
+          "ne": "टर्च",
+          "ex": "停電の時は懐中電灯を使います。",
+          "exEn": "We use a torch in a power cut.",
+          "exNe": "बिजुली जाँदा टर्च प्रयोग गर्छौँ।"
+        },
+        {
+          "ja": "非常食",
+          "kana": "ひじょうしょく",
+          "en": "emergency food",
+          "ne": "आपत्कालीन खाना",
+          "ex": "三日分の非常食を用意してください。",
+          "exEn": "Prepare three days of emergency food.",
+          "exNe": "तीन दिनलाई पुग्ने आपत्कालीन खाना तयार राख्नुहोस्।"
+        },
+        {
+          "ja": "飲み水",
+          "kana": "のみみず",
+          "en": "drinking water",
+          "ne": "पिउने पानी",
+          "ex": "飲み水は一人一日三リットルです。",
+          "exEn": "Drinking water: three litres per person per day.",
+          "exNe": "पिउने पानी: एक जनालाई दिनको तीन लिटर।"
+        },
+        {
+          "ja": "電池",
+          "kana": "でんち",
+          "en": "batteries",
+          "ne": "ब्याट्री",
+          "ex": "ラジオの電池を確認しましょう。",
+          "exEn": "Let's check the radio batteries.",
+          "exNe": "रेडियोको ब्याट्री जाँचौँ।"
+        },
+        {
+          "ja": "モバイルバッテリー",
+          "en": "power bank",
+          "ne": "पावर बैंक",
+          "ex": "モバイルバッテリーを充電しておきます。",
+          "exEn": "I keep my power bank charged.",
+          "exNe": "पावर बैंक चार्ज गरेर राख्छु।"
+        },
+        {
+          "ja": "ラジオ",
+          "en": "radio",
+          "ne": "रेडियो",
+          "ex": "ラジオで情報を聞きます。",
+          "exEn": "I get information from the radio.",
+          "exNe": "रेडियोबाट जानकारी सुन्छु।"
+        },
+        {
+          "ja": "薬",
+          "kana": "くすり",
+          "en": "medicine",
+          "ne": "औषधि",
+          "ex": "いつも飲む薬も入れてください。",
+          "exEn": "Put in the medicine you always take too.",
+          "exNe": "सधैँ खाने औषधि पनि राख्नुहोस्।"
+        },
+        {
+          "ja": "在留カード",
+          "kana": "ざいりゅうかーど",
+          "en": "residence card",
+          "ne": "बसोबास कार्ड (जाइर्यु कार्ड)",
+          "ex": "在留カードとパスポートのコピーを入れます。",
+          "exEn": "I put in copies of my residence card and passport.",
+          "exNe": "बसोबास कार्ड र राहदानीको फोटोकपी राख्छु।"
+        },
+        {
+          "ja": "ホイッスル",
+          "en": "whistle",
+          "ne": "सिट्ठी",
+          "ex": "閉じ込められたらホイッスルを吹きます。",
+          "exEn": "If you are trapped, blow the whistle.",
+          "exNe": "थुनिनुभयो भने सिट्ठी बजाउनुहोस्।"
+        },
+        {
+          "ja": "家具を固定する",
+          "kana": "かぐをこていする",
+          "en": "to fix furniture (to the wall)",
+          "ne": "फर्निचर (भित्तामा) अड्याउनु",
+          "ex": "地震の前に家具を固定しましょう。",
+          "exEn": "Fix your furniture before an earthquake comes.",
+          "exNe": "भूकम्प आउनुअघि फर्निचर अड्याऔँ।"
+        }
+      ]
+    },
+    {
+      "en": "Calling for help",
+      "ja": "助けを呼ぶ",
+      "ne": "सहयोगको लागि बोलाउने",
+      "items": [
+        {
+          "ja": "助けて",
+          "kana": "たすけて",
+          "en": "Help!",
+          "ne": "बचाऊ! / सहयोग गर्नुहोस्!",
+          "ex": "誰か、助けて！",
+          "exEn": "Somebody, help!",
+          "exNe": "कोही, बचाऊ!"
+        },
+        {
+          "ja": "百十九番",
+          "kana": "ひゃくじゅうきゅうばん",
+          "en": "119 (fire and ambulance)",
+          "ne": "११९ (आगो र एम्बुलेन्स)",
+          "ex": "火事の時は百十九番に電話します。",
+          "exEn": "For a fire, call 119.",
+          "exNe": "आगलागीमा ११९ मा फोन गर्नुहोस्।",
+          "tip": "119 = fire and ambulance. Say 火事です or 救急です first, then the address.",
+          "tipNe": "११९ = आगो र एम्बुलेन्स। पहिले 火事です वा 救急です भन्नुहोस्, अनि ठेगाना।"
+        },
+        {
+          "ja": "百十番",
+          "kana": "ひゃくとおばん",
+          "en": "110 (police)",
+          "ne": "११० (प्रहरी)",
+          "ex": "事故を見たら百十番に電話してください。",
+          "exEn": "If you see an accident, call 110.",
+          "exNe": "दुर्घटना देख्नुभयो भने ११० मा फोन गर्नुहोस्।"
+        },
+        {
+          "ja": "火事です",
+          "kana": "かじです",
+          "en": "There's a fire (said on the phone)",
+          "ne": "आगलागी भयो (फोनमा भन्ने)",
+          "ex": "もしもし、火事です。場所は駅の前です。",
+          "exEn": "Hello, there's a fire. It's in front of the station.",
+          "exNe": "हेलो, आगलागी भयो। ठाउँ स्टेसन अगाडि हो।"
+        },
+        {
+          "ja": "救急です",
+          "kana": "きゅうきゅうです",
+          "en": "It's a medical emergency (said on the phone)",
+          "ne": "आपत्कालीन बिरामी छ (फोनमा भन्ने)",
+          "ex": "救急です。人が倒れています。",
+          "exEn": "It's an emergency. Someone has collapsed.",
+          "exNe": "आपत्कालीन अवस्था। एक जना ढलेका छन्।"
+        },
+        {
+          "ja": "けが人がいます",
+          "kana": "けがにんがいます",
+          "en": "Someone is injured",
+          "ne": "घाइते मान्छे छन्",
+          "ex": "けが人がいます。救急車をお願いします。",
+          "exEn": "Someone is injured. Please send an ambulance.",
+          "exNe": "घाइते मान्छे छन्। एम्बुलेन्स पठाउनुहोस्।"
+        },
+        {
+          "ja": "住所",
+          "kana": "じゅうしょ",
+          "en": "address",
+          "ne": "ठेगाना",
+          "ex": "住所を言ってください。",
+          "exEn": "Please tell me the address.",
+          "exNe": "ठेगाना भन्नुहोस्।",
+          "tip": "Save your home and work address in your phone in Japanese, so you can read it out in an emergency.",
+          "tipNe": "घर र कामको ठेगाना जापानीमा मोबाइलमा राख्नुहोस्, आपत्कालमा पढेर सुनाउन सकिन्छ।"
+        },
+        {
+          "ja": "閉じ込められました",
+          "kana": "とじこめられました",
+          "en": "I'm trapped",
+          "ne": "म थुनिएँ",
+          "ex": "エレベーターに閉じ込められました。",
+          "exEn": "I'm trapped in the elevator.",
+          "exNe": "म लिफ्टमा थुनिएँ।"
+        },
+        {
+          "ja": "災害用伝言ダイヤル",
+          "kana": "さいがいようでんごんだいやる",
+          "en": "disaster message dial (171)",
+          "ne": "विपद् सन्देश डायल (१७१)",
+          "ex": "災害用伝言ダイヤルは百七十一です。",
+          "exEn": "The disaster message dial is 171.",
+          "exNe": "विपद् सन्देश डायल १७१ हो।",
+          "tip": "After a big disaster, call 171 to leave or hear a voice message for your family.",
+          "tipNe": "ठूलो विपद्पछि परिवारका लागि आवाज सन्देश छोड्न वा सुन्न १७१ मा फोन गर्नुहोस्।"
+        },
+        {
+          "ja": "安否確認",
+          "kana": "あんぴかくにん",
+          "en": "safety check (are you safe?)",
+          "ne": "सुरक्षित छ कि छैन जाँच",
+          "ex": "会社から安否確認のメールが来ました。",
+          "exEn": "The company sent a safety-check message.",
+          "exNe": "कम्पनीबाट सुरक्षित छ कि छैन भनेर सन्देश आयो।",
+          "tip": "Answer your company's safety check quickly, even just 'I'm safe'.",
+          "tipNe": "कम्पनीको सुरक्षा जाँच सन्देशको छिटो जवाफ दिनुहोस्, 'म सुरक्षित छु' मात्र भए पनि।"
+        },
+        {
+          "ja": "無事です",
+          "kana": "ぶじです",
+          "en": "I'm safe",
+          "ne": "म सुरक्षित छु",
+          "ex": "家族はみんな無事です。",
+          "exEn": "My whole family is safe.",
+          "exNe": "परिवारका सबै सुरक्षित छन्।"
+        },
+        {
+          "ja": "大使館",
+          "kana": "たいしかん",
+          "en": "embassy",
+          "ne": "दूतावास",
+          "ex": "パスポートをなくしたら、大使館に連絡します。",
+          "exEn": "If you lose your passport, contact your embassy.",
+          "exNe": "राहदानी हरायो भने दूतावासमा सम्पर्क गर्नुहोस्।"
+        }
+      ]
+    }
+  ]
+}

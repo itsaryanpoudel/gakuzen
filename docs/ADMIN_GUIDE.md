@@ -253,7 +253,10 @@ and publish a theme:
    everything (**Publish all … drafts**). **Unpublish** hides it again.
 
 Please ask a teacher to check the safety and disaster themes before you
-publish them. Under the table you can change the credits (lesson read /
+publish them. Written so far: Numbers & time (125 words), Greetings (118),
+Factory safety (125) and Disasters (80). The safety and disaster lessons
+show students a red note telling them to follow their workplace's rules
+and official announcements first. Under the table you can change the credits (lesson read /
 quiz passed, given once per theme) and the quiz pass mark.
 
 ## Referrals

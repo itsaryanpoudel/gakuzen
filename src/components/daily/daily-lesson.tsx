@@ -186,6 +186,13 @@ export function DailyLesson({
         </p>
       )}
 
+      {(theme === 'factory_safety' || theme === 'disaster') && parts.length > 0 && (
+        <p className="mt-3 flex gap-2 rounded-xl border border-[#FFC9C9] bg-[#FFF5F5] px-3 py-2 text-xs leading-relaxed text-[#A61E1E]" data-testid="daily-safety-note">
+          <span aria-hidden>⚠️</span>
+          <span>{t(theme === 'disaster' ? 'daily.safetyNoteDisaster' : 'daily.safetyNoteWork')}</span>
+        </p>
+      )}
+
       {parts.length === 0 ? (
         <p className="mt-8 text-center text-sm text-ink/50" data-testid="daily-empty">
           {t('daily.nothingYet')}

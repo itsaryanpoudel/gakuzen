@@ -622,6 +622,8 @@ export const en = {
   "daily.draft": "DRAFT",
   "daily.adminPreview": "Admin preview: {n} words are drafts (yellow) — students cannot see them yet.",
   "daily.adminReview": "Review and publish",
+  "daily.safetyNoteWork": "Always follow your workplace's own safety rules and your leader's instructions. This lesson helps you understand them, it does not replace them.",
+  "daily.safetyNoteDisaster": "In a real emergency, follow official announcements and your city's instructions first. Check your local hazard map and nearest shelter now.",
   "daily.listen": "Listen",
   "daily.listenExample": "Listen to the example",
   "daily.listenOnly": "Listen only",
