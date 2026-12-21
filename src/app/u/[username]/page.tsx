@@ -336,7 +336,7 @@ export default async function ProfilePage({ params }: { params: { username: stri
 
       {/* Sections still to come: one slim line instead of two big boxes */}
       <p className="mt-3 rounded-2xl border border-dashed border-sand px-4 py-2.5 text-xs text-ink/50" data-testid="coming-soon">
-        <span className="font-semibold">{t('dash.comingSoon')}:</span> 🚗 {t('section.driving')} · 🏯 {t('section.daily_life')}
+        <span className="font-semibold">{t('dash.comingSoon')}:</span> 🚗 {t('section.driving')}
       </p>
     </section>
   )

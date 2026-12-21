@@ -5451,4 +5451,131 @@ do $$ begin
   raise notice 'OK 0057: JLPT guide numbers (save, clear, date/fee checks, exam save keeps them, students read only)';
 end $$;
 
+-- ---------------------------------------------------------------------
+-- 0058: Daily life (日常): themes, drafts, lesson parts, quiz, progress
+-- ---------------------------------------------------------------------
+\ir ../migrations/0058_daily_life.sql
+\ir ../migrations/0058_daily_life.sql
+do $$ begin
+  assert (select count(*) from public.daily_themes) = 10, '10 themes';
+  assert (select code from public.daily_themes where position = 4) = 'disaster', 'disaster is 4th';
+  assert (select has_quiz from public.daily_themes where code = 'food') = false, 'food: lesson only';
+end $$;
+insert into public.daily_parts (id, theme, position, title_en, title_ja, title_ne) values
+  ('00000000-0000-0000-0000-0000000d1001', 'numbers_time', 901, 'P1', 'P1', 'P1'),
+  ('00000000-0000-0000-0000-0000000d1002', 'numbers_time', 902, 'P2', 'P2', 'P2'),
+  ('00000000-0000-0000-0000-0000000d1003', 'numbers_time', 903, 'P3 (drafts only)', 'P3', 'P3'),
+  ('00000000-0000-0000-0000-0000000d1004', 'food', 901, 'F1', 'F1', 'F1'),
+  ('00000000-0000-0000-0000-0000000d1005', 'food', 902, 'F2', 'F2', 'F2');
+insert into public.daily_items (id, part_id, theme, position, ja, kana, meaning_en) values
+  ('00000000-0000-0000-0000-0000000d2001', '00000000-0000-0000-0000-0000000d1001', 'numbers_time', 1, '一', 'いち', 'one'),
+  ('00000000-0000-0000-0000-0000000d2002', '00000000-0000-0000-0000-0000000d1001', 'numbers_time', 2, '二', 'に', 'two'),
+  ('00000000-0000-0000-0000-0000000d2003', '00000000-0000-0000-0000-0000000d1002', 'numbers_time', 1, '三', 'さん', 'three'),
+  ('00000000-0000-0000-0000-0000000d2004', '00000000-0000-0000-0000-0000000d1003', 'numbers_time', 1, '四', 'よん', 'four'),
+  ('00000000-0000-0000-0000-0000000d2005', '00000000-0000-0000-0000-0000000d1004', 'food', 1, 'ご飯', 'ごはん', 'rice'),
+  ('00000000-0000-0000-0000-0000000d2006', '00000000-0000-0000-0000-0000000d1005', 'food', 1, 'パン', 'ぱん', 'bread');
+do $$ begin
+  -- (0059's 125 lesson words are loaded too: all drafts as well)
+  assert (select count(*) from public.daily_items where status = 'draft') = 6 + 125, 'new items start as drafts';
+end $$;
+-- a student sees no drafts
+select pg_temp.as_user('00000000-0000-0000-0000-0000000055a1');
+set role authenticated;
+do $$ declare r jsonb; begin
+  assert (select count(*) from public.daily_items) = 0, 'students never see drafts';
+  r := public.my_daily_progress();
+  assert jsonb_array_length(r) = 10 and (r -> 0 ->> 'pct')::int = 0 and (r -> 0 ->> 'items')::int = 0, r::text;
+  perform pg_temp.expect_error('select public.daily_read_part(''00000000-0000-0000-0000-0000000d1001'')', 'daily_bad_part');
+  perform pg_temp.expect_error('select public.admin_daily_set_status(array[''00000000-0000-0000-0000-0000000d2001''::uuid], ''published'')', 'admin_only');
+  perform pg_temp.expect_error('select public.admin_daily_overview()', 'admin_only');
+  perform pg_temp.expect_error('insert into public.daily_progress (user_id, theme) values (auth.uid(), ''money'')', 'permission denied');
+  perform pg_temp.expect_error('update public.daily_items set status = ''published''', 'permission denied');
+end $$;
+reset role;
+-- the admin reviews (sees drafts), edits and publishes parts 1-2 and food
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000ad');
+set role authenticated;
+do $$ declare n int; r jsonb; begin
+  assert (select count(*) from public.daily_items) = 6 + 125, 'admins see drafts';
+  perform public.admin_daily_save_item('00000000-0000-0000-0000-0000000d2002', ' 二 ', 'に', ' two (2) ', 'दुई', '二人です。', 'Two people.', null, '', null);
+  assert (select meaning_en from public.daily_items where id = '00000000-0000-0000-0000-0000000d2002') = 'two (2)';
+  assert (select note_en from public.daily_items where id = '00000000-0000-0000-0000-0000000d2002') is null, 'empty = no tip';
+  perform pg_temp.expect_error('select public.admin_daily_save_item(''00000000-0000-0000-0000-0000000d2002'', '' '', null, ''x'', null, null, null, null, null, null)', 'daily_item_required');
+  perform pg_temp.expect_error('select public.admin_daily_save_item(gen_random_uuid(), ''x'', null, ''x'', null, null, null, null, null, null)', 'daily_bad_item');
+  perform pg_temp.expect_error('select public.admin_daily_set_status(array[]::uuid[], ''live'')', 'daily_bad_status');
+  n := public.admin_daily_set_status(array['00000000-0000-0000-0000-0000000d2001', '00000000-0000-0000-0000-0000000d2002',
+         '00000000-0000-0000-0000-0000000d2003', '00000000-0000-0000-0000-0000000d2005', '00000000-0000-0000-0000-0000000d2006']::uuid[], 'published');
+  assert n = 5, n::text;
+  assert public.admin_daily_set_status(array['00000000-0000-0000-0000-0000000d2001']::uuid[], 'published') = 0, 'already published';
+  r := public.admin_daily_overview();
+  assert (r -> 0 ->> 'published')::int = 3 and (r -> 0 ->> 'drafts')::int = 1 + 125, r::text;
+  perform pg_temp.expect_error('select public.admin_daily_save_settings(2, 5, 5)', 'daily_bad_settings');
+  perform public.admin_daily_save_settings(3, 6, 70);
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000055a1');
+set role authenticated;
+do $$ declare r jsonb; b0 int; begin
+  assert (select count(*) from public.daily_items) = 5, 'students see published items only';
+  perform pg_temp.expect_error('select public.daily_read_part(''00000000-0000-0000-0000-0000000d1003'')', 'daily_bad_part');
+  perform pg_temp.expect_error('select public.daily_quiz_complete(''numbers_time'', 9, 10)', 'daily_lesson_first');
+  perform pg_temp.expect_error('select public.daily_quiz_complete(''food'', 9, 10)', 'daily_no_quiz');
+  r := public.daily_read_part('00000000-0000-0000-0000-0000000d1001');
+  assert (r ->> 'pct')::int = 25 and (r ->> 'credits')::int = 0 and r ->> 'lesson_done' = 'false', r::text;
+  b0 := (r ->> 'balance')::int;
+  r := public.daily_read_part('00000000-0000-0000-0000-0000000d1001');
+  assert (r ->> 'parts_read')::int = 1, 'reading twice counts once';
+  r := public.daily_read_part('00000000-0000-0000-0000-0000000d1002');
+  assert (r ->> 'pct')::int = 50 and r ->> 'lesson_done' = 'true' and (r ->> 'credits')::int = 3, r::text;
+  perform pg_temp.expect_error('select public.daily_quiz_complete(''numbers_time'', 11, 10)', 'daily_bad_score');
+  perform pg_temp.expect_error('select public.daily_quiz_complete(''numbers_time'', 2, 3)', 'daily_bad_score');
+  perform pg_temp.expect_error('select public.daily_quiz_complete(''nope'', 2, 10)', 'daily_no_quiz');
+  r := public.daily_quiz_complete('numbers_time', 6, 10);
+  assert r ->> 'passed' = 'false' and (r ->> 'credits')::int = 0 and (r ->> 'pct')::int = 50, r::text;
+  r := public.daily_quiz_complete('numbers_time', 7, 10);
+  assert r ->> 'passed' = 'true' and r ->> 'first' = 'true' and (r ->> 'credits')::int = 6 and (r ->> 'pct')::int = 100, r::text;
+  r := public.daily_quiz_complete('numbers_time', 10, 10);
+  assert (r ->> 'credits')::int = 0 and (r ->> 'quiz_best')::int = 100, 'quiz credits once';
+  assert (r ->> 'balance')::int = b0 + 9, 'lesson 3 + quiz 6';
+  -- food: lesson only, so the lesson is 100 %
+  r := public.daily_read_part('00000000-0000-0000-0000-0000000d1004');
+  assert (r ->> 'pct')::int = 50, r::text;
+  r := public.daily_read_part('00000000-0000-0000-0000-0000000d1005');
+  assert (r ->> 'pct')::int = 100 and (r ->> 'credits')::int = 3, r::text;
+  r := public.my_daily_progress();
+  assert (r -> 0 ->> 'pct')::int = 100 and (r -> 8 ->> 'pct')::int = 100 and (r -> 1 ->> 'pct')::int = 0, r::text;
+  assert (select count(*) from public.daily_progress) = 2, 'own progress rows';
+end $$;
+reset role;
+-- publishing a new part lowers the lesson share until it is read (quiz share stays)
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000ad');
+set role authenticated;
+select public.admin_daily_set_status(array['00000000-0000-0000-0000-0000000d2004']::uuid[], 'published');
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000055a1');
+set role authenticated;
+do $$ declare r jsonb; begin
+  r := public.my_daily_progress();
+  assert (r -> 0 ->> 'pct')::int = 83 and (r -> 0 ->> 'parts_total')::int = 3, r::text;
+  r := public.daily_read_part('00000000-0000-0000-0000-0000000d1003');
+  assert (r ->> 'pct')::int = 100 and (r ->> 'credits')::int = 0, 'lesson credits once';
+end $$;
+reset role;
+do $$ begin
+  assert (select count(*) from public.credit_transactions where kind = 'daily_life' and user_id = '00000000-0000-0000-0000-0000000055a1') = 3;
+  assert (select count(*) from public.admin_logs where action = 'daily_published') = 3;
+  assert (select count(*) from public.admin_logs where action = 'daily_edit_item') = 1;
+  raise notice 'OK 0058: Daily life (10 themes, drafts hidden from students, admin edit + publish, parts read, lesson 50 + quiz 50, food 100, credits once)';
+end $$;
+
+-- 0059: numbers_time lesson content, all drafts, safe to run twice
+\ir ../migrations/0059_daily_numbers_time.sql
+\ir ../migrations/0059_daily_numbers_time.sql
+do $$ begin
+  assert (select count(*) from public.daily_parts where theme = 'numbers_time' and position < 900) = 9, '9 lesson parts';
+  assert (select count(*) from public.daily_items i join public.daily_parts p on p.id = i.part_id
+          where p.theme = 'numbers_time' and p.position < 900 and i.status = 'draft' and i.theme = p.theme) = 125, '125 draft words';
+  raise notice 'OK 0059: numbers_time content (9 parts, 125 words, all drafts, runs twice)';
+end $$;
+
 \echo 'ALL TESTS PASSED'

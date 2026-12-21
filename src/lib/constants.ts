@@ -33,6 +33,6 @@ export const LEARNING_SECTIONS: LearningSection[] = [
     name: 'Daily Life in Japan',
     description:
       'Practical knowledge for everyday situations, rules, and services in Japan.',
-    status: 'coming-soon',
+    status: 'available',
   },
 ]
