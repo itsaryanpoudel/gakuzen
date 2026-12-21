@@ -8,8 +8,10 @@ PROJECT_CONTEXT.md.
 Key rules:
 - The owner is not a programmer: explain in plain English; give exact
   click paths for Supabase/Vercel steps.
-- Propose and wait for a choice on design/product questions ("talk before
-  doing"); ask one open question at a time.
+- Decide design/product details yourself (owner's wish, 2026-12-21) and
+  only ask the owner at critical moments: money, deleting or changing real
+  data, running SQL, merging/deploying, legal or safety risk. When you do
+  ask, ask one question at a time.
 - Work on a branch and open a PR; merge only when the owner says "merge".
 - Database changes = a new numbered file in `supabase/migrations/` + tests;
   the owner runs it in the Supabase SQL Editor before merging.

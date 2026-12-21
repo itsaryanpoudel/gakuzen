@@ -2,6 +2,20 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-21 — JLPT "How to apply" guide
+
+- New "📝 How to apply" button next to the JLPT countdown (dashboard and JLPT
+  page) opens `/jlpt/apply`: tabs **In Japan** (7 steps: dates, MyJLPT
+  account, apply, pay, exam voucher, exam day, results) and **Outside Japan**
+  (4 steps: find the local organiser, ask them, local times, results), an
+  application status line, the next exam's numbers, and "this can change —
+  check the official site" with links (jlpt.jp, MyJLPT). en/ja/ne.
+- Admin → JLPT Exam Dates: each date has a "Japan application guide" box
+  (application opens/closes, fee in yen, voucher, results, note). Empty
+  values show "Not announced yet — check the official site".
+- Migration `0057_jlpt_apply_guide.sql` (new columns on `jlpt_exams`,
+  `admin_save_jlpt_guide`). New e2e group `apply`.
+
 ## 2026-12-21 — Zero Course: "turn the sound on" tip
 
 - Lesson start screen and "Quiz time!" screen now show a 🔊 tip: turn off

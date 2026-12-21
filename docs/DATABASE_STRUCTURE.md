@@ -44,7 +44,7 @@ English.
 | `events` | Events & Announcements: title, description, category (`announcement`/`event`/`challenge`), image path, prize credits, start/end, publication date, audience (`everyone`/`classes`/`students`), confirmation required + deadline, status (`draft`/`published`/`completed`), who created it (admin or teacher). | Its audience once published and its publication date has passed; the teacher who sent it; admins |
 | `event_targets` | The classes or students an entry is for. Class targets are checked against current membership, so students who join later see it and students who leave stop seeing it. | The sender; admins |
 | `event_confirmations` | Who pressed "OK, got it" and when. | The student; the sender; admins |
-| `jlpt_exams` | Official JLPT dates with start times in Japan (N1/N2 morning, N3–N5 afternoon). | Logged-in users (changes: admins via functions) |
+| `jlpt_exams` | Official JLPT dates with start times in Japan (N1/N2 morning, N3–N5 afternoon); since 0057 also the Japan application guide numbers (application period, fee in yen, voucher arrival, results date, note). | Logged-in users (changes: admins via functions) |
 | `countries` | 250 countries (ISO code + English name). | Everyone |
 | `referrals` | Who brought whom: one row per referred account (so at most one referrer), how (`link`/`code`), the code used. Written only by the sign-up trigger; nobody can change it. | The referrer; the referred person; admins |
 | `admin_logs` | Every admin action: admin, action, student, reason, details. Kept even if the student is deleted. | Admins |

@@ -620,6 +620,40 @@ that hasn't seen the earlier discussion.
   (1200×1600 picture: name = first + last name, else the username; date =
   the day lesson 50 was first passed) and saved with the phone's share
   menu or as a download.
+- **How Claude works with the owner** (owner, 2026-12-21): Claude decides
+  design and product details itself and only asks the owner at critical
+  moments (money, deleting or changing real data, running SQL in Supabase,
+  merging/deploying to the live site, legal or safety risk). Merging still
+  waits for the owner's "merge".
+- **JLPT application guide** (owner spec, 2026-12-21): a "📝 How to apply"
+  button next to the JLPT countdown (dashboard + JLPT page) opens
+  `/jlpt/apply` with two tabs: **In Japan** (7 steps for MyJLPT) and
+  **Outside Japan** (4 steps: find the local organiser on jlpt.jp, ask them
+  the dates/fee). The steps are fixed text; the numbers that change every
+  exam (application period, fee in yen, voucher arrival, results date, a
+  note) are saved per exam in Admin → JLPT Exam Dates (migration 0057) and
+  show "Not announced yet — check the official site" when empty. Always ends
+  with "this can change, check the official site" + links (jlpt.jp,
+  MyJLPT). No country-specific (e.g. Nepal) numbers are written, because
+  they could not be checked. Decided by Claude: application status line
+  (opens on / open now / closed); numbers are for Japan only.
+- **Daily life section (日常)** (owner spec + answers, 2026-12-21): for
+  JLPT learners and for foreign workers (特定技能・育成就労, especially
+  factories). Theme cards in a 3-column animated grid with a progress %.
+  Each theme = a lesson (explanations + example sentences with voice, a
+  "hide the text, just listen" mode) then a quiz on the existing quiz
+  engine. **Progress: finishing the lesson = 50 %, passing the quiz = 100 %**
+  (food has no quiz: finishing its lesson = 100 %). Database: section
+  `daily_life`; one category per theme; new question type `listening`.
+  **Theme order and codes:** 1 `numbers_time` 数字・時間・日付, 2 `greetings`
+  あいさつ・自己紹介, 3 `factory_safety` 工場の安全・作業指示, 4 `disaster`
+  災害, 5 `work_manners` 職場のマナー, 6 `health` 体調・病院, 7 `living`
+  暮らしの基本, 8 `transport` 乗り物・道案内・交通安全, 9 `food` 食べ物 (lesson
+  only, original drawn pictures), 10 `money` お金. About 400 words/expressions
+  per theme over time. Content is written by Claude (no AI API key, no cost)
+  and saved as **drafts** that students cannot see until the owner reviews
+  and publishes them (safety themes especially). Not in scope: driving
+  test, teacher Excel upload, lottery/gacha prizes.
 
 ## Provisional — chosen during the overnight build (Nov 2026), please review
 
@@ -686,7 +720,7 @@ change; none is hard-coded beyond where noted.
 - Confirm or replace every provisional item above.
 - Backup schedule and retention period for Supabase data (recommendation
   in DEPLOYMENT_GUIDE.md).
-- Driving Test and Daily-Life Quiz: detailed question formats.
+- Driving Test: detailed question formats (Daily life: decided 2026-12-21, see above).
 - Final About Us content.
 
 ## Not yet built (by design)

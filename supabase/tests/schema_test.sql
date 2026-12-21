@@ -5410,4 +5410,45 @@ do $$ begin
   raise notice 'OK 0056: Zero Course part 2 (lessons 22-50 open, pass dates, kanji review 5, graduation 20 once, Kanji Starter + Graduate badges)';
 end $$;
 
+-- ---------------------------------------------------------------------
+-- 0057: JLPT application guide numbers (admin-edited, per exam)
+-- ---------------------------------------------------------------------
+\ir ../migrations/0057_jlpt_apply_guide.sql
+\ir ../migrations/0057_jlpt_apply_guide.sql
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000ad');
+set role authenticated;
+do $$ declare v uuid; e record; begin
+  select id into v from public.jlpt_exams where exam_date = '2026-12-06';
+  perform public.admin_save_jlpt_guide(v, '2026-08-01', '2026-08-31', 7500, '2026-11-05', '2027-01-26', '  Apply by 17:00  ');
+  select * into e from public.jlpt_exams where id = v;
+  assert e.apply_from = '2026-08-01' and e.apply_until = '2026-08-31' and e.fee_yen = 7500, e::text;
+  assert e.voucher_from = '2026-11-05' and e.results_from = '2027-01-26' and e.guide_note = 'Apply by 17:00';
+  -- empty values clear (not known yet)
+  perform public.admin_save_jlpt_guide(v, null, null, null, null, null, '');
+  select * into e from public.jlpt_exams where id = v;
+  assert e.apply_from is null and e.fee_yen is null and e.guide_note is null;
+  perform pg_temp.expect_error(format('select public.admin_save_jlpt_guide(%L, ''2026-09-01'', ''2026-08-01'', null, null, null, null)', v), 'invalid_guide_dates');
+  perform pg_temp.expect_error(format('select public.admin_save_jlpt_guide(%L, null, ''2026-12-06'', null, null, null, null)', v), 'invalid_guide_dates');
+  perform pg_temp.expect_error(format('select public.admin_save_jlpt_guide(%L, null, null, null, null, ''2026-12-06'', null)', v), 'invalid_guide_dates');
+  perform pg_temp.expect_error(format('select public.admin_save_jlpt_guide(%L, null, null, 200000, null, null, null)', v), 'invalid_fee');
+  perform pg_temp.expect_error('select public.admin_save_jlpt_guide(gen_random_uuid(), null, null, null, null, null, null)', 'invalid_exam');
+  -- the old save function still works and keeps the guide numbers
+  perform public.admin_save_jlpt_guide(v, '2026-08-01', '2026-08-31', 7500, null, null, null);
+  perform public.admin_save_jlpt_exam(v, '2026-12-06', '09:10', '15:10', 'Official (JEES)');
+  assert (select fee_yen from public.jlpt_exams where id = v) = 7500, 'exam save keeps guide numbers';
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000055a1');
+set role authenticated;
+do $$ declare v uuid; begin
+  select id into v from public.jlpt_exams where exam_date = '2026-12-06';
+  assert (select fee_yen from public.jlpt_exams where id = v) = 7500, 'students can read the guide numbers';
+  perform pg_temp.expect_error(format('select public.admin_save_jlpt_guide(%L, null, null, null, null, null, null)', v), 'admin_only');
+end $$;
+reset role;
+do $$ begin
+  assert (select count(*) from public.admin_logs where action = 'save_jlpt_guide') >= 3;
+  raise notice 'OK 0057: JLPT guide numbers (save, clear, date/fee checks, exam save keeps them, students read only)';
+end $$;
+
 \echo 'ALL TESTS PASSED'
