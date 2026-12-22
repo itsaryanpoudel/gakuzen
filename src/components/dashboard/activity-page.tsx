@@ -179,7 +179,7 @@ export async function ActivityPage({
       {/* Floating: straight back to the dashboard (above the phone tab bar) */}
       <Link
         href={dashboardHref}
-        className="fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] right-4 z-40 inline-flex items-center gap-2 rounded-full bg-navy px-4 py-3 text-sm font-bold text-white shadow-lg shadow-navy/30 transition hover:bg-indigo active:scale-95 xl:bottom-8 xl:right-8"
+        className="fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] right-4 z-40 inline-flex items-center gap-2 rounded-full bg-navy px-4 py-3 text-sm font-bold text-white shadow-lg shadow-navy/30 transition hover:bg-indigo active:scale-95 xl:right-8"
         data-testid="act-back"
       >
         <span aria-hidden>←</span>

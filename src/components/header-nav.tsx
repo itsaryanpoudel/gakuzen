@@ -245,7 +245,7 @@ export function HeaderNav({
           </div>
         </div>
       )}
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-3 sm:gap-3 sm:px-5">
+      <div className={`mx-auto flex ${loggedIn ? 'max-w-6xl lg:px-6' : 'max-w-7xl'} items-center justify-between gap-2 px-4 py-3 sm:gap-3 sm:px-5`}>
         <Link href={loggedIn ? '/dashboard' : '/'} className="shrink-0" aria-label="Gakuzen">
           <Logo compact={loggedIn} />
         </Link>
