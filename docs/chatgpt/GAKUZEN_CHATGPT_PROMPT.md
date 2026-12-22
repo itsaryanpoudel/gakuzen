@@ -1114,3 +1114,18 @@ Add to what you know about Gakuzen:
 - Admin pages were already full width. Phones are unchanged.
 - Database: no change.
 ```
+
+```
+Gakuzen Update 44 (2026-12-22) — About page brought up to date
+Add to what you know about Gakuzen:
+- The About page (/about) now describes all current features: the Japanese
+  Zero Course (50 lessons + certificate), Japanese for daily life and work
+  (10 themes), JLPT practice with the JLPT guide and countdown, flashcards,
+  Kanji Fishing, battles, levels and badges, friends and classes.
+- Correct badge count: 64 badges.
+- New About questions: "I don't know any Japanese yet — can I use Gakuzen?"
+  (yes, start with the Zero Course) and "Does Gakuzen help me apply for the
+  JLPT?" (yes, the JLPT guide).
+- The page no longer mentions gakuzen.com; the site is gakuzen.vercel.app.
+- English, Japanese and Nepali. Database: no change.
+```

@@ -158,6 +158,8 @@ ruby rt {
 /* mini demo: aquarium fish bob, bubbles rise */
 @keyframes about-bob { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(10px, -6px); } 50% { transform: translate(18px, 2px); } 75% { transform: translate(6px, 6px); } }
 .about-bob { animation: about-bob 6s ease-in-out infinite; }
+@keyframes about-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.about-float { animation: about-float 3s ease-in-out infinite; }
 @keyframes about-bubble { from { transform: translateY(0); opacity: 0.8; } to { transform: translateY(-90px); opacity: 0; } }
 .about-bubble { animation: about-bubble 3s ease-in infinite; }
 
@@ -175,7 +177,7 @@ ruby rt {
 
 @media (prefers-reduced-motion: reduce) {
   .about-rise, .about-bounce, .about-timer, .about-pick, .about-plus, .about-flip, .about-swim, .about-wiggle, .about-hook,
-  .about-race-a, .about-race-b, .about-bob, .about-bubble, .about-badge, .about-ring, .about-glow, .about-morph-from, .about-morph-to { animation: none; }
+  .about-race-a, .about-race-b, .about-bob, .about-float, .about-bubble, .about-badge, .about-ring, .about-glow, .about-morph-from, .about-morph-to { animation: none; }
   .about-morph-from { opacity: 0; }
   .about-ring { stroke-dashoffset: 0.18; }
   .about-shine::after { display: none; }
