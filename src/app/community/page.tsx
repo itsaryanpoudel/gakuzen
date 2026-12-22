@@ -42,7 +42,7 @@ export default async function CommunityPage({
   const href = (f: string, r: string) => `/community?filter=${f}&rank=${r}`
 
   return (
-    <section className="mx-auto max-w-5xl px-5 py-10">
+    <section className="mx-auto max-w-5xl px-5 py-10 lg:max-w-6xl lg:px-6">
       <h1 className="font-heading text-3xl text-ink">{t('community.title')}</h1>
       <p className="mt-2 text-sm text-ink/50">{t('community.privacyNote')}</p>
 

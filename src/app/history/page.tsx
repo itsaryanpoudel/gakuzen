@@ -19,14 +19,14 @@ export default async function HistoryPage() {
   const sessions = (data ?? []) as QuizSessionRow[]
 
   return (
-    <section className="mx-auto max-w-3xl px-5 py-12">
+    <section className="mx-auto max-w-3xl px-5 py-12 lg:max-w-6xl lg:px-6">
       <h1 className="font-heading text-3xl text-ink">{t('history.title')}</h1>
       {sessions.length === 0 ? (
         <p className="mt-6 text-ink/60">{t('history.empty')}</p>
       ) : (
-        <ul className="mt-8 divide-y divide-sand/60 border-y border-sand/60">
+        <ul className="mt-8 border-t border-sand/60 lg:grid lg:grid-cols-2 lg:gap-x-10" data-testid="history-list">
           {sessions.map((s) => (
-            <li key={s.id}>
+            <li key={s.id} className="border-b border-sand/60">
               <Link
                 href={s.status === 'in_progress' ? `/quiz/${s.id}` : `/history/${s.id}`}
                 className="flex items-center justify-between gap-4 py-4 hover:bg-sand/10"
