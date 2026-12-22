@@ -264,7 +264,7 @@ export const ja: Partial<Dict> = {
   'about.s3Title': "毎日成長する",
   'about.s3Body': "デイリーボーナス・連続記録・レベル・バッジが続ける力になります。",
   'about.appTitle': "スマホでアプリのように使える",
-  'about.appBody': "ストアからのダウンロードは不要。スマホのブラウザでGakuzenを開いて、ホーム画面に追加するだけ。",
+  'about.appBody': "ストアからのダウンロードは不要。スマホでgakuzen.comを開いて、ホーム画面に追加するだけ。",
   'about.faqTitle': "よくある質問",
   'about.q1': "Gakuzenは無料ですか？",
   'about.a1': "はい。現在Gakuzenは料金がかからず、買うものもありません。",
