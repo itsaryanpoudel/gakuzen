@@ -20,6 +20,7 @@ import { HomeHero } from '@/components/home-hero'
 import { CountUp } from '@/components/dashboard/count-up'
 import { FishingTile } from '@/components/dashboard/fishing-tile'
 import { isPassed, nextLesson, passedCount, zeroProgressFrom } from '@/lib/zero/progress'
+import { DAILY_THEMES, progressByTheme } from '@/lib/daily/themes'
 import type { FishingSchedule } from '@/lib/fishing'
 import { badgeExtrasFrom, badgeStatsFrom, badgeTextKeys, computeBadges } from '@/lib/badges'
 import { EMPTY_EXTRAS, type Activity, type ProfileExtras } from '@/lib/profile-extras'
@@ -57,7 +58,7 @@ export default async function DashboardPage() {
   // aquarium auto-feeder (migration 0040): once a Japan day; does nothing without one
   await supabase.rpc('aquarium_auto_feed')
   const builtInRole = ['student', 'teacher', 'admin'].includes(profile.role)
-  const [{ data, error }, eventsRes, pendingRes, countryRes, exams, pubRes, activityRes, extrasRes, wonRes, roleRes, welcomeRes, moreRes, fcRes, fishRes, friendsRes, zeroRes] = await Promise.all([
+  const [{ data, error }, eventsRes, pendingRes, countryRes, exams, pubRes, activityRes, extrasRes, wonRes, roleRes, welcomeRes, moreRes, fcRes, fishRes, friendsRes, zeroRes, dailyRes] = await Promise.all([
     supabase.rpc('my_summary'),
     supabase.rpc('my_events', { p_view: 'current', p_limit: 3 }),
     supabase.rpc('my_pending_confirmations'),
@@ -78,6 +79,7 @@ export default async function DashboardPage() {
     supabase.rpc('fishing_schedule'), // open days countdown on the Fishing tile (0036); hidden without it
     supabase.rpc('my_friends'), // friends list, online first (0019)
     supabase.rpc('my_zero_progress'), // Japanese Zero Course card (0055); hidden without it
+    supabase.rpc('my_daily_progress'), // Daily life card: themes done (0058); plain text without it
   ])
   // Zero Course: big card on top for people who chose "new to Japanese" (or are part-way through),
   // a small one under the tiles for everyone else.
@@ -85,30 +87,62 @@ export default async function DashboardPage() {
   const zeroNext = zero ? nextLesson(zero) : null
   const zeroPassed = zero ? passedCount(zero) : 0
   const zeroBig = Boolean(zero?.enabled && zeroNext !== null && (zero.startPath === 'zero' || zeroPassed > 0))
-  const zeroCard = (big: boolean, delay: number) =>
-    zero?.enabled ? (
-      <Link
-        href={zeroNext ? `/zero/lesson/${zeroNext}` : zero && isPassed(zero, 50) ? '/zero/certificate' : '/zero'}
-        className={`gzd-rise flex items-center gap-3 rounded-2xl px-4 transition active:scale-[0.97] ${
-          big ? 'bg-[#F3F0FF] py-3.5 text-[#5F3DC4] shadow-md shadow-[#7048E8]/15 ring-2 ring-[#B197FC]' : `${card} py-3`
-        }`}
-        style={{ animationDelay: `${delay}ms` }}
-        data-testid="dash-zero"
-      >
-        <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-xl ${big ? 'bg-white' : 'bg-[#E9FAC8]'}`} aria-hidden>
-          🌱
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className={`block font-bold text-[#5F3DC4] ${big ? 'text-base' : 'text-sm'}`}>{t('zero.title')}</span>
-          <span className={`block truncate text-xs ${big ? 'text-[#7048E8]' : 'text-[#7048E8]/80'}`}>
+  // Daily life (日常): themes whose lesson is read, out of the themes that are open
+  const dailyProg = dailyRes.error ? null : progressByTheme(dailyRes.data)
+  const dailyOpen = dailyProg ? DAILY_THEMES.filter((th) => (dailyProg[th]?.items ?? 0) > 0) : []
+  const dailyDone = dailyProg ? dailyOpen.filter((th) => dailyProg[th]?.lesson_done).length : 0
+  // Zero Course + Daily life side by side, half each (owner, Dec 22 2026). The row sits on top
+  // for people who chose "new to Japanese" (or are part-way through), under the tiles otherwise.
+  const zeroDailyRow = (big: boolean, delay: number) => (
+    <div className="grid grid-cols-2 gap-2.5" data-testid="dash-zero-daily">
+      {zero?.enabled && (
+        <Link
+          href={zeroNext ? `/zero/lesson/${zeroNext}` : zero && isPassed(zero, 50) ? '/zero/certificate' : '/zero'}
+          className={`gzd-rise flex min-w-0 flex-col gap-1 rounded-2xl p-3 transition active:scale-[0.96] ${
+            big ? 'bg-[#F3F0FF] shadow-md shadow-[#7048E8]/15 ring-2 ring-[#B197FC]' : card
+          }`}
+          style={{ animationDelay: `${delay}ms` }}
+          data-testid="dash-zero"
+        >
+          <span className="flex items-center justify-between">
+            <span className={`flex h-9 w-9 items-center justify-center rounded-xl text-lg ${big ? 'bg-white' : 'bg-[#E9FAC8]'}`} aria-hidden>
+              🌱
+            </span>
+            <span className={`text-lg ${big ? 'gzd-nudge text-[#7048E8]' : 'text-[#7048E8]/60'}`} aria-hidden>
+              →
+            </span>
+          </span>
+          <span className="text-sm font-bold leading-tight text-[#5F3DC4]">{t('zero.title')}</span>
+          <span className="line-clamp-2 text-[11px] text-[#7048E8]/90">
             {zeroPassed === 0 ? t('zero.tileNew') : zeroNext ? t('zero.tileNext', { n: zeroNext, done: zeroPassed }) : zero && isPassed(zero, 50) ? t('zero.tileGrad') : t('zero.tileDone')}
           </span>
+        </Link>
+      )}
+      <Link
+        href="/daily"
+        className={`gzd-rise flex min-w-0 flex-col gap-1 rounded-2xl p-3 transition active:scale-[0.96] ${
+          big ? 'bg-[#FFF5F5] shadow-md shadow-[#E03131]/10 ring-2 ring-[#FFA8A8]' : card
+        } ${zero?.enabled ? '' : 'col-span-2'}`}
+        style={{ animationDelay: `${delay + 40}ms` }}
+        data-testid="dash-daily"
+      >
+        <span className="flex items-center justify-between">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#FFA8A8] to-[#C92A2A] text-lg" aria-hidden>
+            🏯
+          </span>
+          <span className={`text-lg ${big ? 'gzd-nudge text-[#C92A2A]' : 'text-[#C92A2A]/60'}`} aria-hidden>
+            →
+          </span>
         </span>
-        <span className={`text-xl ${big ? 'gzd-nudge text-[#7048E8]' : 'text-[#7048E8]/60'}`} aria-hidden>
-          →
+        <span className="text-sm font-bold leading-tight text-[#C92A2A]">
+          {t('daily.title')} <span lang="ja" className="font-normal text-[#C92A2A]/60">日常</span>
+        </span>
+        <span className="line-clamp-2 text-[11px] text-[#C92A2A]/80" data-testid="dash-daily-sub">
+          {dailyOpen.length > 0 ? t('dash.dailySub', { done: dailyDone, total: dailyOpen.length }) : t('dash.dailySubNew')}
         </span>
       </Link>
-    ) : null
+    </div>
+  )
   const welcomeOn = welcomeRes.data?.welcome_enabled !== false
   const welcomeSeconds = welcomeRes.data?.welcome_seconds ?? 4
   const country = countryRes.data?.country_code ?? null
@@ -238,7 +272,7 @@ export default async function DashboardPage() {
         ))}
       </div>
 
-      {zeroBig && zeroCard(true, 200)}
+      {zeroBig && zeroDailyRow(true, 200)}
 
       {/* Start quiz */}
       <Link
@@ -315,7 +349,7 @@ export default async function DashboardPage() {
         </Link>
       </div>
 
-      {!zeroBig && zeroCard(false, 480)}
+      {!zeroBig && zeroDailyRow(false, 480)}
 
       {/* Events & announcements: up to 3, the ones waiting for "OK" first */}
       {events && (

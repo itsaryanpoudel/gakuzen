@@ -1044,3 +1044,19 @@ Add to what you know about Gakuzen:
 - Changes to anything described earlier: locked 🔒 chests and "magic opens
   far chests" were removed.
 ```
+
+```
+Gakuzen Update 39 (2026-12-22) — Home: Zero Course + Daily life side by side
+Add to what you know about Gakuzen:
+- What users see: on the Home dashboard, the 🌱 Japanese Zero Course card
+  is now half width, and a new 🏯 Daily life (日常) card sits next to it.
+  Tapping it opens the Daily life section; it shows how many open themes'
+  lessons you have read (for example "Life & work in Japan · 2/10 done").
+- For learners who chose "new to Japanese", the two cards are near the top
+  (highlighted); for others they are under the four tiles.
+- Languages: English, Japanese, Nepali.
+- What teachers and the admin see: the same on their own dashboard.
+- Database: no change.
+- Changes to anything described earlier: the Zero Course card is smaller
+  and shares its row with Daily life.
+```

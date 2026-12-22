@@ -2,6 +2,18 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-22 — Home: Zero Course half size, Daily life card beside it
+
+- The dashboard's 🌱 Japanese Zero Course card is now half width, and a new
+  🏯 Daily life (日常) card sits next to it, the same size. It opens
+  `/daily` and shows "{done}/{total} done" (lessons read out of the open
+  themes), or a short line when nothing is open yet.
+- The pair sits on top for "new to Japanese" learners (both highlighted),
+  and under the four tiles for everyone else. If the Zero Course is turned
+  off, the Daily life card takes the whole row.
+- Texts `dash.dailySub`, `dash.dailySubNew` (en/ja/ne). No database change
+  (reads `my_daily_progress` from 0058).
+
 ## 2026-12-22 — Game: no more locked chests; magic no longer opens chests
 
 - Chests are never locked now: no 🔒 kanji reading question before a chest

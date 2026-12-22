@@ -594,6 +594,8 @@ export const ja: Partial<Dict> = {
   "nav.daily": "日常",
   "anav.daily": "日常",
   "daily.title": "日常生活",
+  "dash.dailySub": "日本の生活と仕事 · {done}/{total}クリア",
+  "dash.dailySubNew": "日本の生活と仕事の日本語",
   "daily.tagline": "日本での生活と仕事に必要な日本語を、音声つきで。",
   "daily.how": "レッスンを読む: +{lesson}クレジット。クイズに合格（{pass}%以上）: +{quiz}クレジット。初回のみ。",
   "daily.nothingYet": "レッスンは先生がチェック中です。もうすぐここで始まります。",
