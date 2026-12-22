@@ -154,11 +154,40 @@ export function DailyLesson({
       if (r.credits) setGain(r.credits)
       const after = parts.find((p) => !next.has(p.id) && livePart(p))
       setOpenId(after?.id ?? null)
-      window.setTimeout(() => {
-        const el = after ? refs.current[after.id] : refs.current.__end
-        el?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-      }, 60)
+      bringToTop(after ? after.id : '__end')
     })
+  }
+
+  // Put the next part's title just under the sticky header, so the student
+  // starts that part fresh from its first word. iPhone Safari can stop a
+  // smooth scroll half-way when the page changes under it (the part above
+  // folds shut, the server data refreshes), so look again and snap there.
+  const bringToTop = (key: string) => {
+    ;(document.activeElement as HTMLElement | null)?.blur?.()
+    const target = () => {
+      const el = refs.current[key]
+      if (!el) return null
+      const header = document.querySelector('header')
+      const offset = (header ? header.getBoundingClientRect().bottom : 0) + 8
+      return { now: el.getBoundingClientRect().top - offset, abs: el.getBoundingClientRect().top + window.scrollY - offset }
+    }
+    // Never pull the page back once the student scrolls by themselves.
+    let userMoved = false
+    const stop = () => { userMoved = true }
+    window.addEventListener('touchstart', stop, { once: true, passive: true })
+    window.addEventListener('wheel', stop, { once: true, passive: true })
+    window.setTimeout(() => {
+      window.removeEventListener('touchstart', stop)
+      window.removeEventListener('wheel', stop)
+    }, 2000)
+    const go = (smooth: boolean) => {
+      if (userMoved) return
+      const t = target()
+      if (t && Math.abs(t.now) > 4) window.scrollTo({ top: Math.max(0, t.abs), behavior: smooth ? 'smooth' : 'auto' })
+    }
+    requestAnimationFrame(() => requestAnimationFrame(() => go(true)))
+    window.setTimeout(() => go(false), 900)
+    window.setTimeout(() => go(false), 1800)
   }
 
   return (
