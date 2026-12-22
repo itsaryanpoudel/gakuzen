@@ -26,7 +26,7 @@ export interface NavLink {
 export type MenuIcon =
   | 'home' | 'quiz' | 'notebook' | 'history' | 'events' | 'referrals' | 'profile' | 'settings' | 'rules'
   | 'ranking' | 'teacher' | 'admin' | 'about' | 'contact' | 'privacy' | 'terms' | 'login' | 'register' | 'friends'
-  | 'meetings' | 'fishing' | 'aquarium' | 'notifications' | 'game' | 'ikouzen' | 'zero' | 'daily'
+  | 'meetings' | 'fishing' | 'aquarium' | 'notifications' | 'game' | 'ikouzen' | 'zero' | 'daily' | 'flashcards'
 
 export interface MenuItem extends NavLink {
   icon: MenuIcon
@@ -37,6 +37,7 @@ const MENU_STYLE: Record<MenuIcon, { emoji: string; tile: string }> = {
   home: { emoji: '🏠', tile: 'from-[#4DABF7] to-[#1C7ED6]' },
   quiz: { emoji: '📝', tile: 'from-[#FFA94D] to-[#E8590C]' },
   notebook: { emoji: '📓', tile: 'from-[#38D9A9] to-[#0CA678]' },
+  flashcards: { emoji: '🃏', tile: 'from-[#9775FA] to-[#6741D9]' },
   history: { emoji: '🕘', tile: 'from-[#74C0FC] to-[#339AF0]' },
   events: { emoji: '📣', tile: 'from-[#FF8787] to-[#E03131]' },
   referrals: { emoji: '🤝', tile: 'from-[#B197FC] to-[#7048E8]' },
@@ -249,7 +250,9 @@ export function HeaderNav({
           <Logo compact={loggedIn} />
         </Link>
 
-        <nav className={`hidden items-center ${links.some((l) => l.iconOnly) || bell ? 'gap-2' : 'gap-2.5'} xl:flex`}>
+        {/* Wide screens, visitors only: a row of links. Logged-in users get the
+            phone layout (Start quiz, bell, MENU) on every screen size. */}
+        <nav className={`hidden items-center ${links.some((l) => l.iconOnly) || bell ? 'gap-2' : 'gap-2.5'} ${loggedIn ? '' : 'xl:flex'}`} data-testid="desktop-nav">
           {links.map((l) => (
             <Link key={l.href} href={l.href} className={linkClass(l.href)} title={l.iconOnly ? l.label : undefined}>
               {l.iconOnly ? (
@@ -291,8 +294,9 @@ export function HeaderNav({
           )}
         </nav>
 
-        {/* Phones and tablets: red Start quiz, then the orange MENU button */}
-        <div className="flex items-center gap-2 xl:hidden">
+        {/* Red Start quiz, bell, then the orange MENU button: phones and tablets,
+            and every screen size once logged in. */}
+        <div className={`flex items-center gap-2 ${loggedIn ? '' : 'xl:hidden'}`}>
           {startQuiz('lg')}
           {bellButton('lg')}
           <button
@@ -381,7 +385,7 @@ function MenuPopup({
   // Rendered at the end of <body>: the header's blur effect would otherwise
   // keep this "full-screen" layer inside the header.
   return createPortal(
-    <div className="fixed inset-0 z-50 xl:hidden" role="dialog" aria-modal="true" aria-label={labels.menuTitle} data-testid="menu-popup">
+    <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={labels.menuTitle} data-testid="menu-popup">
       <button
         type="button"
         tabIndex={-1}

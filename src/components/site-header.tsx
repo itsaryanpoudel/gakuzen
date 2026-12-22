@@ -103,6 +103,7 @@ export async function SiteHeader() {
         { href: '/game', label: dict['nav.game'], icon: 'game' },
         { href: '/ikouzen', label: dict['nav.ikouzen'], icon: 'ikouzen' },
         { href: '/notebook', label: dict['nav.notebook'], icon: 'notebook' },
+        { href: '/flashcards', label: dict['nav.flashcards'], icon: 'flashcards' },
         { href: '/history', label: dict['nav.history'], icon: 'history' },
         { href: '/events', label: dict['nav.events'], icon: 'events' },
         { href: '/referrals', label: dict['nav.referrals'], icon: 'referrals' },

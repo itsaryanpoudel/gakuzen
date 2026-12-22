@@ -48,9 +48,9 @@ export function MobileTabBar({ tabs }: { tabs: Tab[] }) {
   return (
     <>
       {/* Spacer so the page's last content isn't hidden behind the bar. */}
-      <div className="h-20 xl:hidden" aria-hidden />
+      <div className="h-20" aria-hidden />
       <nav
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-sand/70 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgba(24,33,47,0.06)] backdrop-blur xl:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-sand/70 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgba(24,33,47,0.06)] backdrop-blur"
         aria-label="Main"
       >
         <ul className="mx-auto grid max-w-lg grid-cols-5">

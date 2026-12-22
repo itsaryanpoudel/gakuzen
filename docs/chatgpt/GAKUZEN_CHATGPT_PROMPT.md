@@ -1085,3 +1085,16 @@ Add to what you know about Gakuzen:
   not pulled back.
 - Database: no change.
 ```
+
+```
+Gakuzen Update 42 (2026-12-22) — Computer screens use the phone layout
+Add to what you know about Gakuzen:
+- What users see: on a computer, a logged-in user now sees the same layout as
+  on a phone. At the top: the logo, the red Start quiz button, the bell and
+  the orange MENU button (no long row of text links). At the bottom: the tab
+  bar (Home, Quiz, Notebook, Invite or Ranking, Me).
+- MENU has a new Flashcards tile. The language switch and Log out are inside
+  MENU.
+- Visitors who are not logged in still see the link row on wide screens.
+- Database: no change.
+```
