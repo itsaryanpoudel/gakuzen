@@ -100,7 +100,7 @@ export default async function FriendsPage({
   )
 
   return (
-    <section className="mx-auto max-w-2xl px-4 py-5 sm:px-5 sm:py-10">
+    <section className="mx-auto max-w-2xl px-4 py-5 sm:px-5 sm:py-10 lg:max-w-6xl lg:px-6">
       <h1 className="font-heading text-3xl text-ink">👥 {t('friends.title')}</h1>
       <p className="mt-1 text-sm text-ink/60">{t('friends.intro')}</p>
 
@@ -115,7 +115,7 @@ export default async function FriendsPage({
         </p>
       )}
 
-      <nav className="mt-5 flex gap-1 rounded-2xl bg-sand/40 p-1" aria-label={t('friends.title')}>
+      <nav className="mt-5 flex gap-1 rounded-2xl bg-sand/40 p-1 lg:max-w-xl" aria-label={t('friends.title')}>
         {tabLink('friends', t('friends.tabFriends', { n: my.friends.length }))}
         {tabLink('requests', t('friends.tabRequests'), my.received.length)}
         {tabLink('add', t('friends.tabAdd'))}
@@ -131,7 +131,7 @@ export default async function FriendsPage({
               </Link>
             </p>
           ) : (
-            <ul className="space-y-2.5">
+            <ul className="space-y-2.5 lg:grid lg:grid-cols-2 lg:items-start lg:gap-3 lg:space-y-0">
               {my.friends.map((f) => {
                 const online = f.last_active && Date.now() - new Date(f.last_active).getTime() < 5 * 60 * 1000
                 return (
@@ -187,7 +187,7 @@ export default async function FriendsPage({
       )}
 
       {tab === 'requests' && (
-        <div className="mt-5 space-y-6">
+        <div className="mt-5 space-y-6 lg:grid lg:grid-cols-2 lg:gap-8 lg:space-y-0">
           <div>
             <h2 className="font-heading text-lg text-ink">{t('friends.received')}</h2>
             {my.received.length === 0 ? (
@@ -252,7 +252,7 @@ export default async function FriendsPage({
 
       {tab === 'add' && (
         <div className="mt-5">
-          <form action="/friends" method="get" className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-sand">
+          <form action="/friends" method="get" className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-sand lg:max-w-xl">
             <input type="hidden" name="tab" value="add" />
             <label className="block">
               <span className="mb-1.5 block text-sm text-ink/70">{t('friends.searchLabel')}</span>
@@ -286,7 +286,7 @@ export default async function FriendsPage({
             </p>
           )}
           {results.length > 0 && (
-            <ul className="mt-4 space-y-2.5" data-testid="friends-results">
+            <ul className="mt-4 space-y-2.5 lg:grid lg:grid-cols-2 lg:items-start lg:gap-3 lg:space-y-0" data-testid="friends-results">
               {results.map((r) => (
                 <li key={r.username} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-sand">
                   {who(r)}

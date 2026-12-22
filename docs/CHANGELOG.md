@@ -2,6 +2,21 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-22 — Computers: wider list pages
+
+- On computers (1024 px and up) these pages are now as wide as the
+  dashboard, with their lists in two columns side by side:
+  - Quiz History (past quizzes)
+  - Study Notebook (saved and missed questions)
+  - Friends (friend cards, search results; Received and Sent requests sit
+    next to each other)
+- The Leaderboard & Live Activity page and the footer are as wide as the
+  dashboard too.
+- Admin pages were already full width (no change).
+- The quiz, flashcards and settings pages stay narrow on purpose: one
+  question, one card or one form is easier to read in a narrow column.
+- Phones and tablets are unchanged.
+
 ## 2026-12-22 — Computers: phone-style header, wider dashboard
 
 - Logged-in users now see the phone layout on every screen size, including

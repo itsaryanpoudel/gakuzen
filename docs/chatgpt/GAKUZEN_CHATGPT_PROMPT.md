@@ -1102,3 +1102,15 @@ Add to what you know about Gakuzen:
   Recent results next to Friends. Phones are unchanged.
 - Database: no change.
 ```
+
+```
+Gakuzen Update 43 (2026-12-22) — Computers: wider list pages
+Add to what you know about Gakuzen:
+- What users see: on a computer, Quiz History, Study Notebook and Friends are
+  now as wide as the dashboard, with their lists in two columns. On Friends,
+  Received and Sent requests sit side by side.
+- The Leaderboard & Live Activity page and the footer are that wide too.
+- Quiz, flashcards and settings stay narrow on purpose (easier to read).
+- Admin pages were already full width. Phones are unchanged.
+- Database: no change.
+```

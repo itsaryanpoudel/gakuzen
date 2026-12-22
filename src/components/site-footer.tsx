@@ -7,7 +7,7 @@ export function SiteFooter() {
   const t = getT()
   return (
     <footer className="border-t border-sand/60 bg-paper">
-      <div className="mx-auto max-w-5xl px-5 py-10 text-sm text-ink/60">
+      <div className="mx-auto max-w-5xl px-5 py-10 lg:max-w-6xl lg:px-6 text-sm text-ink/60">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <Logo size="sm" />
