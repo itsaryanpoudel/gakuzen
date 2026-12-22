@@ -205,7 +205,7 @@ export default async function DashboardPage() {
   const card = 'rounded-2xl bg-white shadow-sm ring-1 ring-sand'
 
   return (
-    <section className="mx-auto max-w-xl space-y-2.5 px-4 py-3 sm:py-8">
+    <section className="mx-auto max-w-xl space-y-2.5 px-4 py-3 sm:py-8 lg:max-w-6xl lg:px-6">
       <Celebrations lang={lang} userId={user.id} bonus={s.daily_bonus_unseen ?? 0} level={s.growth.level} levelLabel={levelText} checkBadges welcome={welcomeOn} welcomeSeconds={welcomeSeconds} />
 
       {/* "Install Gakuzen on your phone" (only when the phone can install it) */}
@@ -216,6 +216,11 @@ export default async function DashboardPage() {
       {/* Thin JLPT exam countdown (tap → JLPT page) */}
       <JlptCountdown exams={exams} lang={lang} href="/jlpt" sticky className="-mt-1" />
 
+      {/* Computers (lg and up): two columns. Left: who I am (welcome, badges,
+          numbers), kept in view while scrolling. Right: what to do next. Phones
+          and tablets: one column in the same order as before. */}
+      <div className="lg:flex lg:items-start lg:gap-5" data-testid="dash-columns">
+      <div className="space-y-2.5 lg:sticky lg:top-24 lg:w-[23rem] lg:shrink-0" data-testid="dash-col-me">
       {/* Welcome card */}
       <HomeHero
         hello={t('dash.hello')}
@@ -266,6 +271,9 @@ export default async function DashboardPage() {
         ))}
       </div>
 
+      </div>
+
+      <div className="mt-2.5 space-y-2.5 lg:mt-0 lg:min-w-0 lg:flex-1" data-testid="dash-col-do">
       {zeroBig && zeroDailyRow(true, 200)}
 
       {/* Start quiz */}
@@ -290,8 +298,8 @@ export default async function DashboardPage() {
         </span>
       </Link>
 
-      {/* 4 tiles: Flashcards book, Kanji Fishing, Aquarium, Notebook */}
-      <div className="grid grid-cols-2 gap-2">
+      {/* 4 tiles: Flashcards book, Kanji Fishing, Aquarium, Notebook (one row of 4 on computers) */}
+      <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
         <Link
           href="/flashcards"
           className="gzd-rise relative block pr-1.5 transition active:scale-[0.96] [perspective:600px]"
@@ -375,8 +383,10 @@ export default async function DashboardPage() {
         </div>
       )}
 
+      {/* Recent results + friends: side by side on computers */}
+      <div className="space-y-2.5 lg:grid lg:grid-cols-2 lg:items-start lg:gap-2.5 lg:space-y-0">
       {/* Recent results with a score bar */}
-      <div className={`gzd-rise ${card} px-3 py-2.5`} style={{ animationDelay: '540ms' }} data-testid="dash-recent">
+      <div className={`gzd-rise ${card} px-3 py-2.5 ${friends ? '' : 'lg:col-span-2'}`} style={{ animationDelay: '540ms' }} data-testid="dash-recent">
         <div className="flex items-baseline justify-between">
           <h2 className="text-sm font-bold text-ink">{t('dash.recent')}</h2>
           <Link href="/history" className="text-xs font-semibold text-indigo hover:underline">
@@ -392,7 +402,7 @@ export default async function DashboardPage() {
               return (
                 <li key={r.id}>
                   <Link href={`/history/${r.id}`} className="flex items-center gap-2.5 rounded-lg py-1.5 text-sm transition hover:bg-paper">
-                    <span className="w-28 shrink-0 truncate text-ink sm:w-40">
+                    <span className="w-28 shrink-0 truncate text-ink sm:w-40 lg:w-36">
                       {scopeLabel(r.scope, t)} <span className="text-ink/50">· {categoryLabel(r.category, t)}</span>
                     </span>
                     <span className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-sand/50">
@@ -401,8 +411,8 @@ export default async function DashboardPage() {
                     <span className="shrink-0 font-semibold text-ink">
                       {r.correct_count}/{r.question_count}
                     </span>
-                    <span className="hidden w-10 shrink-0 text-right text-xs text-ink/50 sm:inline">{signed(r.credits_change)}</span>
-                    <span className="hidden shrink-0 text-xs text-ink/40 sm:inline">{timeAgo(r.completed_at, lang)}</span>
+                    <span className="hidden w-10 shrink-0 text-right text-xs text-ink/50 sm:inline lg:hidden">{signed(r.credits_change)}</span>
+                    <span className="hidden shrink-0 text-xs text-ink/40 sm:inline lg:hidden">{timeAgo(r.completed_at, lang)}</span>
                   </Link>
                 </li>
               )
@@ -469,6 +479,9 @@ export default async function DashboardPage() {
           )}
         </div>
       )}
+      </div>
+      </div>
+      </div>
 
       {/* Other pages */}
       <nav className="flex flex-wrap gap-2 pt-1 text-xs font-semibold">

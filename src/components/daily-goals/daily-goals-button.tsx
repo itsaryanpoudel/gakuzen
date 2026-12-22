@@ -95,7 +95,7 @@ export function DailyGoalsButton({ lang }: { lang: Lang }) {
           load()
         }}
         aria-label={t('dg.open')}
-        className="fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] right-4 z-30 flex h-12 w-12 items-center justify-center rounded-full bg-white text-2xl shadow-lg shadow-navy/20 ring-1 ring-sand transition active:scale-90 xl:bottom-8 xl:right-8"
+        className="fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] right-4 z-30 flex h-12 w-12 items-center justify-center rounded-full bg-white text-2xl shadow-lg shadow-navy/20 ring-1 ring-sand transition active:scale-90 xl:right-8"
         data-testid="goals-button"
       >
         <span aria-hidden>📋</span>

@@ -3,7 +3,7 @@ import { getLang } from '@/lib/i18n-server'
 import { getDictionary } from '@/lib/i18n'
 import { MobileTabBar } from './mobile-tab-bar'
 
-/** Bottom tab bar for logged-in users on small screens (renders nothing otherwise). */
+/** Bottom tab bar for logged-in users, on every screen size (renders nothing otherwise). */
 export async function SiteTabBar() {
   try {
     const { user, profile } = await getSessionUser()

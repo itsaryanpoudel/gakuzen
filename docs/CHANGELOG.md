@@ -2,6 +2,29 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-22 — Computers: phone-style header, wider dashboard
+
+- Logged-in users now see the phone layout on every screen size, including
+  laptops and desktops:
+  - The header shows the logo, the red Start quiz button, the bell and the
+    orange MENU button. The long row of text links is gone.
+  - The bottom tab bar (Home, Quiz, Notebook, Invite/Ranking, Me) is shown
+    too.
+  - The MENU opens as a panel on the right with all the tiles, plus the
+    language switch and Log out.
+- New Flashcards tile in MENU, which the computer link row used to have.
+- Visitors who are not logged in keep the old link row on wide screens
+  (Login / Register stay one click away).
+- The dashboard is much wider on computers (1024 px and up), in two columns:
+  - Left (stays in view while scrolling): the welcome card, badges and the
+    three number boxes.
+  - Right: Start quiz, the four tiles in one row, Zero Course and Daily life,
+    events, and Recent results next to Friends.
+  - The header lines up with the page (same width).
+  - Phones and tablets are unchanged.
+- The 📋 goals button and the "Back to dashboard" button now sit above the
+  bottom tab bar on computers too.
+
 ## 2026-12-22 — Daily life: "Done with this part" jumps to the next part
 
 - Pressing the green "Done with this part" button now reliably moves the page
