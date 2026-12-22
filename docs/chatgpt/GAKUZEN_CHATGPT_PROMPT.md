@@ -1027,3 +1027,20 @@ Add to what you know about Gakuzen:
 - Changes to anything described earlier: the background volume setting now
   also controls the music; the river/waterfall hiss was removed.
 ```
+
+```
+Gakuzen Update 38 (2026-12-22) — Game: no locked chests, magic doesn't open chests
+Add to what you know about Gakuzen:
+- What users see: in the Treasure Hunt game, chests are never locked any
+  more (no 🔒 kanji reading question before a chest opens). To open a
+  chest you stand next to it and tap "Tap to open". Magic shots now fly
+  past chests and only hit oni; a chest guarded by oni still needs its oni
+  beaten first.
+- Unchanged: kanji doors (race option), the ❄️ freeze question, and the
+  boss fight's baby-oni kanji questions.
+- How to Play (en/ja/ne) no longer says magic opens far chests.
+- What teachers and the admin see: the same (game only).
+- Database: no change.
+- Changes to anything described earlier: locked 🔒 chests and "magic opens
+  far chests" were removed.
+```

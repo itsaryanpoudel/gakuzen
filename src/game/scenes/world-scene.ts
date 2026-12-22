@@ -425,19 +425,13 @@ export class WorldScene extends Phaser.Scene {
     this.physics.world.setBounds(0, 0, WORLD_W, WORLD_H)
 
     // ---- treasure chests: standing next to one shows a "Tap to open" button
-    // (nothing pops up by itself); magic opens one from a distance ----
-    const chestGroup = (this.chestGroup = this.physics.add.staticGroup())
+    // (nothing pops up by itself). Magic does not open chests (owner, Dec 22
+    // 2026): it flies past them and only hits oni. ----
+    this.chestGroup = this.physics.add.staticGroup()
     this.spots = placeChests(this.world, opts.seed)
     this.orbs = this.physics.add.group({ allowGravity: false })
     // a soft gold ring under the chest you are standing at
     this.nearRing = this.add.image(0, 0, 'gate-ring').setTint(0xffd43b).setBlendMode(Phaser.BlendModes.ADD).setDepth(1.9).setVisible(false)
-    this.physics.add.overlap(this.orbs, chestGroup, (o, c) => {
-      const id = (c as Phaser.GameObjects.Image).getData('id') as number
-      // a guarded chest lets magic fly past to the oni
-      if (this.chests[id].opened || this.guarded(id)) return
-      this.removeOrb(o as Phaser.GameObjects.Image)
-      this.openChest(id)
-    })
     this.physics.add.collider(this.orbs, layer, (o) => this.popOrb(o as Phaser.GameObjects.Image))
     // 👹 oni guards: touching one makes it eat you (and spit you out), 3 magic hits defeat it
     this.oniGroup = this.physics.add.staticGroup()
@@ -1108,9 +1102,9 @@ export class WorldScene extends Phaser.Scene {
       ...answers.map((s, i) => [s, this.round.sentences[i % 3].answer, (i % 3) * 10 + Math.floor(i / 3)] as [ChestSpot, GameWord, number]),
       ...decoys.map((s, i) => [s, this.round.decoys[i], 100 + i] as [ChestSpot, GameWord, number]),
     ]
-    // about 1 in 3 chests is locked 🔒 (always one right word among them)
-    const lockSet = new Set<number>([Math.floor(R() * 3)])
-    while (lockSet.size < Math.round(words.length / 3)) lockSet.add(3 + Math.floor(R() * (words.length - 3)))
+    // 🔒 no locked chests any more (owner, Dec 22 2026): every chest opens
+    // with "Tap to open" (the kanji doors and the freeze question stay)
+    const lockSet = new Set<number>()
     this.lockedAtStart = lockSet
     this.lockQ = null
     this.peek = null
