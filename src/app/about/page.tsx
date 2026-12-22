@@ -10,7 +10,7 @@ import { KanaOrigin } from '@/components/about/kana-origin'
 import { AboutMotion, StickyCta } from '@/components/about/about-motion'
 
 const QUESTIONS = 6500
-const BADGES = 60
+const BADGES = 64
 
 export function generateMetadata(): Metadata {
   const t = getT()
@@ -20,7 +20,7 @@ export function generateMetadata(): Metadata {
     title,
     description,
     alternates: { canonical: '/about' },
-    keywords: ['Gakuzen', '学善', 'JLPT', 'JLPT N5', 'JLPT N4', 'JLPT N3', 'JLPT N2', 'JLPT N1', 'learn Japanese', 'kanji', 'Japanese vocabulary', 'Japanese grammar', 'Japanese for Nepali'],
+    keywords: ['Gakuzen', '学善', 'JLPT', 'JLPT N5', 'JLPT N4', 'JLPT N3', 'JLPT N2', 'JLPT N1', 'learn Japanese', 'kanji', 'Japanese vocabulary', 'Japanese grammar', 'Japanese for Nepali', 'learn Japanese from zero', 'hiragana', 'katakana', 'Japanese for work in Japan', 'how to apply for JLPT'],
     openGraph: { title, description, url: '/about', siteName: SITE_NAME, type: 'website' },
     twitter: { card: 'summary_large_image', title, description },
   }
@@ -54,7 +54,7 @@ export default async function AboutPage() {
     loggedIn = false
   }
 
-  const faq = [1, 2, 3, 4, 5].map((i) => ({
+  const faq = [1, 2, 3, 4, 5, 6, 7].map((i) => ({
     q: t(`about.q${i}` as 'about.q1'),
     a: t(`about.a${i}` as 'about.a1'),
   }))
@@ -238,6 +238,42 @@ export default async function AboutPage() {
           <div className="mt-14 space-y-20 sm:space-y-28">
             <Feature
               n={1}
+              title={t('about.fZeroTitle')}
+              body={t('about.fZeroBody')}
+              demo={
+                <div className={`${demoBox} bg-gradient-to-br from-[#f3f0ff] to-[#ffe3ec]`} aria-hidden data-testid="about-demo-zero">
+                  <div className="flex items-end gap-3">
+                    {[
+                      { k: 'あ', c: 'from-[#FF8FAB] to-[#E64980]' },
+                      { k: 'ア', c: 'from-[#B197FC] to-[#7048E8]' },
+                      { k: '一', c: 'from-[#63E6BE] to-[#0CA678]' },
+                      { k: '文', c: 'from-[#74C0FC] to-[#1C7ED6]' },
+                    ].map((x, i) => (
+                      <div key={x.k} className="flex flex-col items-center gap-1">
+                        <span
+                          className={`about-badge flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br ${x.c} font-heading text-3xl text-white shadow-md`}
+                          style={{ animationDelay: `${i * 0.35}s` }}
+                          lang="ja"
+                        >
+                          {x.k}
+                        </span>
+                        <span className="text-[10px] font-bold text-ink/50">
+                          {t('about.demoLesson')} {[1, 14, 22, 43][i]}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="absolute inset-x-0 bottom-6 flex justify-center">
+                    <span className="about-float rounded-full bg-gradient-to-r from-[#FFD43B] to-[#F59F00] px-4 py-1.5 text-sm font-black text-white shadow-lg">
+                      🎓 {t('about.demoCert')}
+                    </span>
+                  </div>
+                </div>
+              }
+            />
+            <Feature
+              n={2}
+              flip
               title={t('about.f1Title')}
               body={t('about.f1Body')}
               demo={
@@ -266,7 +302,30 @@ export default async function AboutPage() {
               }
             />
             <Feature
-              n={2}
+              n={3}
+              title={t('about.fDailyTitle')}
+              body={t('about.fDailyBody')}
+              demo={
+                <div className={`${demoBox} bg-gradient-to-br from-[#fff4e6] to-[#ffe8cc]`} aria-hidden data-testid="about-demo-daily">
+                  <div className="mt-8 grid grid-cols-5 gap-2.5">
+                    {['🔢', '👋', '🦺', '🆘', '🤝', '🏥', '🏠', '🚃', '🍙', '💴'].map((e, i) => (
+                      <span
+                        key={e}
+                        className="about-float flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-2xl shadow-md"
+                        style={{ animationDelay: `${-i * 0.3}s` }}
+                      >
+                        {e}
+                      </span>
+                    ))}
+                  </div>
+                  <span className="absolute left-1/2 top-5 -translate-x-1/2 rounded-full bg-white/85 px-3 py-1 font-heading text-sm text-[#C2410C] shadow-sm" lang="ja">
+                    日常生活
+                  </span>
+                </div>
+              }
+            />
+            <Feature
+              n={4}
               flip
               title={t('about.f2Title')}
               body={t('about.f2Body')}
@@ -291,7 +350,7 @@ export default async function AboutPage() {
               }
             />
             <Feature
-              n={3}
+              n={5}
               title={t('about.f3Title')}
               body={t('about.f3Body')}
               demo={
@@ -324,7 +383,7 @@ export default async function AboutPage() {
               }
             />
             <Feature
-              n={4}
+              n={6}
               flip
               title={t('about.f4Title')}
               body={t('about.f4Body')}
@@ -349,7 +408,7 @@ export default async function AboutPage() {
               }
             />
             <Feature
-              n={5}
+              n={7}
               title={t('about.f5Title')}
               body={t('about.f5Body')}
               demo={
@@ -379,7 +438,7 @@ export default async function AboutPage() {
               }
             />
             <Feature
-              n={6}
+              n={8}
               flip
               title={t('about.f6Title')}
               body={t('about.f6Body')}

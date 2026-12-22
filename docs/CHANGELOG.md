@@ -2,6 +2,24 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-22 — About page brought up to date
+
+- The About page now covers everything Gakuzen offers today:
+  - New section: **Japanese Zero Course** (50 lessons from your first あ to
+    simple sentences, with a certificate), with a small animated demo.
+  - New section: **Japanese for daily life and work** (the 10 Daily life
+    themes), with a small animated demo.
+  - JLPT practice now also mentions the JLPT guide (how to apply, countdown).
+  - Badge count corrected from 60 to 64.
+  - Two new questions: "I don't know any Japanese yet" (→ Zero Course) and
+    "Does Gakuzen help me apply for the JLPT?" (→ JLPT guide). Search engines
+    see these too.
+  - Step 2 now says "Start from zero or pick your level".
+  - The phone-app box no longer says "gakuzen.com" (the site's address is
+    different); it now says "open Gakuzen in your phone's browser".
+  - Search description and keywords updated.
+- English, Japanese and Nepali. No database change.
+
 ## 2026-12-22 — Computers: wider list pages
 
 - On computers (1024 px and up) these pages are now as wide as the
