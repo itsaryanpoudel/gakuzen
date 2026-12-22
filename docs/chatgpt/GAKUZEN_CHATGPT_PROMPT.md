@@ -1010,3 +1010,20 @@ Add to what you know about Gakuzen:
 - Changes to anything described earlier: the next round no longer starts
   where the last one ended; it starts at the beginning of the world.
 ```
+
+```
+Gakuzen Update 37 (2026-12-22) — Game: gentle music, no noisy waterfall
+Add to what you know about Gakuzen:
+- What users see: the Treasure Hunt game now plays soft, low background
+  music (slow warm chords and a quiet koto-like melody on a Japanese-style
+  five-note scale). It is made by code, so it is a little different every
+  time. The loud rushing waterfall / river sound is gone; near water you
+  hear rare soft water drops. Wind, bird and cave sounds are softer.
+- Settings: the start menu's 🎵 volume is now "Music & sounds"
+  (default 40 %); 0 % turns the music off; 🔇 mutes all sound.
+- Languages: English, Japanese, Nepali.
+- What teachers and the admin see: the same (game only).
+- Database: no change.
+- Changes to anything described earlier: the background volume setting now
+  also controls the music; the river/waterfall hiss was removed.
+```

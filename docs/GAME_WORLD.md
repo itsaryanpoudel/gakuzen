@@ -66,6 +66,17 @@ Route: `/game` (login required; MENU → 🗺️ Game World). Phaser **3.90.0**
     `gakuzen-game-settings`: sound, music volume, controls).
   - `sound.ts` — Web Audio sounds made by code; one AudioContext made on
     the first tap/key; effects + background per zone; 🔊/🔇 (M) mutes.
+    🎵 Gentle background music (Dec 22 2026, owner request): made fresh
+    every 8-second bar — warm pad chords (D, Bm, G6, A sus) through a dark
+    filter, a soft low bass note, and a koto-like pluck walking on the
+    D major pentatonic scale (about half the beats quiet), with a soft echo.
+    Booked ~2.5 s ahead by a 1-second timer; stops when the 🎵 volume is 0
+    or the sound is off. `MUSIC_VOL` 0.8 × the 🎵 setting (default 40 %),
+    well under the effects. The river / harbour background is now rare soft
+    water drops (`water`) instead of the old loud noise hiss (owner: "the
+    waterfall sound is very noisy"); wind, bird chirps and cave drips are
+    softer. Test: `e2e_music.mjs` (music plays, river/harbour = water with
+    no noise bed, 🎵 0 or 🔇 stops new music, back on → music again).
   - `effects.ts` — particles: dust, splash, bubbles, lantern trail, chest
     glow/coins, petals/leaves/snow, fireflies, birds.
   - Explorer (`textures.ts` `drawExplorer`): 72 × 104 px, 30 frames drawn
