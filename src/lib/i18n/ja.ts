@@ -2203,7 +2203,7 @@ export const ja: Partial<Dict> = {
   'game.sound': "サウンド",
   'game.on': "オン",
   'game.off': "オフ",
-  'game.music': "環境音",
+  'game.music': "音楽・環境音",
   'game.controls': "操作",
   'game.easy': "かんたん",
   'game.normal': "ふつう",

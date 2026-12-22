@@ -2,20 +2,24 @@
 // Nothing plays until the player's first tap / key press (browser rule).
 // Sound effects: footsteps, jump, land, lantern whoosh, chest creak,
 // collect chime, splash, right / wrong, round fanfare.
-// Background sounds per zone: birds, river, wind, cave drips.
+// Background sounds per zone: birds, soft water drops, light wind, cave drips
+// (no loud static: the old river / waterfall hiss was too noisy).
+// Gentle background music: slow warm chords and a soft koto-like pluck on a
+// five-note Japanese-style scale, made fresh every 8-second bar (never the
+// same twice), quiet and low. The 🎵 volume in the menu sets music + zone sounds.
 
 import type { ZoneKey } from './constants'
 import type { GameSettings } from './settings'
 
 export type Sfx = 'step' | 'jump' | 'land' | 'whoosh' | 'creak' | 'chime' | 'splash' | 'ok' | 'wrong' | 'fanfare' | 'thud' | 'tick' | 'coin' | 'gulp' | 'bleh'
-type Ambient = 'birds' | 'river' | 'wind' | 'drips' | 'none'
+type Ambient = 'birds' | 'water' | 'wind' | 'drips' | 'none'
 
 const ZONE_AMBIENT: Record<ZoneKey | 'under', Ambient> = {
   village: 'birds',
   farm: 'birds',
   forest: 'birds',
-  river: 'river',
-  harbor: 'river',
+  river: 'water',
+  harbor: 'water',
   mountains: 'wind',
   castle: 'wind',
   sky: 'wind',
@@ -26,6 +30,18 @@ const ZONE_AMBIENT: Record<ZoneKey | 'under', Ambient> = {
 
 const SFX_VOL = 0.45
 const AMBIENT_VOL = 0.35
+const MUSIC_VOL = 0.8
+
+/** 🎵 the music: D major pentatonic (D E F♯ A B), notes as MIDI numbers */
+const SCALE = [62, 64, 66, 69, 71, 74, 76, 78, 81] // D4 … A5 (the pluck)
+const BAR = 8 // seconds per chord
+const CHORDS = [
+  { bass: 38, pad: [50, 57, 64] }, // D (add 9)
+  { bass: 35, pad: [47, 54, 62] }, // Bm
+  { bass: 43, pad: [55, 59, 64] }, // G6
+  { bass: 45, pad: [57, 62, 64] }, // A sus
+]
+const hz = (m: number) => 440 * Math.pow(2, (m - 69) / 12)
 
 export class GameSound {
   ctx: AudioContext | null = null
@@ -36,6 +52,13 @@ export class GameSound {
   private master!: GainNode
   private sfx!: GainNode
   private amb!: GainNode
+  private music!: GainNode
+  private musicTimer: ReturnType<typeof setInterval> | null = null
+  private musicAt = 0
+  private bar = 0
+  private melody = 2
+  /** music bars played so far (read by automated tests) */
+  musicBars = 0
   private noise!: AudioBuffer
   private loop: AudioNode[] = []
   private loopTimer: ReturnType<typeof setTimeout> | null = null
@@ -61,12 +84,27 @@ export class GameSound {
       this.sfx.connect(this.master)
       this.amb = ctx.createGain()
       this.amb.connect(this.master)
+      // music bus with a soft echo
+      this.music = ctx.createGain()
+      this.music.gain.value = 0
+      this.music.connect(this.master)
+      const echo = ctx.createDelay(1)
+      echo.delayTime.value = 0.42
+      const fb = ctx.createGain()
+      fb.gain.value = 0.28
+      const wet = ctx.createGain()
+      wet.gain.value = 0.35
+      this.music.connect(echo)
+      echo.connect(fb).connect(echo)
+      echo.connect(wet).connect(this.master)
       // 2 s of white noise, reused by every noisy sound
       this.noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate)
       const d = this.noise.getChannelData(0)
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
       this.apply(this.settings)
       this.startAmbient(this.wanted)
+      this.musicTimer = setInterval(() => this.scheduleMusic(), 1000)
+      this.scheduleMusic()
     }
     if (this.ctx.state === 'suspended') void this.ctx.resume()
   }
@@ -78,6 +116,7 @@ export class GameSound {
     const t = this.ctx.currentTime
     this.master.gain.setTargetAtTime(s.sound ? 1 : 0, t, 0.05)
     this.amb.gain.setTargetAtTime(AMBIENT_VOL * s.music, t, 0.2)
+    this.music.gain.setTargetAtTime(MUSIC_VOL * s.music, t, 0.4)
   }
 
   get on() {
@@ -88,6 +127,8 @@ export class GameSound {
     window.removeEventListener('pointerdown', this.unlock)
     window.removeEventListener('keydown', this.unlock)
     if (this.loopTimer) clearTimeout(this.loopTimer)
+    if (this.musicTimer) clearInterval(this.musicTimer)
+    this.musicTimer = null
     void this.ctx?.close()
     this.ctx = null
   }
@@ -220,6 +261,90 @@ export class GameSound {
     }
   }
 
+  // ---------- 🎵 background music ----------
+  /** keeps about 2.5 s of music booked ahead (called every second) */
+  private scheduleMusic() {
+    const ctx = this.ctx
+    if (!ctx || ctx.state !== 'running' || !this.settings.sound || this.settings.music <= 0) return
+    const now = ctx.currentTime
+    if (this.musicAt < now) this.musicAt = now + 0.2
+    while (this.musicAt < now + 2.5) {
+      this.musicBar(this.musicAt)
+      this.musicAt += BAR
+    }
+  }
+
+  /** one 8-second bar: a warm pad chord, a soft bass note and a few plucks */
+  private musicBar(t: number) {
+    const ctx = this.ctx!
+    const ch = CHORDS[this.bar % CHORDS.length]
+    this.bar++
+    this.musicBars++
+    // pad: two slightly detuned soft voices per note, through a dark filter
+    const lp = ctx.createBiquadFilter()
+    lp.type = 'lowpass'
+    lp.frequency.value = 850
+    lp.Q.value = 0.4
+    const pg = ctx.createGain()
+    pg.gain.setValueAtTime(0.0001, t)
+    pg.gain.linearRampToValueAtTime(0.05, t + 2.6)
+    pg.gain.setValueAtTime(0.05, t + BAR - 1.2)
+    pg.gain.linearRampToValueAtTime(0.0001, t + BAR + 1.8)
+    lp.connect(pg).connect(this.music)
+    for (const m of ch.pad)
+      for (const cents of [-5, 5]) {
+        const o = ctx.createOscillator()
+        o.type = 'triangle'
+        o.frequency.value = hz(m)
+        o.detune.value = cents
+        o.connect(lp)
+        o.start(t)
+        o.stop(t + BAR + 2)
+      }
+    // bass: one round low note
+    const b = ctx.createOscillator()
+    b.type = 'sine'
+    b.frequency.value = hz(ch.bass)
+    const bg = ctx.createGain()
+    bg.gain.setValueAtTime(0.0001, t)
+    bg.gain.linearRampToValueAtTime(0.09, t + 0.6)
+    bg.gain.exponentialRampToValueAtTime(0.0001, t + BAR - 0.5)
+    b.connect(bg).connect(this.music)
+    b.start(t)
+    b.stop(t + BAR)
+    // pluck: a gentle walk on the scale, about half the beats are quiet
+    for (let beat = 0; beat < BAR; beat++) {
+      if (Math.random() > (beat === 0 ? 0.75 : 0.42)) continue
+      this.melody = Math.max(0, Math.min(SCALE.length - 1, this.melody + [-2, -1, -1, 1, 1, 2][Math.floor(Math.random() * 6)]))
+      const at = t + beat + (Math.random() < 0.25 ? 0.5 : 0)
+      this.pluck(hz(SCALE[this.melody]), at, beat === 0 ? 0.055 : 0.04)
+    }
+  }
+
+  /** a soft koto-like note: quick start, long gentle fade */
+  private pluck(f: number, t: number, peak: number) {
+    const ctx = this.ctx!
+    const lp = ctx.createBiquadFilter()
+    lp.type = 'lowpass'
+    lp.frequency.setValueAtTime(2600, t)
+    lp.frequency.exponentialRampToValueAtTime(700, t + 1.2)
+    const g = ctx.createGain()
+    g.gain.setValueAtTime(0.0001, t)
+    g.gain.exponentialRampToValueAtTime(peak, t + 0.008)
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.9)
+    lp.connect(g).connect(this.music)
+    for (const [type, mul, lvl] of [['triangle', 1, 1], ['sine', 2, 0.35]] as const) {
+      const o = ctx.createOscillator()
+      o.type = type
+      o.frequency.value = f * mul
+      const og = ctx.createGain()
+      og.gain.value = lvl
+      o.connect(og).connect(lp)
+      o.start(t)
+      o.stop(t + 2)
+    }
+  }
+
   // ---------- background sounds ----------
   /** called every frame with where the player is; changes only when the zone does */
   setZone(zone: ZoneKey, underground: boolean) {
@@ -278,15 +403,22 @@ export class GameSound {
       }
       next()
     }
-    if (kind === 'wind') bed('lowpass', 500, 1, 0.5, 0.13, 300)
-    if (kind === 'river') bed('bandpass', 650, 0.8, 0.6, 0.4, 120)
+    if (kind === 'wind') bed('lowpass', 320, 0.7, 0.14, 0.11, 140) // a light breeze, kept low
+    if (kind === 'water') {
+      // no rushing static: now and then a soft, low water drop
+      sprinkle(1800, 5200, () => {
+        const f = 420 + Math.random() * 260
+        const t0 = this.ctx!.currentTime
+        this.tone('sine', f, f * 1.5, t0, 0.12, 0.09, this.amb)
+      })
+    }
     if (kind === 'birds') {
-      bed('lowpass', 350, 0.7, 0.18, 0.1, 100) // light breeze
+      bed('lowpass', 300, 0.7, 0.08, 0.1, 80) // very light breeze
       sprinkle(900, 3500, () => {
         const n = 1 + Math.floor(Math.random() * 4)
         const base = 2400 + Math.random() * 1600
         const t0 = this.ctx!.currentTime
-        for (let i = 0; i < n; i++) this.tone('sine', base, base * (0.7 + Math.random() * 0.6), t0 + i * 0.11, 0.08, 0.12, this.amb)
+        for (let i = 0; i < n; i++) this.tone('sine', base, base * (0.7 + Math.random() * 0.6), t0 + i * 0.11, 0.08, 0.07, this.amb)
       })
     }
     if (kind === 'drips') {
@@ -294,8 +426,8 @@ export class GameSound {
       sprinkle(700, 2600, () => {
         const f = 1100 + Math.random() * 900
         const t0 = this.ctx!.currentTime
-        this.tone('sine', f, f * 1.6, t0, 0.09, 0.35, this.amb)
-        this.tone('sine', f, f * 1.6, t0 + 0.22, 0.09, 0.1, this.amb) // echo
+        this.tone('sine', f, f * 1.6, t0, 0.09, 0.2, this.amb)
+        this.tone('sine', f, f * 1.6, t0 + 0.22, 0.09, 0.06, this.amb) // echo
       })
     }
   }

@@ -2231,7 +2231,7 @@ export const en = {
   'game.sound': "Sound",
   'game.on': "On",
   'game.off': "Off",
-  'game.music': "Background sounds",
+  'game.music': "Music & sounds",
   'game.controls': "Controls",
   'game.easy': "Easy",
   'game.normal': "Normal",

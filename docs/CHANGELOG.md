@@ -2,6 +2,18 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-22 — Game: gentle background music, no more noisy waterfall
+
+- New soft background music while playing: slow warm chords and a quiet
+  koto-like melody on a Japanese-style five-note scale, made by code (no
+  sound files), different every time, kept low under the sound effects.
+- The loud rushing "waterfall / river" hiss is gone. By the river and the
+  harbour you now hear rare, soft water drops. Wind, bird and cave sounds
+  are softer too.
+- The menu's 🎵 volume is now called "Music & sounds" and sets
+  both; 0 % turns the music off. 🔇 mutes everything as before.
+- No database change.
+
 ## 2026-12-21 — Game: the next round starts at the beginning, with a big "Round N" card
 
 - After the round screen (boss beaten or not), ▶ Next round now fades out,

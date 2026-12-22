@@ -1957,7 +1957,7 @@ export const ne: Partial<Dict> = {
   'game.sound': "आवाज",
   'game.on': "खुला",
   'game.off': "बन्द",
-  'game.music': "पृष्ठभूमि आवाज",
+  'game.music': "संगीत र आवाज",
   'game.controls': "नियन्त्रण",
   'game.easy': "सजिलो",
   'game.normal': "सामान्य",
