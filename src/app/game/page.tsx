@@ -72,6 +72,7 @@ export default async function GamePage() {
     warpHome: t('game.warpHome'),
     round: t('game.round'),
     findWords: t('game.findWords'),
+    roundGo: t('game.roundGo'),
     bagFull: t('game.bagFull'),
     tapToDrop: t('game.tapToDrop'),
     quest: t('game.quest'),

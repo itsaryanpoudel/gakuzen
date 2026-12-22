@@ -991,3 +991,22 @@ Add to what you know about Gakuzen:
   (all drafts).
 - Changes to anything described earlier: none.
 ```
+
+```
+Gakuzen Update 36 (2026-12-21) — Game: next round starts at the beginning
+Add to what you know about Gakuzen:
+- What users see: in the Treasure Hunt game (solo), after the round screen
+  (boss beaten or not), tapping ▶ Next round now fades the screen, takes the
+  hero back to the start of the world, and keeps the hero safe for about
+  3.5 seconds (no monster can hurt them). A big orange "Round 2" card with
+  a gold rim says "Back at the start. New words are hidden. Go!", then the
+  quest card opens. Before this, the new round began where the old one
+  ended, sometimes between two gate guards who hit straight away.
+- Languages: English, Japanese, Nepali.
+- What teachers and the admin see: the same as students (game only).
+- Race rounds, the first round and a game restored from a save are
+  unchanged.
+- Database: no change.
+- Changes to anything described earlier: the next round no longer starts
+  where the last one ended; it starts at the beginning of the world.
+```

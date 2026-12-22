@@ -182,6 +182,85 @@ export function buttonTexture(scene: Phaser.Scene, w: number, h: number, base: n
   })
 }
 
+/** 🏁 The big "Round N" card at the start of a new round: a warm sunset
+ *  ribbon card (light from the top left), gold rim, glossy top and a few
+ *  soft sparkles. Painted once per size at 2×; `CARD_PAD` bigger on every
+ *  side for the shadow. */
+export function roundCardTexture(scene: Phaser.Scene, w: number, h: number) {
+  w = Math.round(w)
+  h = Math.round(h)
+  const P = CARD_PAD
+  return paint(scene, `ui-round-${w}x${h}`, w + P * 2, h + P * 2, (ctx) => {
+    const r = Math.min(26, h / 3.2)
+    // soft drop shadow
+    ctx.save()
+    ctx.shadowColor = 'rgba(40,10,0,0.55)'
+    ctx.shadowBlur = 24
+    ctx.shadowOffsetY = 9
+    rounded(ctx, P, P, w, h, r)
+    ctx.fillStyle = '#c2410c'
+    ctx.fill()
+    ctx.restore()
+    // body: golden orange at the top left, deep red-orange at the bottom right
+    rounded(ctx, P, P, w, h, r)
+    const g = ctx.createLinearGradient(P, P, P + w * 0.35, P + h)
+    g.addColorStop(0, '#ffb347')
+    g.addColorStop(0.5, '#f76707')
+    g.addColorStop(1, '#c2410c')
+    ctx.fillStyle = g
+    ctx.fill()
+    ctx.save()
+    rounded(ctx, P, P, w, h, r)
+    ctx.clip()
+    // light from the top left
+    const rg = ctx.createRadialGradient(P + w * 0.22, P - h * 0.2, 8, P + w * 0.22, P, Math.max(w, h) * 0.75)
+    rg.addColorStop(0, 'rgba(255,255,255,0.32)')
+    rg.addColorStop(1, 'rgba(255,255,255,0)')
+    ctx.fillStyle = rg
+    ctx.fillRect(P, P, w, h)
+    // glossy band over the top
+    const sh = ctx.createLinearGradient(0, P, 0, P + h * 0.45)
+    sh.addColorStop(0, 'rgba(255,255,255,0.28)')
+    sh.addColorStop(1, 'rgba(255,255,255,0)')
+    ctx.fillStyle = sh
+    rounded(ctx, P + 6, P + 4, w - 12, h * 0.42, Math.max(6, r - 6))
+    ctx.fill()
+    // soft sparkles in the corners
+    const stars: [number, number, number][] = [[0.07, 0.3, 4], [0.13, 0.74, 2.6], [0.93, 0.28, 3.4], [0.87, 0.76, 2.4], [0.24, 0.16, 2], [0.78, 0.14, 2.2]]
+    for (const [sx, sy, s] of stars) {
+      const cx = P + sx * w
+      const cy = P + sy * h
+      const halo = ctx.createRadialGradient(cx, cy, 0, cx, cy, s * 3.2)
+      halo.addColorStop(0, 'rgba(255,248,220,0.55)')
+      halo.addColorStop(1, 'rgba(255,248,220,0)')
+      ctx.fillStyle = halo
+      ctx.fillRect(cx - s * 3.2, cy - s * 3.2, s * 6.4, s * 6.4)
+      ctx.fillStyle = 'rgba(255,250,230,0.9)'
+      ctx.beginPath()
+      ctx.moveTo(cx, cy - s * 2)
+      ctx.quadraticCurveTo(cx, cy, cx + s * 2, cy)
+      ctx.quadraticCurveTo(cx, cy, cx, cy + s * 2)
+      ctx.quadraticCurveTo(cx, cy, cx - s * 2, cy)
+      ctx.quadraticCurveTo(cx, cy, cx, cy - s * 2)
+      ctx.fill()
+    }
+    ctx.restore()
+    // gold rim (bright at the top) and a thin light inner line
+    rounded(ctx, P + 1.5, P + 1.5, w - 3, h - 3, r)
+    const gold = ctx.createLinearGradient(0, P, 0, P + h)
+    gold.addColorStop(0, '#fff3bf')
+    gold.addColorStop(0.4, '#ffd43b')
+    gold.addColorStop(1, '#e8a317')
+    ctx.strokeStyle = gold
+    ctx.lineWidth = 3.5
+    ctx.stroke()
+    rounded(ctx, P + 6, P + 6, w - 12, h - 12, Math.max(4, r - 5))
+    ctx.strokeStyle = 'rgba(255,255,255,0.22)'
+    ctx.lineWidth = 1.2
+    ctx.stroke()
+  })
+}
+
 /** Lip height under a `buttonTexture` (screen px). */
 export const BUTTON_LIP = 5
 /** Scale to draw a ui-art texture at screen size. */

@@ -988,6 +988,9 @@ hash only), 15 chests with look-alike wrong words and 🔒 kanji-reading
 locks, 20 grown-up heroes each with its own magic ball (Dec 17 2026,
 `src/game/hero-art.ts`; same speed for all), sharp 2× drawing on retina
 screens (`src/game/view.ts`), unique hero names (migration 0047), Treasure Race
-multiplayer (0048 + Supabase Realtime Broadcast, `src/game/race.ts`). Plan,
-architecture and remaining stages: `docs/GAME_WORLD.md`.
+multiplayer (0048 + Supabase Realtime Broadcast, `src/game/race.ts`), a Boss
+Oni fight after every solo round (`src/game/boss.ts`), and (Dec 21 2026)
+▶ Next round fades back to the start of the world with 3.5 s of safe time
+and a big painted "Round N" card (`world.nextRound()`, `roundCardTexture`).
+Plan, architecture and remaining stages: `docs/GAME_WORLD.md`.
 

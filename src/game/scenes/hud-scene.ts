@@ -5,7 +5,7 @@
 
 import Phaser from 'phaser'
 import { dprOf, uiCamera, view } from '../view'
-import { BUTTON_LIP, CARD_PAD, UI_SCALE, buttonTexture, cardTexture, chestDotTexture, questBarTexture, questPillTexture, questRowTexture, questStepTexture } from '../ui-art'
+import { BUTTON_LIP, CARD_PAD, UI_SCALE, buttonTexture, cardTexture, roundCardTexture, chestDotTexture, questBarTexture, questPillTexture, questRowTexture, questStepTexture } from '../ui-art'
 import { T, TILE, WORLD_COLS, WORLD_ROWS } from '../constants'
 import { zoneAt } from '../world/generate'
 import type { Controls } from '../controls'
@@ -62,6 +62,7 @@ export class HudScene extends Phaser.Scene {
   private hearts!: Phaser.GameObjects.Text
   /** 💔 the see-through "last chance" note */
   private lastNote?: Phaser.GameObjects.Text
+  private roundBox?: Phaser.GameObjects.Container
   private lastEdge?: Phaser.GameObjects.Graphics
   private mapBtn!: Phaser.GameObjects.Text
   private worldBtn!: Phaser.GameObjects.Text
@@ -379,8 +380,51 @@ export class HudScene extends Phaser.Scene {
     if (this.modalKind === 'bag' || this.modalKind === 'fill') this.open(this.modalKind)
   }
   private onRound(r: Round) {
+    // ▶ a new round after "Next round": the big Round card first, then the quest
+    if (this.world.roundGo) {
+      this.roundCard(r.number)
+      this.time.delayedCall(2800, () => !this.modal && this.open('quest'))
+      return
+    }
     this.showZone(`${this.opts.labels.round.replace('{n}', String(r.number))}\n${this.opts.labels.findWords}`)
     this.time.delayedCall(900, () => !this.modal && this.open('quest'))
+  }
+
+  /** 🏁 "Round N" in big letters on a painted card: pops in, stays a moment,
+   *  floats up and fades. It never blocks taps. */
+  private roundCard(n: number) {
+    const { width, height } = view(this)
+    this.roundBox?.destroy()
+    const W = Math.min(width - 32, 420)
+    const big = this.add
+      .text(0, 0, this.opts.labels.round.replace('{n}', String(n)), { fontFamily: FONT, fontSize: '46px', fontStyle: 'bold', color: '#ffffff', stroke: '#7a2a00', strokeThickness: 7 })
+      .setOrigin(0.5)
+      .setShadow(0, 3, 'rgba(60,20,0,0.45)', 6, true, true)
+    const sub = this.add
+      .text(0, 0, this.opts.labels.roundGo, { fontFamily: FONT, fontSize: '18px', fontStyle: 'bold', color: '#fff8e1', stroke: '#7a2a00', strokeThickness: 4, align: 'center', wordWrap: { width: W - 48, useAdvancedWrap: true } })
+      .setOrigin(0.5, 0)
+    // the card grows with the text (Japanese / Nepali lines are longer)
+    const H = Math.max(128, 18 + big.height + 2 + sub.height + 18)
+    big.setY(-H / 2 + 14 + big.height / 2)
+    sub.setY(-H / 2 + 14 + big.height + 2)
+    const card = this.add.image(0, 0, roundCardTexture(this, W, H)).setScale(UI_SCALE)
+    const box = this.add.container(width / 2, Math.round(height * 0.36), [card, big, sub]).setDepth(30).setAlpha(0).setScale(0.55)
+    this.roundBox = box
+    ;(this.registry.get('sound') as GameSound).play('fanfare')
+    this.tweens.add({ targets: box, alpha: 1, scale: 1, duration: 380, ease: 'Back.Out' })
+    this.tweens.add({ targets: big, scale: { from: 1, to: 1.06 }, yoyo: true, repeat: 1, duration: 420, delay: 380, ease: 'Sine.InOut' })
+    this.tweens.add({
+      targets: box,
+      alpha: 0,
+      y: box.y - 40,
+      delay: 2000,
+      duration: 500,
+      ease: 'Sine.In',
+      onComplete: () => {
+        box.destroy()
+        if (this.roundBox === box) this.roundBox = undefined
+      },
+    })
   }
 
   /** 💾 back from a saved game: a big "Resumed from your previous session" note */
@@ -1508,7 +1552,7 @@ export class HudScene extends Phaser.Scene {
 
   nextRound() {
     this.close()
-    this.world.startRound(this.world.roundIndex + 1)
+    this.world.nextRound()
   }
 
   // ---------- touch controls ----------

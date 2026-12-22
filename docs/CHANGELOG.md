@@ -2,6 +2,16 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-21 — Game: the next round starts at the beginning, with a big "Round N" card
+
+- After the round screen (boss beaten or not), ▶ Next round now fades out,
+  takes the hero back to the start of the world, and gives 3.5 seconds of
+  safe time. No more starting between two gate guards who hit at once.
+- A big painted "Round 2" card (warm orange with a gold rim) says "Back at
+  the start. New words are hidden. Go!", then the quest card opens.
+  English, Japanese and Nepali.
+- No database change.
+
 ## 2026-12-21 — Daily life themes 5–10: workplace manners, health, living, transport, food, money
 
 - Theme 5 **Workplace manners**: 7 parts, 83 words (start and end of the

@@ -2171,6 +2171,7 @@ export const ja: Partial<Dict> = {
   'game.warpHome': "🏠 うごけない？ スタートへ もどる",
   'game.round': "ラウンド {n}",
   'game.findWords': "足りない言葉を探そう！",
+  'game.roundGo': "スタートに戻ったよ！\n新しい言葉をさがしに行こう！",
   'game.bagFull': "リュックがいっぱい（5こ）。🎒 で言葉を戻そう。",
   'game.tapToDrop': "言葉をタップすると宝箱に戻ります",
   'game.quest': "クエスト",

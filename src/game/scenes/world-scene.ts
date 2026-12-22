@@ -93,6 +93,8 @@ export interface Gate {
 
 /** ❤️ hero hearts (solo); gate guards: hearts, energy-ball speed, how near you must be */
 export const HERO_HEARTS = 2
+/** safe time (ms) at the start of a new round: nothing can hit the hero */
+export const ROUND_SAFE_MS = 3500
 export const GUARD = { hp: 4, ballSpeed: 250, range: 460, chargeMs: 550, gapMs: 2300, ballLifeMs: 3200, hurtSafeMs: 1500 }
 
 /** A chest in this round (tests read x / y / opened / word). */
@@ -1131,6 +1133,39 @@ export class WorldScene extends Phaser.Scene {
     for (const b of this.balls.getChildren().slice() as Phaser.Physics.Arcade.Image[]) b.destroy()
     this.events.emit('round', this.round)
     this.events.emit('bag')
+  }
+
+  /** true while `nextRound` sets up the next round (the HUD then shows the big "Round N" card) */
+  roundGo = false
+
+  /** ▶ Next round (solo): a short fade, back to the start, then the new
+   *  round's words and guards. The hero is safe for a few seconds, so no
+   *  guard can hit them the moment the round begins. (A race keeps its
+   *  own start; it has no guards.) */
+  nextRound() {
+    const n = this.roundIndex + 1
+    if (this.race) return this.startRound(n)
+    const cam = this.cameras.main
+    const body = this.player.body as Phaser.Physics.Arcade.Body
+    this.warping = true
+    this.controls.locked = true
+    cam.fadeOut(280, 10, 8, 20)
+    // (a timer, not the fade's "complete" event: if another fade is already
+    // running, that event may never come and the hero would stay locked)
+    this.time.delayedCall(320, () => {
+      body.reset(this.world.spawn.x, this.world.spawn.y - 8)
+      this.safe = { x: this.world.spawn.x, y: this.world.spawn.y }
+      cam.centerOn(this.player.x, this.player.y)
+      this.roundGo = true
+      this.startRound(n)
+      this.roundGo = false
+      this.hurtUntil = this.time.now + ROUND_SAFE_MS
+      cam.fadeIn(380, 10, 8, 20)
+      this.time.delayedCall(380, () => {
+        this.warping = false
+        this.controls.locked = false
+      })
+    })
   }
 
   /** Is this place in front of (or right beside) an Energy Gate? Chests and roaming oni keep away. */
