@@ -263,7 +263,7 @@ export const en = {
   'about.s3Title': "Grow every day",
   'about.s3Body': "Daily bonus, streaks, levels and badges keep you going.",
   'about.appTitle': "Works on your phone like an app",
-  'about.appBody': "Nothing to download from a store: open Gakuzen in your phone's browser and add it to your home screen.",
+  'about.appBody': "Nothing to download from a store: open gakuzen.com on your phone and add it to your home screen.",
   'about.faqTitle': "Questions",
   'about.q1': "Is Gakuzen free?",
   'about.a1': "Yes. At the moment Gakuzen doesn't charge anything, and there is nothing to buy.",

@@ -2,6 +2,12 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-22 — About page: address fix
+
+- Undo one change from the About update below: the phone-app box says
+  "open gakuzen.com" again. gakuzen.com (www.gakuzen.com) is the site's
+  real address; gakuzen.vercel.app also works.
+
 ## 2026-12-22 — About page brought up to date
 
 - The About page now covers everything Gakuzen offers today:
@@ -15,8 +21,6 @@ Notable changes, newest first. Dates are when the change was made.
     "Does Gakuzen help me apply for the JLPT?" (→ JLPT guide). Search engines
     see these too.
   - Step 2 now says "Start from zero or pick your level".
-  - The phone-app box no longer says "gakuzen.com" (the site's address is
-    different); it now says "open Gakuzen in your phone's browser".
   - Search description and keywords updated.
 - English, Japanese and Nepali. No database change.
 

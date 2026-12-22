@@ -1126,6 +1126,15 @@ Add to what you know about Gakuzen:
 - New About questions: "I don't know any Japanese yet — can I use Gakuzen?"
   (yes, start with the Zero Course) and "Does Gakuzen help me apply for the
   JLPT?" (yes, the JLPT guide).
-- The page no longer mentions gakuzen.com; the site is gakuzen.vercel.app.
 - English, Japanese and Nepali. Database: no change.
+```
+
+```
+Gakuzen Update 45 (2026-12-22) — Correction to Update 44
+Add to what you know about Gakuzen:
+- Ignore the line in Update 44 that said the site is gakuzen.vercel.app.
+  The site's main address is gakuzen.com (www.gakuzen.com);
+  gakuzen.vercel.app also works.
+- The About page's phone-app box says "open gakuzen.com" again.
+- Database: no change.
 ```
