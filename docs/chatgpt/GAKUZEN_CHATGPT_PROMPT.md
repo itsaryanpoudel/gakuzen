@@ -1073,3 +1073,15 @@ Add to what you know about Gakuzen:
 - What teachers and the admin see: the same.
 - Database: no change.
 ```
+
+```
+Gakuzen Update 41 (2026-12-22) — Daily life: jump to the next part
+Add to what you know about Gakuzen:
+- What users see: in a Daily life (日常) lesson, pressing the green "Done
+  with this part" button moves the page so the next part starts at the top
+  of the screen (just under the header), opened and ready from its first
+  word. After the last part it moves to the quiz button.
+- It also works on iPhone; if the student scrolls by themselves, the page is
+  not pulled back.
+- Database: no change.
+```

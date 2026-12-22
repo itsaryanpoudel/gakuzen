@@ -2,6 +2,15 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-22 — Daily life: "Done with this part" jumps to the next part
+
+- Pressing the green "Done with this part" button now reliably moves the page
+  so the next part's title sits at the top, just under the header, and the
+  student starts it from the first word.
+  - On iPhone Safari, the old smooth scroll could stop half-way while the part
+    above folded shut. The page now checks again and finishes the move.
+  - If the student starts scrolling by themselves, the page is not pulled back.
+
 ## 2026-12-22 — Home: more compact buttons
 
 - Smaller Home buttons so everything fits on the first phone screen
