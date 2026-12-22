@@ -984,8 +984,8 @@ screen, stars; `src/game/puzzles.ts`), treasure explorer (30 frames),
 lantern-light shot, start menu (Settings saved in localStorage), Web Audio
 sounds (`src/game/sound.ts`); later: layered areas with lava, 🗺️ mini
 map, phone rotation fit, test password screen (`src/lib/game-pass.ts`,
-hash only), 15 chests with look-alike wrong words and 🔒 kanji-reading
-locks, 20 grown-up heroes each with its own magic ball (Dec 17 2026,
+hash only), 15 chests with look-alike wrong words (the 🔒 kanji-reading
+chest locks and magic-opens-chest were removed on Dec 22 2026), 20 grown-up heroes each with its own magic ball (Dec 17 2026,
 `src/game/hero-art.ts`; same speed for all), sharp 2× drawing on retina
 screens (`src/game/view.ts`), unique hero names (migration 0047), Treasure Race
 multiplayer (0048 + Supabase Realtime Broadcast, `src/game/race.ts`), a Boss

@@ -2239,7 +2239,7 @@ export const en = {
   'game.how1': "Open treasure chests to collect the missing words. Your 🎒 bag holds 5.",
   'game.how2': "Bring them to any ⛩️ Energy Gate and fill the 3 blanks to win stars! Beat the gate's 2 guard oni first.",
   'game.how3': "If an 👹 oni touches you, it eats you and spits you out, and your words go back into the chests. Gate guards throw energy balls: 2 hits and you go back to the start (your words stay in the bag).",
-  'game.how4': "Press ✨ (or the F key) to shoot magic. 3 hits beat an oni. Hold it to charge a 🎯 big orb (2 hits). Magic opens far chests too.",
+  'game.how4': "Press ✨ (or the F key) to shoot magic. 3 hits beat an oni. Hold it to charge a 🎯 big orb (2 hits).",
   'game.backpack': "Bag",
   'game.backpackEmpty': "Empty. Open treasure chests to collect words!",
   'game.underground': "⛏️ Underground",

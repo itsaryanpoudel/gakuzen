@@ -803,7 +803,7 @@ export class MenuScene extends Phaser.Scene {
           })
         }, [hero, oni, bag, bang, flash])
       } else {
-        // 4. magic: three shots, the hearts go, the oni falls, the chest is free
+        // 4. magic: three shots, the hearts go, the oni falls (the chest is free to tap)
         const ox = x + cw * 0.66
         const chest = this.add.image(x + cw * 0.88, gy, 'chest').setOrigin(0.5, 1).setScale(0.9 * k)
         const oni = this.add.image(ox, gy, 'oni').setOrigin(0.5, 1).setScale(0.42 * k).setFlipX(true)
@@ -833,7 +833,7 @@ export class MenuScene extends Phaser.Scene {
                 later(90, () => oni.clearTint())
                 if (hp === 0) {
                   hearts.setAlpha(0)
-                  this.tweens.add({ targets: oni, angle: 80, alpha: 0, y: gy + 10, duration: 500, onComplete: () => chest.setTexture('chest-open') })
+                  this.tweens.add({ targets: oni, angle: 80, alpha: 0, y: gy + 10, duration: 500 })
                   hero.play('idle')
                 } else if (n < 3) later(380, () => shoot(n + 1))
               },

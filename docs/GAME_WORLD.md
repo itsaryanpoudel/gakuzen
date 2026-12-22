@@ -373,6 +373,20 @@ with sparkles like the chest popup.
   Fade in, controls back. A race just calls `startRound` (no guards there).
   The fade uses a timer, not the camera's "fade complete" event, so a
   second fade can never leave the hero locked.
+
+## 🔓 No chest locks, magic does not open chests (Dec 22 2026)
+
+- Owner request: "Remove the chest locking kanji system, and disable the
+  hit magic to open chest".
+- `startRound` no longer locks any chest (`lockSet` is empty), so every
+  chest opens with "Tap to open" straight away; the 🔒 reading question is
+  gone from chests. The same question card still serves the 🚪 kanji doors
+  (race option), the ❄️ freeze and the boss's baby oni.
+- The orb ↔ chest overlap is removed: magic flies past chests and only hits
+  oni (and the boss's babies). A chest guarded by oni still needs the oni
+  beaten first. How to Play text and its magic animation no longer say that
+  magic opens chests.
+- Old saves: a saved round rebuilds its chests unlocked.
 - While `world.roundGo` is true the HUD shows the **Round card**
   (`roundCardTexture` in `ui-art.ts`: warm sunset ribbon card, gold rim,
   glossy top, soft sparkles, painted once per size at 2×) with
@@ -510,8 +524,8 @@ doors as shut going forward and open on the way back.
 `e2e_game.mjs` (scratchpad suite): start menu shows first (HUD off, player
 locked), How to Play + Settings panels, Easy is saved, real click on Start
 Game; world is 50,000 × 4,000, camera follows, jump + land, stands in 8
-zones; round 1 = 3 sentences with ＿＿ and 9 chests; lantern shot opens a
-chest from 260 px; collect 3 right + 1 wrong, drop the wrong one; Energy Gate
+zones; round 1 = 3 sentences with ＿＿ and 9 chests; a lantern shot at a
+chest from 260 px does nothing (Dec 22 2026: magic no longer opens chests); collect 3 right + 1 wrong, drop the wrong one; Energy Gate
 fill screen (1 wrong try, 3 right) → done screen; round 2 has new words;
 full bag keeps the 6th chest shut; every sound kind played, background
 sound on, 🔇 mutes and is saved; phone joystick, Jump and lantern buttons;
@@ -519,8 +533,8 @@ Phaser destroyed when leaving. Also: test password (wrong refused, the
 password is not in the page), first Start opens the hero picker, picking
 Ninja changes the hero, the name box refuses a staff name and a name with a
 space, keys typed in the box don't move the game, saving starts the game and
-the name shows above the hero (and again on the phone), 15 chests with at
-least 4 locked, lock question (wrong answer keeps it shut), map, lava.
+the name shows above the hero (and again on the phone), 15 chests and none
+locked, "Tap to open" opens a chest at once (no reading question), map, lava.
 `e2e_heroes.mjs`: the picker shows 20 heroes, a real tap picks Dragon
 Warrior (names shown, the old sheet freed, choice saved), the preview
 throws the hero's own ball, every hero has 30 poses at 2× plus its own ball

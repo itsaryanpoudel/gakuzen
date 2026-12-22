@@ -2,6 +2,16 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-22 — Game: no more locked chests; magic no longer opens chests
+
+- Chests are never locked now: no 🔒 kanji reading question before a chest
+  opens. Stand next to a chest and tap "Tap to open".
+- Magic shots fly past chests and only hit oni. Beat a chest's guard oni
+  first, then walk to the chest and tap to open it.
+- The kanji doors (race option), the ❄️ freeze question and the boss's baby
+  oni questions are unchanged.
+- How to Play text (en/ja/ne) and its animation updated. No database change.
+
 ## 2026-12-22 — Game: gentle background music, no more noisy waterfall
 
 - New soft background music while playing: slow warm chords and a quiet
