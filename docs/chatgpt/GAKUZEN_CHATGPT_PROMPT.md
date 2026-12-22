@@ -1060,3 +1060,16 @@ Add to what you know about Gakuzen:
 - Changes to anything described earlier: the Zero Course card is smaller
   and shares its row with Daily life.
 ```
+
+```
+Gakuzen Update 40 (2026-12-22) — Home: compact buttons
+Add to what you know about Gakuzen:
+- What users see: the Home dashboard is more compact. The Start quiz
+  button, the Flashcards / Kanji Fishing / Aquarium / Notebook tiles, the
+  Zero Course and Daily life cards and the number boxes are smaller, so
+  everything fits on the first screen of a phone.
+- Zero Course and Daily life are now single-line cards with the icon on
+  the left.
+- What teachers and the admin see: the same.
+- Database: no change.
+```

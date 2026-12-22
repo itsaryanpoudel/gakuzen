@@ -24,12 +24,12 @@ export function FishingTile({ s, lang, title, delay }: { s: FishingSchedule | nu
   return (
     <Link
       href="/fishing"
-      className="gzd-rise relative flex flex-col gap-1 overflow-hidden rounded-2xl bg-[#E3FAFC] p-3 ring-1 ring-[#99E9F2] transition active:scale-[0.96]"
+      className="gzd-rise relative flex flex-col gap-0.5 overflow-hidden rounded-2xl bg-[#E3FAFC] px-2.5 py-2 ring-1 ring-[#99E9F2] transition active:scale-[0.96]"
       style={{ animationDelay: `${delay}ms` }}
       data-testid="dash-fishing"
     >
-      <span className="relative block h-9" aria-hidden>
-        <svg className="gzd-swim absolute left-0 top-2" width="30" height="18" viewBox="0 0 34 20">
+      <span className="relative block h-7" aria-hidden>
+        <svg className="gzd-swim absolute left-0 top-1.5" width="26" height="15" viewBox="0 0 34 20">
           <path d="M2 10c6-8 16-9 24-3l6-5v16l-6-5c-8 6-18 5-24-3z" fill="#0B7285" />
           <circle cx="22" cy="9" r="1.6" fill="#E3FAFC" />
         </svg>
@@ -37,7 +37,7 @@ export function FishingTile({ s, lang, title, delay }: { s: FishingSchedule | nu
           <path d="M2 10c6-8 16-9 24-3l6-5v16l-6-5c-8 6-18 5-24-3z" fill="#F59F00" />
         </svg>
       </span>
-      <span className="text-sm font-bold text-ink">{title}</span>
+      <span className="text-[13px] font-bold leading-tight text-ink">{title}</span>
       <span className="text-[11px] font-semibold tabular-nums text-[#0B7285]" data-testid="dash-fishing-state" suppressHydrationWarning>
         {closed ? (at ? `${t('fd.opensIn')} ${left(at - (now + skew), t)}` : t('fd.closedTitle')) : `● ${t('home.fishOpen')}`}
       </span>

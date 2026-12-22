@@ -2,6 +2,17 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-22 — Home: more compact buttons
+
+- Smaller Home buttons so everything fits on the first phone screen
+  (Nepali, 390 px wide: the four tiles now end at 755 px instead of 914 px).
+  - Start quiz: 68 px → 55 px tall.
+  - Flashcards and the other three tiles: 105 px → 83 px.
+  - Zero Course and Daily life: 119 px → 48 px, now a single line with the
+    icon on the left.
+  - The number boxes are a little smaller, and the gaps are tighter.
+- The Daily life card's line is shorter, so it fits in Nepali and Japanese.
+
 ## 2026-12-22 — Home: Zero Course half size, Daily life card beside it
 
 - The dashboard's 🌱 Japanese Zero Course card is now half width, and a new

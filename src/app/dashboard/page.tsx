@@ -98,47 +98,41 @@ export default async function DashboardPage() {
       {zero?.enabled && (
         <Link
           href={zeroNext ? `/zero/lesson/${zeroNext}` : zero && isPassed(zero, 50) ? '/zero/certificate' : '/zero'}
-          className={`gzd-rise flex min-w-0 flex-col gap-1 rounded-2xl p-3 transition active:scale-[0.96] ${
-            big ? 'bg-[#F3F0FF] shadow-md shadow-[#7048E8]/15 ring-2 ring-[#B197FC]' : card
+          className={`gzd-rise flex min-w-0 items-center gap-2 rounded-2xl px-2.5 py-2 transition active:scale-[0.96] ${
+            big ? 'bg-[#F3F0FF] shadow-sm shadow-[#7048E8]/15 ring-2 ring-[#B197FC]' : card
           }`}
           style={{ animationDelay: `${delay}ms` }}
           data-testid="dash-zero"
         >
-          <span className="flex items-center justify-between">
-            <span className={`flex h-9 w-9 items-center justify-center rounded-xl text-lg ${big ? 'bg-white' : 'bg-[#E9FAC8]'}`} aria-hidden>
-              🌱
-            </span>
-            <span className={`text-lg ${big ? 'gzd-nudge text-[#7048E8]' : 'text-[#7048E8]/60'}`} aria-hidden>
-              →
-            </span>
+          <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-base ${big ? 'bg-white' : 'bg-[#E9FAC8]'}`} aria-hidden>
+            🌱
           </span>
-          <span className="text-sm font-bold leading-tight text-[#5F3DC4]">{t('zero.title')}</span>
-          <span className="line-clamp-2 text-[11px] text-[#7048E8]/90">
+          <span className="min-w-0 flex-1 leading-tight">
+            <span className="block truncate text-[13px] font-bold text-[#5F3DC4]">{t('zero.title')}</span>
+            <span className="block truncate text-[11px] text-[#7048E8]/90">
             {zeroPassed === 0 ? t('zero.tileNew') : zeroNext ? t('zero.tileNext', { n: zeroNext, done: zeroPassed }) : zero && isPassed(zero, 50) ? t('zero.tileGrad') : t('zero.tileDone')}
+            </span>
           </span>
         </Link>
       )}
       <Link
         href="/daily"
-        className={`gzd-rise flex min-w-0 flex-col gap-1 rounded-2xl p-3 transition active:scale-[0.96] ${
-          big ? 'bg-[#FFF5F5] shadow-md shadow-[#E03131]/10 ring-2 ring-[#FFA8A8]' : card
+        className={`gzd-rise flex min-w-0 items-center gap-2 rounded-2xl px-2.5 py-2 transition active:scale-[0.96] ${
+          big ? 'bg-[#FFF5F5] shadow-sm shadow-[#E03131]/10 ring-2 ring-[#FFA8A8]' : card
         } ${zero?.enabled ? '' : 'col-span-2'}`}
         style={{ animationDelay: `${delay + 40}ms` }}
         data-testid="dash-daily"
       >
-        <span className="flex items-center justify-between">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#FFA8A8] to-[#C92A2A] text-lg" aria-hidden>
-            🏯
-          </span>
-          <span className={`text-lg ${big ? 'gzd-nudge text-[#C92A2A]' : 'text-[#C92A2A]/60'}`} aria-hidden>
-            →
-          </span>
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#FFA8A8] to-[#C92A2A] text-base" aria-hidden>
+          🏯
         </span>
-        <span className="text-sm font-bold leading-tight text-[#C92A2A]">
-          {t('daily.title')} <span lang="ja" className="font-normal text-[#C92A2A]/60">日常</span>
-        </span>
-        <span className="line-clamp-2 text-[11px] text-[#C92A2A]/80" data-testid="dash-daily-sub">
-          {dailyOpen.length > 0 ? t('dash.dailySub', { done: dailyDone, total: dailyOpen.length }) : t('dash.dailySubNew')}
+        <span className="min-w-0 flex-1 leading-tight">
+          <span className="block truncate text-[13px] font-bold text-[#C92A2A]">
+            {t('daily.title')} <span lang="ja" className="font-normal text-[#C92A2A]/60">日常</span>
+          </span>
+          <span className="block truncate text-[11px] text-[#C92A2A]/80" data-testid="dash-daily-sub">
+            {dailyOpen.length > 0 ? t('dash.dailySub', { done: dailyDone, total: dailyOpen.length }) : t('dash.dailySubNew')}
+          </span>
         </span>
       </Link>
     </div>
@@ -211,7 +205,7 @@ export default async function DashboardPage() {
   const card = 'rounded-2xl bg-white shadow-sm ring-1 ring-sand'
 
   return (
-    <section className="mx-auto max-w-xl space-y-3 px-4 py-4 sm:py-8">
+    <section className="mx-auto max-w-xl space-y-2.5 px-4 py-3 sm:py-8">
       <Celebrations lang={lang} userId={user.id} bonus={s.daily_bonus_unseen ?? 0} level={s.growth.level} levelLabel={levelText} checkBadges welcome={welcomeOn} welcomeSeconds={welcomeSeconds} />
 
       {/* "Install Gakuzen on your phone" (only when the phone can install it) */}
@@ -263,8 +257,8 @@ export default async function DashboardPage() {
           { value: s.spendable_credits, label: t('dash.tileCredits'), tone: 'text-[#B35C00]' },
           { value: lifetime, label: t('dash.tileLifetime'), tone: 'text-ink' },
         ].map((tile, i) => (
-          <div key={tile.label} className={`gzd-rise ${card} px-2 py-2`} style={{ animationDelay: `${160 + i * 70}ms` }}>
-            <p className={`font-heading text-xl ${tile.tone}`}>
+          <div key={tile.label} className={`gzd-rise ${card} px-2 py-1.5`} style={{ animationDelay: `${160 + i * 70}ms` }}>
+            <p className={`font-heading text-lg leading-tight ${tile.tone}`}>
               <CountUp value={tile.value} locale={locale} />
             </p>
             <p className="text-[11px] text-ink/60">{tile.label}</p>
@@ -277,27 +271,27 @@ export default async function DashboardPage() {
       {/* Start quiz */}
       <Link
         href="/jlpt"
-        className="gzd-rise gzd-shine flex items-center gap-3 rounded-2xl bg-indigo px-4 py-3.5 text-white shadow-md shadow-indigo/30 transition active:scale-[0.97] hover:bg-indigo/90"
+        className="gzd-rise gzd-shine flex items-center gap-2.5 rounded-2xl bg-indigo px-3.5 py-2.5 text-white shadow-md shadow-indigo/30 transition active:scale-[0.97] hover:bg-indigo/90"
         style={{ animationDelay: '220ms' }}
         data-testid="dash-start"
       >
-        <span className="relative flex h-9 w-9 shrink-0 items-center justify-center">
+        <span className="relative flex h-7 w-7 shrink-0 items-center justify-center">
           <span className="gzd-ping absolute inset-0 rounded-full bg-white/30" style={{ animationDuration: '2s' }} aria-hidden />
-          <span className="relative text-xl" aria-hidden>
+          <span className="relative text-base" aria-hidden>
             ▶
           </span>
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-base font-bold">{t('dash.startQuiz')}</span>
-          <span className="block truncate text-xs text-white/80">{t('dash.startQuizSub')}</span>
+          <span className="block text-[15px] font-bold leading-tight">{t('dash.startQuiz')}</span>
+          <span className="block truncate text-[11px] text-white/80">{t('dash.startQuizSub')}</span>
         </span>
-        <span className="gzd-nudge text-xl" aria-hidden>
+        <span className="gzd-nudge text-lg" aria-hidden>
           →
         </span>
       </Link>
 
       {/* 4 tiles: Flashcards book, Kanji Fishing, Aquarium, Notebook */}
-      <div className="grid grid-cols-2 gap-2.5">
+      <div className="grid grid-cols-2 gap-2">
         <Link
           href="/flashcards"
           className="gzd-rise relative block pr-1.5 transition active:scale-[0.96] [perspective:600px]"
@@ -305,12 +299,12 @@ export default async function DashboardPage() {
           data-testid="dash-flashcards"
         >
           <span className="gzd-pages absolute bottom-1 right-0 top-1 w-3 rounded-r-md shadow-sm" aria-hidden />
-          <span className="gzd-peek relative flex h-full flex-col gap-1 rounded-l-md rounded-r-2xl bg-[#6741D9] py-3 pl-5 pr-3 text-white shadow-[inset_8px_0_0_#4C2A9E,0_6px_14px_-6px_rgba(76,42,158,0.6)]">
-            <span className="text-lg font-black leading-none" aria-hidden>
+          <span className="gzd-peek relative flex h-full flex-col gap-0.5 rounded-l-md rounded-r-2xl bg-[#6741D9] py-2 pl-4 pr-2.5 text-white shadow-[inset_8px_0_0_#4C2A9E,0_6px_14px_-6px_rgba(76,42,158,0.6)]">
+            <span className="text-base font-black leading-none" aria-hidden>
               単語帳
             </span>
-            <span className="text-sm font-bold">{t('fc.title')}</span>
-            <span className="text-[11px] text-white/90" data-testid="dash-fc-due">
+            <span className="text-[13px] font-bold leading-tight">{t('fc.title')}</span>
+            <span className="line-clamp-2 text-[11px] leading-snug text-white/90" data-testid="dash-fc-due">
               {fcDue + fcMissed > 0 ? (
                 <>
                   {t('dash.fcDue', { n: fcDue })}
@@ -330,21 +324,21 @@ export default async function DashboardPage() {
 
         <FishingTile s={fishing} lang={lang} title={t('home.fishTitle')} delay={340} />
 
-        <Link href="/aquarium" className={`gzd-rise relative flex flex-col gap-1 overflow-hidden ${card} p-3 transition active:scale-[0.96]`} style={{ animationDelay: '400ms' }} data-testid="dash-aquarium">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#D0EBFF] text-lg" aria-hidden>
+        <Link href="/aquarium" className={`gzd-rise relative flex flex-col gap-0.5 overflow-hidden ${card} px-2.5 py-2 transition active:scale-[0.96]`} style={{ animationDelay: '400ms' }} data-testid="dash-aquarium">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#D0EBFF] text-sm" aria-hidden>
             🐠
           </span>
           <span className="gzd-bubble absolute bottom-4 right-5 h-2 w-2 rounded-full border-[1.5px] border-[#74C0FC]" aria-hidden />
           <span className="gzd-bubble absolute bottom-3 right-8 h-1.5 w-1.5 rounded-full border-[1.5px] border-[#A5D8FF]" style={{ animationDuration: '3.2s', animationDelay: '1.1s' }} aria-hidden />
-          <span className="text-sm font-bold text-ink">{t('aq.title')}</span>
+          <span className="text-[13px] font-bold leading-tight text-ink">{t('aq.title')}</span>
           <span className="text-[11px] text-ink/60">{t('dash.aquaSub')}</span>
         </Link>
 
-        <Link href="/notebook" className={`gzd-rise flex flex-col gap-1 ${card} p-3 transition active:scale-[0.96]`} style={{ animationDelay: '460ms' }} data-testid="dash-notebook">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFF3BF] text-lg" aria-hidden>
+        <Link href="/notebook" className={`gzd-rise flex flex-col gap-0.5 ${card} px-2.5 py-2 transition active:scale-[0.96]`} style={{ animationDelay: '460ms' }} data-testid="dash-notebook">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#FFF3BF] text-sm" aria-hidden>
             📒
           </span>
-          <span className="text-sm font-bold text-ink">{t('nav.notebook')}</span>
+          <span className="text-[13px] font-bold leading-tight text-ink">{t('nav.notebook')}</span>
           <span className="text-[11px] text-ink/60">{t('dash.notebookSub', { n: s.notebook_count })}</span>
         </Link>
       </div>
