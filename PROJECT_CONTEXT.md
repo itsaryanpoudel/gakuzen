@@ -707,6 +707,23 @@ credits; 10+ cards in a Japan day counts for the 🔥 streak. Links: Home
 card under "Start quiz", JLPT page, desktop header. Grammar cards are
 planned for later.
 
+**Dictionary (辞書)** (no migration): `/dictionary`, public (logged in or
+not), MENU tile 📖 for everyone + sitemap. Data: `public/dict/words.json`
+(22,685 common JMdict words) and `kanji.json` (3,100 KANJIDIC2 kanji with a
+grade, JLPT level or frequency rank), built by `scripts/build-dict.mjs` from
+the jmdict-simplified release files (re-run it to refresh; bump `v` in the
+script and `DATA_VERSION` in the component). Licence: EDRDG, CC BY-SA 4.0 —
+the credit line on the page must stay. The search runs in the browser
+(`lib/dict/search.ts`, wanakana for romaji): Japanese (kanji/kana,
+katakana = hiragana), romaji (forgiving: konnichiwa → こんにちは, tokyo →
+とうきょう) or English meanings; ranked exact → starts with → contains, then
+by how common the word's kanji are; 50 results shown. Kanji in the search
+(or an exact English kanji meaning, "water" → 水) show kanji cards (on/kun,
+strokes, school grade, JLPT — KANJIDIC's old level 2 shows "N2–N3").
+Tapping a kanji in a word looks it up; ?q= keeps the search in the address.
+Meanings are English only (a note says so in ja/ne). The middleware skips
+`/dict/` files. Text: `dict.*` keys; label list in `lib/dict/labels.ts`.
+
 **Quiz screens**: one progress dot per question (green/red/grey, kept after
 a reload), round countdown timer, question slides in, "+N 🪙" floats up
 after a correct answer. Results: 1–3 stars (50/70/90%), score counts up,

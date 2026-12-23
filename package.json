@@ -18,6 +18,7 @@
     "react": "^18.3.0",
     "react-dom": "^18.3.0",
     "three": "0.170.0",
+    "wanakana": "^5.3.1",
     "web-push": "^3.6.7"
   },
   "devDependencies": {
