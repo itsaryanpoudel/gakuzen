@@ -2,6 +2,18 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-23 — About page: a note from the founder
+
+- New section near the bottom of the About page, after the questions:
+  "A note from the founder — Why I made Gakuzen".
+  - A short message: why Gakuzen is free and in your own language, and an
+    invitation to share ideas on the Contact page.
+  - Signed with the founder's first name only ("Aryan, Founder of Gakuzen").
+  - No photo (owner's choice): Gakuzen Sensei bows next to the message.
+  - A "Write to me" button opens the Contact page.
+  - No email, city or other personal details are shown.
+- English, Japanese and Nepali. No database change.
+
 ## 2026-12-22 — About page: address fix
 
 - Undo one change from the About update below: the phone-app box says

@@ -1138,3 +1138,18 @@ Add to what you know about Gakuzen:
 - The About page's phone-app box says "open gakuzen.com" again.
 - Database: no change.
 ```
+
+```
+Gakuzen Update 46 (2026-12-23) — A note from the founder
+Add to what you know about Gakuzen:
+- The About page has a new section near the bottom: "A note from the
+  founder — Why I made Gakuzen". It says Gakuzen is free so that learning
+  Japanese doesn't depend on money or on a class nearby, and invites
+  learners to share problems and ideas on the Contact page.
+- It is signed with the founder's first name only: Aryan, Founder of
+  Gakuzen. There is no photo; Gakuzen Sensei (the panda mascot) bows next
+  to it. A "Write to me" button opens Contact Us.
+- Never share the founder's email or other personal details; point people
+  to the Contact page.
+- English, Japanese and Nepali. Database: no change.
+```

@@ -8,9 +8,12 @@ import { HeroCanvas } from '@/components/about/hero-canvas'
 import { KanjiDraw } from '@/components/about/kanji-draw'
 import { KanaOrigin } from '@/components/about/kana-origin'
 import { AboutMotion, StickyCta } from '@/components/about/about-motion'
+import { GakuzenSensei } from '@/components/zero/gakuzen-sensei'
 
 const QUESTIONS = 6500
 const BADGES = 64
+/** The founder's signature on the About page (owner chose: first name only, Sensei art instead of a photo). */
+const FOUNDER_NAME = 'Aryan'
 
 export function generateMetadata(): Metadata {
   const t = getT()
@@ -511,6 +514,45 @@ export default async function AboutPage() {
                 <p className="mt-3 leading-relaxed text-ink/70">{f.a}</p>
               </details>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ---------- 7b. A note from the founder (first name only; Sensei art, no photo) */}
+      <section className="bg-white px-5 py-16 sm:py-24" aria-labelledby="about-founder" data-testid="about-founder">
+        <div className="mx-auto max-w-3xl" data-reveal>
+          <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#fffaf0] to-[#fdf1dc] p-6 shadow-sm ring-1 ring-[#f1dfbd] sm:p-10">
+            <span className="pointer-events-none absolute -right-4 -top-6 font-heading text-[9rem] leading-none text-quiz/[0.06]" lang="ja" aria-hidden>
+              善
+            </span>
+            <div className="relative flex flex-col items-center gap-6 sm:flex-row sm:items-start sm:gap-8">
+              <GakuzenSensei pose="bow" size={128} className="shrink-0" label={t('about.founderArt')} />
+              <div className="text-center sm:text-left">
+                <p className={`font-bold text-quiz ${lang === 'ne' ? 'text-sm' : 'text-xs uppercase tracking-[0.18em]'}`}>{t('about.founderEyebrow')}</p>
+                <h2 id="about-founder" className="mt-2 font-heading text-3xl text-ink sm:text-4xl">
+                  {t('about.founderTitle')}
+                </h2>
+                <div className="mt-5 space-y-4 text-left leading-relaxed text-ink/75">
+                  <p>{t('about.founderP1')}</p>
+                  <p>{t('about.founderP2')}</p>
+                  <p className="font-semibold text-ink">{t('about.founderP3')}</p>
+                </div>
+                <div className="mt-6 flex flex-col items-center gap-4 sm:flex-row sm:items-end sm:justify-between">
+                  <div className="text-center sm:text-left">
+                    <p className="font-heading text-3xl text-ink" data-testid="about-founder-name">
+                      {FOUNDER_NAME}
+                    </p>
+                    <p className="text-sm text-ink/55">{t('about.founderRole')}</p>
+                  </div>
+                  <Link
+                    href="/contact"
+                    className="rounded-full bg-quiz px-5 py-2.5 text-sm font-bold text-white shadow-md transition hover:bg-quiz/90 focus:outline-none focus-visible:ring-4 focus-visible:ring-quiz/30"
+                  >
+                    ✉️ {t('about.founderContact')}
+                  </Link>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
