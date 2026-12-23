@@ -1,0 +1,13 @@
+Gakuzen dictionary data (words.json, kanji.json)
+
+These files are made from JMdict and KANJIDIC2, the property of the
+Electronic Dictionary Research and Development Group (EDRDG), and are used
+in conformance with the Group's licence:
+https://www.edrdg.org/edrdg/licence.html
+
+They are shared under the Creative Commons Attribution-ShareAlike 4.0
+licence (CC BY-SA 4.0): https://creativecommons.org/licenses/by-sa/4.0/
+
+Converted to JSON from the jmdict-simplified project
+(https://github.com/scriptin/jmdict-simplified), then shortened by
+scripts/build-dict.mjs in the Gakuzen repository.

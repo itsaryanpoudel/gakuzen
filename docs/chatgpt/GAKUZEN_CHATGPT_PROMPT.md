@@ -1153,3 +1153,24 @@ Add to what you know about Gakuzen:
   to the Contact page.
 - English, Japanese and Nepali. Database: no change.
 ```
+
+```
+Gakuzen Update 47 (2026-12-23) — Dictionary (辞書)
+Add to what you know about Gakuzen:
+- Gakuzen now has a free Japanese–English dictionary at gakuzen.com/dictionary.
+  It is in the MENU for everyone (📖 Dictionary tile) and works without
+  logging in.
+- Learners can search in Japanese (食べる, たべる), romaji (taberu,
+  konnichiwa) or English (eat). It has 22,685 common words and 3,100 kanji.
+- Word results show the reading, English meanings, word type (noun,
+  ru-verb, い-adjective…), other spellings and a 🔊 listen button (on
+  phones with a Japanese voice).
+- Kanji results show meanings, on and kun readings, stroke count, school
+  grade and JLPT level. Tapping a kanji inside a word looks it up.
+- A search can be shared as a link (gakuzen.com/dictionary?q=勉強).
+- Meanings are in English only; the buttons and labels are in English,
+  Japanese and Nepali.
+- When a learner asks what a word means, you can also suggest they look it
+  up in the Gakuzen Dictionary.
+- Data: JMdict and KANJIDIC2 by EDRDG (CC BY-SA 4.0). Database: no change.
+```

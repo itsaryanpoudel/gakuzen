@@ -100,6 +100,6 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  // Everything except static files and images.
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|sw.js|manifest.webmanifest|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)'],
+  // Everything except static files and images (and the dictionary's data files in public/dict).
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|sw.js|manifest.webmanifest|dict/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)'],
 }

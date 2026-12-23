@@ -2,6 +2,24 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-23 — Dictionary (辞書) with a search bar
+
+- New page: Dictionary (/dictionary), in the MENU for everyone (📖 tile),
+  free and open without logging in.
+- Search in Japanese (食べる, たべる, タベル), romaji (taberu, konnichiwa) or
+  English (eat). The best matches come first.
+- 22,685 common words: reading, meanings, word type (noun, ru-verb, い-adjective…),
+  other ways of writing it, and a 🔊 button on phones that have a Japanese voice.
+- 3,100 kanji: meanings, on/kun readings, stroke count, school grade and
+  JLPT level. Tap a kanji inside a word to look it up.
+- The search stays in the address (?q=), so a search can be shared as a link.
+- Meanings are in English (a note says so in Japanese and Nepali); every
+  button and label is in English, Japanese and Nepali.
+- Data: JMdict and KANJIDIC2 by the Electronic Dictionary Research and
+  Development Group (EDRDG), CC BY-SA 4.0. The credit is on the page.
+- No database change. The search runs on the phone itself, so it costs
+  nothing per search.
+
 ## 2026-12-23 — About page: a note from the founder
 
 - New section near the bottom of the About page, after the questions:

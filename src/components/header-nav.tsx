@@ -26,7 +26,7 @@ export interface NavLink {
 export type MenuIcon =
   | 'home' | 'quiz' | 'notebook' | 'history' | 'events' | 'referrals' | 'profile' | 'settings' | 'rules'
   | 'ranking' | 'teacher' | 'admin' | 'about' | 'contact' | 'privacy' | 'terms' | 'login' | 'register' | 'friends'
-  | 'meetings' | 'fishing' | 'aquarium' | 'notifications' | 'game' | 'ikouzen' | 'zero' | 'daily' | 'flashcards'
+  | 'meetings' | 'fishing' | 'aquarium' | 'notifications' | 'game' | 'ikouzen' | 'zero' | 'daily' | 'flashcards' | 'dictionary'
 
 export interface MenuItem extends NavLink {
   icon: MenuIcon
@@ -38,6 +38,7 @@ const MENU_STYLE: Record<MenuIcon, { emoji: string; tile: string }> = {
   quiz: { emoji: '📝', tile: 'from-[#FFA94D] to-[#E8590C]' },
   notebook: { emoji: '📓', tile: 'from-[#38D9A9] to-[#0CA678]' },
   flashcards: { emoji: '🃏', tile: 'from-[#9775FA] to-[#6741D9]' },
+  dictionary: { emoji: '📖', tile: 'from-[#FFC078] to-[#D9480F]' },
   history: { emoji: '🕘', tile: 'from-[#74C0FC] to-[#339AF0]' },
   events: { emoji: '📣', tile: 'from-[#FF8787] to-[#E03131]' },
   referrals: { emoji: '🤝', tile: 'from-[#B197FC] to-[#7048E8]' },

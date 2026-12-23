@@ -11,9 +11,13 @@ export async function SiteHeader() {
   let loggedIn = false
   let viewAs: { banner: string; readOnly: string; exit: string } | null = null
   let bell: { count: number; label: string; newLabel: string; popup: NotificationsPopupLabels } | null = null
-  let links: NavLink[] = [{ href: '/about', label: dict['nav.about'] }]
+  let links: NavLink[] = [
+    { href: '/dictionary', label: dict['nav.dictionary'] },
+    { href: '/about', label: dict['nav.about'] },
+  ]
   // Pop-up menu (☰ on phones/tablets): a grid of tiles, 3 per row.
   let menu: MenuItem[] = [
+    { href: '/dictionary', label: dict['nav.dictionary'], icon: 'dictionary' },
     { href: '/about', label: dict['nav.about'], icon: 'about' },
     { href: '/contact', label: dict['footer.contact'], icon: 'contact' },
     { href: '/privacy', label: dict['footer.privacy'], icon: 'privacy' },
@@ -80,6 +84,7 @@ export async function SiteHeader() {
         // (no "JLPT" link here: the red Start quiz button opens /jlpt)
         { href: '/notebook', label: dict['nav.notebook'] },
         { href: '/flashcards', label: dict['nav.flashcards'] },
+        { href: '/dictionary', label: dict['nav.dictionary'], iconOnly: '📖' },
       ]
       // Leaderboard & Live Activity: teachers and admins only.
       if (staff) links.push({ href: '/community', label: dict['nav.community'] })
@@ -91,7 +96,7 @@ export async function SiteHeader() {
       if (profile?.role === 'teacher' || profile?.role === 'admin') links.push({ href: '/teacher', label: dict['nav.teacher'] })
       if (adminLink) links.push({ href: '/admin', label: dict['nav.admin'] })
 
-      // Students: 17 tiles; teachers 19 and admins 20 (3 per row); +1 "Meetings" while in a meeting room.
+      // Students: 19 tiles; teachers 21 and admins 22 (3 per row); +1 "Meetings" while in a meeting room.
       menu = [
         { href: '/dashboard', label: dict['nav.dashboard'], icon: 'home' },
         { href: '/notifications', label: dict['nav.notifications'], icon: 'notifications', badge: unread },
@@ -104,6 +109,7 @@ export async function SiteHeader() {
         { href: '/ikouzen', label: dict['nav.ikouzen'], icon: 'ikouzen' },
         { href: '/notebook', label: dict['nav.notebook'], icon: 'notebook' },
         { href: '/flashcards', label: dict['nav.flashcards'], icon: 'flashcards' },
+        { href: '/dictionary', label: dict['nav.dictionary'], icon: 'dictionary' },
         { href: '/history', label: dict['nav.history'], icon: 'history' },
         { href: '/events', label: dict['nav.events'], icon: 'events' },
         { href: '/referrals', label: dict['nav.referrals'], icon: 'referrals' },
