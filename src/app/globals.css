@@ -41,6 +41,11 @@ ruby rt {
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: none; }
 }
+/* dictionary popup (dashboard): slides up from the bottom */
+@keyframes gz-sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: none; }
+}
 @keyframes gz-bob {
   0%, 100% { transform: translateY(0) rotate(0); }
   50% { transform: translateY(-10px) rotate(-2deg); }

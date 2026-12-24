@@ -723,6 +723,18 @@ strokes, school grade, JLPT — KANJIDIC's old level 2 shows "N2–N3").
 Tapping a kanji in a word looks it up; ?q= keeps the search in the address.
 Meanings are English only (a note says so in ja/ne). The middleware skips
 `/dict/` files. Text: `dict.*` keys; label list in `lib/dict/labels.ts`.
+No results → "Search the internet" (Jisho.org, Google Translate — to the
+user's language —, Google "word 意味"), new tab; a smaller "search online"
+line also sits under normal results (`WebLinks` in dictionary-search.tsx).
+Dashboard quick search (`components/dictionary/dict-quick-search.tsx`): a
+slim white bar inside the sticky countdown strip (`JlptCountdown below=`;
+under the countdown on phones, same line on lg), so it stays in view while
+scrolling. Tap → bottom-sheet popup rendered in a portal (the strip's
+backdrop-blur would trap a fixed element), keyboard opens at once
+(flushSync + focus inside the tap), 20 results, Esc / ✕ / backdrop / swipe
+down closes, "Open full dictionary →" goes to /dictionary?q=. The data is
+only downloaded once the bar is touched. PC left column sticks at lg:top-32
+so it stays below the strip.
 
 **Quiz screens**: one progress dot per question (green/red/grey, kept after
 a reload), round countdown timer, question slides in, "+N 🪙" floats up

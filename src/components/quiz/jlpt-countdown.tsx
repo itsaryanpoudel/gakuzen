@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { LOCALES, makeT, type Lang } from '@/lib/i18n'
 import { examCalendar, examStart, nextExam, type ExamDate } from '@/lib/jlpt-exams'
 
@@ -22,6 +22,7 @@ export function JlptCountdown({
   sticky = false,
   className = '',
   applyHref = '/jlpt/apply',
+  below,
 }: {
   exams: ExamDate[]
   lang: Lang
@@ -32,6 +33,8 @@ export function JlptCountdown({
   className?: string
   /** "How to apply" button next to the bar (null = none). */
   applyHref?: string | null
+  /** Shown under the countdown row (inside the sticky strip), e.g. the dictionary search bar. */
+  below?: ReactNode
 }) {
   const t = useMemo(() => makeT(lang), [lang])
   const [now, setNow] = useState<number | null>(null)
@@ -128,7 +131,15 @@ export function JlptCountdown({
       )}
     </div>
   )
-  if (!sticky) return row
+  if (!sticky)
+    return below ? (
+      <div className={className}>
+        {row}
+        <div className="mt-2">{below}</div>
+      </div>
+    ) : (
+      row
+    )
   // Full-width strip (page background) so content scrolls underneath it.
   return (
     <div
@@ -136,7 +147,15 @@ export function JlptCountdown({
       style={{ top: 'var(--header-h, 64px)' }}
       data-testid="countdown-sticky"
     >
-      {row}
+      {below ? (
+        // Phones: under the countdown row. Computers: on the same line (keeps the strip thin).
+        <div className="lg:flex lg:items-center lg:gap-2">
+          <div className="lg:min-w-0 lg:flex-1">{row}</div>
+          <div className="mt-2 lg:mt-0 lg:w-[24rem] lg:shrink-0">{below}</div>
+        </div>
+      ) : (
+        row
+      )}
     </div>
   )
 }
