@@ -2,6 +2,21 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-24 — TikTok video maker (marketing tool, not part of the site)
+
+- Owner: "Get me agent to generate video with audio ready to post" and
+  "Make audio in nepalese and english for every video".
+- `scripts/tiktok/`: `make.mjs` + `audio.py` turn scripts in `videos.json`
+  into ready-to-post 1080×1920 MP4s, each in a Nepali (`_ne`) and an English
+  (`_en`) version, with a cover picture and caption text.
+- Offline voices: Japanese (pyopenjtalk), Nepali (Piper, Google OpenSLR 43,
+  CC BY-SA) and English (Piper, LJ Speech, public domain); original music and
+  sound effects. Nothing is sent to outside services.
+- First batch: 7 videos from the TikTok plan (日/目 quiz, は/が, を, five ways
+  to say thank you, あいうえお, 10 work words, konbini phrases).
+- Project skill `.claude/skills/tiktok-video` tells a future Claude session
+  how to make more. The site and database are unchanged.
+
 ## 2026-12-24 — "Have a code?" bar on the dashboard (moved from Settings)
 
 - A thin gold "🎟️ Have a code? Get free credits" bar at the bottom of the

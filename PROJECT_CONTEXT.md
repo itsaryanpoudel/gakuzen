@@ -84,6 +84,9 @@ PROJECT_CONTEXT.md        ← this file
 README.md                 Overview + setup summary
 content/questions.csv     1,500 JLPT questions (import into Google Sheets)
 scripts/build-question-seed.mjs  CSV → supabase/migrations/0002_question_bank.sql
+scripts/tiktok/                 TikTok video maker (marketing only, not the site): videos.json →
+                                ready-to-post MP4s in Nepali + English; see its README and
+                                the project skill .claude/skills/tiktok-video
 docs/                     DECISIONS, OVERVIEW, DATABASE_STRUCTURE, ADMIN_GUIDE,
                           DEPLOYMENT_GUIDE, CHANGELOG
 supabase/
