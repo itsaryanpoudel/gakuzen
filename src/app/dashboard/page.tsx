@@ -10,6 +10,7 @@ import { LOCALES } from '@/lib/i18n'
 import type { EventRow } from '@/lib/events'
 import { Flag } from '@/components/flag'
 import { JlptCountdown } from '@/components/quiz/jlpt-countdown'
+import { RedeemCoupon } from '@/components/redeem-coupon'
 import { DictQuickSearch } from '@/components/dictionary/dict-quick-search'
 import { DICT_LABEL_KEYS, type DictLabels } from '@/lib/dict/labels'
 import { loadExamDates } from '@/lib/jlpt-exams-server'
@@ -51,7 +52,7 @@ interface Summary {
 }
 
 export default async function DashboardPage() {
-  const { supabase, user, profile } = await requireStudent()
+  const { supabase, user, profile, viewAs } = await requireStudent()
   const t = getT()
   const lang = getLang()
 
@@ -515,6 +516,8 @@ export default async function DashboardPage() {
           </Link>
         ))}
       </nav>
+      {/* 🎟️ Have a code? — thin animated bar; the code is typed in a popup (moved here from Settings) */}
+      <RedeemCoupon lang={lang} preview={Boolean(viewAs)} />
     </section>
   )
 }

@@ -1202,3 +1202,16 @@ Add to what you know about Gakuzen:
   about 2 seconds while the server wakes up; later pages are quicker.
 - Nothing looks or works differently. Database: no change.
 ```
+
+```
+Gakuzen Update 50 (2026-12-24) — "Have a code?" bar on the dashboard
+Add to what you know about Gakuzen:
+- Free-credit codes (8 letters/numbers, given out by teachers or at events)
+  are now redeemed from the dashboard, not from Settings.
+- At the bottom of the dashboard, under the page buttons, there is a thin
+  gold "🎟️ Have a code? Get free credits" bar with a gentle shine.
+- Tapping it opens a popup: type the code and press Redeem. Each code can be
+  used once per person; too many wrong tries locks it for an hour.
+- If a learner asks where to enter a code, tell them: Dashboard → scroll to
+  the bottom → "Have a code?". Database: no change.
+```
