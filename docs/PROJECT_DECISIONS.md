@@ -568,8 +568,10 @@ that hasn't seen the earlier discussion.
 
 - **Coupon codes** (owner, Dec 2026, migration 0045): Admin → Coupons makes
   8-character codes (Generate or type), with credits and how many people
-  can use it; on/off switch. Students: Settings → Redeem a code; once per
-  person; 10 wrong tries an hour. Credits are spendable only.
+  can use it; on/off switch. Students: a thin animated "🎟️ Have a code?"
+  bar at the bottom of the dashboard opens a popup to type the code (owner,
+  2026-12-24: moved out of Settings); once per person; 10 wrong tries an
+  hour. Credits are spendable only.
 - **Roles/permissions/feature blocks**: designed (5 roles + tick table +
   per-person blocks) but put on hold by the owner (Dec 2026).
 - **Testing before merge** (owner, 2026-12-15): every change, however

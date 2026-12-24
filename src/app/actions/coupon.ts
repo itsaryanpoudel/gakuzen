@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { getSessionUser } from '@/lib/auth'
 import { getT } from '@/lib/i18n-server'
 
-/** Settings → Redeem a code (migration 0045). */
+/** Dashboard → 🎟️ Have a code? popup (migration 0045; was in Settings). */
 export async function redeemCouponAction(code: string): Promise<{ ok: boolean; message: string }> {
   const { supabase } = await getSessionUser()
   const t = getT()

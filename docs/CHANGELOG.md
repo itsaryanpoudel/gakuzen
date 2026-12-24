@@ -2,6 +2,17 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-24 — "Have a code?" bar on the dashboard (moved from Settings)
+
+- A thin gold "🎟️ Have a code? Get free credits" bar at the bottom of the
+  dashboard, under the page buttons. A soft shine sweeps across it and the
+  ticket wiggles every few seconds (still for people who turn off motion).
+- Tapping it opens a popup with the keyboard ready: type the 8-character
+  code and press Redeem. Close with ✕, the Esc key or a tap outside.
+- The "Redeem a code" box is gone from Settings.
+- Same rules as before (once per person, 10 wrong tries an hour). Texts in
+  English, Japanese and Nepali. No database change.
+
 ## 2026-12-24 — Faster dashboard, header and admin dashboard
 
 - Owner: "My admin account dashboard take lot of time to load".
