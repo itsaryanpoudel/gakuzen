@@ -1189,3 +1189,16 @@ Add to what you know about Gakuzen:
   learner's language) and Google. The same links are on the Dictionary page.
 - Database: no change.
 ```
+
+```
+Gakuzen Update 49 (2026-12-24) — Faster loading
+Add to what you know about Gakuzen:
+- The dashboard, the top bar of every page, and the admin and teacher
+  dashboards load faster: their data is now fetched at the same time
+  instead of one piece after another.
+- The admin and teacher dashboards now show the loading screen right away
+  instead of a frozen screen.
+- The first visit after the site has been quiet for a while can still take
+  about 2 seconds while the server wakes up; later pages are quicker.
+- Nothing looks or works differently. Database: no change.
+```

@@ -2,6 +2,26 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-24 — Faster dashboard, header and admin dashboard
+
+- Owner: "My admin account dashboard take lot of time to load".
+- Dashboard: the aquarium auto-feed and all the other boxes no longer wait in
+  line behind the daily login bonus; only the numbers that include today's
+  +5 (summary, level/badges) wait for it. Waits before the page can be shown:
+  3 → 2.
+- Header (every page): the admin-link check and the Friends / Meetings / 🔔
+  red numbers are asked for at the same time instead of one after another
+  (4 waits → 1).
+- Admin and teacher dashboards: the numbers and the People list load at the
+  same time, and the /admin and /teacher dashboards now show the loading
+  screen at once instead of a frozen screen. People who may not open the
+  teacher pages still get a plain "not found" (404).
+- Measured locally with a 50 ms database delay (like Tokyo ↔ Supabase): admin
+  dashboard page 281 ms → 240 ms (median of 6).
+- Live check: the first open after a quiet spell still takes ~2.1 s (server
+  "cold start", Vercel setting, not code); later opens ~0.4 s.
+- No database change.
+
 ## 2026-12-24 — Dictionary search bar on the dashboard + "search the internet"
 
 - A slim white search bar ("Search dictionary · 食べる / taberu / eat") under

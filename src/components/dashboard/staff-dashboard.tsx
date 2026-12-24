@@ -151,18 +151,21 @@ export async function StaffDashboard({ days, basePath, viewAs = null }: { days: 
   const t = getT() as unknown as TT
   const lang = getLang()
   const period = (PERIODS as readonly number[]).includes(days) ? days : 1
-  const { data, error } = await supabase.rpc('staff_dashboard', {
-    p_days: period,
-    p_view_as: viewAs,
-  })
+  // The numbers and the People list are asked for at the same time (one wait,
+  // not two). The list is a small query; it is dropped when the box is off.
+  const [{ data, error }, peopleRes] = await Promise.all([
+    supabase.rpc('staff_dashboard', {
+      p_days: period,
+      p_view_as: viewAs,
+    }),
+    supabase.rpc('staff_people', { p_tab: 'all', p_q: null, p_offset: 0, p_view_as: viewAs }),
+  ])
   if (error || !data) {
     return <p className="rounded-xl bg-incorrect/5 px-4 py-3 text-sm text-incorrect">{friendlyError(error ?? { message: 'not_set_up' })}</p>
   }
   const d = data as DashboardData
   const on = new Set(d.widgets)
-  const people = on.has('people')
-    ? ((await supabase.rpc('staff_people', { p_tab: 'all', p_q: null, p_offset: 0, p_view_as: viewAs })).data as PeopleData | null)
-    : null
+  const people = on.has('people') ? ((peopleRes.data ?? null) as PeopleData | null) : null
   const isAdmin = d.scope === 'all'
   const now = d.generated_at
   const hour = Number(

@@ -55,19 +55,26 @@ export default async function DashboardPage() {
   const t = getT()
   const lang = getLang()
 
-  // Daily login bonus: awarded at most once per Tokyo calendar day.
-  await supabase.rpc('claim_daily_bonus')
-  // aquarium auto-feeder (migration 0040): once a Japan day; does nothing without one
-  await supabase.rpc('aquarium_auto_feed')
+  // Everything below runs at the same time (one wait instead of several).
+  // Only the summary waits for the daily login bonus (awarded at most once
+  // per Tokyo calendar day), so today's +5 is already in the numbers.
+  const bonus = supabase.rpc('claim_daily_bonus').then(
+    () => null,
+    () => null,
+  )
+  const afterBonus = <T,>(run: () => PromiseLike<T>) => bonus.then(run)
   const builtInRole = ['student', 'teacher', 'admin'].includes(profile.role)
-  const [{ data, error }, eventsRes, pendingRes, countryRes, exams, pubRes, activityRes, extrasRes, wonRes, roleRes, welcomeRes, moreRes, fcRes, fishRes, friendsRes, zeroRes, dailyRes] = await Promise.all([
-    supabase.rpc('my_summary'),
+  const [{ data, error }, , eventsRes, pendingRes, countryRes, exams, pubRes, activityRes, extrasRes, wonRes, roleRes, welcomeRes, moreRes, fcRes, fishRes, friendsRes, zeroRes, dailyRes] = await Promise.all([
+    afterBonus(() => supabase.rpc('my_summary')),
+    // aquarium auto-feeder (migration 0040): once a Japan day; does nothing without one.
+    // Nothing on this page depends on it.
+    supabase.rpc('aquarium_auto_feed'),
     supabase.rpc('my_events', { p_view: 'current', p_limit: 3 }),
     supabase.rpc('my_pending_confirmations'),
     supabase.from('profiles').select('country_code').eq('id', user.id).maybeSingle<{ country_code: string | null }>(),
     loadExamDates(supabase),
     // Won badges as small icons on the card (worked out like My Page)
-    supabase.rpc('get_public_profile', { p_username: profile.username }),
+    afterBonus(() => supabase.rpc('get_public_profile', { p_username: profile.username })),
     supabase.rpc('get_profile_activity', { p_username: profile.username }),
     supabase.rpc('get_profile_extras', { p_username: profile.username }),
     supabase.rpc('my_badges'), // dates won (migration 0018); without it the badges keep their usual order
@@ -76,7 +83,7 @@ export default async function DashboardPage() {
       : supabase.from('roles').select('name').eq('key', profile.role).maybeSingle<{ name: string }>(),
     // Admin → Welcome Animation (migration 0029); before it is run: on, 4 seconds
     supabase.from('platform_settings').select('welcome_enabled, welcome_seconds').maybeSingle<{ welcome_enabled: boolean; welcome_seconds: number }>(),
-    supabase.rpc('get_badge_extras', { p_username: profile.username }), // migration 0031; zeros without it
+    afterBonus(() => supabase.rpc('get_badge_extras', { p_username: profile.username })), // migration 0031; zeros without it
     supabase.rpc('my_flashcard_summary'), // due / missed cards for the Flashcards book (0013)
     supabase.rpc('fishing_schedule'), // open days countdown on the Fishing tile (0036); hidden without it
     supabase.rpc('my_friends'), // friends list, online first (0019)

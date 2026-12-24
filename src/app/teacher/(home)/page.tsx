@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { requireTeacher } from '@/lib/auth'
 import { getT } from '@/lib/i18n-server'
 import { Notice } from '@/components/admin/notice'
-import { createClassAction } from './actions'
+import { createClassAction } from '../actions'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { StaffDashboard } from '@/components/dashboard/staff-dashboard'
 
