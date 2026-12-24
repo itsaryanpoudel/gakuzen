@@ -16,7 +16,10 @@ Tool: `scripts/tiktok/` (read its README.md first).
    lines in kana. Check Japanese and Nepali for correctness; keep claims honest
    (the site is free "at the moment"; never promise exam results).
    Never show or mention the password-gated game or the Ikouzen pages.
-3. Render: `node scripts/tiktok/make.mjs <id-prefixes> --out <scratchpad>/out`.
+3. Render: `node scripts/tiktok/make.mjs <id-prefixes> --out <scratchpad>/out`
+   (English by default; `--lang ne,en` adds Nepali, which needs the Azure Speech
+   key saved as a network secret for japaneast.tts.speech.microsoft.com; the
+   offline Nepali voice sounded bad to the owner, never post it).
 4. Check: pull frames with ffmpeg (`-ss <t> -frames:v 1`) and look at them for
    overflow and overlaps; check that the length is 20–60 s and that no
    "not narrated" warnings remain unless intended.

@@ -9,9 +9,10 @@ Notable changes, newest first. Dates are when the change was made.
 - `scripts/tiktok/`: `make.mjs` + `audio.py` turn scripts in `videos.json`
   into ready-to-post 1080×1920 MP4s, each in a Nepali (`_ne`) and an English
   (`_en`) version, with a cover picture and caption text.
-- Offline voices: Japanese (pyopenjtalk), Nepali (Piper, Google OpenSLR 43,
-  CC BY-SA) and English (Piper, LJ Speech, public domain); original music and
-  sound effects. Nothing is sent to outside services.
+- Voices: Japanese (pyopenjtalk, offline), Nepali (Microsoft Azure neural
+  voice, free tier; the offline Piper Nepali voice sounded bad), English (Piper,
+  LJ Speech, public domain); original music and
+  sound effects.
 - First batch: 7 videos from the TikTok plan (日/目 quiz, は/が, を, five ways
   to say thank you, あいうえお, 10 work words, konbini phrases).
 - Project skill `.claude/skills/tiktok-video` tells a future Claude session

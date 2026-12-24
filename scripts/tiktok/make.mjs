@@ -24,7 +24,7 @@ const W = 1080, H = 1920, FPS = 30
 // ---------- arguments ----------
 const argv = process.argv.slice(2)
 const opt = (name, dflt) => { const i = argv.indexOf(name); return i >= 0 ? argv.splice(i, 2)[1] : dflt }
-const LANGS = opt('--lang', 'ne,en').split(',')
+const LANGS = opt('--lang', 'en').split(',')  // Nepali needs the Azure key: --lang ne or --lang ne,en
 const OUT = path.resolve(opt('--out', path.join(HERE, 'out')))
 const NO_NARR = argv.includes('--no-narration') ? (argv.splice(argv.indexOf('--no-narration'), 1), true) : false
 const ONLY = argv.filter((a) => !a.startsWith('--'))
@@ -35,7 +35,10 @@ if (!videos.length) { console.error('no matching videos'); process.exit(1) }
 
 const JP = /[\u3040-\u30ff\u3400-\u9fff\uff01-\uff5e]/
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-const key = (lang, text) => crypto.createHash('sha1').update(lang + '|' + text).digest('hex').slice(0, 14)
+// Which voice reads each narration language. Nepali: Microsoft Azure by default;
+// GAKUZEN_NE_VOICE=piper uses the offline voice (poor pronunciation, previews only).
+const ENGINE = { ne: process.env.GAKUZEN_NE_VOICE || 'azure', en: 'piper', ja: 'openjtalk' }
+const key = (lang, text) => crypto.createHash('sha1').update(lang + '|' + ENGINE[lang] + '|' + text).digest('hex').slice(0, 14)
 
 // ---------- voices ----------
 // What the narrator says for a text: its spoken override, else the text itself.
@@ -50,7 +53,7 @@ function spoken(lang, text, say) {
 
 function voiceLines(video, lang) {
   const lines = []
-  const narr = (text, say) => { const s = spoken(lang, text, say); if (s && !NO_NARR) lines.push({ key: key(lang, s), lang, text: s }) }
+  const narr = (text, say) => { const s = spoken(lang, text, say); if (s && !NO_NARR) lines.push({ key: key(lang, s), lang, text: s, engine: ENGINE[lang] }) }
   const ja = (s) => { if (s) lines.push({ key: key('ja', s), lang: 'ja', text: s }) }
   for (const sc of video.scenes) {
     if (sc.type === 'hook' || sc.type === 'text') narr(sc.text, sc.say)
@@ -135,7 +138,7 @@ function build(video, lang, durs) {
       const nums = [3, 2, 1].map((n, i) => `<div class="n ${tr([[c + i - 0.01, 'opacity:0;transform:scale(1.4)'], [c + i + 0.15, 'opacity:1;transform:scale(1)'], [c + i + 0.85, 'opacity:1;transform:scale(1)'], [c + i + 1, 'opacity:0;transform:scale(.8)']])}">${n}</div>`).join('')
       html = `<div class="pill">${L(sc.label)}</div>
         <div class="prompt">${L(sc.prompt)}</div>
-        ${sc.big ? `<div class="bigbox"><div class="big jp">${esc(sc.big)}</div>${sc.bigKana ? `<div class="bigk jp">${esc(sc.bigKana)}</div>` : ''}</div>` : ''}
+        ${sc.big ? `<div class="bigbox"><div class="big jp" style="font-size:${Math.min(64, Math.floor(740 / [...sc.big].length))}px">${esc(sc.big)}</div>${sc.bigKana ? `<div class="bigk jp">${esc(sc.bigKana)}</div>` : ''}</div>` : ''}
         <div class="choices ${four ? 'four' : ''}">${choices}</div>
         <div class="slot">
           <div class="count ${tr([[c - 0.3, 'opacity:0'], [c, 'opacity:1'], [r - 0.05, 'opacity:1'], [r + 0.2, 'opacity:0']])}">
@@ -177,9 +180,12 @@ function build(video, lang, durs) {
             ${it.kana ? `<div class="k jp" style="font-size:${Math.min(48, Math.floor(780 / [...it.kana].length))}px">${esc(it.kana)}</div>` : ''}
             <div class="m ${vis(tm - 0.1, null, 'translateY(20px)')}">${L(it.mean)}</div>${reply}</div>`)
         } else {
-          const size = Math.min(n >= 5 ? 66 : 88, Math.floor(560 / len))
+          // short words keep the reading beside them; longer ones get it on its own line
+          const inline = it.kana && len + [...it.kana].length <= 8
+          const size = Math.min(n >= 5 ? 66 : 88, Math.floor((inline ? 560 : 720) / len))
           parts.push(`<div class="row ${vis(a, null, 'translateX(-60px)')}">
-            <div class="j jp" style="font-size:${size}px">${esc(it.jp)}${it.kana ? ` <span class="k">${esc(it.kana)}</span>` : ''}</div>
+            <div class="j jp" style="font-size:${size}px">${esc(it.jp)}${inline ? ` <span class="k">${esc(it.kana)}</span>` : ''}</div>
+            ${it.kana && !inline ? `<div class="kl jp">${esc(it.kana)}</div>` : ''}
             <div class="m ${vis(tm - 0.1, null, 'translateY(16px)')}">${L(it.mean)}</div></div>`)
         }
         s = e
@@ -257,6 +263,7 @@ body{width:${W}px;height:${H}px;overflow:hidden;font-family:GzNe,GzJP,sans-serif
 .list{display:flex;flex-direction:column;gap:24px}.list.tight{gap:18px}
 .row{background:#fff;border-radius:32px;padding:20px 34px;border-left:16px solid #2F5BD3;box-shadow:0 12px 26px rgba(24,33,47,.09)}
 .row .j{line-height:1.25}.row .k{font-size:34px;color:#2F5BD3;margin-left:8px}
+.row .kl{font-size:34px;color:#2F5BD3;line-height:1.2}
 .row .m{font-size:46px;line-height:1.25;margin-top:2px}
 .stack{position:relative;height:900px}
 .one{position:absolute;left:0;right:0;top:0;background:#fff;border-radius:48px;padding:40px 40px 50px;text-align:center;box-shadow:0 24px 50px rgba(24,33,47,.12);display:flex;flex-direction:column;align-items:center;gap:14px;border-top:16px solid #2F5BD3}

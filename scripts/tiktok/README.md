@@ -12,7 +12,8 @@ or the database.
 
 ## What you get
 
-For each video in `videos.json`, the folder `scripts/tiktok/out/<id>/` gets:
+For each video in `videos.json`, the folder `scripts/tiktok/out/<id>/` gets the files below.
+English is made by default; add `--lang ne` (or `--lang ne,en`) for Nepali once the Azure key is saved.
 
 | File | What it is |
 |---|---|
@@ -26,7 +27,7 @@ For each video in `videos.json`, the folder `scripts/tiktok/out/<id>/` gets:
 
 ```bash
 bash scripts/tiktok/setup.sh          # once per machine
-node scripts/tiktok/make.mjs          # every video, both languages
+node scripts/tiktok/make.mjs          # every video, English
 node scripts/tiktok/make.mjs 03 05    # only videos whose id starts with 03 or 05
 node scripts/tiktok/make.mjs --lang ne
 node scripts/tiktok/make.mjs 01 --no-narration   # quick look without Nepali/English voice
@@ -69,13 +70,24 @@ Voice rules:
 
 ## Voices and licences
 
-All voices run offline; nothing is sent to any outside service.
-
-| Language | Voice | Licence |
+| Language | Voice | Licence / cost |
 |---|---|---|
-| Japanese | pyopenjtalk (HTS voice "mei") | BSD-style, free for commercial use |
-| Nepali | Piper `ne_NP-google-medium`, speaker 9; trained on Google's OpenSLR 43 recordings | CC BY-SA 4.0 (credit: Google, OpenSLR SLR43) |
-| English | Piper `en_US-ljspeech-high`; trained on LJ Speech | Public domain |
+| Japanese | pyopenjtalk (offline) | BSD-style, free for commercial use |
+| Nepali | **Microsoft Azure** `ne-NP-HemkalaNeural` (natural neural voice) | Azure Speech free tier F0: 500,000 characters a month at no cost; commercial use allowed |
+| English | Piper `en_US-ljspeech-high` (offline), trained on LJ Speech | Public domain |
+
+The Nepali voice needs an **Azure Speech key** (region Japan East):
+
+- In a Claude cloud session it is saved as a network secret for
+  `japaneast.tts.speech.microsoft.com`, header `Ocp-Apim-Subscription-Key`.
+  The key never appears in code or chat.
+- On another computer, set `AZURE_SPEECH_KEY` (and `AZURE_SPEECH_HOST` for a
+  different region).
+- For a male voice, set `GAKUZEN_NE_AZURE_VOICE=ne-NP-SagarNeural`.
+
+An offline Nepali voice (Piper `ne_NP-google-medium`, speaker 9, CC BY-SA
+4.0) is kept for previews only: `GAKUZEN_NE_VOICE=piper`. Its pronunciation is
+poor, so don't post videos made with it.
 
 Don't swap in Piper voices whose data is "non-commercial" (for example `lessac`,
 `ryan`, `hfc_female`): these videos are marketing.

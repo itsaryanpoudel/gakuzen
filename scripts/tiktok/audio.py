@@ -58,7 +58,36 @@ def piper_voice(lang):
     return _piper[lang]
 
 
-def synth(lang, text, speed):
+# Nepali, default: Microsoft Azure neural voice (natural; free tier 500k chars/month).
+# The key is never in this code: the cloud session's network proxy adds the
+# Ocp-Apim-Subscription-Key header for AZURE_HOST. Elsewhere set AZURE_SPEECH_KEY.
+AZURE_HOST = os.environ.get('AZURE_SPEECH_HOST', 'japaneast.tts.speech.microsoft.com')
+AZURE_VOICES = {'ne': os.environ.get('GAKUZEN_NE_AZURE_VOICE', 'ne-NP-HemkalaNeural')}
+
+
+def azure_tts(lang, text, speed):
+    import subprocess
+    from xml.sax.saxutils import escape
+    rate = f'{round((speed - 1) * 100):+d}%'
+    ssml = (f"<speak version='1.0' xml:lang='{AZURE_VOICES[lang][:5]}'><voice name='{AZURE_VOICES[lang]}'>"
+            f"<prosody rate='{rate}'>{escape(text)}</prosody></voice></speak>")
+    key = os.environ.get('AZURE_SPEECH_KEY', 'set-by-network-proxy')
+    r = subprocess.run(['curl', '-sS', '-f', '-X', 'POST', f'https://{AZURE_HOST}/cognitiveservices/v1',
+                        '-H', f'Ocp-Apim-Subscription-Key: {key}', '-H', 'Content-Type: application/ssml+xml',
+                        '-H', 'X-Microsoft-OutputFormat: riff-24khz-16bit-mono-pcm', '-H', 'User-Agent: gakuzen-video',
+                        '--data-binary', '@-'], input=ssml.encode(), capture_output=True)
+    if r.returncode != 0:
+        raise SystemExit(f'Azure voice failed ({r.stderr.decode().strip()}). Is the Azure Speech key saved? See README.')
+    import io
+    with wave.open(io.BytesIO(r.stdout), 'rb') as w:
+        sr = w.getframerate()
+        x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float64) / 32768.0
+    return x, sr
+
+
+def synth(lang, text, speed, engine=None):
+    if lang in AZURE_VOICES and engine == 'azure':
+        return azure_tts(lang, text, speed)
     if lang == 'ja':
         import pyopenjtalk
         x, sr = pyopenjtalk.tts(text, speed=speed)
@@ -83,7 +112,7 @@ def voices(lines_path, outdir):
         f = out / f"{line['key']}.wav"
         if not f.exists():
             lang = line['lang']
-            x, sr = synth(lang, line['text'], line.get('speed', 0.92 if lang == 'ja' else 1.0))
+            x, sr = synth(lang, line['text'], line.get('speed', 0.92 if lang == 'ja' else 1.0), line.get('engine'))
             idx = np.where(np.abs(x) > 0.01)[0]  # trim silence, then normalise
             if len(idx):
                 x = x[max(0, idx[0] - int(0.02 * sr)): idx[-1] + int(0.06 * sr)]
