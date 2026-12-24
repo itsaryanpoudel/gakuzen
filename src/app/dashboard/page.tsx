@@ -10,6 +10,8 @@ import { LOCALES } from '@/lib/i18n'
 import type { EventRow } from '@/lib/events'
 import { Flag } from '@/components/flag'
 import { JlptCountdown } from '@/components/quiz/jlpt-countdown'
+import { DictQuickSearch } from '@/components/dictionary/dict-quick-search'
+import { DICT_LABEL_KEYS, type DictLabels } from '@/lib/dict/labels'
 import { loadExamDates } from '@/lib/jlpt-exams-server'
 import { countryName, isCountryCode } from '@/lib/countries'
 import type { Growth } from '@/lib/types'
@@ -213,14 +215,22 @@ export default async function DashboardPage() {
         <InstallBanner lang={lang} />
       </div>
 
-      {/* Thin JLPT exam countdown (tap → JLPT page) */}
-      <JlptCountdown exams={exams} lang={lang} href="/jlpt" sticky className="-mt-1" />
+      {/* Thin JLPT exam countdown (tap → JLPT page), and under it the slim
+          dictionary search bar (tap → search popup). Both stay in view. */}
+      <JlptCountdown
+        exams={exams}
+        lang={lang}
+        href="/jlpt"
+        sticky
+        className="-mt-1"
+        below={<DictQuickSearch lang={lang} labels={Object.fromEntries(DICT_LABEL_KEYS.map((k) => [k, t(k as DictKey)])) as DictLabels} />}
+      />
 
       {/* Computers (lg and up): two columns. Left: who I am (welcome, badges,
           numbers), kept in view while scrolling. Right: what to do next. Phones
           and tablets: one column in the same order as before. */}
       <div className="lg:flex lg:items-start lg:gap-5" data-testid="dash-columns">
-      <div className="space-y-2.5 lg:sticky lg:top-24 lg:w-[23rem] lg:shrink-0" data-testid="dash-col-me">
+      <div className="space-y-2.5 lg:sticky lg:top-32 lg:w-[23rem] lg:shrink-0" data-testid="dash-col-me">
       {/* Welcome card */}
       <HomeHero
         hello={t('dash.hello')}

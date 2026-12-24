@@ -17,22 +17,21 @@ import {
 } from '@/lib/dict/search'
 import type { DictLabels } from '@/lib/dict/labels'
 
-
 // Tappable examples under the search bar: Japanese, romaji and English.
-const EXAMPLES = ['食べる', 'arigatou', 'water', '学校', 'きれい', 'work']
+export const EXAMPLES = ['食べる', 'arigatou', 'water', '学校', 'きれい', 'work']
 const LIMIT = 50
 // Bump with the files' "v" (scripts/build-dict.mjs) so phones fetch the new copy.
 const DATA_VERSION = 1
 
 const KANJI_CHAR = /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/
 
-function fill(text: string, values: Record<string, string | number>) {
+export function fill(text: string, values: Record<string, string | number>) {
   return text.replace(/\{(\w+)\}/g, (_, k) => String(values[k] ?? ''))
 }
 
 // One shared copy per page visit (the files are ~1 MB compressed).
 let loading: Promise<DictIndex> | null = null
-function loadIndex(): Promise<DictIndex> {
+export function loadIndex(): Promise<DictIndex> {
   if (!loading) {
     loading = Promise.all([
       fetch(`/dict/words.json?v=${DATA_VERSION}`).then((r) => {
@@ -201,6 +200,7 @@ export function DictionarySearch({ labels, lang, initialQuery }: { labels: DictL
             <GakuzenSensei pose="think" size={110} label="" />
             <p className="mt-3 font-bold text-ink">{fill(L['dict.none'], { q: query })}</p>
             <p className="mt-1 text-sm text-ink/60">{L['dict.noneTip']}</p>
+            <WebLinks q={query} lang={lang} L={L} big />
           </div>
         ) : (
           <>
@@ -245,6 +245,7 @@ export function DictionarySearch({ labels, lang, initialQuery }: { labels: DictL
                 )}
               </section>
             )}
+            <WebLinks q={query} lang={lang} L={L} />
           </>
         )}
 
@@ -263,7 +264,7 @@ export function DictionarySearch({ labels, lang, initialQuery }: { labels: DictL
   )
 }
 
-function WordCard({
+export function WordCard({
   w,
   L,
   posLabel,
@@ -359,7 +360,7 @@ function WordCard({
   )
 }
 
-function KanjiCard({ k, L, onLookUp }: { k: Kanji; L: DictLabels; onLookUp: (q: string) => void }) {
+export function KanjiCard({ k, L, onLookUp }: { k: Kanji; L: DictLabels; onLookUp: (q: string) => void }) {
   return (
     <div className="flex gap-4 rounded-3xl bg-white p-4 shadow-sm ring-1 ring-black/5" data-testid="dict-kanji">
       <button
@@ -399,6 +400,49 @@ function KanjiCard({ k, L, onLookUp }: { k: Kanji; L: DictLabels; onLookUp: (q: 
           {k.strokes > 0 && <span className="rounded-full bg-ink/5 px-2 py-0.5 text-ink/60">{fill(L['dict.strokes'], { n: k.strokes })}</span>}
           {k.grade > 0 && k.grade <= 6 && <span className="rounded-full bg-ink/5 px-2 py-0.5 text-ink/60">{fill(L['dict.grade'], { n: k.grade })}</span>}
         </div>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * "Search the internet" for rare or new words the built-in dictionary does not
+ * have. Opens well-known sites in a new tab; nothing is sent until tapped.
+ */
+export function webSearchLinks(q: string, lang: Lang) {
+  const e = encodeURIComponent(q)
+  const tl = lang === 'ne' ? 'ne' : lang === 'ja' ? 'ja' : 'en'
+  return [
+    { id: 'jisho', icon: '📘', name: 'Jisho.org', href: `https://jisho.org/search/${e}` },
+    { id: 'translate', icon: '🌐', name: 'Google Translate', href: `https://translate.google.com/?sl=auto&tl=${tl}&text=${e}&op=translate` },
+    { id: 'google', icon: '🔎', name: 'Google', href: `https://www.google.com/search?q=${encodeURIComponent(`${q} 意味`)}` },
+  ]
+}
+
+export function WebLinks({ q, lang, L, big = false }: { q: string; lang: Lang; L: DictLabels; big?: boolean }) {
+  if (!q) return null
+  const links = webSearchLinks(q, lang)
+  return (
+    <div className={big ? 'mt-5 w-full max-w-md' : 'mt-6 text-center'} data-testid={big ? 'dict-web' : 'dict-web-more'}>
+      <p className={big ? 'text-sm font-bold text-ink/70' : 'text-xs font-bold text-ink/45'}>{big ? L['dict.webTitle'] : L['dict.webMore']}</p>
+      <div className={`mt-2 flex flex-wrap justify-center gap-2 ${big ? '' : 'text-xs'}`}>
+        {links.map((l) => (
+          <a
+            key={l.id}
+            href={l.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={
+              big
+                ? 'flex items-center gap-1.5 rounded-full bg-[#FFF4E6] px-4 py-2 text-sm font-bold text-[#D9480F] ring-1 ring-[#F76707]/20 transition hover:bg-[#FFE8CC]'
+                : 'flex items-center gap-1 rounded-full bg-white px-3 py-1.5 font-bold text-ink/60 ring-1 ring-black/10 transition hover:text-[#D9480F]'
+            }
+            data-testid={`dict-web-${l.id}`}
+          >
+            <span aria-hidden>{l.icon}</span>
+            {l.name} <span aria-hidden className="text-ink/30">↗</span>
+          </a>
+        ))}
       </div>
     </div>
   )

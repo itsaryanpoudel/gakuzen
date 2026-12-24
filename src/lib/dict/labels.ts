@@ -11,6 +11,7 @@ export const DICT_LABEL_KEYS = [
   'dict.loadError', 'dict.retry', 'dict.results', 'dict.resultsMore', 'dict.none', 'dict.noneTip', 'dict.kanjiTitle',
   'dict.wordsTitle', 'dict.on', 'dict.kun', 'dict.strokes', 'dict.grade', 'dict.jlpt', 'dict.also', 'dict.listen',
   'dict.englishNote', 'dict.emptyTitle', 'dict.emptyTip', 'dict.size', 'dict.lookUp', 'dict.credit',
+  'dict.quickBar', 'dict.quickTitle', 'dict.openFull', 'dict.close', 'dict.webTitle', 'dict.webMore',
   ...POS_KEYS.map((k) => `dict.pos.${k}` as const),
 ] as const
 

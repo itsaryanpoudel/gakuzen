@@ -1174,3 +1174,18 @@ Add to what you know about Gakuzen:
   up in the Gakuzen Dictionary.
 - Data: JMdict and KANJIDIC2 by EDRDG (CC BY-SA 4.0). Database: no change.
 ```
+
+```
+Gakuzen Update 48 (2026-12-24) — Dictionary search on the home screen
+Add to what you know about Gakuzen:
+- The dashboard (home screen after logging in) now has a slim dictionary
+  search bar right under the JLPT countdown. It stays at the top with the
+  countdown while scrolling.
+- Tapping it opens a dictionary popup with the keyboard ready; results show
+  as you type (Japanese, romaji or English). "Open full dictionary →" opens
+  gakuzen.com/dictionary with the same search.
+- When a word is not in the Gakuzen Dictionary (rare, new or slang words),
+  it offers "Search the internet": Jisho.org, Google Translate (into the
+  learner's language) and Google. The same links are on the Dictionary page.
+- Database: no change.
+```

@@ -2,6 +2,21 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-24 — Dictionary search bar on the dashboard + "search the internet"
+
+- A slim white search bar ("Search dictionary · 食べる / taberu / eat") under
+  the JLPT countdown on the dashboard. It stays at the top with the countdown
+  while scrolling (on computers it sits on the same line as the countdown).
+- Tapping it slides up a dictionary popup with the keyboard ready; results
+  appear as you type. Close with ✕, the Esc key, a tap outside or a swipe
+  down. "Open full dictionary →" opens the Dictionary page with the search.
+- Rare or new words: when nothing is found, a "Search the internet" box
+  offers Jisho.org, Google Translate (into the user's language) and Google,
+  in a new tab. A smaller "search online" line is also under normal results.
+  Both the popup and the Dictionary page have this.
+- The dictionary data is only downloaded when the bar is tapped, so the
+  dashboard does not get slower. No database change.
+
 ## 2026-12-23 — Dictionary (辞書) with a search bar
 
 - New page: Dictionary (/dictionary), in the MENU for everyone (📖 tile),
