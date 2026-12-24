@@ -849,6 +849,23 @@ results; show the owner before/after; run all browser tests.
     (merge claim_daily_bonus + my_summary, run the rest in parallel);
     (4) show the loading screen at once instead of blank white. 2–4 in one
     PR, full suite, before/after timings.
+- **Speed pass (24 Dec 2026, owner: "admin dashboard takes a lot of time
+  to load")** — done in code, no DB change: dashboard no longer waits for
+  `aquarium_auto_feed`; only `my_summary`, `get_public_profile` and
+  `get_badge_extras` wait for `claim_daily_bonus`, everything else runs at
+  once (3 rounds → 2). Header: `myManagePerms` + `friend_request_count` +
+  `my_meeting_counts` + `my_notification_count` in one `Promise.all`
+  (4 → 1). `StaffDashboard`: `staff_dashboard` and `staff_people` together.
+  The `/admin` and `/teacher` home pages moved into `(home)` route
+  groups with their own `loading.tsx` (sub-pages unchanged), and
+  `teacher/layout.tsx` runs `requireTeacher()` before the loading screen so
+  non-teachers still get a real 404 status. Local 50 ms-latency test: admin
+  dashboard 281 → 240 ms. Live: cold start still ~2.1 s vs ~0.4 s warm
+  (`x-vercel-id` …`hnd1`), so Fluid Compute is still worth turning on.
+  Still open: one `my_header` RPC; `staff_dashboard` reads every quiz answer
+  in the period (`ev` CTE) — 0.2–0.7 s with 300 students / 360k answers in a
+  test copy, fine at today's size; pre-aggregate per day if it grows (needs a
+  migration).
 - `getClaims()` only avoids a network call if the Supabase project uses
   **asymmetric JWT signing keys** (Supabase → Project Settings → JWT
   Keys). With a legacy HS256 secret it falls back to `getUser()`. Not
