@@ -91,6 +91,9 @@ Voice rules:
   owner's chosen recording `sounds/ja_a.wav` (a clear, open "Aaa" like आ, 0.55 s) instead
   of the computer voice. Words that only start with あ (あい, ありがとう) use the normal
   Japanese voice. Keep this recording for あ in any other video tool too (e.g. /brag).
+- **Owner rule: no single vowel spoken on its own** (あ い う え お, or を which sounds like お):
+  the voices can't say them well yet. Speak a word with the sound instead (`"say": "あさ"` on
+  the あ card). The maker stops with a "vowel rule" error otherwise.
 - Subtitles appear automatically for spoken words that aren't already on screen.
   Spelled-out words for the voice ("J L P T", "N five", "gakuzen dot com") show normally.
 - Keep text inside the safe area; TikTok's buttons cover the right side and bottom.

@@ -107,3 +107,12 @@ Made outside videos.json with the /brag (HyperFrames) skill, from real screens.
 - **CTA:** "Create free account → gakuzen.com".
 - **Different from earlier videos:** the first motion-graphics brand video (not cards), and the first 20-second brand short.
 - **Performance:** not yet available.
+
+---
+
+## Re-make of all 13 videos (2026-12-25): no single vowels
+
+- Owner: "remake all the videos according to the plan. Try not to use Japanese single vowel letters".
+- **05:** each vowel card now speaks a word with that sound (あさ morning, いぬ dog, うみ sea, えき station, おちゃ tea) instead of the lone letter.
+- **03:** the explanation no longer says を on its own ("This particle goes after the thing the verb acts on").
+- The other 11 were re-rendered unchanged (they now pick up the latest voice rules). **Performance:** not yet available.

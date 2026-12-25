@@ -21,6 +21,11 @@ before planning or making any Gakuzen video.
    0.55 s. The owner picked it from 25 samples on 2026-12-25 ("Make this
    default from now on"); computer voices made a lone あ sound like "aw/uh?".
    The tools use it automatically. Don't replace it without asking the owner.
+   **But avoid single vowels altogether** (owner, 2026-12-25: "Try not to use
+   Japanese single vowel letters coz it is not perfect till now"): never speak
+   あ い う え お (or を, which sounds like お) on its own. Speak a word with
+   that sound instead (あさ, いぬ, うみ, えき, おちゃ, コーヒーを…). The letter
+   can still be shown on screen. `make.mjs` refuses a lone vowel.
 3. **English only:** voice, subtitles and explanations. Japanese appears only
    as the thing being taught. No Nepali or Hindi narration in these videos.
 4. **Short videos as well as 60-second ones.** The owner: "consider short

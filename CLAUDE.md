@@ -25,7 +25,8 @@ Key rules:
   `docs/marketing/VIDEO_STRATEGY.md` and `scripts/tiktok/HISTORY.md` (the
   `tiktok-video` skill). Owner rule: **an English voice on every video, every
   scene**, and Japanese words spoken by the Japanese voice (`{{みず}}`), never
-  read with an English accent; English only; real Gakuzen screens only; add a HISTORY record per video.
+  read with an English accent; never a single vowel (あいうえお, を) spoken on
+  its own (say a word like あさ instead); English only; real Gakuzen screens only; add a HISTORY record per video.
 - ChatGPT prompt: when a feature ships, append a numbered "Gakuzen Update N"
   block to PART 2 of `docs/chatgpt/GAKUZEN_CHATGPT_PROMPT.md` (never rewrite
   PART 1) and give the owner that block to paste into ChatGPT.

@@ -2,6 +2,13 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-25 — Videos: no single vowels spoken; all 13 re-made
+
+- Owner: "Try not to use Japanese single vowel letters coz it is not perfect
+  till now". Video 05 (あいうえお) now speaks a word for each letter (あさ,
+  いぬ, うみ, えき, おちゃ) and shows "This word means …"; video 03 no longer
+  says を on its own. `make.mjs` refuses a lone vowel. All 13 videos re-made.
+
 ## 2026-12-25 — Videos: the owner's chosen あ sound
 
 - A lone あ in the videos sounded wrong ("very bad"). The owner listened to

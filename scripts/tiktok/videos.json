@@ -269,8 +269,8 @@
             "en": "Use を after the thing the verb acts on: drink coffee."
           },
           "explainSay": {
-            "ne": "क्रियाको वस्तुपछि ओ आउँछ। कफी पिउँछु।",
-            "en": "Use {{を}} after the thing the verb acts on. I drink coffee."
+            "ne": "क्रियाको वस्तुपछि यो कण आउँछ। कफी पिउँछु।",
+            "en": "This particle goes after the thing the verb acts on. I drink coffee."
           }
         },
         {
@@ -281,8 +281,8 @@
             "en": "More with を"
           },
           "titleSay": {
-            "ne": "ओ का अरू उदाहरण",
-            "en": "More examples with {{を}}"
+            "ne": "अरू उदाहरण",
+            "en": "More examples"
           },
           "items": [
             {
@@ -451,67 +451,67 @@
           "items": [
             {
               "jp": "あ",
-              "kana": "a",
-              "say": "あ",
+              "kana": "a · あさ",
+              "say": "あさ",
               "mean": {
-                "ne": "‘अ’ जस्तै",
-                "en": "like “a” in “father”"
+                "ne": "‘अ’ जस्तै · あさ = बिहान",
+                "en": "like “a” in “father” · あさ = morning"
               },
               "meanSay": {
-                "ne": "अ जस्तै",
-                "en": "like the a in father"
+                "ne": "अ जस्तै। यसको अर्थ बिहान।",
+                "en": "Like the a in father. This word means morning."
               }
             },
             {
               "jp": "い",
-              "kana": "i",
-              "say": "い",
+              "kana": "i · いぬ",
+              "say": "いぬ",
               "mean": {
-                "ne": "‘इ’ जस्तै",
-                "en": "like “ee” in “see”"
+                "ne": "‘इ’ जस्तै · いぬ = कुकुर",
+                "en": "like “ee” in “see” · いぬ = dog"
               },
               "meanSay": {
-                "ne": "इ जस्तै",
-                "en": "like the ee in see"
+                "ne": "इ जस्तै। यसको अर्थ कुकुर।",
+                "en": "Like the ee in see. This word means dog."
               }
             },
             {
               "jp": "う",
-              "kana": "u",
-              "say": "う",
+              "kana": "u · うみ",
+              "say": "うみ",
               "mean": {
-                "ne": "‘उ’ जस्तै",
-                "en": "like “oo” in “food”, short"
+                "ne": "‘उ’ जस्तै · うみ = समुद्र",
+                "en": "like “oo” in “food”, short · うみ = sea"
               },
               "meanSay": {
-                "ne": "उ जस्तै",
-                "en": "like the oo in food, but short"
+                "ne": "उ जस्तै। यसको अर्थ समुद्र।",
+                "en": "Like the oo in food, but short. This word means sea."
               }
             },
             {
               "jp": "え",
-              "kana": "e",
-              "say": "え",
+              "kana": "e · えき",
+              "say": "えき",
               "mean": {
-                "ne": "‘ए’ जस्तै",
-                "en": "like “e” in “pet”"
+                "ne": "‘ए’ जस्तै · えき = स्टेसन",
+                "en": "like “e” in “pet” · えき = station"
               },
               "meanSay": {
-                "ne": "ए जस्तै",
-                "en": "like the e in pet"
+                "ne": "ए जस्तै। यसको अर्थ स्टेसन।",
+                "en": "Like the e in pet. This word means station."
               }
             },
             {
               "jp": "お",
-              "kana": "o",
-              "say": "お",
+              "kana": "o · おちゃ",
+              "say": "おちゃ",
               "mean": {
-                "ne": "‘ओ’ जस्तै",
-                "en": "like “o” in “go”, short"
+                "ne": "‘ओ’ जस्तै · おちゃ = चिया",
+                "en": "like “o” in “go”, short · おちゃ = tea"
               },
               "meanSay": {
-                "ne": "ओ जस्तै",
-                "en": "like the o in go, but short"
+                "ne": "ओ जस्तै। यसको अर्थ चिया।",
+                "en": "Like the o in go, but short. This word means tea."
               }
             }
           ]

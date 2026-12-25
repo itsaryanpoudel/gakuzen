@@ -78,13 +78,24 @@ const shown = (s) => s.replace(MARK, (_, r, d) => d ?? r)  // the words as subti
 const endOf = (video) => ({ ...spec.end, ...(video.end || {}) })
 const SCREENS = path.join(HERE, 'screens')
 
+// Owner rule (2026-12-25): no single Japanese vowel spoken on its own (あ い う え お,
+// or を, which sounds like お). The voices can't say them well yet: speak a word
+// that contains the sound instead (あさ, いぬ, コーヒーを…). Letters may still be shown.
+const LONE_VOWEL = /^[あいうえおアイウエオをヲ][ー〜。、！!？?\s]*$/
+const noLoneVowel = (video, t) => {
+  if (LONE_VOWEL.test(t.trim())) throw new Error(`vowel rule: ${video.id} speaks "${t}" on its own. Say a word with that sound instead (e.g. あさ), or leave it unspoken.`)
+}
+
 function voiceLines(video, lang) {
   const lines = []
   const narr = (text, say) => {
     const s = spoken(lang, text, say)
-    if (s && !NO_NARR) for (const g of segments(lang, s)) lines.push({ key: key(g.lang, g.text), lang: g.lang, text: g.text, ...(g.lang === 'ja' ? {} : { engine: ENGINE[g.lang] }) })
+    if (s && !NO_NARR) for (const g of segments(lang, s)) {
+      if (g.lang === 'ja') noLoneVowel(video, g.text)
+      lines.push({ key: key(g.lang, g.text), lang: g.lang, text: g.text, ...(g.lang === 'ja' ? {} : { engine: ENGINE[g.lang] }) })
+    }
   }
-  const ja = (s) => { if (s) lines.push({ key: key('ja', s), lang: 'ja', text: s }) }
+  const ja = (s) => { if (s) { noLoneVowel(video, s); lines.push({ key: key('ja', s), lang: 'ja', text: s }) } }
   for (const sc of video.scenes) {
     if (sc.type === 'hook' || sc.type === 'text') narr(sc.text, sc.say)
     if (sc.type === 'fix') { narr(sc.title, sc.titleSay); ja(sc.wrong.say); narr(sc.why, sc.whySay); ja(sc.right.say); narr(sc.fix, sc.fixSay) }
