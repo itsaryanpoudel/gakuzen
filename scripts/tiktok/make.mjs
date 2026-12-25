@@ -225,7 +225,8 @@ function build(video, lang, durs) {
     }
     if (sc.type === 'cards') {
       const vt = narr(t0 + 0.3, sc.title, sc.titleSay)
-      let s = t0 + 0.3 + Math.max(vt, 0.7) + 0.3
+      // no title: the first card comes in straight away instead of after an empty pause
+      let s = t0 + 0.3 + (sc.title ? Math.max(vt, 0.7) + 0.3 : 0)
       const n = sc.items.length
       const parts = []
       sc.items.forEach((it, i) => {

@@ -122,3 +122,18 @@ Made outside videos.json with the /brag (HyperFrames) skill, from real screens.
 ## Descriptions and hashtags (2026-12-25)
 
 New descriptions + hashtags for videos 1–14 (13 from videos.json + the 20-second brand video) are in `docs/marketing/CAPTIONS.md`; videos.json captions match. The owner asked to keep the current format until they suggest changes (see "Approved format" in VIDEO_BRIEF.md).
+
+---
+
+## Sample short 15 (2026-12-25): Kanji mystery 休
+
+Owner: "Ok make a sample 20 sec" (after installing the viral-hooks skill).
+
+- **Number / id:** 15 · `15-short-kanji-rest` · series badge "Kanji mystery" (new format from VIDEO_STRATEGY "next formats to try").
+- **Hook:** 人 + 木 cards + "Person + tree = which kanji?", tag "Guess before the timer". Drafted with the viral-hooks skill; the 3 options were "Person + tree = which kanji?" (Question + Specificity), "Nobody tells you kanji are little pictures" (Curiosity gap, 001) and "Ever wondered why this kanji means rest?" (Question, 053). Picked the first: it is a puzzle the video answers, and no earlier hook used the parts-of-a-kanji idea.
+- **Format:** short, 20.4 s: hook → two part cards (人 ひと person, 木 き tree) → 3-second quiz (休 体 本 林) → reveal 休 やすみ "rest" → end card.
+- **Lesson:** 休 = 亻 (person) + 木 (tree): a person resting against a tree. 体 (body) and 林 (woods) are the look-alike distractors.
+- **CTA:** "Free at Gakuzen dot com" · "More kanji · link in bio".
+- **What's different:** first kanji-parts puzzle; first hook drafted with viral-hooks. Tool fix: a card scene without a title no longer starts with a 1-second empty pause.
+- **To improve:** a kanji-building animation (亻 sliding next to 木 to form 休) would show the idea even better.
+- **Loudness:** −15.3 LUFS. **Performance:** not yet available.

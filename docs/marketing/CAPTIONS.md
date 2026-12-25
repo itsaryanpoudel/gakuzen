@@ -118,3 +118,10 @@ From your first あ to JLPT N1, all free 🌸 Gakuzen 学善 has a Zero Course t
 Music: Sascha Ende, ende.app (CC BY 4.0)
 
 **Hashtags:** #learnjapanese #jlpt #japaneseforbeginners #studyjapanese #nihongo #gakuzen
+## 15. Kanji mystery: 人 + 木 = ? (short, sample)  (`15-short-kanji-rest`)
+
+**Description:**
+
+Person + tree = which kanji? 🌳 Kanji are built from little pictures. Guess before the timer, then comment if you got it! More kanji quizzes free at gakuzen.com
+
+**Hashtags:** #kanji #jlptn5 #learnjapanese #japanesequiz #nihongo #gakuzen

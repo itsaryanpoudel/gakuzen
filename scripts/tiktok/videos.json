@@ -1598,6 +1598,111 @@
           "type": "end"
         }
       ]
+    },
+    {
+      "id": "15-short-kanji-rest",
+      "format": "short",
+      "short": true,
+      "series": {
+        "en": "Kanji mystery"
+      },
+      "caption": {
+        "en": "Person + tree = which kanji? 🌳 Kanji are built from little pictures. Guess before the timer, then comment if you got it! More kanji quizzes free at gakuzen.com #kanji #jlptn5 #learnjapanese #japanesequiz #nihongo #gakuzen"
+      },
+      "end": {
+        "text": {
+          "en": "Free · gakuzen.com"
+        },
+        "sub": {
+          "en": "More kanji · link in bio"
+        },
+        "say": {
+          "en": "Free at {{がくぜん|Gakuzen}} dot com."
+        }
+      },
+      "scenes": [
+        {
+          "type": "hook",
+          "tease": [
+            "人",
+            "木"
+          ],
+          "text": {
+            "en": "Person + tree = [[which kanji?]]"
+          },
+          "tag": {
+            "en": "Guess before the timer"
+          },
+          "say": {
+            "en": "Person plus tree. Which {{かんじ|kanji}} is it?"
+          }
+        },
+        {
+          "type": "cards",
+          "mode": "one",
+          "items": [
+            {
+              "jp": "人",
+              "kana": "ひと",
+              "say": "ひと",
+              "mean": {
+                "en": "person (on the left it becomes 亻)"
+              },
+              "meanSay": {
+                "en": "Person."
+              }
+            },
+            {
+              "jp": "木",
+              "kana": "き",
+              "say": "き",
+              "mean": {
+                "en": "tree"
+              },
+              "meanSay": {
+                "en": "Tree."
+              }
+            }
+          ]
+        },
+        {
+          "type": "quiz",
+          "label": {
+            "en": "Kanji mystery"
+          },
+          "prompt": {
+            "en": "Person + tree = ?"
+          },
+          "promptSay": {
+            "en": "Which one?"
+          },
+          "choices": [
+            {
+              "jp": "休"
+            },
+            {
+              "jp": "体"
+            },
+            {
+              "jp": "本"
+            },
+            {
+              "jp": "林"
+            }
+          ],
+          "correct": 0,
+          "say": "やすみ",
+          "explain": {
+            "en": "休 = rest · 休み (やすみ) = a day off"
+          },
+          "explainSay": {
+            "en": "{{やすみ}}. It means rest."
+          }
+        },
+        {
+          "type": "end"
+        }
+      ]
     }
   ]
 }
