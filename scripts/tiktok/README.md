@@ -41,7 +41,12 @@ must be installed.
 Add an entry to `videos.json` → `videos`. Every visible text has an `ne` and
 an `en` version. The scene types are:
 
-- `hook`: the big opening line, `{ "type": "hook", "text": {ne, en} }`
+- `hook`: the first 2–3 seconds, which decide whether people keep watching. It is on screen
+  from frame 1 with an impact sound. Fields: `text` (the bold line; wrap the punch words in
+  `[[ ]]` for the yellow highlight), `tease` (1–3 Japanese words shown big, popping in),
+  `tag` (a red challenge pill, e.g. "Answer in 5 seconds"), `say` (the spoken line).
+  Make it a challenge, a mistake to avoid, or a promise ("Stop saying ありがとう to everyone"),
+  never a made-up statistic.
 - `quiz`: question, choices, a 3-2-1 countdown, the answer turns green and is read in Japanese, then an explanation.
   Fields: `label`, `prompt`, optional `big` + `bigKana` (a sentence with ＿), `choices: [{jp}]`, `correct` (index), `say` (kana for the Japanese voice), `explain`.
 - `cards`: words or phrases, each read in Japanese, then its meaning.
