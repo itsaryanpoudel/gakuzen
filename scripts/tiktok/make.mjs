@@ -40,7 +40,9 @@ const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').
 // Which voice reads each narration language. Nepali: Microsoft Azure by default;
 // GAKUZEN_NE_VOICE=piper uses the offline voice (poor pronunciation, previews only).
 const ENGINE = { ne: process.env.GAKUZEN_NE_VOICE || 'azure', en: 'piper', ja: 'openjtalk' }
-const key = (lang, text) => crypto.createHash('sha1').update(lang + '|' + ENGINE[lang] + '|' + text).digest('hex').slice(0, 14)
+// あ on its own uses the owner's chosen recording (sounds/ja_a.wav); same pattern as audio.py.
+const FIXED_JA = /^[あア][ー〜。、！!？?\s]*$/
+const key = (lang, text) => crypto.createHash('sha1').update(lang + '|' + (lang === 'ja' && FIXED_JA.test(text.trim()) ? 'fixed-a1' : ENGINE[lang]) + '|' + text).digest('hex').slice(0, 14)
 
 // ---------- voices ----------
 // What the narrator says for a text: its spoken override, else the text itself.
@@ -51,17 +53,49 @@ function spoken(lang, text, say) {
   if (!s) return null
   // Owner rule: every video has a voice all the way through. A line the narrator
   // can't read (Japanese characters) must get a "say" with how to read it.
-  if (JP.test(s)) throw new Error(`voice rule: the narrator can't read "${s}". Add a "say" (${lang}) for it in videos.json.`)
+  if (JP.test(s.replace(MARK, ''))) throw new Error(`voice rule: the narrator can't read "${s}". Add a "say" (${lang}) for it in videos.json, with Japanese words in {{ }}.`)
   return s
 }
+// Owner rule: Japanese words are never read with an English accent. In a narrator
+// line, {{みず}} is spoken by the Japanese voice; {{かんじ|kanji}} is spoken in
+// Japanese but shown as "kanji" in the subtitles.
+const MARK = /\{\{(.+?)(?:\|(.+?))?\}\}/g
+function segments(lang, s) {
+  const out = []
+  let pause = 0
+  for (const part of s.split(/(\{\{.+?\}\})/)) {
+    if (!part) continue
+    const m = part.match(/^\{\{(.+?)(?:\|(.+?))?\}\}$/)
+    if (m) { out.push({ lang: 'ja', text: m[1], pause }); pause = 0; continue }
+    const t = part.trim()
+    if (/[A-Za-z0-9\u0900-\u097f]/.test(t)) { out.push({ lang, text: t, pause }); pause = 0 }
+    else pause += /[.!?]/.test(t) ? 0.25 : /[,:;]/.test(t) ? 0.12 : 0  // punctuation alone: just a pause
+  }
+  return out
+}
+const shown = (s) => s.replace(MARK, (_, r, d) => d ?? r)  // the words as subtitles show them
 // The end card: shared text, which a video can override (e.g. a "next episode" line).
 const endOf = (video) => ({ ...spec.end, ...(video.end || {}) })
 const SCREENS = path.join(HERE, 'screens')
 
+// Owner rule (2026-12-25): no single Japanese vowel spoken on its own (あ い う え お,
+// or を, which sounds like お). The voices can't say them well yet: speak a word
+// that contains the sound instead (あさ, いぬ, コーヒーを…). Letters may still be shown.
+const LONE_VOWEL = /^[あいうえおアイウエオをヲ][ー〜。、！!？?\s]*$/
+const noLoneVowel = (video, t) => {
+  if (LONE_VOWEL.test(t.trim())) throw new Error(`vowel rule: ${video.id} speaks "${t}" on its own. Say a word with that sound instead (e.g. あさ), or leave it unspoken.`)
+}
+
 function voiceLines(video, lang) {
   const lines = []
-  const narr = (text, say) => { const s = spoken(lang, text, say); if (s && !NO_NARR) lines.push({ key: key(lang, s), lang, text: s, engine: ENGINE[lang] }) }
-  const ja = (s) => { if (s) lines.push({ key: key('ja', s), lang: 'ja', text: s }) }
+  const narr = (text, say) => {
+    const s = spoken(lang, text, say)
+    if (s && !NO_NARR) for (const g of segments(lang, s)) {
+      if (g.lang === 'ja') noLoneVowel(video, g.text)
+      lines.push({ key: key(g.lang, g.text), lang: g.lang, text: g.text, ...(g.lang === 'ja' ? {} : { engine: ENGINE[g.lang] }) })
+    }
+  }
+  const ja = (s) => { if (s) { noLoneVowel(video, s); lines.push({ key: key('ja', s), lang: 'ja', text: s }) } }
   for (const sc of video.scenes) {
     if (sc.type === 'hook' || sc.type === 'text') narr(sc.text, sc.say)
     if (sc.type === 'fix') { narr(sc.title, sc.titleSay); ja(sc.wrong.say); narr(sc.why, sc.whySay); ja(sc.right.say); narr(sc.fix, sc.fixSay) }
@@ -108,14 +142,18 @@ function build(video, lang, durs) {
     const s = spoken(lang, text, say)
     if (!s) return 0
     voiced++
-    let d
-    if (NO_NARR) d = Math.min(3.5, 0.6 + s.length * 0.055)
+    let d = 0
+    if (NO_NARR) d = Math.min(3.5, 0.6 + shown(s).length * 0.055)
     else {
-      const k = key(lang, s)
-      events.push({ t, kind: 'voice', file: path.join(OUT, '_voices', `${k}.wav`) })
-      d = durs[k]
+      // English and Japanese pieces play one after another, with a short breath between
+      segments(lang, s).forEach((g, i) => {
+        if (i) d += 0.06 + g.pause
+        const k = key(g.lang, g.text)
+        events.push({ t: t + d, kind: 'voice', file: path.join(OUT, '_voices', `${k}.wav`) })
+        d += durs[k]
+      })
     }
-    if (sub && norm(s) !== norm(text?.[lang])) subs.push({ t, d, s })
+    if (sub && norm(shown(s)) !== norm(text?.[lang])) subs.push({ t, d, s: shown(s) })
     return d
   }
   const ja = (t, s) => {

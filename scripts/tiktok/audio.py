@@ -8,7 +8,7 @@ sound is ours to post. Two commands, called by make.mjs:
   audio.py mix <timeline.json> <out.wav>  -> writes the final 48 kHz stereo mix
 """
 import json
-import os, math, sys, wave
+import os, math, re, sys, wave
 from pathlib import Path
 import numpy as np
 
@@ -42,6 +42,11 @@ def read_wav(path):
 # (offline neural voices). The Piper model files live in VOICE_DIR; see
 # README.md for where they come from.
 VOICE_DIR = Path(__file__).resolve().parent / 'voices'
+# Owner's chosen あ (2026-12-25): a clear, open "Aaa" (like Nepali आ), 0.55 s.
+# Used whenever あ (or ア, あー) is spoken on its own; computer voices made
+# it sound like "aw/uh?". Keep FIXED_JA in step with make.mjs.
+FIXED_JA = re.compile(r'^[あア][ー〜。、！!？?\s]*$')
+FIXED_A = Path(__file__).resolve().parent / 'sounds' / 'ja_a.wav'
 PIPER_MODELS = {'ne': 'ne_NP-google-medium.onnx', 'en': 'en_US-ljspeech-high.onnx'}
 # The Nepali model has 18 speakers; 9 measured cleanest (least hiss, normal pace).
 PIPER_SPEAKER = {'ne': 9}
@@ -88,6 +93,8 @@ def azure_tts(lang, text, speed):
 def synth(lang, text, speed, engine=None):
     if lang in AZURE_VOICES and engine == 'azure':
         return azure_tts(lang, text, speed)
+    if lang == 'ja' and FIXED_JA.match(text.strip()):
+        return read_wav(FIXED_A)[:, 0], SR
     if lang == 'ja':
         import pyopenjtalk
         x, sr = pyopenjtalk.tts(text, speed=speed)

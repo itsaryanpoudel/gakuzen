@@ -667,7 +667,14 @@ that hasn't seen the earlier discussion.
 
 - **Marketing videos (2026-12-25):** the owner's brief is
   `docs/marketing/VIDEO_BRIEF.md`. English only, with an English voice on
-  every scene of every video (owner: "Make that rule!!"). There are two
+  every scene of every video (owner: "Make that rule!!"). Japanese words
+  inside English narration are spoken by the Japanese voice, never with an
+  English accent (`{{みず}}` in videos.json). A lone あ always uses the
+  owner's chosen recording `scripts/tiktok/sounds/ja_a.wav` (open "Aaa",
+  like आ; owner, 2026-12-25: "Make this default from now on"), but single
+  vowels (あいうえお, を) are not spoken on their own at all: a word with the
+  sound is spoken instead (owner: "Try not to use Japanese single vowel
+  letters"). There are two
   formats: exactly-60-second series episodes and 10–25 s shorts
   (`VIDEO_STRATEGY.md`). Only real screens from the live site. Every video
   gets a record in `scripts/tiktok/HISTORY.md`.

@@ -13,7 +13,12 @@ Read first, every time:
 4. `scripts/tiktok/README.md` — the tool.
 
 Hard rules: **English voice on every scene of every video** (owner rule; the
-tool refuses otherwise), English only, real screens only (never mock-ups),
+tool refuses otherwise), **Japanese words spoken by the Japanese voice**
+(`{{みず}}`, `{{かんじ|kanji}}`, `{{がくぜん|Gakuzen}}` in narrator lines; never romaji
+for the English voice; a lone あ automatically uses the owner's chosen
+recording `scripts/tiktok/sounds/ja_a.wav`, also in any other video tool), **no
+single vowel spoken on its own** (あいうえお or を: say a word such as あさ instead;
+the tool refuses), English only, real screens only (never mock-ups),
 no invented features or statistics, accurate Japanese, never show the
 password-gated game or Ikouzen.
 
@@ -23,8 +28,8 @@ Steps:
 2. Plan the batch: mix episodes (`"length": 60`, `"series"`) and shorts
    (`"short": true`), usually a spin-off short per episode and sometimes a
    comment challenge (`"noReveal": true` + `pinnedAnswer`). Use the next free
-   two-digit id. Write `say` (Japanese voice) in kana; spell out what English
-   TTS can't read ("J L P T", "N five", "gakuzen dot com").
+   two-digit id. Write `say` (Japanese voice) in kana; spell out English acronyms
+   ("J L P T", "N five"); every Japanese word goes in `{{ }}`.
 3. Check timings without rendering: `node scripts/tiktok/make.mjs <ids> --plan
    --out <scratchpad>/out`. Episodes must hit exactly 60.0 s; trim lines until
    they do.

@@ -2,6 +2,32 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-25 — Videos: no single vowels spoken; all 13 re-made
+
+- Owner: "Try not to use Japanese single vowel letters coz it is not perfect
+  till now". Video 05 (あいうえお) now speaks a word for each letter (あさ,
+  いぬ, うみ, えき, おちゃ) and shows "This word means …"; video 03 no longer
+  says を on its own. `make.mjs` refuses a lone vowel. All 13 videos re-made.
+
+## 2026-12-25 — Videos: the owner's chosen あ sound
+
+- A lone あ in the videos sounded wrong ("very bad"). The owner listened to
+  25 samples and chose a clear, open "Aaa" (like आ), 0.55 s long: "Make this
+  default from now on".
+- It is saved as `scripts/tiktok/sounds/ja_a.wav`; the video tool uses it
+  whenever あ (or ア, あー) is spoken on its own. Other words are unchanged.
+  Used in the 20-second Gakuzen video (brag version 2). No site change.
+
+## 2026-12-25 — Videos: Japanese words spoken in Japanese
+
+- Owner: "The english speaker should not pronounce the japanese in english
+  way. Make it Japanese to all videos".
+- Narrator lines now switch voices mid-sentence: Japanese words (marked
+  `{{みず}}` in videos.json) are spoken by the Japanese voice and the rest by
+  the English voice. Subtitles show the word in kana, or as "kanji",
+  "Gakuzen" etc. This is now a rule (README, brief, skill, CLAUDE.md).
+- All 13 videos re-rendered. No site change.
+
 ## 2026-12-25 — Marketing videos: 60-second episodes, shorts, English voice rule
 
 - The owner's brief (60-second viral video master prompt + growth system)
