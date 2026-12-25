@@ -116,3 +116,9 @@ Made outside videos.json with the /brag (HyperFrames) skill, from real screens.
 - **05:** each vowel card now speaks a word with that sound (あさ morning, いぬ dog, うみ sea, えき station, おちゃ tea) instead of the lone letter.
 - **03:** the explanation no longer says を on its own ("This particle goes after the thing the verb acts on").
 - The other 11 were re-rendered unchanged (they now pick up the latest voice rules). **Performance:** not yet available.
+
+---
+
+## Descriptions and hashtags (2026-12-25)
+
+New descriptions + hashtags for videos 1–14 (13 from videos.json + the 20-second brand video) are in `docs/marketing/CAPTIONS.md`; videos.json captions match. The owner asked to keep the current format until they suggest changes (see "Approved format" in VIDEO_BRIEF.md).

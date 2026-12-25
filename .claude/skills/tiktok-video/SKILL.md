@@ -6,7 +6,9 @@ description: Make Gakuzen TikTok/Reels/Shorts marketing videos (English voice, m
 # Gakuzen marketing videos
 
 Read first, every time:
-1. `docs/marketing/VIDEO_BRIEF.md` — the owner's brief and hard rules.
+1. `docs/marketing/VIDEO_BRIEF.md` — the owner's brief and hard rules, incl. the
+   **Approved format** (keep it until the owner suggests changes). Descriptions +
+   hashtags for every video go in `docs/marketing/CAPTIONS.md`.
 2. `docs/marketing/VIDEO_STRATEGY.md` — shorts vs episodes, series, rhythm.
 3. `scripts/tiktok/HISTORY.md` — every video so far. Never repeat a hook,
    structure or scenario; each new video must improve on at least one thing.
