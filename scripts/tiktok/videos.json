@@ -1,0 +1,183 @@
+{
+  "end": {
+    "text": { "ne": "निःशुल्क · gakuzen.com", "en": "Free · gakuzen.com" },
+    "sub": { "ne": "लिङ्क बायोमा", "en": "Link in bio" },
+    "say": { "ne": "गाकुजेनमा निःशुल्क सिक्नुहोस्। लिङ्क बायोमा छ।", "en": "Learn Japanese free on Gakuzen. The link is in our bio." }
+  },
+  "videos": [
+    {
+      "id": "01-hi-me-kanji",
+      "plan": "Idea 1",
+      "caption": {
+        "ne": "तपाईंले कति सेकेन्डमा उत्तर दिनुभयो? कमेन्टमा लेख्नुहोस् #gakuzen #japanesenepali #jlptn5 #kanji #nepalinjapan",
+        "en": "How fast did you get it? Comment below #gakuzen #jlpt #jlptn5 #kanji #learnjapanese"
+      },
+      "scenes": [
+        { "type": "hook", "text": { "ne": "यी दुई कान्जी चिन्न सक्नुहुन्छ?", "en": "Can you tell these two kanji apart?" } },
+        { "type": "quiz",
+          "label": { "ne": "N5 कान्जी क्विज", "en": "N5 kanji quiz" },
+          "prompt": { "ne": "‘आँखा’ कुन हो?", "en": "Which one means “eye”?" },
+          "choices": [ { "jp": "日" }, { "jp": "目" } ], "correct": 1, "say": "め",
+          "explain": { "ne": "目 मा भित्र दुईवटा रेखा हुन्छ, 日 मा एउटा मात्र।", "en": "目 has two lines inside. 日 has only one." },
+          "explainSay": { "ne": "आँखा जनाउने कान्जीमा भित्र दुईवटा रेखा हुन्छ, दिन जनाउनेमा एउटा मात्र।", "en": "The kanji for eye has two lines inside. The kanji for day has only one." } },
+        { "type": "cards", "mode": "list", "title": { "ne": "दुवै सम्झनुहोस्", "en": "Remember both" },
+          "items": [
+            { "jp": "日", "kana": "ひ・にち", "say": "ひ。にち。", "mean": { "ne": "दिन, सूर्य", "en": "day, sun" } },
+            { "jp": "目", "kana": "め・もく", "say": "め。もく。", "mean": { "ne": "आँखा", "en": "eye" } }
+          ] },
+        { "type": "text", "text": { "ne": "सही भयो? कमेन्टमा लेख्नुहोस्!", "en": "Did you get it right? Tell us in the comments!" } },
+        { "type": "end" }
+      ]
+    },
+    {
+      "id": "02-wa-ga",
+      "plan": "Idea 3",
+      "caption": {
+        "ne": "は कि が? धेरैले यहाँ गल्ती गर्छन् #gakuzen #japanesenepali #jlptn5 #nihongo #nepalinjapan",
+        "en": "は or が? Many learners get this wrong #gakuzen #jlpt #jlptn5 #nihongo #learnjapanese"
+      },
+      "scenes": [
+        { "type": "hook", "text": { "ne": "धेरैले यहाँ गल्ती गर्छन्", "en": "Many learners get this wrong" } },
+        { "type": "quiz",
+          "label": { "ne": "N5 व्याकरण", "en": "N5 grammar" },
+          "prompt": { "ne": "खाली ठाउँमा के आउँछ?", "en": "What goes in the blank?" },
+          "big": "だれ＿来ましたか。", "bigKana": "だれ＿きましたか",
+          "choices": [ { "jp": "は" }, { "jp": "が" } ], "correct": 1, "say": "だれがきましたか",
+          "explain": { "ne": "‘को’ (だれ) जस्ता प्रश्न शब्दपछि सधैँ が आउँछ।", "en": "After question words like だれ (who), always use が." },
+          "explainSay": { "ne": "को जस्ता प्रश्न शब्दपछि सधैँ गा आउँछ।", "en": "After question words like who, always use ga." } },
+        { "type": "cards", "mode": "one", "title": { "ne": "अरू उदाहरण", "en": "More examples" },
+          "items": [
+            { "jp": "何が好きですか。", "kana": "なにがすきですか", "say": "なにがすきですか", "mean": { "ne": "तपाईंलाई के मन पर्छ?", "en": "What do you like?" } },
+            { "jp": "田中さんが来ました。", "kana": "たなかさんがきました", "say": "たなかさんがきました", "mean": { "ne": "तानाकाजी आउनुभयो।", "en": "Mr. Tanaka came." } }
+          ] },
+        { "type": "text", "text": { "ne": "सेभ गर्नुहोस्, परीक्षामा काम लाग्छ!", "en": "Save this for your exam!" } },
+        { "type": "end" }
+      ]
+    },
+    {
+      "id": "03-particle-wo",
+      "plan": "Idea 5",
+      "caption": {
+        "ne": "३ सेकेन्डमा उत्तर दिन सक्नुहुन्छ? #gakuzen #japanesenepali #jlptn5 #nihongo #japanjob",
+        "en": "Can you answer in 3 seconds? #gakuzen #jlpt #jlptn5 #nihongo #learnjapanese"
+      },
+      "scenes": [
+        { "type": "hook", "text": { "ne": "३ सेकेन्डमा उत्तर दिनुहोस्", "en": "Answer in 3 seconds" }, "say": { "ne": "तीन सेकेन्डमा उत्तर दिनुहोस्" } },
+        { "type": "quiz",
+          "label": { "ne": "N5 व्याकरण", "en": "N5 grammar" },
+          "prompt": { "ne": "खाली ठाउँमा कुन कण?", "en": "Which particle fits?" },
+          "big": "私は毎朝コーヒー＿飲みます。", "bigKana": "わたしは まいあさ コーヒー＿のみます",
+          "choices": [ { "jp": "を" }, { "jp": "に" }, { "jp": "で" }, { "jp": "が" } ], "correct": 0, "say": "わたしはまいあさコーヒーをのみます",
+          "explain": { "ne": "क्रियाको वस्तुपछि を आउँछ: कफी पिउँछु।", "en": "Use を after the thing the verb acts on: drink coffee." },
+          "explainSay": { "ne": "क्रियाको वस्तुपछि ओ आउँछ। कफी पिउँछु।", "en": "Use o after the thing the verb acts on. I drink coffee." } },
+        { "type": "cards", "mode": "list", "title": { "ne": "を का अरू उदाहरण", "en": "More with を" }, "titleSay": { "ne": "ओ का अरू उदाहरण", "en": "More examples with o" },
+          "items": [
+            { "jp": "パンを食べます", "kana": "パンをたべます", "say": "パンをたべます", "mean": { "ne": "रोटी खान्छु", "en": "I eat bread" } },
+            { "jp": "本を読みます", "kana": "ほんをよみます", "say": "ほんをよみます", "mean": { "ne": "किताब पढ्छु", "en": "I read a book" } },
+            { "jp": "日本語を勉強します", "kana": "にほんごをべんきょうします", "say": "にほんごをべんきょうします", "mean": { "ne": "जापानी भाषा पढ्छु", "en": "I study Japanese" } }
+          ] },
+        { "type": "text", "text": { "ne": "तपाईंले कति छिटो उत्तर दिनुभयो?", "en": "How fast did you answer?" } },
+        { "type": "end" }
+      ]
+    },
+    {
+      "id": "04-five-thank-yous",
+      "plan": "Idea 10",
+      "caption": {
+        "ne": "सेभ गर्नुहोस्, जापान जाँदा काम लाग्छ #gakuzen #japanesenepali #learnjapanese #nepalinjapan #studyinjapan",
+        "en": "Save this before your trip to Japan #gakuzen #learnjapanese #japaneselanguage #nihongo #studyinjapan"
+      },
+      "scenes": [
+        { "type": "hook", "text": { "ne": "जापानीमा ‘धन्यवाद’ भन्ने ५ तरिका", "en": "5 ways to say thank you in Japanese" }, "say": { "ne": "जापानीमा धन्यवाद भन्ने पाँच तरिका" } },
+        { "type": "cards", "mode": "list", "title": { "ne": "कहिले कुन भन्ने?", "en": "When to use each" },
+          "items": [
+            { "jp": "ありがとう", "say": "ありがとう", "mean": { "ne": "धन्यवाद (साथीलाई)", "en": "thanks (to friends)" } },
+            { "jp": "ありがとうございます", "say": "ありがとうございます", "mean": { "ne": "धन्यवाद (आदरपूर्वक)", "en": "thank you (polite)" } },
+            { "jp": "どうも", "say": "どうも", "mean": { "ne": "धन्यवाद (छोटो र सामान्य)", "en": "thanks (short and casual)" } },
+            { "jp": "すみません", "say": "すみません", "mean": { "ne": "धन्यवाद (कसैले मद्दत गर्दा)", "en": "thank you (when someone helps you)" } },
+            { "jp": "恐れ入ります", "kana": "おそれいります", "say": "おそれいります", "mean": { "ne": "धेरै आभारी छु (काममा, औपचारिक)", "en": "I'm very grateful (formal, at work)" } }
+          ] },
+        { "type": "text", "text": { "ne": "सेभ गर्नुहोस्, साथीलाई पठाउनुहोस्!", "en": "Save it and send it to a friend!" } },
+        { "type": "end" }
+      ]
+    },
+    {
+      "id": "05-hiragana-aiueo",
+      "plan": "Idea 11",
+      "caption": {
+        "ne": "शून्यबाट जापानी: पहिलो पाँच अक्षर #gakuzen #japanesenepali #hiragana #learnjapanese #nepalitiktok",
+        "en": "Japanese from zero: the first five letters #gakuzen #hiragana #learnjapanese #japaneselanguage #nihongo"
+      },
+      "scenes": [
+        { "type": "hook", "text": { "ne": "हिरागाना あいうえお, ३० सेकेन्डमा", "en": "Hiragana あいうえお in 30 seconds" }, "say": { "ne": "हिरागानाका पहिलो पाँच अक्षर, तीस सेकेन्डमा", "en": "The first five hiragana, in thirty seconds" } },
+        { "type": "cards", "mode": "list", "title": { "ne": "पहिलो पाँच अक्षर", "en": "The first five letters" },
+          "items": [
+            { "jp": "あ", "kana": "a", "say": "あ", "mean": { "ne": "‘अ’ जस्तै", "en": "like “a” in “father”" }, "meanSay": { "ne": "अ जस्तै", "en": "like the a in father" } },
+            { "jp": "い", "kana": "i", "say": "い", "mean": { "ne": "‘इ’ जस्तै", "en": "like “ee” in “see”" }, "meanSay": { "ne": "इ जस्तै", "en": "like the ee in see" } },
+            { "jp": "う", "kana": "u", "say": "う", "mean": { "ne": "‘उ’ जस्तै", "en": "like “oo” in “food”, short" }, "meanSay": { "ne": "उ जस्तै", "en": "like the oo in food, but short" } },
+            { "jp": "え", "kana": "e", "say": "え", "mean": { "ne": "‘ए’ जस्तै", "en": "like “e” in “pet”" }, "meanSay": { "ne": "ए जस्तै", "en": "like the e in pet" } },
+            { "jp": "お", "kana": "o", "say": "お", "mean": { "ne": "‘ओ’ जस्तै", "en": "like “o” in “go”, short" }, "meanSay": { "ne": "ओ जस्तै", "en": "like the o in go, but short" } }
+          ] },
+        { "type": "cards", "mode": "one", "title": { "ne": "शब्द बनाउनुहोस्", "en": "Make words" },
+          "items": [
+            { "jp": "あい", "say": "あい", "mean": { "ne": "माया", "en": "love" } },
+            { "jp": "いえ", "say": "いえ", "mean": { "ne": "घर", "en": "house" } },
+            { "jp": "うえ", "say": "うえ", "mean": { "ne": "माथि", "en": "up, above" } },
+            { "jp": "あおい", "say": "あおい", "mean": { "ne": "नीलो", "en": "blue" } }
+          ] },
+        { "type": "text", "text": { "ne": "५० वटा पाठ Gakuzen मा निःशुल्क", "en": "All 50 lessons free on Gakuzen" }, "say": { "ne": "पचास वटा पाठ गाकुजेनमा निःशुल्क", "en": "All fifty lessons are free on Gakuzen" } },
+        { "type": "end" }
+      ]
+    },
+    {
+      "id": "06-work-words",
+      "plan": "Idea 12",
+      "caption": {
+        "ne": "जापानमा काम गर्ने साथीलाई ट्याग गर्नुहोस् #gakuzen #japanesenepali #japanjob #nepalinjapan #nihongo",
+        "en": "Tag a friend who works in Japan #gakuzen #japanjob #learnjapanese #nihongo #workinjapan"
+      },
+      "scenes": [
+        { "type": "hook", "text": { "ne": "जापानमा काम गर्दा चाहिने १० शब्द", "en": "10 words you need at work in Japan" }, "say": { "ne": "जापानमा काम गर्दा चाहिने दस शब्द" } },
+        { "type": "cards", "mode": "one", "title": { "ne": "काममा हरेक दिन", "en": "Every day at work" },
+          "items": [
+            { "jp": "はい", "say": "はい", "mean": { "ne": "हजुर, हो", "en": "yes" } },
+            { "jp": "すみません", "say": "すみません", "mean": { "ne": "माफ गर्नुहोस्", "en": "excuse me, sorry" } },
+            { "jp": "大丈夫です", "kana": "だいじょうぶです", "say": "だいじょうぶです", "mean": { "ne": "ठिक छ", "en": "it's okay, I'm fine" } },
+            { "jp": "お疲れ様です", "kana": "おつかれさまです", "say": "おつかれさまです", "mean": { "ne": "धेरै मेहनत गर्नुभयो (सहकर्मीलाई अभिवादन)", "en": "thanks for your hard work (greeting coworkers)" } },
+            { "jp": "わかりました", "say": "わかりました", "mean": { "ne": "बुझेँ", "en": "understood" } },
+            { "jp": "もう一度お願いします", "kana": "もういちどおねがいします", "say": "もういちどおねがいします", "mean": { "ne": "कृपया फेरि एकपटक भन्नुहोस्", "en": "please say it once more" } },
+            { "jp": "休憩", "kana": "きゅうけい", "say": "きゅうけい", "mean": { "ne": "आराम, ब्रेक", "en": "break time" } },
+            { "jp": "遅刻", "kana": "ちこく", "say": "ちこく", "mean": { "ne": "ढिलो आउनु", "en": "being late" } },
+            { "jp": "早退", "kana": "そうたい", "say": "そうたい", "mean": { "ne": "छिटो घर जानु", "en": "leaving work early" } },
+            { "jp": "お先に失礼します", "kana": "おさきにしつれいします", "say": "おさきにしつれいします", "mean": { "ne": "म पहिले जान्छु है (काम सकेर निस्कँदा)", "en": "excuse me for leaving first (going home)" } }
+          ] },
+        { "type": "text", "text": { "ne": "कुन शब्द सबैभन्दा काम लाग्यो?", "en": "Which one will you use first?" } },
+        { "type": "end" }
+      ]
+    },
+    {
+      "id": "07-konbini",
+      "plan": "Idea 18",
+      "caption": {
+        "ne": "कोन्बिनीमा अब नडराउनुहोस् #gakuzen #japanesenepali #nepalinjapan #lifeinjapan #studyinjapan",
+        "en": "Never panic at the konbini again #gakuzen #lifeinjapan #learnjapanese #konbini #studyinjapan"
+      },
+      "scenes": [
+        { "type": "hook", "text": { "ne": "कोन्बिनीमा क्यासियरले के भन्छ?", "en": "What does the konbini cashier say?" } },
+        { "type": "cards", "mode": "one", "title": { "ne": "क्यासियर → तपाईं", "en": "Cashier → you" }, "titleSay": { "ne": "क्यासियरले भन्छ, तपाईं जवाफ दिनुहोस्", "en": "The cashier asks, and you answer" },
+          "items": [
+            { "jp": "温めますか？", "kana": "あたためますか", "say": "あたためますか", "mean": { "ne": "तताउने हो?", "en": "Shall I heat it up?" },
+              "reply": { "jp": "はい、お願いします。", "kana": "はい、おねがいします", "say": "はい、おねがいします", "mean": { "ne": "हजुर, तताइदिनुहोस्।", "en": "Yes, please." } } },
+            { "jp": "袋はご利用ですか？", "kana": "ふくろはごりようですか", "say": "ふくろはごりようですか", "mean": { "ne": "झोला चाहिन्छ?", "en": "Do you need a bag?" },
+              "reply": { "jp": "いいえ、大丈夫です。", "kana": "いいえ、だいじょうぶです", "say": "いいえ、だいじょうぶです", "mean": { "ne": "पर्दैन, धन्यवाद।", "en": "No, I'm fine." } } },
+            { "jp": "ポイントカードはお持ちですか？", "kana": "ポイントカードはおもちですか", "say": "ポイントカードはおもちですか", "mean": { "ne": "पोइन्ट कार्ड छ?", "en": "Do you have a point card?" },
+              "reply": { "jp": "いいえ、ありません。", "kana": "いいえ、ありません", "say": "いいえ、ありません", "mean": { "ne": "छैन।", "en": "No, I don't." } } },
+            { "jp": "お箸はお付けしますか？", "kana": "おはしはおつけしますか", "say": "おはしはおつけしますか", "mean": { "ne": "चपस्टिक राखिदिऊँ?", "en": "Shall I add chopsticks?" },
+              "reply": { "jp": "はい、お願いします。", "kana": "はい、おねがいします", "say": "はい、おねがいします", "mean": { "ne": "हजुर, राखिदिनुहोस्।", "en": "Yes, please." } } }
+          ] },
+        { "type": "text", "text": { "ne": "अब कोन्बिनीमा नडराउनुहोस्!", "en": "Now the konbini is easy!" } },
+        { "type": "end" }
+      ]
+    }
+  ]
+}
