@@ -13,6 +13,10 @@ Read first, every time:
 3. `scripts/tiktok/HISTORY.md` — every video so far. Never repeat a hook,
    structure or scenario; each new video must improve on at least one thing.
 4. `scripts/tiktok/README.md` — the tool.
+5. Hooks: use the **viral-hooks** skill (`.claude/skills/viral-hooks`, installed
+   2026-12-25 at the owner's OK) to draft 3 hook options per new video, then pick
+   one that is new against HISTORY.md. Owner rules still win: English, under
+   12 words, no clickbait the video can't deliver, Japanese said by the Japanese voice.
 
 Hard rules: **English voice on every scene of every video** (owner rule; the
 tool refuses otherwise), **Japanese words spoken by the Japanese voice**
