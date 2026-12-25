@@ -52,8 +52,28 @@ an `en` version. The scene types are:
 - `cards`: words or phrases, each read in Japanese, then its meaning.
   `mode: "list"` stacks them all on one screen (up to 5), `mode: "one"` shows one big card at a time.
   Items: `{ jp, kana?, say, mean: {ne, en}, reply? }`. `reply` is an answer card with the same fields (used for the konbini dialogue).
+  Items may have a `label` (e.g. a time of day, "7:00 · your neighbour"), shown on the card and narrated (`labelSay`).
+- `fix`: a mistake and its correction. `wrong {jp, kana?, say}` is read in Japanese, crossed out (buzz),
+  `why` explains; then `right {…}` appears in green (ding) and `fix` says what to do. Plus `title`.
+- `phone`: a phone showing **real** Gakuzen screens. `shots: [{ src, scroll?, text, say }]` where
+  `src` is a file in `screens/` (`home_full.png` + `scroll` in CSS px scrolls a whole page), or
+  `{ seq: "dict_eat", … }` plays a dictionary search typed letter by letter.
+  `screens.mjs` films them from the live site (public pages only) when missing; delete
+  `screens/` to refresh. Never use mock-ups.
 - `text`: a call to comment or save, `{ "type": "text", "text": {ne, en} }`
-- `end`: the logo end card (its text is in the top-level `end` block).
+- `end`: the logo end card (shared text in the top-level `end` block; a video's own `end`
+  overrides it, e.g. with the slogan and a `next` episode line).
+
+Quiz extras: `noReveal: true` makes a "comment your answer" quiz (no answer shown; put the
+answer to pin in the video's `pinnedAnswer`).
+
+Video fields:
+
+- `length: 60`: the video is exactly that long (the end card fills the rest; the maker stops
+  with "N s too long" if the scenes don't fit). Use `--plan` to see each scene's timing.
+- `short: true`: a short video with a quick end card (10–25 s total).
+- `series: {en}`: badge at the top right, e.g. "JLPT Challenge · Ep 1".
+- `caption`: the post text with hashtags.
 
 Voice rules:
 
@@ -61,7 +81,10 @@ Voice rules:
 - The Nepali/English voice reads the visible text. If that text has Japanese in
   it, or should be read differently (numbers, symbols), add an override next to it:
   `"say"` for hook/text, `"titleSay"`, `"promptSay"`, `"explainSay"`, `"meanSay"`.
-  Lines with Japanese and no override are shown but not read (the maker prints a warning).
+  **Owner rule: every scene must have an English voice.** The maker stops if a scene has no
+  narration, or if a narrated line has Japanese without an override.
+- Subtitles appear automatically for spoken words that aren't already on screen.
+  Spelled-out words for the voice ("J L P T", "N five", "gakuzen dot com") show normally.
 - Keep text inside the safe area; TikTok's buttons cover the right side and bottom.
 
 ## How it works

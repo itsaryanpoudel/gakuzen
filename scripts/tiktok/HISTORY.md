@@ -1,0 +1,87 @@
+# Gakuzen video history
+
+One record per video, newest last. Read this before planning a new video so
+no hook, structure or scene is repeated (see `docs/marketing/VIDEO_BRIEF.md`).
+**Performance:** add real numbers from the owner only. Never guess them.
+
+Posting order suggested on 2026-12-25 (one a day, 6:00 pm Nepal time):
+08 → 11 → 01 → 09 → 12 → 03 → 13 → 10 → 05 → 07 → 02 → 04 → 06.
+
+---
+
+## Batch 1 (2026-12-24/25): first 7 videos, 31–49 s
+
+The first format: a hook card, quiz or word cards, a "comment/save" line and
+the end card. All were narrated in English. On 2026-12-25 the hooks were
+re-made to be on screen from frame 1 with an impact sound and the Japanese
+teased big.
+
+| # | Title | Hook | Format | Lesson |
+|---|---|---|---|---|
+| 01 | 日 vs 目 | "Most beginners mix these up" | 2-choice quiz | Tell 日 and 目 apart |
+| 02 | は vs が | "You're probably using the wrong one" | quiz | は vs が |
+| 03 | Particle を | "You have 3 seconds. Ready?" | 4-choice quiz | を after the object |
+| 04 | 5 thank-yous | "Stop saying ありがとう to everyone" | word list | 5 ways to say thanks |
+| 05 | Hiragana あいうえお | "Read Japanese in 30 seconds" | one card at a time | The first 5 hiragana |
+| 06 | 10 work words | "Working in Japan? Learn these 10 first" | word list | Workplace words |
+| 07 | Konbini | "The cashier asks this… what do you say?" | dialogue cards | Konbini phrases |
+
+- **Different from earlier videos:** this batch was the first.
+- **Improve next time:** these videos had no series, no real Gakuzen screens,
+  no subtitles and no fixed length (all fixed in batch 2).
+- **Performance:** not yet available.
+
+---
+
+## Batch 2 (2026-12-25): the owner's brief, with episodes and shorts
+
+New in the tool: exactly-60-second episodes, short videos, series badges,
+subtitles, real Gakuzen screens filmed from the live site (a phone scene),
+"mistake → fix" cards, story cards with times of day, no-answer comment
+challenges, and the English-voice rule.
+
+### 08: Can you pass JLPT N5? (JLPT Challenge · Ep 1)
+- **Topic:** N5 kanji reading, a particle, then a harder kanji word.
+- **Hook:** the "N5" card + "Can you pass JLPT N5?", tag "3 questions · each one harder".
+- **Format:** a progressive quiz (Easy → Medium → Hard), then "your score" cards. 60.0 s.
+- **Visual style:** quiz tiles with a countdown ring. The payoff is a score list. Real screens: sign-up page (N5–N1 quizzes), home page (Kanji, vocabulary and grammar).
+- **Main lesson:** 水 = みず; ７時**に** (に marks a time); 来週 = らいしゅう (next week).
+- **CTA:** slogan + gakuzen.com. "Next: Ep 2 · the N4 challenge".
+- **Different from earlier videos:** the first progressive-difficulty challenge, the first series episode and the first real-screen demo.
+- **Improve next time:** the score cards could be more emotional (a "level badge" reveal).
+- **Performance:** not yet available.
+
+### 09: 3 beginner mistakes (Mistakes · Ep 1)
+- **Topic:** politeness mistakes.
+- **Hook:** the "あなた" card + "This word can sound rude in Japanese", tag "+ 2 more beginner mistakes".
+- **Format:** three mistake → fix cards (crossed out in red with a buzz, then the right version in green with a ding). 60.0 s.
+- **Visual style:** red/green correction cards. Real screens: two live dictionary searches typed letter by letter ("sayounara", "eat").
+- **Main lesson:** use name + さん instead of あなた; never さん on your own name; じゃあ、またね with friends instead of さようなら.
+- **CTA:** slogan. "Next: Ep 2 · vocabulary mistakes".
+- **Different from earlier videos:** the first correction format and the first live typing demo.
+- **Improve next time:** add a short real-life scene (who says it to whom) before each mistake.
+- **Performance:** not yet available.
+
+### 10: Day 1 in Japan, 5 phrases before lunch (From Zero · Ep 1)
+- **Topic:** survival phrases.
+- **Hook:** the "Day 1" card + "Day 1 in Japan. You know zero Japanese.", tag "5 phrases to get you to lunch".
+- **Format:** a story told by the clock (7:00 neighbour → 7:40 train → 10:30 shop → 12:00 lunch → 12:20 paying). 60.0 s.
+- **Visual style:** full-height flashcards with a time badge. Real screens: sign-up "I'm new to Japanese → Zero Course", dictionary search "sumimasen".
+- **Main lesson:** おはようございます, すみません, いくらですか, これ、ください, 大丈夫です.
+- **CTA:** slogan. "Next: Ep 2 · hiragana from zero".
+- **Different from earlier videos:** the first story/time-line format.
+- **Improve next time:** use the scene backgrounds to set the place (station, shop) visually.
+- **Performance:** not yet available.
+
+### 11: Read 来週, no romaji (short, spin-off of 08)
+- **Hook:** the "来週" card + "Can you read this? No romaji."; **format:** one quiz, 15.9 s.
+- **Different from earlier videos:** the first short spin-off. **Performance:** not yet available.
+
+### 12: Think twice before calling someone あなた (short, spin-off of 09)
+- **Hook:** the "あなた" card + "Think twice before calling someone this"; **format:** one fix card, 20.2 s.
+- **Performance:** not yet available.
+
+### 13: Which particle fits? バス＿乗ります (short, comment challenge)
+- **Hook:** に を で + "No answer in this video. You decide."; **format:** quiz without a reveal, 16.3 s.
+- **Pin this comment 2–3 hours after posting:** "Answer: に! 乗る (to ride) takes に: バスに乗ります = I ride the bus. Many learners say バスを乗ります. Did you get it?"
+- **Different from earlier videos:** the first no-answer comment challenge. **Performance:** not yet available.

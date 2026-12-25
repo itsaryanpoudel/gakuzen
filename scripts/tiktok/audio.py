@@ -150,6 +150,13 @@ def sfx(name):
         boom = np.sin(2 * np.pi * np.cumsum(f) / SR) * env_exp(n, 0.22)
         hit = rng.standard_normal(n) * env_exp(n, 0.02)
         return 0.95 * (boom + 0.35 * hit) / 1.2
+    if name == 'buzz':  # soft "wrong answer" two-note
+        n = int(0.42 * SR); t = np.arange(n) / SR
+        f = np.where(t < 0.19, 233.0, 185.0)
+        ph = 2 * np.pi * np.cumsum(f) / SR
+        y = np.sin(ph) + 0.35 * np.sin(2 * ph) + 0.2 * np.sin(3 * ph)
+        env = np.minimum(1, (t % 0.21) / 0.008) * np.exp(-(t % 0.21) / 0.09)
+        return 0.55 * y / 1.55 * env
     if name == 'pop':
         n = int(0.14 * SR); t = np.arange(n) / SR
         f = 950 - 450 * t / 0.14

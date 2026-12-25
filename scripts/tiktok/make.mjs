@@ -4,6 +4,7 @@
 //   node scripts/tiktok/make.mjs                 every video in videos.json, Nepali + English
 //   node scripts/tiktok/make.mjs 01 04 --lang ne  only videos whose id starts with 01 or 04, Nepali only
 //   options: --out <dir> (default scripts/tiktok/out)  --no-narration (preview without Nepali/English voice)
+//            --plan (print each scene's start and length, no video)
 //
 // Each video comes out as out/<id>/<id>_<lang>.mp4 (1080x1920, 30 fps, H.264 + AAC)
 // plus cover_<lang>.jpg and caption_<lang>.txt, ready to upload.
@@ -27,6 +28,7 @@ const opt = (name, dflt) => { const i = argv.indexOf(name); return i >= 0 ? argv
 const LANGS = opt('--lang', 'en').split(',')  // Nepali needs the Azure key: --lang ne or --lang ne,en
 const OUT = path.resolve(opt('--out', path.join(HERE, 'out')))
 const NO_NARR = argv.includes('--no-narration') ? (argv.splice(argv.indexOf('--no-narration'), 1), true) : false
+const PLAN = argv.includes('--plan') ? (argv.splice(argv.indexOf('--plan'), 1), true) : false  // timings only, no render
 const ONLY = argv.filter((a) => !a.startsWith('--'))
 
 const spec = JSON.parse(fs.readFileSync(path.join(HERE, 'videos.json'), 'utf8'))
@@ -47,9 +49,14 @@ const key = (lang, text) => crypto.createHash('sha1').update(lang + '|' + ENGINE
 function spoken(lang, text, say) {
   const s = (say?.[lang] ?? text?.[lang])?.replace(/\[\[|\]\]/g, '')
   if (!s) return null
-  if (JP.test(s)) { console.warn(`  ! not narrated (has Japanese, add a "say"): ${s}`); return null }
+  // Owner rule: every video has a voice all the way through. A line the narrator
+  // can't read (Japanese characters) must get a "say" with how to read it.
+  if (JP.test(s)) throw new Error(`voice rule: the narrator can't read "${s}". Add a "say" (${lang}) for it in videos.json.`)
   return s
 }
+// The end card: shared text, which a video can override (e.g. a "next episode" line).
+const endOf = (video) => ({ ...spec.end, ...(video.end || {}) })
+const SCREENS = path.join(HERE, 'screens')
 
 function voiceLines(video, lang) {
   const lines = []
@@ -57,15 +64,18 @@ function voiceLines(video, lang) {
   const ja = (s) => { if (s) lines.push({ key: key('ja', s), lang: 'ja', text: s }) }
   for (const sc of video.scenes) {
     if (sc.type === 'hook' || sc.type === 'text') narr(sc.text, sc.say)
+    if (sc.type === 'fix') { narr(sc.title, sc.titleSay); ja(sc.wrong.say); narr(sc.why, sc.whySay); ja(sc.right.say); narr(sc.fix, sc.fixSay) }
+    if (sc.type === 'phone') for (const sh of sc.shots) narr(sh.text, sh.say)
     if (sc.type === 'quiz') { narr(sc.prompt, sc.promptSay); ja(sc.say); narr(sc.explain, sc.explainSay) }
     if (sc.type === 'cards') {
       narr(sc.title, sc.titleSay)
       for (const it of sc.items) {
+        if (it.label) narr(it.label, it.labelSay)
         ja(it.say); narr(it.mean, it.meanSay)
         if (it.reply) { ja(it.reply.say); narr(it.reply.mean, it.reply.meanSay) }
       }
     }
-    if (sc.type === 'end') narr(null, spec.end.say)
+    if (sc.type === 'end') narr(null, endOf(video).say)
   }
   return lines
 }
@@ -89,14 +99,24 @@ function build(video, lang, durs) {
     return tr(p)
   }
   const sfx = (t, name, gain = 1) => events.push({ t, kind: 'sfx', name, gain })
-  // say a narrator line at t; returns its length (0 if not narrated, a reading pause in preview)
-  const narr = (t, text, say) => {
+  const subs = []
+  let voiced = 0
+  const norm = (x) => String(x ?? '').toLowerCase().replace(/\[\[|\]\]/g, '').replace(/[^a-z0-9\u0900-\u097f]+/g, '')
+  // say a narrator line at t; returns its length (a reading pause in preview).
+  // Subtitles show the spoken words whenever they aren't already on screen.
+  const narr = (t, text, say, sub = true) => {
     const s = spoken(lang, text, say)
     if (!s) return 0
-    if (NO_NARR) return Math.min(3.5, 0.6 + s.length * 0.055)
-    const k = key(lang, s)
-    events.push({ t, kind: 'voice', file: path.join(OUT, '_voices', `${k}.wav`) })
-    return durs[k]
+    voiced++
+    let d
+    if (NO_NARR) d = Math.min(3.5, 0.6 + s.length * 0.055)
+    else {
+      const k = key(lang, s)
+      events.push({ t, kind: 'voice', file: path.join(OUT, '_voices', `${k}.wav`) })
+      d = durs[k]
+    }
+    if (sub && norm(s) !== norm(text?.[lang])) subs.push({ t, d, s })
+    return d
   }
   const ja = (t, s) => {
     if (!s) return 0
@@ -108,9 +128,10 @@ function build(video, lang, durs) {
 
   const scenes = []
   let t = 0
-  for (const sc of video.scenes) {
+  for (const [si, sc] of video.scenes.entries()) {
     const t0 = t
     let html = '', dur = 0
+    voiced = 0
     if (sc.type === 'hook') {
       // The first second decides whether people keep watching: everything is on
       // screen from frame 0, punches in with an impact, and teases the Japanese.
@@ -118,7 +139,7 @@ function build(video, lang, durs) {
       sfx(t0 + 0.05, 'whoosh', 0.5)
       const tease = sc.tease ?? []
       tease.forEach((_, i) => sfx(t0 + 0.12 + i * 0.12, 'pop', 0.7))
-      const v = narr(t0 + 0.15, sc.text, sc.say)
+      const v = narr(t0 + 0.15, sc.text, sc.say, false)  // the hook card already shows the words
       dur = Math.max(2.6, 0.15 + v + 0.7)
       const hl = (str) => esc(str).replace(/\[\[(.+?)\]\]/g, (_, w) => `<mark class="${tr([[t0 + 0.3, 'transform:scale(1)'], [t0 + 0.45, 'transform:scale(1.1) rotate(-2deg)'], [t0 + 0.65, 'transform:scale(1)'], [t0 + 1.5, 'transform:scale(1)'], [t0 + 1.65, 'transform:scale(1.07) rotate(1deg)'], [t0 + 1.85, 'transform:scale(1)']], 'ease-out')}">${w}</mark>`)
       const teaseHtml = tease.length ? `<div class="tease">${tease.map((g, i) => {
@@ -137,21 +158,25 @@ function build(video, lang, durs) {
       const c = t0 + 0.4 + Math.max(vp, 0.8) + 0.3
       for (let i = 0; i < 3; i++) sfx(c + i, 'tick', 0.4)
       const r = c + 3
-      sfx(r, 'ding', 0.7)
-      const vj = ja(r + 0.4, sc.say)
-      const te = r + 0.4 + vj + 0.35
+      // noReveal: a "comment your answer" quiz. The answer is not shown (pin it as a comment).
+      sfx(r, sc.noReveal ? 'pop' : 'ding', 0.7)
+      const vj = sc.noReveal ? 0 : ja(r + 0.4, sc.say)
+      const te = sc.noReveal ? r + 0.25 : r + 0.4 + vj + 0.35
       const ve = narr(te, sc.explain, sc.explainSay)
+      if (sc.noReveal && !ve) throw new Error('a noReveal quiz needs an explain line (e.g. "Comment your answer!")')
       dur = te - t0 + Math.max(ve, 1.6) + 0.8
       const four = sc.choices.length > 2
       const okCls = tr([[r, 'opacity:0;transform:scale(1.15)'], [r + 0.3, 'opacity:1;transform:scale(1)']])
       const dimCls = tr([[r, 'opacity:1'], [r + 0.3, 'opacity:.35']])
-      const choices = sc.choices.map((ch, i) => `<div class="choice ${four ? 'four' : ''} ${i === sc.correct ? '' : dimCls}">
-          <span class="jp">${esc(ch.jp)}</span>${i === sc.correct ? `<div class="ok ${okCls}"><span class="jp">${esc(ch.jp)}</span><i>✓</i></div>` : ''}</div>`).join('')
+      const cfs = (ch) => Math.min(four ? 110 : 190, Math.floor(350 / [...ch.jp].length))
+      const reveal = !sc.noReveal
+      const choices = sc.choices.map((ch, i) => `<div class="choice ${four ? 'four' : ''} ${reveal && i !== sc.correct ? dimCls : ''}" style="font-size:${cfs(ch)}px">
+          <span class="jp">${esc(ch.jp)}</span>${reveal && i === sc.correct ? `<div class="ok ${okCls}"><span class="jp">${esc(ch.jp)}</span><i>✓</i></div>` : ''}</div>`).join('')
       const ring = tr([[c, 'stroke-dashoffset:0'], [c + 3, 'stroke-dashoffset:597']], 'linear')
       const nums = [3, 2, 1].map((n, i) => `<div class="n ${tr([[c + i - 0.01, 'opacity:0;transform:scale(1.4)'], [c + i + 0.15, 'opacity:1;transform:scale(1)'], [c + i + 0.85, 'opacity:1;transform:scale(1)'], [c + i + 1, 'opacity:0;transform:scale(.8)']])}">${n}</div>`).join('')
       html = `<div class="pill">${L(sc.label)}</div>
         <div class="prompt">${L(sc.prompt)}</div>
-        ${sc.big ? `<div class="bigbox"><div class="big jp" style="font-size:${Math.min(64, Math.floor(740 / [...sc.big].length))}px">${esc(sc.big)}</div>${sc.bigKana ? `<div class="bigk jp">${esc(sc.bigKana)}</div>` : ''}</div>` : ''}
+        ${sc.big ? `<div class="bigbox"><div class="big jp" style="font-size:${Math.min([...sc.big].length <= 3 ? 150 : 64, Math.floor(740 / [...sc.big].length))}px">${esc(sc.big)}</div>${sc.bigKana ? `<div class="bigk jp">${esc(sc.bigKana)}</div>` : ''}</div>` : ''}
         <div class="choices ${four ? 'four' : ''}">${choices}</div>
         <div class="slot">
           <div class="count ${tr([[c - 0.3, 'opacity:0'], [c, 'opacity:1'], [r - 0.05, 'opacity:1'], [r + 0.2, 'opacity:0']])}">
@@ -168,7 +193,8 @@ function build(video, lang, durs) {
       sc.items.forEach((it, i) => {
         const a = s
         sfx(a, 'pop', 0.8)
-        const vj = ja(a + 0.3, it.say)
+        const vl = it.label ? narr(a + 0.3, it.label, it.labelSay) : 0
+        const vj = ja(a + 0.3 + (vl ? vl + 0.25 : 0), it.say) + (vl ? vl + 0.25 : 0)
         const tm = a + 0.3 + vj + 0.3
         const vm = narr(tm, it.mean, it.meanSay)
         let e = tm + Math.max(vm, 1.0) + 0.45
@@ -188,7 +214,7 @@ function build(video, lang, durs) {
         if (sc.mode === 'one') {
           const last = i === n - 1
           parts.push(`<div class="one ${vis(a, last ? null : e, 'translateX(80px)', 'none')}">
-            <div class="counter">${i + 1} / ${n}</div>
+            <div class="counter ${it.label ? 'lab' : ''}">${it.label ? L(it.label) : `${i + 1} / ${n}`}</div>
             <div class="j jp" style="font-size:${Math.min(220, Math.floor(760 / len))}px">${esc(it.jp)}</div>
             ${it.kana ? `<div class="k jp" style="font-size:${Math.min(48, Math.floor(780 / [...it.kana].length))}px">${esc(it.kana)}</div>` : ''}
             <div class="m ${vis(tm - 0.1, null, 'translateY(20px)')}">${L(it.mean)}</div>${reply}</div>`)
@@ -207,6 +233,68 @@ function build(video, lang, durs) {
       html = `<div class="title">${L(sc.title)}</div>
         ${sc.mode === 'one' ? `<div class="stack">${parts.join('')}</div>` : `<div class="list ${n >= 5 ? 'tight' : ''}">${parts.join('')}</div>`}`
     }
+    if (sc.type === 'fix') {
+      sfx(t0, 'pop', 0.8)
+      const vt = narr(t0 + 0.2, sc.title, sc.titleSay)
+      const w = t0 + 0.2 + Math.max(vt, 0.6) + 0.2
+      const vw = ja(w + 0.3, sc.wrong.say)
+      const x = w + 0.3 + vw + 0.25  // cross it out
+      sfx(x, 'buzz', 0.6)
+      const vy = narr(x + 0.45, sc.why, sc.whySay)
+      const r = x + 0.45 + Math.max(vy, 1) + 0.35  // the right way
+      sfx(r, 'ding', 0.6)
+      const vr = ja(r + 0.3, sc.right.say)
+      const f = r + 0.3 + vr + 0.25
+      const vf = narr(f, sc.fix, sc.fixSay)
+      dur = f - t0 + Math.max(vf, 1.2) + 0.8
+      const card = (o, cls, mk) => {
+        const len = [...o.jp].length
+        return `<div class="j jp" style="font-size:${Math.min(80, Math.floor(700 / len))}px">${esc(o.jp)}</div>${o.kana ? `<div class="k jp" style="font-size:${Math.min(36, Math.floor(700 / [...o.kana].length))}px">${esc(o.kana)}</div>` : ''}<div class="mk ${cls}">${mk}</div>`
+      }
+      html = `<div class="pill">${L(sc.title)}</div>
+        <div class="fx bad ${vis(w, null, 'translateX(-70px)')}">${card(sc.wrong, '', '✗')}
+          <div class="strike ${tr([[x, 'transform:scaleX(0)'], [x + 0.3, 'transform:scaleX(1)']])}"></div></div>
+        <div class="why bad ${vis(x + 0.35, null, 'translateY(20px)')}">${L(sc.why)}</div>
+        <div class="fx good ${vis(r, null, 'translateX(70px)')}">${card(sc.right, 'g', '✓')}</div>
+        <div class="why good ${vis(f - 0.1, null, 'translateY(20px)')}">${L(sc.fix)}</div>`
+    }
+    if (sc.type === 'phone') {
+      // A phone showing real screens filmed from the live site (screens.mjs):
+      // { src, scroll } scrolls a whole-page shot; { seq } plays a typed search.
+      let s = t0 + 0.2
+      const caps = [], imgs = []
+      const W_SCREEN = 440, CSS_W = 390
+      const ph = tr([[t0, 'transform:translateY(70px) rotate(-3deg)'], [t0 + 0.55, 'transform:none']], 'cubic-bezier(.2,1.2,.4,1)')
+      sc.shots.forEach((sh, i) => {
+        const a = s
+        if (i > 0) sfx(a, 'whoosh', 0.35)
+        const v = narr(a + 0.25, sh.text, sh.say)
+        const e = a + Math.max(sh.seq ? 3.6 : 3.0, 0.25 + v + 0.7)
+        const last = i === sc.shots.length - 1
+        caps.push(`<div class="${vis(a, last ? null : e, 'translateY(24px)', 'none')}">${L(sh.text)}</div>`)
+        const showCls = i === 0 ? (last ? '' : tr([[0, 'opacity:1'], [e - 0.2, 'opacity:1'], [e, 'opacity:0']])) : tr([[a - 0.01, 'opacity:0'], [a + 0.3, 'opacity:1'], ...(last ? [] : [[e - 0.2, 'opacity:1'], [e, 'opacity:0']])])
+        if (sh.seq) {
+          const files = fs.readdirSync(SCREENS).filter((f) => f.startsWith(sh.seq + '_')).sort((p, q) => parseInt(p.split('_').pop()) - parseInt(q.split('_').pop()))
+          const typeEnd = a + 0.4 + (e - a) * 0.4
+          const frames = files.map((f, k) => {
+            const ta = a + 0.4 + ((typeEnd - a - 0.4) * k) / Math.max(1, files.length - 1)
+            const tb = k === files.length - 1 ? null : a + 0.4 + ((typeEnd - a - 0.4) * (k + 1)) / Math.max(1, files.length - 1)
+            const pts = k === 0 ? [[0, 'opacity:1']] : [[ta - 0.001, 'opacity:0'], [ta, 'opacity:1']]
+            if (tb != null) pts.push([tb - 0.001, 'opacity:1'], [tb, 'opacity:0'])
+            return `<img class="${tr(pts, 'linear')}" src="${pathToFileURL(path.join(SCREENS, f))}">`
+          }).join('')
+          imgs.push(`<div class="shot ${showCls}">${frames}</div>`)
+        } else {
+          const px = (sh.scroll || 0) * (W_SCREEN / CSS_W)
+          const mv = px ? tr([[a + 0.8, 'transform:translateY(0)'], [e - 0.3, `transform:translateY(-${px}px)`]], 'cubic-bezier(.45,0,.25,1)') : ''
+          imgs.push(`<div class="shot ${showCls}"><img class="${mv}" src="${pathToFileURL(path.join(SCREENS, sh.src))}"></div>`)
+        }
+        s = e
+      })
+      dur = s - t0 + 0.3
+      html = `<div class="ph-wrap"><div class="ph-cap">${caps.join('')}</div>
+        <div class="phone ${ph}"><div class="screen">${imgs.join('')}</div><div class="notch"></div></div></div>`
+    }
     if (sc.type === 'text') {
       sfx(t0, 'pop')
       const v = narr(t0 + 0.3, sc.text, sc.say)
@@ -214,20 +302,50 @@ function build(video, lang, durs) {
       html = `<div class="say ${tr([[t0, 'transform:scale(.8)'], [t0 + 0.4, 'transform:scale(1)']], 'cubic-bezier(.2,1.5,.4,1)')}">${L(sc.text)}</div>`
     }
     if (sc.type === 'end') {
+      const E = endOf(video)
       sfx(t0, 'chime')
-      const v = narr(t0 + 0.5, null, spec.end.say)
-      dur = Math.max(3.2, 0.5 + v + 1.2)
+      const v = narr(t0 + 0.4, null, E.say, false)  // the card shows the words
+      const need = Math.max(video.short ? 1.8 : 3.2, 0.4 + v + (video.short ? 0.5 : 0.8))
+      if (video.length) {
+        // Exactly video.length seconds: the end card takes whatever time is left.
+        const left = video.length - t0
+        if (left < need - 1e-6 && PLAN) console.log(`  ! ${(t0 + need - video.length).toFixed(1)} s too long for ${video.length} s`)
+        else if (left < need - 1e-6) throw new Error(`${video.id} is ${(t0 + need - video.length).toFixed(1)} s too long for ${video.length} s: shorten a scene`)
+        dur = Math.max(left, need)
+      } else dur = need
       html = `<div class="endcard ${tr([[t0, 'transform:translateY(60px)'], [t0 + 0.5, 'transform:none']])}">
         <div class="logo"><img src="${pathToFileURL(path.join(ROOT, 'public/brand/logo-full.png'))}"></div>
-        <div class="et">${L(spec.end.text)}</div><div class="es">${L(spec.end.sub)} <span>↑</span></div></div>`
+        <div class="et">${L(E.text)}</div><div class="es">${L(E.sub)} <span>↑</span></div>
+        ${E.next ? `<div class="next ${vis(t0 + 0.9, null, 'translateY(20px)')}">${L(E.next)}</div>` : ''}</div>`
+      if (!voiced && !NO_NARR) throw new Error(`voice rule: ${video.id} end card has no English voice`)
       scenes.push({ t0, dur, html, end: true })
       t += dur
       continue
     }
+    if (!voiced && !NO_NARR) throw new Error(`voice rule: ${video.id} scene ${si + 1} (${sc.type}) has no English voice. Add narration.`)
     scenes.push({ t0, dur, html })
     t += dur
   }
-  const T = Math.ceil(t * FPS) / FPS
+  const T = Math.ceil(t * FPS - 1e-6) / FPS
+
+  // Subtitles: spoken words split into short lines, timed across each voice line.
+  const subHtml = subs.map(({ t: st, d, s: words }) => {
+    const chunks = []
+    for (const w of words.split(/\s+/)) {
+      const c = chunks[chunks.length - 1]
+      if (c && (c + ' ' + w).length <= 34) chunks[chunks.length - 1] = c + ' ' + w
+      else chunks.push(w)
+    }
+    const total = chunks.reduce((n, c) => n + c.length, 0)
+    let a = st
+    return chunks.map((c) => {  // spelled-out words read back as normal text
+      const b = a + (d * c.length) / total
+      c = c.replace(/\bJ L P T\b/g, 'JLPT').replace(/\bN (one|two|three|four|five)\b/gi, (_, n) => 'N' + (['one', 'two', 'three', 'four', 'five'].indexOf(n.toLowerCase()) + 1)).replace(/\bGakuzen dot com\b/gi, 'gakuzen.com').replace(/ dot com\b/gi, '.com')
+      const el = `<div class="sub ${tr([[a - 0.001, 'opacity:0'], [a, 'opacity:1'], [b + 0.08, 'opacity:1'], [b + 0.081, 'opacity:0']], 'linear')}"><span>${esc(c)}</span></div>`
+      a = b
+      return el
+    }).join('')
+  }).join('')
 
   // Scene containers fade in/out; the last scene stays to the end.
   const body = scenes.map((s, i) => {
@@ -273,7 +391,7 @@ body{width:${W}px;height:${H}px;overflow:hidden;font-family:GzNe,GzJP,sans-serif
 .choice.four{height:170px;font-size:110px}
 .ok{position:absolute;inset:-6px;background:#1F9D55;color:#fff;display:flex;align-items:center;justify-content:center;border-radius:40px}
 .ok i{position:absolute;right:22px;top:12px;font-style:normal;font-size:60px;font-family:GzNe}
-.slot{position:relative;height:250px}
+.slot{position:relative;height:250px;flex-shrink:0}
 .count{position:absolute;left:50%;top:10px;width:210px;height:210px;margin-left:-105px}
 .count svg{position:absolute;inset:0;transform:rotate(-90deg)}
 .count .n{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:120px;font-weight:700;color:#C8102E}
@@ -284,8 +402,8 @@ body{width:${W}px;height:${H}px;overflow:hidden;font-family:GzNe,GzJP,sans-serif
 .row .j{line-height:1.25}.row .k{font-size:34px;color:#2F5BD3;margin-left:8px}
 .row .kl{font-size:34px;color:#2F5BD3;line-height:1.2}
 .row .m{font-size:46px;line-height:1.25;margin-top:2px}
-.stack{position:relative;height:900px}
-.one{position:absolute;left:0;right:0;top:0;background:#fff;border-radius:48px;padding:40px 40px 50px;text-align:center;box-shadow:0 24px 50px rgba(24,33,47,.12);display:flex;flex-direction:column;align-items:center;gap:14px;border-top:16px solid #2F5BD3}
+.stack{position:relative;height:880px}
+.one{position:absolute;left:0;right:0;top:0;bottom:0;justify-content:center;background:#fff;border-radius:48px;padding:40px 40px 50px;text-align:center;box-shadow:0 24px 50px rgba(24,33,47,.12);display:flex;flex-direction:column;align-items:center;gap:14px;border-top:16px solid #2F5BD3}
 .one .counter{font-size:36px;color:#6B7A93;font-weight:700}
 .one .j{line-height:1.15}.one .k{color:#2F5BD3}
 .one .m{font-size:62px;font-weight:700;line-height:1.25;color:#00224D}
@@ -295,12 +413,33 @@ body{width:${W}px;height:${H}px;overflow:hidden;font-family:GzNe,GzJP,sans-serif
 .endbg{position:absolute;inset:0;background:linear-gradient(170deg,#00224D 0%,#0B3A80 100%);display:flex;align-items:center;justify-content:center}
 .endcard{display:flex;flex-direction:column;align-items:center;gap:44px;margin-top:-120px;width:840px;margin-right:140px;margin-left:100px}
 .endcard .logo{background:#fff;border-radius:48px;padding:40px 60px}.endcard .logo img{width:560px;display:block}
-.et{color:#fff;font-size:78px;font-weight:700;text-align:center}.es{color:#F5A524;font-size:60px;font-weight:700}
+.et{color:#fff;font-size:78px;font-weight:700;text-align:center;line-height:1.2}.es{color:#F5A524;font-size:60px;font-weight:700}
+.next{background:rgba(255,255,255,.12);border:3px solid rgba(255,255,255,.35);color:#fff;font-size:44px;font-weight:700;padding:14px 36px;border-radius:999px}
+.series{position:absolute;right:70px;top:166px;background:#00224D;color:#fff;font-size:30px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:10px 26px;border-radius:999px;border-bottom:5px solid #C8102E}
+.sub{position:absolute;left:70px;width:840px;top:1492px;text-align:center}
+.sub span{display:inline-block;background:rgba(0,34,77,.9);color:#fff;font-size:46px;font-weight:700;line-height:1.25;padding:10px 28px;border-radius:20px;box-shadow:0 10px 24px rgba(0,34,77,.25)}
+.one .counter.lab{background:#00224D;color:#fff;border-radius:999px;padding:8px 30px;font-size:38px}
+.fx{position:relative;background:#fff;border-radius:38px;padding:26px 30px;border:7px solid #C8102E;text-align:center;box-shadow:0 14px 30px rgba(24,33,47,.10)}
+.fx.good{border-color:#1F9D55;background:#E7F6EE}
+.fx .j{line-height:1.25}.fx .k{color:#2F5BD3;margin-top:4px}
+.fx .mk{position:absolute;right:-16px;top:-26px;width:86px;height:86px;border-radius:50%;background:#C8102E;color:#fff;font-size:52px;font-family:GzNe;font-weight:700;display:flex;align-items:center;justify-content:center}
+.fx .mk.g{background:#1F9D55}
+.fx .strike{position:absolute;left:26px;right:26px;top:50%;height:9px;margin-top:-4px;background:#C8102E;border-radius:5px;transform-origin:left center}
+.why{font-size:50px;font-weight:700;line-height:1.25;text-align:center;color:#C8102E}.why.good{color:#1F9D55}
+.ph-wrap{display:flex;flex-direction:column;align-items:center;gap:22px}
+.ph-cap{position:relative;height:150px;width:100%}
+.ph-cap>div{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:56px;font-weight:700;line-height:1.18;color:#00224D}
+.phone{position:relative;width:472px;height:984px;background:#0E1420;border-radius:64px;padding:16px;box-shadow:0 40px 80px rgba(0,34,77,.35),inset 0 0 0 3px #39424F}
+.screen{position:relative;width:440px;height:952px;border-radius:48px;overflow:hidden;background:#F3F6FB}
+.shot{position:absolute;inset:0}.shot img{position:absolute;left:0;top:0;width:440px}
+.notch{position:absolute;left:50%;top:28px;width:120px;height:34px;margin-left:-60px;background:#0E1420;border-radius:20px}
 ${css}
 </style></head><body>
 <div class="bg">${blob(-160, 260, 620, '#9CC3FF', 120, 80)}${blob(620, 1080, 560, '#FFD27A', -120, -90)}${blob(80, 1500, 480, '#9FE3C5', 160, -60)}</div>
 <div class="header"><img src="${pathToFileURL(path.join(ROOT, 'public/brand/logo-mark.png'))}"><b>Gakuzen</b><span>学善</span></div>
+${video.series ? `<div class="series">${L(video.series)}</div>` : ''}
 ${body}
+${subHtml}
 </body></html>`
   return { html, T, events, scenes }
 }
@@ -334,6 +473,11 @@ async function render(browser, html, T, file, coverAt, coverFile) {
   fs.rmSync(tmp)
 }
 
+// Real screens for phone scenes: film them from the live site if any are missing.
+const needs = videos.flatMap((v) => v.scenes.filter((sc) => sc.type === 'phone').flatMap((sc) => sc.shots))
+const missing = needs.some((sh) => sh.seq ? !fs.existsSync(path.join(SCREENS, `${sh.seq}_0.png`)) : !fs.existsSync(path.join(SCREENS, sh.src)))
+if (missing) { console.log('• filming real screens from the live site'); await (await import('./screens.mjs')).capture() }
+
 const browser = await chromium.launch()
 for (const v of videos) {
   for (const lang of LANGS) {
@@ -341,7 +485,13 @@ for (const v of videos) {
     fs.mkdirSync(dir, { recursive: true })
     console.log(`• ${v.id} [${lang}]`)
     const durs = makeVoices(voiceLines(v, lang), dir, lang)
-    const { html, T, events } = build(v, lang, durs)
+    const { html, T, events, scenes } = build(v, lang, durs)
+    if (PLAN) {
+      scenes.forEach((sc, i) => console.log(`  ${String(i + 1).padStart(2)}  ${v.scenes[i].type.padEnd(6)} ${sc.t0.toFixed(1).padStart(5)} s  +${sc.dur.toFixed(1)} s`))
+      console.log(`  total ${T.toFixed(1)} s`)
+      fs.rmSync(path.join(dir, `lines_${lang}.json`), { force: true })
+      continue
+    }
     const file = path.join(dir, `${v.id}_${lang}.mp4`)
     fs.writeFileSync(file.replace(/\.mp4$/, '.json'), JSON.stringify({ duration: T, events, musicSeed: parseInt(v.id, 10) || 1 }))
     execFileSync('python3', [path.join(HERE, 'audio.py'), 'mix', file.replace(/\.mp4$/, '.json'), file.replace(/\.mp4$/, '.wav')])

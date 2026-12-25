@@ -1,0 +1,105 @@
+# Gakuzen marketing videos: the owner's brief (standing rules)
+
+The owner gave this brief on 2026-12-25, as two pasted documents: the
+"60-second viral marketing video master prompt" and "Continuous growth &
+future video evolution system". This file condenses it rule by rule. Read it,
+with `docs/marketing/VIDEO_STRATEGY.md` and `scripts/tiktok/HISTORY.md`,
+before planning or making any Gakuzen video.
+
+## Owner rules (hard rules: the tool enforces the first)
+
+1. **An English voice on every video, all the way through.** Every scene is
+   narrated in English. (The owner wrote "Also add voice on all. English. Make
+   that rule!!".) `make.mjs` refuses to render a scene without an English voice.
+2. **English only:** voice, subtitles and explanations. Japanese appears only
+   as the thing being taught. No Nepali or Hindi narration in these videos.
+3. **Short videos as well as 60-second ones.** The owner: "consider short
+   video not just 60 sec, think strategically". See VIDEO_STRATEGY.md.
+4. **Never invent features or fake screens.** Phone scenes show only real
+   screens filmed from the live site (`scripts/tiktok/screens.mjs`). Claims
+   must match what the site shows.
+5. **Educational accuracy first.** Never sacrifice accuracy or honesty for
+   views. No made-up statistics.
+6. **Keep a history.** Add one record per video to `scripts/tiktok/HISTORY.md`.
+   Never pretend to have analytics: ask the owner for them.
+7. As always: original designs only; never show the password-gated game or
+   the private Ikouzen pages.
+
+## Format (episodes)
+
+- Vertical 9:16, 1080 × 1920. TikTok, Instagram Reels, YouTube Shorts.
+- **Exactly 60 seconds** for full episodes (`"length": 60` in videos.json).
+- Timeline:
+  - **0–3 s, hook:** a surprising statement, an unexpected question, a quiz,
+    a relatable problem or a mystery. Never open with a logo, intro or greeting.
+  - **3–10 s:** build curiosity with a problem, challenge or mystery.
+  - **10–35 s:** the main content, valuable and fast-paced.
+  - **35–48 s:** the payoff (the answer, the lesson or a twist).
+  - **48–56 s:** Gakuzen, shown naturally on real screens.
+  - **56–60 s:** a memorable call to action. Slogan: **"Learn Japanese. Build
+    confidence. Move forward."**
+- Retention: curiosity gaps, mini cliffhangers, progressive challenges, a
+  new visual every 2–4 s, and questions that invite comments. Don't reveal
+  the answer too early, and don't feel rushed.
+- Look: premium and modern, with a Japanese feel, bold readable subtitles and
+  smooth motion. Avoid pixel art, cheap cartoons, static slideshows and
+  excessive logos.
+
+## Content categories (rotate)
+
+A. Japanese challenges (Can you pass N5? Read this kanji in 5 s; 3 questions
+that get harder; beginner vs advanced).
+B. Japanese education (words people confuse, grammar mistakes, everyday
+expressions, kanji that look easy, memory tricks).
+C. Japan life (work expressions, convenience stores, foreigners' mistakes).
+D. Emotional storytelling (learning from zero, JLPT struggle, why people
+give up, beginner to advanced).
+E. Gakuzen itself (the platform, N5–N1 study, kanji and vocabulary, the Zero
+Course, the real learning experience).
+
+## For every video, produce
+
+Title, hook, full script with timestamps, scene descriptions, AI
+video-generation prompts per scene (optional cinematic B-roll, made in
+another tool), English voiceover, exact subtitles, camera and motion
+notes, music direction, sound effects, editing and transitions, branding
+placement, the call to action, a caption and hashtags. The production
+pack doc holds these. The video tool renders the motion-graphics version
+itself.
+
+## Quality check before approving
+
+Does the first second stop the scroll? Are the first 3 s irresistible? Is
+there a reason to watch to the end? Does it give real value? Is there a
+satisfying payoff? Does Gakuzen appear naturally? Would people share it?
+If the concept is weak, rewrite it.
+
+## Growth system (never reset)
+
+- Each new video builds on the earlier ones. Don't reuse hooks, structures,
+  visual sequences or scenarios. Evolve a recognisable Gakuzen identity.
+- Improve step by step: story, visual quality, originality, hook strength,
+  emotion, educational value, editing, brand recognition, engagement and
+  conversion.
+- When analytics are available, use them: views, watch time, retention,
+  completion, shares, saves, comments, likes, profile visits and website
+  clicks. Learn *why* a video worked; don't copy it.
+- Make **connected series** in which each episode also works alone: JLPT
+  Challenge (N5→N1), From Zero to Japanese, Japanese Mistakes, and more.
+- Brand identity: the same typography, logo treatment, ending, editing
+  style and recurring formats, so viewers know it's Gakuzen before they
+  see the logo.
+- Experiment: mini-stories, workplace scenes, quizzes, mysteries,
+  before/after, documentary, comedy, animated explanations and plot twists.
+  Balance proven formats with new ones.
+- **History record per video:** number, title, topic, hook, format, visual
+  style, main lesson, CTA, what was different from before, what to improve
+  next time, and performance when known.
+- Phases: 1 Discovery → 2 Recognition → 3 Community → 4 Trust →
+  5 Conversion → 6 Brand authority.
+- **Golden rule:** every new video must be better at one thing or more: a
+  more creative idea, a better story, a stronger hook, more value, better
+  visuals, a fresh format or stronger brand recognition.
+- Think about the next 100 videos. Gakuzen should be a brand people enjoy
+  following because every video teaches them something, not an app that
+  keeps advertising itself.

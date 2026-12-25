@@ -665,6 +665,13 @@ that hasn't seen the earlier discussion.
   life. Readings (kana) are what the voice reads. PR order: theme 1 first,
   then themes 2–4, then 5–10.
 
+- **Marketing videos (2026-12-25):** the owner's brief is
+  `docs/marketing/VIDEO_BRIEF.md`. English only, with an English voice on
+  every scene of every video (owner: "Make that rule!!"). There are two
+  formats: exactly-60-second series episodes and 10–25 s shorts
+  (`VIDEO_STRATEGY.md`). Only real screens from the live site. Every video
+  gets a record in `scripts/tiktok/HISTORY.md`.
+
 ## Provisional — chosen during the overnight build (Nov 2026), please review
 
 These were needed to make the platform work end-to-end. Each is easy to

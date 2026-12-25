@@ -833,6 +833,768 @@
           "type": "end"
         }
       ]
+    },
+    {
+      "id": "08-ep-n5-challenge",
+      "format": "episode",
+      "length": 60,
+      "series": {
+        "en": "JLPT Challenge · Ep 1"
+      },
+      "caption": {
+        "en": "Can you pass JLPT N5? 3 questions, each one harder. Comment your score! #japanese #jlpt #jlptn5 #learnjapanese #nihongo #japaneselanguage #gakuzen"
+      },
+      "end": {
+        "text": {
+          "en": "Learn Japanese. Build confidence. Move forward."
+        },
+        "sub": {
+          "en": "gakuzen.com · link in bio"
+        },
+        "say": {
+          "en": "Learn Japanese. Build confidence. Move forward. Gakuzen dot com."
+        },
+        "next": {
+          "en": "Next: Ep 2 · the N4 challenge"
+        }
+      },
+      "scenes": [
+        {
+          "type": "hook",
+          "tease": [
+            "N5"
+          ],
+          "text": {
+            "en": "Can you pass [[JLPT N5]]?"
+          },
+          "tag": {
+            "en": "3 questions · each one harder"
+          },
+          "say": {
+            "en": "Can you pass J L P T N five? Three questions. Keep score!"
+          }
+        },
+        {
+          "type": "quiz",
+          "label": {
+            "en": "Question 1 · Easy"
+          },
+          "prompt": {
+            "en": "How do you read this?"
+          },
+          "big": "水",
+          "choices": [
+            {
+              "jp": "みず"
+            },
+            {
+              "jp": "みみ"
+            },
+            {
+              "jp": "みせ"
+            },
+            {
+              "jp": "みち"
+            }
+          ],
+          "correct": 0,
+          "say": "みず",
+          "explain": {
+            "en": "水 = みず = water"
+          },
+          "explainSay": {
+            "en": "Mizu. It means water."
+          }
+        },
+        {
+          "type": "quiz",
+          "label": {
+            "en": "Question 2 · Medium"
+          },
+          "prompt": {
+            "en": "Which particle fits?"
+          },
+          "big": "７時＿起きます。",
+          "bigKana": "しちじ＿おきます",
+          "choices": [
+            {
+              "jp": "に"
+            },
+            {
+              "jp": "で"
+            },
+            {
+              "jp": "を"
+            },
+            {
+              "jp": "が"
+            }
+          ],
+          "correct": 0,
+          "say": "しちじにおきます",
+          "explain": {
+            "en": "に marks a time: ７時に = at 7 o’clock"
+          },
+          "explainSay": {
+            "en": "Ni marks a time: at seven o’clock."
+          }
+        },
+        {
+          "type": "quiz",
+          "label": {
+            "en": "Question 3 · Hard"
+          },
+          "prompt": {
+            "en": "How do you read this?"
+          },
+          "big": "来週",
+          "choices": [
+            {
+              "jp": "せんしゅう"
+            },
+            {
+              "jp": "らいしゅう"
+            },
+            {
+              "jp": "こんしゅう"
+            },
+            {
+              "jp": "まいしゅう"
+            }
+          ],
+          "correct": 1,
+          "say": "らいしゅう",
+          "explain": {
+            "en": "来週 = らいしゅう = next week"
+          },
+          "explainSay": {
+            "en": "Raishuu. It means next week."
+          }
+        },
+        {
+          "type": "cards",
+          "mode": "list",
+          "title": {
+            "en": "Your score?"
+          },
+          "titleSay": {
+            "en": "Your score?"
+          },
+          "items": [
+            {
+              "jp": "3/3",
+              "mean": {
+                "en": "Ready for the N4 challenge"
+              },
+              "meanSay": {
+                "en": "Three? Try N four next."
+              }
+            },
+            {
+              "jp": "2/3",
+              "mean": {
+                "en": "So close: keep practising"
+              },
+              "meanSay": {
+                "en": "Two? So close!"
+              }
+            },
+            {
+              "jp": "0–1",
+              "mean": {
+                "en": "Start with the basics. Everyone does!"
+              },
+              "meanSay": {
+                "en": "Zero or one? Start with the basics."
+              }
+            }
+          ]
+        },
+        {
+          "type": "phone",
+          "shots": [
+            {
+              "src": "register_full.png",
+              "scroll": 0,
+              "text": {
+                "en": "Practise N5 to N1 on Gakuzen"
+              },
+              "say": {
+                "en": "On Gakuzen, practise J L P T quizzes from N five to N one."
+              }
+            },
+            {
+              "src": "home_full.png",
+              "scroll": 500,
+              "text": {
+                "en": "Kanji, vocabulary & grammar"
+              },
+              "say": {
+                "en": "Kanji, vocab and grammar. Free."
+              }
+            }
+          ]
+        },
+        {
+          "type": "end"
+        }
+      ]
+    },
+    {
+      "id": "09-ep-mistakes-1",
+      "format": "episode",
+      "length": 60,
+      "series": {
+        "en": "Mistakes · Ep 1"
+      },
+      "caption": {
+        "en": "3 beginner mistakes that can make your Japanese sound rude. Did you make #2? #japanese #learnjapanese #nihongo #japanesemistakes #jlptn5 #gakuzen"
+      },
+      "end": {
+        "text": {
+          "en": "Learn Japanese. Build confidence. Move forward."
+        },
+        "sub": {
+          "en": "gakuzen.com · link in bio"
+        },
+        "say": {
+          "en": "Learn Japanese. Build confidence. Move forward. Gakuzen dot com."
+        },
+        "next": {
+          "en": "Next: Ep 2 · vocabulary mistakes"
+        }
+      },
+      "scenes": [
+        {
+          "type": "hook",
+          "tease": [
+            "あなた"
+          ],
+          "text": {
+            "en": "This word can sound [[rude]] in Japanese"
+          },
+          "tag": {
+            "en": "+ 2 more beginner mistakes"
+          },
+          "say": {
+            "en": "Anata. You learned it on day one, but it can sound rude. Plus two more mistakes."
+          }
+        },
+        {
+          "type": "fix",
+          "title": {
+            "en": "Mistake 1 of 3"
+          },
+          "titleSay": {
+            "en": "Mistake one."
+          },
+          "wrong": {
+            "jp": "あなたは学生ですか？",
+            "kana": "あなたは がくせいですか",
+            "say": "あなたはがくせいですか"
+          },
+          "why": {
+            "en": "あなた can feel cold, even rude"
+          },
+          "whySay": {
+            "en": "Anata can feel cold, even rude."
+          },
+          "right": {
+            "jp": "マリアさんは学生ですか？",
+            "kana": "マリアさんは がくせいですか",
+            "say": "マリアさんはがくせいですか"
+          },
+          "fix": {
+            "en": "Use their name + さん"
+          },
+          "fixSay": {
+            "en": "Use their name, plus san."
+          }
+        },
+        {
+          "type": "fix",
+          "title": {
+            "en": "Mistake 2 of 3"
+          },
+          "titleSay": {
+            "en": "Mistake two."
+          },
+          "wrong": {
+            "jp": "私はマリアさんです。",
+            "kana": "わたしは マリアさんです",
+            "say": "わたしはマリアさんです"
+          },
+          "why": {
+            "en": "Never add さん to your own name"
+          },
+          "whySay": {
+            "en": "Never add san to your own name."
+          },
+          "right": {
+            "jp": "私はマリアです。",
+            "kana": "わたしは マリアです",
+            "say": "わたしはマリアです"
+          },
+          "fix": {
+            "en": "Just say your name"
+          },
+          "fixSay": {
+            "en": "Just say your name."
+          }
+        },
+        {
+          "type": "fix",
+          "title": {
+            "en": "Mistake 3 · saying bye to a friend"
+          },
+          "titleSay": {
+            "en": "Mistake three. Saying bye to a friend."
+          },
+          "wrong": {
+            "jp": "さようなら！",
+            "say": "さようなら"
+          },
+          "why": {
+            "en": "Sounds like a big, long goodbye"
+          },
+          "whySay": {
+            "en": "Sayounara can sound like a long goodbye."
+          },
+          "right": {
+            "jp": "じゃあ、またね！",
+            "kana": "じゃあ、またね",
+            "say": "じゃあ、またね"
+          },
+          "fix": {
+            "en": "With friends: じゃあ、またね"
+          },
+          "fixSay": {
+            "en": "With friends: jaa, mata ne."
+          }
+        },
+        {
+          "type": "text",
+          "text": {
+            "en": "Fix these 3 and you’ll sound more natural right away."
+          }
+        },
+        {
+          "type": "phone",
+          "shots": [
+            {
+              "seq": "dict_sayounara",
+              "text": {
+                "en": "Not sure about a word? Look it up"
+              },
+              "say": {
+                "en": "Not sure about a word? Look it up in the free Gakuzen dictionary."
+              }
+            },
+            {
+              "seq": "dict_eat",
+              "text": {
+                "en": "English, romaji or Japanese"
+              },
+              "say": {
+                "en": "Type English, romaji or Japanese."
+              }
+            }
+          ]
+        },
+        {
+          "type": "end"
+        }
+      ]
+    },
+    {
+      "id": "10-ep-day-one",
+      "format": "episode",
+      "length": 60,
+      "series": {
+        "en": "From Zero · Ep 1"
+      },
+      "caption": {
+        "en": "Day 1 in Japan with zero Japanese? These 5 phrases get you to lunch. Save this! #japan #japanese #learnjapanese #livinginjapan #nihongo #gakuzen"
+      },
+      "end": {
+        "text": {
+          "en": "Learn Japanese. Build confidence. Move forward."
+        },
+        "sub": {
+          "en": "gakuzen.com · link in bio"
+        },
+        "say": {
+          "en": "Learn Japanese. Build confidence. Move forward. Gakuzen dot com."
+        },
+        "next": {
+          "en": "Next: Ep 2 · hiragana from zero"
+        }
+      },
+      "scenes": [
+        {
+          "type": "hook",
+          "tease": [
+            "Day 1"
+          ],
+          "text": {
+            "en": "Day 1 in Japan. You know [[zero]] Japanese."
+          },
+          "tag": {
+            "en": "5 phrases to get you to lunch"
+          },
+          "say": {
+            "en": "Day one in Japan, and you know zero Japanese. These five phrases get you to lunch."
+          }
+        },
+        {
+          "type": "cards",
+          "mode": "one",
+          "title": {
+            "en": "Your first morning"
+          },
+          "titleSay": {
+            "en": "Here’s your first morning."
+          },
+          "items": [
+            {
+              "label": {
+                "en": "7:00 · your neighbour"
+              },
+              "labelSay": {
+                "en": "Seven a.m. You meet your neighbour."
+              },
+              "jp": "おはようございます",
+              "say": "おはようございます",
+              "mean": {
+                "en": "Good morning (polite)"
+              },
+              "meanSay": {
+                "en": "Good morning. The polite way."
+              }
+            },
+            {
+              "label": {
+                "en": "7:40 · a packed train"
+              },
+              "labelSay": {
+                "en": "Seven forty. A packed train."
+              },
+              "jp": "すみません",
+              "say": "すみません",
+              "mean": {
+                "en": "Excuse me / Sorry"
+              },
+              "meanSay": {
+                "en": "Excuse me, or sorry. One word, two uses."
+              }
+            },
+            {
+              "label": {
+                "en": "10:30 · at a shop"
+              },
+              "labelSay": {
+                "en": "Ten thirty. At a shop."
+              },
+              "jp": "いくらですか？",
+              "say": "いくらですか",
+              "mean": {
+                "en": "How much is it?"
+              }
+            },
+            {
+              "label": {
+                "en": "12:00 · lunch"
+              },
+              "labelSay": {
+                "en": "Lunch time. Point at the menu."
+              },
+              "jp": "これ、ください",
+              "say": "これください",
+              "mean": {
+                "en": "This one, please"
+              }
+            },
+            {
+              "label": {
+                "en": "12:20 · paying"
+              },
+              "labelSay": {
+                "en": "The cashier offers you a bag."
+              },
+              "jp": "大丈夫です",
+              "kana": "だいじょうぶです",
+              "say": "だいじょうぶです",
+              "mean": {
+                "en": "I’m fine / No, thanks"
+              },
+              "meanSay": {
+                "en": "I’m fine, no thanks. A polite way to say no."
+              }
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": {
+            "en": "5 phrases. One morning. Day 1: survived."
+          },
+          "say": {
+            "en": "Five phrases. Day one: survived."
+          }
+        },
+        {
+          "type": "phone",
+          "shots": [
+            {
+              "src": "register.png",
+              "text": {
+                "en": "Starting from zero? Try the Zero Course"
+              },
+              "say": {
+                "en": "Starting from zero? Gakuzen’s Zero Course begins with hiragana."
+              }
+            },
+            {
+              "seq": "dict_sumimasen",
+              "text": {
+                "en": "Heard a new word? Look it up"
+              },
+              "say": {
+                "en": "And when you hear a new word, look it up."
+              }
+            }
+          ]
+        },
+        {
+          "type": "end"
+        }
+      ]
+    },
+    {
+      "id": "11-short-raishuu",
+      "format": "short",
+      "short": true,
+      "series": {
+        "en": "Quick quiz"
+      },
+      "caption": {
+        "en": "Can you read this? No romaji! Comment how fast you got it. #japanese #kanji #jlptn5 #learnjapanese #nihongo #gakuzen"
+      },
+      "end": {
+        "text": {
+          "en": "Free · gakuzen.com"
+        },
+        "sub": {
+          "en": "More quizzes · link in bio"
+        },
+        "say": {
+          "en": "More free quizzes at gakuzen dot com."
+        }
+      },
+      "scenes": [
+        {
+          "type": "hook",
+          "tease": [
+            "来週"
+          ],
+          "text": {
+            "en": "Can you read this? [[No romaji.]]"
+          },
+          "tag": {
+            "en": "Answer before the timer"
+          },
+          "say": {
+            "en": "Can you read this? No romaji allowed."
+          }
+        },
+        {
+          "type": "quiz",
+          "label": {
+            "en": "N5 kanji"
+          },
+          "prompt": {
+            "en": "How do you read this?"
+          },
+          "big": "来週",
+          "choices": [
+            {
+              "jp": "せんしゅう"
+            },
+            {
+              "jp": "らいしゅう"
+            },
+            {
+              "jp": "こんしゅう"
+            },
+            {
+              "jp": "まいしゅう"
+            }
+          ],
+          "correct": 1,
+          "say": "らいしゅう",
+          "explain": {
+            "en": "来週 = らいしゅう = next week"
+          },
+          "explainSay": {
+            "en": "Raishuu. It means next week."
+          }
+        },
+        {
+          "type": "end"
+        }
+      ]
+    },
+    {
+      "id": "12-short-anata",
+      "format": "short",
+      "short": true,
+      "series": {
+        "en": "Quick fix"
+      },
+      "caption": {
+        "en": "Think twice before calling someone あなた in Japanese. #japanese #learnjapanese #nihongo #japaneseculture #gakuzen"
+      },
+      "end": {
+        "text": {
+          "en": "Free · gakuzen.com"
+        },
+        "sub": {
+          "en": "More quizzes · link in bio"
+        },
+        "say": {
+          "en": "More free quizzes at gakuzen dot com."
+        }
+      },
+      "scenes": [
+        {
+          "type": "hook",
+          "tease": [
+            "あなた"
+          ],
+          "text": {
+            "en": "Think twice before calling someone [[this]]"
+          },
+          "tag": {
+            "en": "Here’s why"
+          },
+          "say": {
+            "en": "Think twice before you call someone anata. Here’s why."
+          }
+        },
+        {
+          "type": "fix",
+          "title": {
+            "en": "The fix"
+          },
+          "titleSay": {
+            "en": "Here’s the fix."
+          },
+          "wrong": {
+            "jp": "あなたは学生ですか？",
+            "kana": "あなたは がくせいですか",
+            "say": "あなたはがくせいですか"
+          },
+          "why": {
+            "en": "あなた can feel cold, even rude"
+          },
+          "whySay": {
+            "en": "Calling someone anata can feel cold, even rude."
+          },
+          "right": {
+            "jp": "マリアさんは学生ですか？",
+            "kana": "マリアさんは がくせいですか",
+            "say": "マリアさんはがくせいですか"
+          },
+          "fix": {
+            "en": "Use their name + さん"
+          },
+          "fixSay": {
+            "en": "Use their name, plus san."
+          }
+        },
+        {
+          "type": "end"
+        }
+      ]
+    },
+    {
+      "id": "13-short-comment-ni",
+      "format": "short",
+      "short": true,
+      "series": {
+        "en": "Comment challenge"
+      },
+      "caption": {
+        "en": "Which particle fits? No answer in the video. Comment yours, answer pinned! #japanese #jlptn5 #japanesegrammar #learnjapanese #nihongo #gakuzen"
+      },
+      "pinnedAnswer": "Answer: に! 乗る (to ride) takes に: バスに乗ります = I ride the bus. Many learners say バスを乗ります. Did you get it?",
+      "end": {
+        "text": {
+          "en": "Free · gakuzen.com"
+        },
+        "sub": {
+          "en": "More quizzes · link in bio"
+        },
+        "say": {
+          "en": "More free quizzes at gakuzen dot com."
+        }
+      },
+      "scenes": [
+        {
+          "type": "hook",
+          "tease": [
+            "に",
+            "を",
+            "で"
+          ],
+          "text": {
+            "en": "No answer in this video. [[You decide.]]"
+          },
+          "tag": {
+            "en": "Comment your answer"
+          },
+          "say": {
+            "en": "No answer in this video. You decide, and comment."
+          }
+        },
+        {
+          "type": "quiz",
+          "label": {
+            "en": "Comment challenge"
+          },
+          "prompt": {
+            "en": "Which particle fits?"
+          },
+          "big": "バス＿乗ります。",
+          "bigKana": "バス＿のります",
+          "choices": [
+            {
+              "jp": "に"
+            },
+            {
+              "jp": "を"
+            },
+            {
+              "jp": "で"
+            },
+            {
+              "jp": "が"
+            }
+          ],
+          "correct": 0,
+          "say": "",
+          "explain": {
+            "en": "Comment your answer! It’s pinned in the comments."
+          },
+          "explainSay": {
+            "en": "Comment your answer. We pinned it in the comments."
+          },
+          "noReveal": true
+        },
+        {
+          "type": "end"
+        }
+      ]
     }
   ]
 }

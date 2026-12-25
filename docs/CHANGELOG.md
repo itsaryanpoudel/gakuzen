@@ -2,6 +2,21 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-25 — Marketing videos: 60-second episodes, shorts, English voice rule
+
+- The owner's brief (60-second viral video master prompt + growth system)
+  is saved as `docs/marketing/VIDEO_BRIEF.md`, the strategy as
+  `VIDEO_STRATEGY.md`, and every video's record in `scripts/tiktok/HISTORY.md`.
+- Owner rule: **an English voice on every scene of every video**. The tool now
+  stops if a scene has no narration.
+- Tool: exactly-60-second episodes (`length`), shorts (`short`), series badges,
+  automatic subtitles, real Gakuzen screens filmed from the live site
+  (`screens.mjs`, public pages only) in a phone scene, mistake → fix cards,
+  story cards with times of day, comment challenges without the answer, and a
+  `--plan` timing check.
+- 6 new videos: 3 series episodes (JLPT Challenge, Mistakes, From Zero:
+  Ep 1 each, 60.0 s) and 3 shorts (16–20 s). No website change.
+
 ## 2026-12-25 — TikTok videos: strong hook in the first second
 
 - Owner: "there is no any hook for the viewers.. add hook too".
