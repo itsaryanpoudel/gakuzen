@@ -95,3 +95,15 @@ challenges, and the English-voice rule.
 - **Hook:** に を で + "No answer in this video. You decide."; **format:** quiz without a reveal, 16.3 s.
 - **Pin this comment 2–3 hours after posting:** "Answer: に! 乗る (to ride) takes に: バスに乗ります = I ride the bus. Many learners say バスを乗ります. Did you get it?"
 - **Different from earlier videos:** the first no-answer comment challenge. **Performance:** not yet available.
+
+---
+
+## 20-second Gakuzen video (brag version 2), 2026-12-25
+
+Made outside videos.json with the /brag (HyperFrames) skill, from real screens.
+- **Hook:** a big あ on screen from frame 1, "From your very first letter…", あ turns orange as the Japanese voice says the owner's chosen "Aaa".
+- **Format:** あ → JLPT N1 reveal + logo, sign-up "Zero Course: ひらがな first", dictionary search すみません, end card. 20.0 s.
+- **Voice:** English narrator; only 3 Japanese words, slow and on their own (あ, がくぜん, すみません). Owner: v1's Japanese/English mix was "not so good", v2 fixed it; the first あ was "very bad", so the owner picked a new あ (now the default for all videos).
+- **CTA:** "Create free account → gakuzen.com".
+- **Different from earlier videos:** the first motion-graphics brand video (not cards), and the first 20-second brand short.
+- **Performance:** not yet available.

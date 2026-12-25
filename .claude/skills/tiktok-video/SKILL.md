@@ -15,7 +15,8 @@ Read first, every time:
 Hard rules: **English voice on every scene of every video** (owner rule; the
 tool refuses otherwise), **Japanese words spoken by the Japanese voice**
 (`{{みず}}`, `{{かんじ|kanji}}`, `{{がくぜん|Gakuzen}}` in narrator lines; never romaji
-for the English voice), English only, real screens only (never mock-ups),
+for the English voice; a lone あ automatically uses the owner's chosen
+recording `scripts/tiktok/sounds/ja_a.wav`, also in any other video tool), English only, real screens only (never mock-ups),
 no invented features or statistics, accurate Japanese, never show the
 password-gated game or Ikouzen.
 

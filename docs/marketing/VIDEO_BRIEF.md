@@ -16,6 +16,11 @@ before planning or making any Gakuzen video.
    Those words are spoken by the Japanese voice, mid-sentence: `{{みず}}` in
    videos.json. (Owner, 2026-12-25: "The english speaker should not pronounce
    the japanese in english way. Make it Japanese to all videos".)
+   **あ on its own** always uses the owner's chosen recording
+   (`scripts/tiktok/sounds/ja_a.wav`): a clear, open "Aaa" like Nepali आ,
+   0.55 s. The owner picked it from 25 samples on 2026-12-25 ("Make this
+   default from now on"); computer voices made a lone あ sound like "aw/uh?".
+   The tools use it automatically. Don't replace it without asking the owner.
 3. **English only:** voice, subtitles and explanations. Japanese appears only
    as the thing being taught. No Nepali or Hindi narration in these videos.
 4. **Short videos as well as 60-second ones.** The owner: "consider short

@@ -2,6 +2,15 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-25 — Videos: the owner's chosen あ sound
+
+- A lone あ in the videos sounded wrong ("very bad"). The owner listened to
+  25 samples and chose a clear, open "Aaa" (like आ), 0.55 s long: "Make this
+  default from now on".
+- It is saved as `scripts/tiktok/sounds/ja_a.wav`; the video tool uses it
+  whenever あ (or ア, あー) is spoken on its own. Other words are unchanged.
+  Used in the 20-second Gakuzen video (brag version 2). No site change.
+
 ## 2026-12-25 — Videos: Japanese words spoken in Japanese
 
 - Owner: "The english speaker should not pronounce the japanese in english

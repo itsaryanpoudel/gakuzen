@@ -40,7 +40,9 @@ const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').
 // Which voice reads each narration language. Nepali: Microsoft Azure by default;
 // GAKUZEN_NE_VOICE=piper uses the offline voice (poor pronunciation, previews only).
 const ENGINE = { ne: process.env.GAKUZEN_NE_VOICE || 'azure', en: 'piper', ja: 'openjtalk' }
-const key = (lang, text) => crypto.createHash('sha1').update(lang + '|' + ENGINE[lang] + '|' + text).digest('hex').slice(0, 14)
+// あ on its own uses the owner's chosen recording (sounds/ja_a.wav); same pattern as audio.py.
+const FIXED_JA = /^[あア][ー〜。、！!？?\s]*$/
+const key = (lang, text) => crypto.createHash('sha1').update(lang + '|' + (lang === 'ja' && FIXED_JA.test(text.trim()) ? 'fixed-a1' : ENGINE[lang]) + '|' + text).digest('hex').slice(0, 14)
 
 // ---------- voices ----------
 // What the narrator says for a text: its spoken override, else the text itself.

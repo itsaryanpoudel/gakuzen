@@ -87,6 +87,10 @@ Voice rules:
   In a narrator line, wrap them in `{{ }}`: `"{{みず}}. It means water."`, `"Use {{を}} after the object"`.
   `{{かんじ|kanji}}` is spoken in Japanese but shown as "kanji" in the subtitles (also for Gakuzen:
   `{{がくぜん|Gakuzen}}`, hiragana, konbini, romaji). Never write romaji like "Mizu" for the English voice.
+- **Owner's default あ:** when あ (or ア, あー) is spoken on its own, the tools use the
+  owner's chosen recording `sounds/ja_a.wav` (a clear, open "Aaa" like आ, 0.55 s) instead
+  of the computer voice. Words that only start with あ (あい, ありがとう) use the normal
+  Japanese voice. Keep this recording for あ in any other video tool too (e.g. /brag).
 - Subtitles appear automatically for spoken words that aren't already on screen.
   Spelled-out words for the voice ("J L P T", "N five", "gakuzen dot com") show normally.
 - Keep text inside the safe area; TikTok's buttons cover the right side and bottom.
