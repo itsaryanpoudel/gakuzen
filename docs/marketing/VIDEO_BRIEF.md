@@ -40,6 +40,30 @@ before planning or making any Gakuzen video.
 8. As always: original designs only; never show the password-gated game or
    the private Ikouzen pages.
 
+## Approved format (owner, 2026-12-25): keep using this
+
+The owner: "Just remember the video format now and i will suggest in
+future". Until the owner suggests a change, every new video uses this format
+(the 13 videos re-made on 2026-12-25 and the 20-second brand video are the
+reference).
+
+- **Three kinds:** shorts (10–25 s, one quiz or one fix), episodes (exactly
+  60 s, a series with "Next: Ep N"), and the 20-second brand video (motion
+  graphics with the /brag skill: hook → reveal → real screens → end card).
+- **Shape:** the hook is on screen from frame 1 with an impact sound and the
+  Japanese teased big → content (quiz with timer, word cards, fix cards,
+  real phone screens) → a comment/save line → end card: logo, "Learn
+  Japanese. Build confidence. Move forward.", gakuzen.com.
+- **Look:** 1080×1920, light Gakuzen background, navy text, orange accents,
+  white cards, the logo top left, subtitles in a dark pill, real Gakuzen
+  screens only.
+- **Sound:** English voice on every scene; Japanese words by the Japanese
+  voice, few and clear; never a single vowel on its own; background music
+  plus soft sound effects; loudness −14 LUFS.
+- **Delivery:** the MP4, a cover, and a description with 5–6 hashtags
+  (`docs/marketing/CAPTIONS.md`), always ending with #gakuzen and a
+  gakuzen.com line; a HISTORY record per video; post at 6:00 pm Nepal time.
+
 ## Format (episodes)
 
 - Vertical 9:16, 1080 × 1920. TikTok, Instagram Reels, YouTube Shorts.
@@ -73,6 +97,8 @@ E. Gakuzen itself (the platform, N5–N1 study, kanji and vocabulary, the Zero
 Course, the real learning experience).
 
 ## For every video, produce
+
+Descriptions and hashtags for each video live in `docs/marketing/CAPTIONS.md` (add one per new video).
 
 Title, hook, full script with timestamps, scene descriptions, AI
 video-generation prompts per scene (optional cinematic B-roll, made in
