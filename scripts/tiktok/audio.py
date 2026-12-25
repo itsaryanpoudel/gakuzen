@@ -144,6 +144,12 @@ def sfx(name):
             a += c * (noise[i] - a); y[i] = a
         y *= np.sin(np.pi * t / 0.55) ** 2
         return 0.9 * y / np.abs(y).max()
+    if name == 'impact':  # deep "boom" + short hit for the first frame
+        n = int(0.7 * SR); t = np.arange(n) / SR
+        f = 45 + 95 * np.exp(-t / 0.08)
+        boom = np.sin(2 * np.pi * np.cumsum(f) / SR) * env_exp(n, 0.22)
+        hit = rng.standard_normal(n) * env_exp(n, 0.02)
+        return 0.95 * (boom + 0.35 * hit) / 1.2
     if name == 'pop':
         n = int(0.14 * SR); t = np.arange(n) / SR
         f = 950 - 450 * t / 0.14

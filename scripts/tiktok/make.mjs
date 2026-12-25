@@ -45,7 +45,7 @@ const key = (lang, text) => crypto.createHash('sha1').update(lang + '|' + ENGINE
 // Japanese characters can't be read by the Nepali/English voices, so those lines
 // need a "say" override in videos.json; without one they're shown but not read.
 function spoken(lang, text, say) {
-  const s = say?.[lang] ?? text?.[lang]
+  const s = (say?.[lang] ?? text?.[lang])?.replace(/\[\[|\]\]/g, '')
   if (!s) return null
   if (JP.test(s)) { console.warn(`  ! not narrated (has Japanese, add a "say"): ${s}`); return null }
   return s
@@ -112,11 +112,24 @@ function build(video, lang, durs) {
     const t0 = t
     let html = '', dur = 0
     if (sc.type === 'hook') {
-      sfx(t0, 'whoosh', 0.8)
-      const v = narr(t0 + 0.35, sc.text, sc.say)
-      dur = Math.max(2.4, 0.35 + v + 0.6)
-      html = `<div class="hook ${tr([[t0, 'transform:scale(.85) rotate(-2deg)'], [t0 + 0.45, 'transform:scale(1) rotate(0)']], 'cubic-bezier(.2,1.4,.4,1)')}">
-        <div class="t">${L(sc.text)}</div></div>`
+      // The first second decides whether people keep watching: everything is on
+      // screen from frame 0, punches in with an impact, and teases the Japanese.
+      sfx(t0, 'impact', 1)
+      sfx(t0 + 0.05, 'whoosh', 0.5)
+      const tease = sc.tease ?? []
+      tease.forEach((_, i) => sfx(t0 + 0.12 + i * 0.12, 'pop', 0.7))
+      const v = narr(t0 + 0.15, sc.text, sc.say)
+      dur = Math.max(2.6, 0.15 + v + 0.7)
+      const hl = (str) => esc(str).replace(/\[\[(.+?)\]\]/g, (_, w) => `<mark class="${tr([[t0 + 0.3, 'transform:scale(1)'], [t0 + 0.45, 'transform:scale(1.1) rotate(-2deg)'], [t0 + 0.65, 'transform:scale(1)'], [t0 + 1.5, 'transform:scale(1)'], [t0 + 1.65, 'transform:scale(1.07) rotate(1deg)'], [t0 + 1.85, 'transform:scale(1)']], 'ease-out')}">${w}</mark>`)
+      const teaseHtml = tease.length ? `<div class="tease">${tease.map((g, i) => {
+        const chars = tease.reduce((a, x) => a + [...x].length, 0)  // all cards fit on one line
+        const fs = Math.min(tease.length > 2 ? 170 : 230, Math.floor((780 - tease.length * 94) / chars))
+        return `<div class="tg ${tr([[t0, `transform:scale(${i === 0 ? 1 : 0}) rotate(${i % 2 ? 6 : -6}deg)`], [t0 + 0.12 + i * 0.12, 'transform:scale(0) rotate(0)'], [t0 + 0.38 + i * 0.12, `transform:scale(1) rotate(${i % 2 ? 4 : -4}deg)`]], 'cubic-bezier(.2,1.6,.4,1)')} jp" style="font-size:${fs}px">${esc(g)}</div>`
+      }).join('')}</div>` : ''
+      html = `${teaseHtml}
+        <div class="hook ${tr([[t0, 'transform:scale(1.1) rotate(-1.5deg)'], [t0 + 0.28, 'transform:scale(1) rotate(0)'], [t0 + 0.34, 'transform:translateX(-10px)'], [t0 + 0.4, 'transform:translateX(10px)'], [t0 + 0.46, 'transform:none']], 'cubic-bezier(.2,1.3,.4,1)')}">
+          <div class="t">${hl(sc.text?.[lang] ?? '')}</div></div>
+        ${sc.tag ? `<div class="tag ${tr([[t0, 'opacity:1;transform:scale(1)'], [t0 + 0.9, 'opacity:1;transform:scale(1)'], [t0 + 1.1, 'opacity:1;transform:scale(1.08)'], [t0 + 1.3, 'opacity:1;transform:scale(1)'], [t0 + 1.9, 'opacity:1;transform:scale(1)'], [t0 + 2.1, 'opacity:1;transform:scale(1.08)'], [t0 + 2.3, 'opacity:1;transform:scale(1)']])}">${L(sc.tag)}</div>` : ''}`
     }
     if (sc.type === 'quiz') {
       sfx(t0, 'pop')
@@ -219,7 +232,9 @@ function build(video, lang, durs) {
   // Scene containers fade in/out; the last scene stays to the end.
   const body = scenes.map((s, i) => {
     const last = i === scenes.length - 1
-    const cls = vis(s.t0, last ? null : s.t0 + s.dur, s.end ? 'none' : 'scale(.97)', 'none')
+    const cls = i === 0
+      ? tr([[0, 'opacity:1;transform:none'], [s.dur - 0.25, 'opacity:1;transform:none'], [s.dur, 'opacity:0;transform:none']])
+      : vis(s.t0, last ? null : s.t0 + s.dur, s.end ? 'none' : 'scale(.97)', 'none')
     return s.end ? `<div class="endbg ${cls}">${s.html}</div>` : `<div class="scene ${cls}">${s.html}</div>`
   }).join('\n')
 
@@ -243,8 +258,12 @@ body{width:${W}px;height:${H}px;overflow:hidden;font-family:GzNe,GzJP,sans-serif
 .header{position:absolute;left:70px;top:150px;display:flex;align-items:center;gap:16px}
 .header img{height:80px}.header b{font-size:46px;color:#00224D}.header span{font-family:GzJP;font-size:38px;color:#00224D;opacity:.75}
 .scene{position:absolute;left:70px;top:280px;width:840px;height:1190px;display:flex;flex-direction:column;justify-content:center;gap:34px}
-.hook{background:#00224D;border-radius:52px;padding:80px 56px;text-align:center;box-shadow:0 34px 70px rgba(0,34,77,.28);border-bottom:16px solid #C8102E}
-.hook .t{color:#fff;font-size:94px;line-height:1.22;font-weight:700}
+.hook{background:#00224D;border-radius:52px;padding:70px 50px;text-align:center;box-shadow:0 34px 70px rgba(0,34,77,.32);border-bottom:16px solid #C8102E}
+.hook .t{color:#fff;font-size:100px;line-height:1.18;font-weight:700}
+.hook mark{display:inline-block;color:#00224D;background:#F5A524;padding:0 14px;margin:6px 0;border-radius:14px;line-height:1.15}
+.tease{display:flex;justify-content:center;gap:26px}
+.tg{white-space:nowrap;background:#fff;border-radius:40px;padding:10px 34px;line-height:1.2;box-shadow:0 18px 40px rgba(24,33,47,.16);border:6px solid #DCE3EF;color:#18212F}
+.tag{align-self:center;background:#C8102E;color:#fff;font-size:52px;font-weight:700;padding:14px 44px;border-radius:999px;box-shadow:0 14px 30px rgba(200,16,46,.3)}
 .pill{align-self:center;background:#C8102E;color:#fff;font-size:42px;font-weight:700;padding:10px 38px;border-radius:999px}
 .prompt{font-size:76px;font-weight:700;text-align:center;line-height:1.2;color:#00224D}
 .bigbox{background:#fff;border-radius:36px;padding:30px 20px;box-shadow:0 14px 30px rgba(24,33,47,.10);text-align:center}

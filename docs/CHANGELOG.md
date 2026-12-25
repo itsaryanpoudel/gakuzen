@@ -2,6 +2,16 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-25 — TikTok videos: strong hook in the first second
+
+- Owner: "there is no any hook for the viewers.. add hook too".
+- Every video now opens with its hook already on screen at frame 1 (before,
+  the first moment was an empty background), a punch-in with an impact
+  sound, the Japanese it teaches shown big ("日 目", "は が"), a bold line
+  with yellow-highlighted punch words, and a red challenge tag.
+- New hook lines for all 7 videos (e.g. "Stop saying ありがとう to everyone",
+  "You have 3 seconds. Ready?"). No made-up statistics. No site change.
+
 ## 2026-12-24 — TikTok video maker (marketing tool, not part of the site)
 
 - Owner: "Get me agent to generate video with audio ready to post" and
