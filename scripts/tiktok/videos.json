@@ -10,7 +10,7 @@
     },
     "say": {
       "ne": "गाकुजेनमा निःशुल्क सिक्नुहोस्। लिङ्क बायोमा छ।",
-      "en": "Learn Japanese free on Gakuzen. The link is in our bio."
+      "en": "Learn Japanese free on {{がくぜん|Gakuzen}}. The link is in our bio."
     }
   },
   "videos": [
@@ -67,7 +67,7 @@
           },
           "explainSay": {
             "ne": "आँखा जनाउने कान्जीमा भित्र दुईवटा रेखा हुन्छ, दिन जनाउनेमा एउटा मात्र।",
-            "en": "The kanji for eye has two lines inside. The kanji for day has only one."
+            "en": "The {{かんじ|kanji}} for eye has two lines inside. The {{かんじ|kanji}} for day has only one."
           }
         },
         {
@@ -165,7 +165,7 @@
           },
           "explainSay": {
             "ne": "को जस्ता प्रश्न शब्दपछि सधैँ गा आउँछ।",
-            "en": "After question words like who, always use ga."
+            "en": "After question words like who, always use {{が}}."
           }
         },
         {
@@ -270,7 +270,7 @@
           },
           "explainSay": {
             "ne": "क्रियाको वस्तुपछि ओ आउँछ। कफी पिउँछु।",
-            "en": "Use o after the thing the verb acts on. I drink coffee."
+            "en": "Use {{を}} after the thing the verb acts on. I drink coffee."
           }
         },
         {
@@ -282,7 +282,7 @@
           },
           "titleSay": {
             "ne": "ओ का अरू उदाहरण",
-            "en": "More examples with o"
+            "en": "More examples with {{を}}"
           },
           "items": [
             {
@@ -346,7 +346,7 @@
             "ne": "५ राम्रा तरिका"
           },
           "say": {
-            "en": "Stop saying arigatou to everyone.",
+            "en": "Stop saying {{ありがとう}} to everyone.",
             "ne": "सबैलाई अरिगातो मात्र नभन्नुहोस्।"
           }
         },
@@ -566,7 +566,7 @@
           },
           "say": {
             "ne": "पचास वटा पाठ गाकुजेनमा निःशुल्क",
-            "en": "All fifty lessons are free on Gakuzen"
+            "en": "All fifty lessons are free on {{がくぜん|Gakuzen}}"
           }
         },
         {
@@ -732,7 +732,7 @@
             "ne": "नडराउनुहोस्, हेर्नुहोस्"
           },
           "say": {
-            "en": "The konbini cashier asks you this. What do you say?",
+            "en": "The {{コンビニ|konbini}} cashier asks you this. What do you say?",
             "ne": "कोन्बिनीमा क्यासियरले यो सोध्छ। तपाईं के भन्नुहुन्छ?"
           }
         },
@@ -827,6 +827,9 @@
           "text": {
             "ne": "अब कोन्बिनीमा नडराउनुहोस्!",
             "en": "Now the konbini is easy!"
+          },
+          "say": {
+            "en": "Now the {{コンビニ|konbini}} is easy!"
           }
         },
         {
@@ -852,7 +855,7 @@
           "en": "gakuzen.com · link in bio"
         },
         "say": {
-          "en": "Learn Japanese. Build confidence. Move forward. Gakuzen dot com."
+          "en": "Learn Japanese. Build confidence. Move forward. {{がくぜん|Gakuzen}} dot com."
         },
         "next": {
           "en": "Next: Ep 2 · the N4 challenge"
@@ -903,7 +906,7 @@
             "en": "水 = みず = water"
           },
           "explainSay": {
-            "en": "Mizu. It means water."
+            "en": "{{みず}}. It means water."
           }
         },
         {
@@ -936,7 +939,7 @@
             "en": "に marks a time: ７時に = at 7 o’clock"
           },
           "explainSay": {
-            "en": "Ni marks a time: at seven o’clock."
+            "en": "{{に}} marks a time: at seven o’clock."
           }
         },
         {
@@ -968,7 +971,7 @@
             "en": "来週 = らいしゅう = next week"
           },
           "explainSay": {
-            "en": "Raishuu. It means next week."
+            "en": "{{らいしゅう}}. It means next week."
           }
         },
         {
@@ -1020,7 +1023,7 @@
                 "en": "Practise N5 to N1 on Gakuzen"
               },
               "say": {
-                "en": "On Gakuzen, practise J L P T quizzes from N five to N one."
+                "en": "On {{がくぜん|Gakuzen}}, practise J L P T quizzes from N five to N one."
               }
             },
             {
@@ -1030,7 +1033,7 @@
                 "en": "Kanji, vocabulary & grammar"
               },
               "say": {
-                "en": "Kanji, vocab and grammar. Free."
+                "en": "{{かんじ|Kanji}}, vocab and grammar. Free."
               }
             }
           ]
@@ -1058,7 +1061,7 @@
           "en": "gakuzen.com · link in bio"
         },
         "say": {
-          "en": "Learn Japanese. Build confidence. Move forward. Gakuzen dot com."
+          "en": "Learn Japanese. Build confidence. Move forward. {{がくぜん|Gakuzen}} dot com."
         },
         "next": {
           "en": "Next: Ep 2 · vocabulary mistakes"
@@ -1077,7 +1080,7 @@
             "en": "+ 2 more beginner mistakes"
           },
           "say": {
-            "en": "Anata. You learned it on day one, but it can sound rude. Plus two more mistakes."
+            "en": "{{あなた}}. You learned it on day one, but it can sound rude."
           }
         },
         {
@@ -1097,7 +1100,7 @@
             "en": "あなた can feel cold, even rude"
           },
           "whySay": {
-            "en": "Anata can feel cold, even rude."
+            "en": "{{あなた}} can feel cold, even rude."
           },
           "right": {
             "jp": "マリアさんは学生ですか？",
@@ -1108,7 +1111,7 @@
             "en": "Use their name + さん"
           },
           "fixSay": {
-            "en": "Use their name, plus san."
+            "en": "Use their name, plus {{さん}}."
           }
         },
         {
@@ -1128,7 +1131,7 @@
             "en": "Never add さん to your own name"
           },
           "whySay": {
-            "en": "Never add san to your own name."
+            "en": "Never add {{さん}} to your own name."
           },
           "right": {
             "jp": "私はマリアです。",
@@ -1158,7 +1161,7 @@
             "en": "Sounds like a big, long goodbye"
           },
           "whySay": {
-            "en": "Sayounara can sound like a long goodbye."
+            "en": "{{さようなら}} can sound like a long goodbye."
           },
           "right": {
             "jp": "じゃあ、またね！",
@@ -1169,7 +1172,7 @@
             "en": "With friends: じゃあ、またね"
           },
           "fixSay": {
-            "en": "With friends: jaa, mata ne."
+            "en": "With friends: {{じゃあ、またね}}."
           }
         },
         {
@@ -1187,7 +1190,7 @@
                 "en": "Not sure about a word? Look it up"
               },
               "say": {
-                "en": "Not sure about a word? Look it up in the free Gakuzen dictionary."
+                "en": "Not sure about a word? Look it up in the free {{がくぜん|Gakuzen}} dictionary."
               }
             },
             {
@@ -1196,7 +1199,7 @@
                 "en": "English, romaji or Japanese"
               },
               "say": {
-                "en": "Type English, romaji or Japanese."
+                "en": "Type English, {{ローマじ|romaji}} or Japanese."
               }
             }
           ]
@@ -1224,7 +1227,7 @@
           "en": "gakuzen.com · link in bio"
         },
         "say": {
-          "en": "Learn Japanese. Build confidence. Move forward. Gakuzen dot com."
+          "en": "Learn Japanese. Build confidence. Move forward. {{がくぜん|Gakuzen}} dot com."
         },
         "next": {
           "en": "Next: Ep 2 · hiragana from zero"
@@ -1351,7 +1354,7 @@
                 "en": "Starting from zero? Try the Zero Course"
               },
               "say": {
-                "en": "Starting from zero? Gakuzen’s Zero Course begins with hiragana."
+                "en": "Starting from zero? The Zero Course on {{がくぜん|Gakuzen}} begins with {{ひらがな|hiragana}}."
               }
             },
             {
@@ -1388,7 +1391,7 @@
           "en": "More quizzes · link in bio"
         },
         "say": {
-          "en": "More free quizzes at gakuzen dot com."
+          "en": "More free quizzes at {{がくぜん|Gakuzen}} dot com."
         }
       },
       "scenes": [
@@ -1404,7 +1407,7 @@
             "en": "Answer before the timer"
           },
           "say": {
-            "en": "Can you read this? No romaji allowed."
+            "en": "Can you read this? No {{ローマじ|romaji}} allowed."
           }
         },
         {
@@ -1436,7 +1439,7 @@
             "en": "来週 = らいしゅう = next week"
           },
           "explainSay": {
-            "en": "Raishuu. It means next week."
+            "en": "{{らいしゅう}}. It means next week."
           }
         },
         {
@@ -1462,7 +1465,7 @@
           "en": "More quizzes · link in bio"
         },
         "say": {
-          "en": "More free quizzes at gakuzen dot com."
+          "en": "More free quizzes at {{がくぜん|Gakuzen}} dot com."
         }
       },
       "scenes": [
@@ -1478,7 +1481,7 @@
             "en": "Here’s why"
           },
           "say": {
-            "en": "Think twice before you call someone anata. Here’s why."
+            "en": "Think twice before you call someone {{あなた}}. Here’s why."
           }
         },
         {
@@ -1498,7 +1501,7 @@
             "en": "あなた can feel cold, even rude"
           },
           "whySay": {
-            "en": "Calling someone anata can feel cold, even rude."
+            "en": "Calling someone {{あなた}} can feel cold, even rude."
           },
           "right": {
             "jp": "マリアさんは学生ですか？",
@@ -1509,7 +1512,7 @@
             "en": "Use their name + さん"
           },
           "fixSay": {
-            "en": "Use their name, plus san."
+            "en": "Use their name, plus {{さん}}."
           }
         },
         {
@@ -1536,7 +1539,7 @@
           "en": "More quizzes · link in bio"
         },
         "say": {
-          "en": "More free quizzes at gakuzen dot com."
+          "en": "More free quizzes at {{がくぜん|Gakuzen}} dot com."
         }
       },
       "scenes": [

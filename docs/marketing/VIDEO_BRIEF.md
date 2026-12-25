@@ -11,18 +11,23 @@ before planning or making any Gakuzen video.
 1. **An English voice on every video, all the way through.** Every scene is
    narrated in English. (The owner wrote "Also add voice on all. English. Make
    that rule!!".) `make.mjs` refuses to render a scene without an English voice.
-2. **English only:** voice, subtitles and explanations. Japanese appears only
+2. **Japanese words always sound Japanese.** The English narrator never reads
+   a Japanese word (みず, あなた, さん, を, kanji, Gakuzen…) in an English way.
+   Those words are spoken by the Japanese voice, mid-sentence: `{{みず}}` in
+   videos.json. (Owner, 2026-12-25: "The english speaker should not pronounce
+   the japanese in english way. Make it Japanese to all videos".)
+3. **English only:** voice, subtitles and explanations. Japanese appears only
    as the thing being taught. No Nepali or Hindi narration in these videos.
-3. **Short videos as well as 60-second ones.** The owner: "consider short
+4. **Short videos as well as 60-second ones.** The owner: "consider short
    video not just 60 sec, think strategically". See VIDEO_STRATEGY.md.
-4. **Never invent features or fake screens.** Phone scenes show only real
+5. **Never invent features or fake screens.** Phone scenes show only real
    screens filmed from the live site (`scripts/tiktok/screens.mjs`). Claims
    must match what the site shows.
-5. **Educational accuracy first.** Never sacrifice accuracy or honesty for
+6. **Educational accuracy first.** Never sacrifice accuracy or honesty for
    views. No made-up statistics.
-6. **Keep a history.** Add one record per video to `scripts/tiktok/HISTORY.md`.
+7. **Keep a history.** Add one record per video to `scripts/tiktok/HISTORY.md`.
    Never pretend to have analytics: ask the owner for them.
-7. As always: original designs only; never show the password-gated game or
+8. As always: original designs only; never show the password-gated game or
    the private Ikouzen pages.
 
 ## Format (episodes)

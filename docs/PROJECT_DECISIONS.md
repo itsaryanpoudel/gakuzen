@@ -667,7 +667,9 @@ that hasn't seen the earlier discussion.
 
 - **Marketing videos (2026-12-25):** the owner's brief is
   `docs/marketing/VIDEO_BRIEF.md`. English only, with an English voice on
-  every scene of every video (owner: "Make that rule!!"). There are two
+  every scene of every video (owner: "Make that rule!!"). Japanese words
+  inside English narration are spoken by the Japanese voice, never with an
+  English accent (`{{みず}}` in videos.json). There are two
   formats: exactly-60-second series episodes and 10–25 s shorts
   (`VIDEO_STRATEGY.md`). Only real screens from the live site. Every video
   gets a record in `scripts/tiktok/HISTORY.md`.

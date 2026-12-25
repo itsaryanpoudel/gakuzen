@@ -83,6 +83,10 @@ Voice rules:
   `"say"` for hook/text, `"titleSay"`, `"promptSay"`, `"explainSay"`, `"meanSay"`.
   **Owner rule: every scene must have an English voice.** The maker stops if a scene has no
   narration, or if a narrated line has Japanese without an override.
+- **Owner rule: Japanese words are spoken by the Japanese voice, never with an English accent.**
+  In a narrator line, wrap them in `{{ }}`: `"{{みず}}. It means water."`, `"Use {{を}} after the object"`.
+  `{{かんじ|kanji}}` is spoken in Japanese but shown as "kanji" in the subtitles (also for Gakuzen:
+  `{{がくぜん|Gakuzen}}`, hiragana, konbini, romaji). Never write romaji like "Mizu" for the English voice.
 - Subtitles appear automatically for spoken words that aren't already on screen.
   Spelled-out words for the voice ("J L P T", "N five", "gakuzen dot com") show normally.
 - Keep text inside the safe area; TikTok's buttons cover the right side and bottom.

@@ -33,6 +33,16 @@ teased big.
 
 ---
 
+## 2026-12-25: Japanese words re-voiced in all 13 videos
+
+The owner said the English narrator must not pronounce Japanese the English
+way. Every Japanese word in the narration (みず, らいしゅう, あなた, さん,
+さようなら, じゃあ、またね, ありがとう, the particles に/を/が, kanji, hiragana,
+konbini, romaji and Gakuzen itself) is now spoken by the Japanese voice
+mid-sentence. All 13 videos were re-rendered.
+
+---
+
 ## Batch 2 (2026-12-25): the owner's brief, with episodes and shorts
 
 New in the tool: exactly-60-second episodes, short videos, series badges,

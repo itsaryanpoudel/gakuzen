@@ -2,6 +2,16 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-25 — Videos: Japanese words spoken in Japanese
+
+- Owner: "The english speaker should not pronounce the japanese in english
+  way. Make it Japanese to all videos".
+- Narrator lines now switch voices mid-sentence: Japanese words (marked
+  `{{みず}}` in videos.json) are spoken by the Japanese voice and the rest by
+  the English voice. Subtitles show the word in kana, or as "kanji",
+  "Gakuzen" etc. This is now a rule (README, brief, skill, CLAUDE.md).
+- All 13 videos re-rendered. No site change.
+
 ## 2026-12-25 — Marketing videos: 60-second episodes, shorts, English voice rule
 
 - The owner's brief (60-second viral video master prompt + growth system)
