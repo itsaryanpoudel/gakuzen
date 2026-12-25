@@ -1,29 +1,45 @@
 ---
 name: tiktok-video
-description: Make Gakuzen TikTok marketing videos (Nepali + English versions, with voice and music) from scripts/tiktok/videos.json. Use when the owner asks for new TikTok videos, more videos from the marketing plan, or changes to existing ones.
+description: Make Gakuzen TikTok/Reels/Shorts marketing videos (English voice, music, real Gakuzen screens) from scripts/tiktok/videos.json — 60-second series episodes and 10–25 s shorts. Use when the owner asks for new videos, more videos from the plan, or changes to existing ones.
 ---
 
-# Gakuzen TikTok videos
+# Gakuzen marketing videos
 
-Tool: `scripts/tiktok/` (read its README.md first).
+Read first, every time:
+1. `docs/marketing/VIDEO_BRIEF.md` — the owner's brief and hard rules.
+2. `docs/marketing/VIDEO_STRATEGY.md` — shorts vs episodes, series, rhythm.
+3. `scripts/tiktok/HISTORY.md` — every video so far. Never repeat a hook,
+   structure or scenario; each new video must improve on at least one thing.
+4. `scripts/tiktok/README.md` — the tool.
 
-1. Setup once per session: `bash scripts/tiktok/setup.sh`. If voice downloads
-   are refused, the environment needs `huggingface.co` and `us.aws.cdn.hf.co`
-   allowed (use update_environment; the owner approves the card).
-2. Write the new videos into `scripts/tiktok/videos.json`, using the next free
-   two-digit id prefix. Ideas come from the Claude Doc "Gakuzen TikTok marketing
-   plan" (30 ideas table). Every text needs `ne` and `en`. Write Japanese `say`
-   lines in kana. Check Japanese and Nepali for correctness; keep claims honest
-   (the site is free "at the moment"; never promise exam results).
-   Never show or mention the password-gated game or the Ikouzen pages.
-3. Render: `node scripts/tiktok/make.mjs <id-prefixes> --out <scratchpad>/out`
-   (English by default; `--lang ne,en` adds Nepali, which needs the Azure Speech
-   key saved as a network secret for japaneast.tts.speech.microsoft.com; the
-   offline Nepali voice sounded bad to the owner, never post it).
-4. Check: pull frames with ffmpeg (`-ss <t> -frames:v 1`) and look at them for
-   overflow and overlaps; check that the length is 20–60 s and that no
-   "not narrated" warnings remain unless intended.
-5. Send the owner the MP4s, covers and caption text with SendUserFile, and say
-   which is which (`_ne` Nepali, `_en` English). The owner uploads to TikTok.
-6. Commit only `videos.json`/tool changes (never `out/` or `voices/`) on the
-   work branch with a PR.
+Hard rules: **English voice on every scene of every video** (owner rule; the
+tool refuses otherwise), English only, real screens only (never mock-ups),
+no invented features or statistics, accurate Japanese, never show the
+password-gated game or Ikouzen.
+
+Steps:
+1. Setup once per session: `bash scripts/tiktok/setup.sh` (voices need
+   `huggingface.co` + `us.aws.cdn.hf.co` allowed; use update_environment).
+2. Plan the batch: mix episodes (`"length": 60`, `"series"`) and shorts
+   (`"short": true`), usually a spin-off short per episode and sometimes a
+   comment challenge (`"noReveal": true` + `pinnedAnswer`). Use the next free
+   two-digit id. Write `say` (Japanese voice) in kana; spell out what English
+   TTS can't read ("J L P T", "N five", "gakuzen dot com").
+3. Check timings without rendering: `node scripts/tiktok/make.mjs <ids> --plan
+   --out <scratchpad>/out`. Episodes must hit exactly 60.0 s; trim lines until
+   they do.
+4. Render: `node scripts/tiktok/make.mjs <ids> --out <scratchpad>/out` (two
+   processes in parallel is fine). Real screens are filmed automatically from
+   the live site (`screens.mjs`, public pages only).
+5. Check frames with ffmpeg (`-ss <t> -frames:v 1`) for overflow/overlap, and
+   loudness (`ebur128`, about −14 to −15 LUFS).
+6. Add a record per video to HISTORY.md (number, title, topic, hook, format,
+   visual style, lesson, CTA, what's different, what to improve, performance
+   "not yet available").
+7. Send the MP4s + captions (+ any comment to pin) with SendUserFile, with a
+   posting order. Ask the owner for TikTok analytics of earlier videos.
+8. Commit tool/videos.json/docs changes (never `out/`, `voices/`, `screens/`)
+   on the work branch with a PR.
+
+Nepali versions are on hold (needs the Azure Speech key; the offline Nepali
+voice sounded bad to the owner, never post it).

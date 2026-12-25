@@ -25,3 +25,4 @@ yarn-error.log*
 # TikTok video maker: rendered videos and downloaded voice files
 scripts/tiktok/out/
 scripts/tiktok/voices/
+scripts/tiktok/screens/
