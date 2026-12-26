@@ -162,3 +162,14 @@ Owner: "Make gakuzen video from the about page", "Then i will boost that".
 - 35.5 s (was 33.3 s: Roger speaks a little slower), −14.8 LUFS; め lands exactly as 目 turns green.
 - ElevenLabs free plan: fine for normal posts, **not** for Promote. **Performance:** not yet available.
 
+
+---
+
+## Videos 02, 03 and 04 with the owner's ElevenLabs voice (2026-12-26)
+
+- Owner rule from today: voice script first (`docs/marketing/voice-scripts/<id>.md`), owner makes one ElevenLabs file (voice "Roger") per video, then `voiceover.py` cuts it and the video is rendered with it.
+- **02 は vs が:** 11 lines, 32.5 s, −14.5 LUFS; だれが lands as が turns green.
+- **03 Particle を:** 13 lines, 37.7 s, −14.6 LUFS.
+- **04 5 thank-yous:** 14 lines, 34.3 s, −14.8 LUFS.
+- New: `voiceover.py auto <file>` finds which waiting video a recording belongs to (by its line lengths), so the owner can send files in any order without naming them. Matched 04 correctly from 11 waiting videos.
+- ElevenLabs free plan: fine for normal posts, **not** for Promote. **Performance:** not yet available.
