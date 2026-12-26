@@ -145,3 +145,15 @@ If the concept is weak, rewrite it.
 - Think about the next 100 videos. Gakuzen should be a brand people enjoy
   following because every video teaches them something, not an app that
   keeps advertising itself.
+
+## Voice workflow (owner rule, 2026-12-26)
+
+"Give me script first and i will generate audio file from eleven labs and give it to you then u put and make video."
+
+1. Claude writes the video and sends the **voice script first**: a text-only block to paste into
+   ElevenLabs (no times or numbers, Japanese words in kana).
+2. The owner makes **one** audio file (Multilingual model, one voice for English and Japanese) and sends it.
+3. Claude cuts it at the pauses into the lines (`scripts/tiktok/voiceover.py`), renders the video with it
+   and sends it. The computer voices are only used to time the plan.
+4. ElevenLabs free-plan audio: normal posts only, not for paid Promote.
+

@@ -31,6 +31,9 @@ const NO_NARR = argv.includes('--no-narration') ? (argv.splice(argv.indexOf('--n
 const PLAN = argv.includes('--plan') ? (argv.splice(argv.indexOf('--plan'), 1), true) : false  // timings only, no render
 // --script (with --plan): also print every voice line with its start time, to record voices elsewhere
 const SCRIPT = argv.includes('--script') ? (argv.splice(argv.indexOf('--script'), 1), true) : false
+// --voicescript (with --plan): write docs/marketing/voice-scripts/<id>.md (text to paste into
+// ElevenLabs) + voiceover/<id>/script.json (expected line lengths, used by voiceover.py)
+const VOICESCRIPT = argv.includes('--voicescript') ? (argv.splice(argv.indexOf('--voicescript'), 1), true) : false
 const ONLY = argv.filter((a) => !a.startsWith('--'))
 
 const spec = JSON.parse(fs.readFileSync(path.join(HERE, 'videos.json'), 'utf8'))
@@ -142,12 +145,63 @@ function voiceover(video) {
   })
 }
 
+// The owner's voice workflow (rule, 2026-12-26): script first → owner makes ONE ElevenLabs
+// file from the paste block → voiceover.py cuts it into lines → render.
+// A line as pasted: capital first letter and a full stop for English, so the voice pauses after it
+const pasteLine = (t) => {
+  t = t.replace(/[“”]/g, '')
+  if (!/[A-Za-z]/.test(t)) return t
+  t = t.charAt(0).toUpperCase() + t.slice(1)
+  return /[.!?。]$/.test(t) ? t : t + '.'
+}
+function writeVoiceScript(video, calls, T) {
+  if (fs.existsSync(path.join(HERE, 'voiceover', video.id, 'clips.json'))) {
+    console.log(`  (voiceover/${video.id} already has the owner's recording; script not rewritten)`)
+    return
+  }
+  const title = video.series?.en ? `${video.series.en}: ${video.id}` : video.id
+  const rows = calls.map((c, i) => {
+    const max = (i + 1 < calls.length ? calls[i + 1].t : T) - c.t
+    return `| ${String(i + 1).padStart(2, '0')} | ${c.t.toFixed(1)} s | ${max.toFixed(1)} s | ${pasteLine(c.text)} |`
+  })
+  const md = `# Voice script: \`${video.id}\`
+
+${title}. About **${T.toFixed(1)} s**. Made with \`node scripts/tiktok/make.mjs ${video.id} --plan --voicescript\`.
+
+## Paste this into ElevenLabs (text only)
+
+Use a **Multilingual** model and one voice for everything. Copy only the lines inside the box and make
+ONE audio file; the empty lines give pauses, where the video tool cuts it. Japanese words are in kana so
+they are said the Japanese way. Listen that single Japanese words (e.g. め) sound Japanese.
+
+\`\`\`
+${calls.map((c) => pasteLine(c.text)).join('\n\n')}
+\`\`\`
+
+## Timing (for the video tool, do not paste)
+
+Start = when the line plays in the video now; Max = room before the next line (scenes stretch if longer).
+
+| Line | Start | Max | Text |
+|---|---|---|---|
+${rows.join('\n')}
+`
+  const docs = path.join(HERE, '..', '..', 'docs', 'marketing', 'voice-scripts')
+  fs.mkdirSync(docs, { recursive: true })
+  fs.writeFileSync(path.join(docs, `${video.id}.md`), md)
+  const vdir = path.join(HERE, 'voiceover', video.id)
+  fs.mkdirSync(vdir, { recursive: true })
+  fs.writeFileSync(path.join(vdir, 'script.json'), JSON.stringify({ lines: calls.map((c) => ({ text: pasteLine(c.text), dur: +c.dur.toFixed(2) })) }, null, 1) + '\n')
+  console.log(`  voice script → docs/marketing/voice-scripts/${video.id}.md (${calls.length} lines)`)
+}
+
 // ---------- timeline + page ----------
 function build(video, lang, durs) {
   const tracks = []
   const events = []
   const vo = lang === 'en' ? voiceover(video) : null
   let voN = 0
+  const calls = []  // one per voice line, in order: { t, text (kana for Japanese words), dur }
   const voNext = (t, text) => {
     const c = vo[voN++]
     if (!c) throw new Error(`voiceover: ${video.id} needs more clips than the ${vo.length} in voiceover/${video.id}/clips.json`)
@@ -174,6 +228,7 @@ function build(video, lang, durs) {
     if (NO_NARR) d = Math.min(3.5, 0.6 + shown(s).length * 0.055)
     else if (vo) d = voNext(t, s)
     else {
+      calls.push({ t, text: s.replace(MARK, (_, r) => r).replace(/\s+([.,!?])/g, '$1'), dur: 0 })
       // English and Japanese pieces play one after another, with a short breath between
       segments(lang, s).forEach((g, i) => {
         if (i) d += 0.06 + g.pause
@@ -181,6 +236,7 @@ function build(video, lang, durs) {
         events.push({ t: t + d, kind: 'voice', file: path.join(OUT, '_voices', `${k}.wav`), lang: g.lang, text: g.text, dur: durs[k] })
         d += durs[k]
       })
+      calls[calls.length - 1].dur = d
     }
     if (sub && norm(shown(s)) !== norm(text?.[lang])) subs.push({ t, d, s: shown(s) })
     return d
@@ -189,6 +245,7 @@ function build(video, lang, durs) {
     if (!s) return 0
     if (vo) return voNext(t, s)
     const k = key('ja', s)
+    calls.push({ t, text: s, dur: durs[k] })
     events.push({ t, kind: 'voice', file: path.join(OUT, '_voices', `${k}.wav`), lang: 'ja', text: s, dur: durs[k] })
     return durs[k]
   }
@@ -531,7 +588,7 @@ ${body}
 ${subHtml}
 </body></html>`
   if (vo && voN !== vo.length) throw new Error(`voiceover: ${video.id} used ${voN} of the ${vo.length} clips in voiceover/${video.id}/clips.json`)
-  return { html, T, events, scenes }
+  return { html, T, events, scenes, calls }
 }
 
 // ---------- render ----------
@@ -580,12 +637,13 @@ for (const v of videos) {
     fs.mkdirSync(dir, { recursive: true })
     console.log(`• ${v.id} [${lang}]`)
     const durs = makeVoices(voiceLines(v, lang), dir, lang)
-    const { html, T, events, scenes } = build(v, lang, durs)
+    const { html, T, events, scenes, calls } = build(v, lang, durs)
     if (PLAN) {
       scenes.forEach((sc, i) => console.log(`  ${String(i + 1).padStart(2)}  ${v.scenes[i].type.padEnd(6)} ${sc.t0.toFixed(1).padStart(5)} s  +${sc.dur.toFixed(1)} s`))
       console.log(`  total ${T.toFixed(1)} s`)
       if (SCRIPT) events.filter((e) => e.kind === 'voice').sort((a, b) => a.t - b.t)
         .forEach((e) => console.log(`  ${e.t.toFixed(2).padStart(6)} s  ${e.lang === 'ja' ? 'JA' : e.lang === 'own' ? 'VO' : 'EN'}  ${e.dur.toFixed(2)} s  ${e.text}`))
+      if (VOICESCRIPT && lang === 'en') writeVoiceScript(v, calls, T)
       fs.rmSync(path.join(dir, `lines_${lang}.json`), { force: true })
       continue
     }

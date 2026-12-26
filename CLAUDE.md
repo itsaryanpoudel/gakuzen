@@ -27,6 +27,11 @@ Key rules:
   scene**, and Japanese words spoken by the Japanese voice (`{{みず}}`), never
   read with an English accent; never a single vowel (あいうえお, を) spoken on
   its own (say a word like あさ instead); English only; real Gakuzen screens only; add a HISTORY record per video.
+  **Voice workflow (owner rule, 2026-12-26):** for every video, give the owner the voice
+  script FIRST (`make.mjs <id> --plan --voicescript` → the paste block in
+  `docs/marketing/voice-scripts/<id>.md`); the owner makes one ElevenLabs file and sends it;
+  then `voiceover.py <id> <file>` cuts it and the video is rendered with it. Don't send a
+  finished video with the computer voice.
 - ChatGPT prompt: when a feature ships, append a numbered "Gakuzen Update N"
   block to PART 2 of `docs/chatgpt/GAKUZEN_CHATGPT_PROMPT.md` (never rewrite
   PART 1) and give the owner that block to paste into ChatGPT.
