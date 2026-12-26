@@ -158,3 +158,12 @@ If the concept is weak, rewrite it.
    and sends it. The computer voices are only used to time the plan.
 4. ElevenLabs free-plan audio: normal posts only, not for paid Promote.
 
+
+## Layout on the phone (owner, 2026-12-26)
+
+The owner's TikTok screenshot showed the old layout sitting left of centre and the Gakuzen
+logo under TikTok's "Following / For You" tabs. Since then (1080×1920 frame):
+- Everything is **centred**: content column x 130–950 (820 px wide), same margin both sides.
+- The Gakuzen logo row (and the series pill) is centred at y ≈ 218–290, below TikTok's top tabs.
+- Content sits in y ≈ 306–1456; subtitles at y ≈ 1468, above TikTok's caption area.
+Videos 01 and 02 were posted with the old layout; 03 onwards use the new one.

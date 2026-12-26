@@ -519,9 +519,10 @@ body{width:${W}px;height:${H}px;overflow:hidden;font-family:GzNe,GzJP,sans-serif
 .jp{font-family:GzJP,GzNe,sans-serif}
 .bg{position:absolute;inset:0;background:linear-gradient(165deg,#F3F6FB 0%,#E4ECFF 55%,#FFF1DE 100%);overflow:hidden}
 .blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.5}
-.header{position:absolute;left:70px;top:150px;display:flex;align-items:center;gap:16px}
-.header img{height:80px}.header b{font-size:46px;color:#00224D}.header span{font-family:GzJP;font-size:38px;color:#00224D;opacity:.75}
-.scene{position:absolute;left:70px;top:280px;width:840px;height:1190px;display:flex;flex-direction:column;justify-content:center;gap:34px}
+/* centred, and below TikTok's top tabs (owner, 2026-12-26) */
+.header{position:absolute;left:0;right:0;top:218px;display:flex;align-items:center;justify-content:center;gap:16px}
+.header img{height:72px}.header b{font-size:42px;color:#00224D}.header span{font-family:GzJP;font-size:34px;color:#00224D;opacity:.75}
+.scene{position:absolute;left:130px;top:306px;width:820px;height:1150px;display:flex;flex-direction:column;justify-content:center;gap:34px}
 .hook{background:#00224D;border-radius:52px;padding:70px 50px;text-align:center;box-shadow:0 34px 70px rgba(0,34,77,.32);border-bottom:16px solid #C8102E}
 .hook .t{color:#fff;font-size:100px;line-height:1.18;font-weight:700}
 .hook mark{display:inline-block;color:#00224D;background:#F5A524;padding:0 14px;margin:6px 0;border-radius:14px;line-height:1.15}
@@ -557,12 +558,12 @@ body{width:${W}px;height:${H}px;overflow:hidden;font-family:GzNe,GzJP,sans-serif
 .reply .lab{font-size:36px;color:#1F9D55;font-weight:700}.reply .k{font-size:36px}.reply .m{font-size:48px;font-weight:400;color:#18212F}
 .say{background:#fff;border-radius:52px;padding:80px 56px;text-align:center;font-size:84px;font-weight:700;line-height:1.25;color:#00224D;box-shadow:0 24px 50px rgba(24,33,47,.12);border:8px solid #F5A524}
 .endbg{position:absolute;inset:0;background:linear-gradient(170deg,#00224D 0%,#0B3A80 100%);display:flex;align-items:center;justify-content:center}
-.endcard{display:flex;flex-direction:column;align-items:center;gap:44px;margin-top:-120px;width:840px;margin-right:140px;margin-left:100px}
+.endcard{display:flex;flex-direction:column;align-items:center;gap:44px;margin-top:-120px;width:820px}
 .endcard .logo{background:#fff;border-radius:48px;padding:40px 60px}.endcard .logo img{width:560px;display:block}
 .et{color:#fff;font-size:78px;font-weight:700;text-align:center;line-height:1.2}.es{color:#F5A524;font-size:60px;font-weight:700}
 .next{background:rgba(255,255,255,.12);border:3px solid rgba(255,255,255,.35);color:#fff;font-size:44px;font-weight:700;padding:14px 36px;border-radius:999px}
-.series{position:absolute;right:70px;top:166px;background:#00224D;color:#fff;font-size:30px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:10px 26px;border-radius:999px;border-bottom:5px solid #C8102E}
-.sub{position:absolute;left:70px;width:840px;top:1492px;text-align:center}
+.series{margin-left:14px;background:#00224D;color:#fff;font-size:26px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:10px 26px;border-radius:999px;border-bottom:5px solid #C8102E}
+.sub{position:absolute;left:130px;width:820px;top:1468px;text-align:center}
 .sub span{display:inline-block;background:rgba(0,34,77,.9);color:#fff;font-size:46px;font-weight:700;line-height:1.25;padding:10px 28px;border-radius:20px;box-shadow:0 10px 24px rgba(0,34,77,.25)}
 .one .counter.lab{background:#00224D;color:#fff;border-radius:999px;padding:8px 30px;font-size:38px}
 .fx{position:relative;background:#fff;border-radius:38px;padding:26px 30px;border:7px solid #C8102E;text-align:center;box-shadow:0 14px 30px rgba(24,33,47,.10)}
@@ -573,7 +574,7 @@ body{width:${W}px;height:${H}px;overflow:hidden;font-family:GzNe,GzJP,sans-serif
 .fx .strike{position:absolute;left:26px;right:26px;top:50%;height:9px;margin-top:-4px;background:#C8102E;border-radius:5px;transform-origin:left center}
 .why{font-size:50px;font-weight:700;line-height:1.25;text-align:center;color:#C8102E}.why.good{color:#1F9D55}
 .ph-wrap{display:flex;flex-direction:column;align-items:center;gap:22px}
-.ph-cap{position:relative;height:150px;width:100%}
+.ph-cap{position:relative;height:136px;width:100%}
 .ph-cap>div{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:56px;font-weight:700;line-height:1.18;color:#00224D}
 .phone{position:relative;width:472px;height:984px;background:#0E1420;border-radius:64px;padding:16px;box-shadow:0 40px 80px rgba(0,34,77,.35),inset 0 0 0 3px #39424F}
 .screen{position:relative;width:440px;height:952px;border-radius:48px;overflow:hidden;background:#F3F6FB}
@@ -582,8 +583,7 @@ body{width:${W}px;height:${H}px;overflow:hidden;font-family:GzNe,GzJP,sans-serif
 ${css}
 </style></head><body>
 <div class="bg">${blob(-160, 260, 620, '#9CC3FF', 120, 80)}${blob(620, 1080, 560, '#FFD27A', -120, -90)}${blob(80, 1500, 480, '#9FE3C5', 160, -60)}</div>
-<div class="header"><img src="${pathToFileURL(path.join(ROOT, 'public/brand/logo-mark.png'))}"><b>Gakuzen</b><span>学善</span></div>
-${video.series ? `<div class="series">${L(video.series)}</div>` : ''}
+<div class="header"><img src="${pathToFileURL(path.join(ROOT, 'public/brand/logo-mark.png'))}"><b>Gakuzen</b><span>学善</span>${video.series ? `<div class="series">${L(video.series)}</div>` : ''}</div>
 ${body}
 ${subHtml}
 </body></html>`
