@@ -196,3 +196,12 @@ Owner: "Make a video and voice script for teachers about gakuzen. How useful for
 - **What's different:** first video for teachers (B2B) instead of learners; first screens from logged-in pages.
 - **To improve:** if schools respond, a Nepali-captioned cut for Nepal language schools; a 15 s cut (hook → Online now → end).
 - **Loudness:** to measure with the owner's voice. **Performance:** not yet available.
+
+### Video 17, Japanese version (2026-12-26)
+
+Owner: "Japanese version too with sound script".
+
+- `make.mjs` now makes a full Japanese version with `--lang ja`: Japanese text (`"ja"` keys), one Japanese voice for every line, per-language phone pictures (`"src": {"en": …, "ja": …}`), Japanese line breaks at phrase boundaries (`word-break: auto-phrase`), its own voice script `docs/marketing/voice-scripts/17-for-teachers.ja.md` and recording folder `voiceover/17-for-teachers.ja/`.
+- Screens: the same made-up class filmed with Gakuzen's Japanese interface (class renamed "N5 朝のクラス", message "金曜日に模擬試験") → `screens/teacher_*_ja.png`.
+- Hook 「生徒は昨日、本当に勉強しましたか？」 spoken 「先生、生徒は昨日、本当に勉強しましたか？」; end 「お問い合わせは、がくぜん ドットコムへ。」 (Contact page topic 学校・先生).
+- 43.8 s with the computer Japanese voice, −14.6 LUFS. Waiting for the owner's Japanese ElevenLabs file. **Performance:** not yet available.

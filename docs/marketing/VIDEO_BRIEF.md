@@ -28,6 +28,10 @@ before planning or making any Gakuzen video.
    can still be shown on screen. `make.mjs` refuses a lone vowel.
 3. **English only:** voice, subtitles and explanations. Japanese appears only
    as the thing being taught. No Nepali or Hindi narration in these videos.
+   **Exception (owner, 2026-12-26: "Japanese version too with sound script"):** a video for
+   teachers in Japan may also get a full **Japanese version** (`--lang ja`: Japanese text,
+   Japanese teacher screens, the whole voice by one native Japanese voice, its own voice script
+   `voice-scripts/<id>.ja.md` and recording folder `voiceover/<id>.ja/`). First: video 17.
 4. **Short videos as well as 60-second ones.** The owner: "consider short
    video not just 60 sec, think strategically". See VIDEO_STRATEGY.md.
 5. **Never invent features or fake screens.** Phone scenes show only real

@@ -146,3 +146,11 @@ Learning Japanese shouldn't cost money, so Gakuzen 学善 is free 🌸 A Zero Co
 Teachers: did your students really study last night? 📚 With Gakuzen you make a class, students join with a code, and you see who is studying right now, their quizzes, every answer and their JLPT progress. Send the class a message and see who read it. Your students study free. Teachers, contact us at gakuzen.com
 
 **Hashtags:** #japaneseteacher #jlpt #languageschool #nihongo #learnjapanese #gakuzen
+
+## 17 (Japanese version). 先生向け  (`17-for-teachers`, `--lang ja`)
+
+**Description:**
+
+先生、生徒は昨日、本当に勉強しましたか？📚 Gakuzen（学善）なら、クラスを作って生徒はコードで参加。今だれが勉強中か、クイズの数、すべての解答、JLPTの進み具合まで見られます。クラスへのメッセージは、だれが読んだかもわかります。生徒は無料。先生方は gakuzen.com からお問い合わせください。
+
+**Hashtags:** #日本語教師 #日本語学校 #JLPT #日本語教育 #学善 #gakuzen

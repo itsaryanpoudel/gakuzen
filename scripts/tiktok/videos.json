@@ -1823,20 +1823,25 @@
       "id": "17-for-teachers",
       "format": "ad",
       "series": {
-        "en": "For teachers"
+        "en": "For teachers",
+        "ja": "先生向け"
       },
       "caption": {
-        "en": "Teachers: did your students really study last night? With Gakuzen you make a class, students join with a code, and you see who is studying right now, their quizzes, every answer and their JLPT progress. Send the class a message and see who read it. Students study free. Teachers, contact us at gakuzen.com 📚 #japaneseteacher #jlpt #languageschool #nihongo #learnjapanese #gakuzen"
+        "en": "Teachers: did your students really study last night? With Gakuzen you make a class, students join with a code, and you see who is studying right now, their quizzes, every answer and their JLPT progress. Send the class a message and see who read it. Students study free. Teachers, contact us at gakuzen.com 📚 #japaneseteacher #jlpt #languageschool #nihongo #learnjapanese #gakuzen",
+        "ja": "先生、生徒は昨日、本当に勉強しましたか？ Gakuzen（学善）なら、クラスを作って生徒はコードで参加。今だれが勉強中か、クイズの数、すべての解答、JLPTの進み具合まで見られます。クラスへのメッセージは、だれが読んだかもわかります。生徒は無料。先生方は gakuzen.com からお問い合わせください 📚 #日本語教師 #日本語学校 #JLPT #日本語教育 #学善 #gakuzen"
       },
       "end": {
         "text": {
-          "en": "Teachers · gakuzen.com"
+          "en": "Teachers · gakuzen.com",
+          "ja": "先生方へ · gakuzen.com"
         },
         "sub": {
-          "en": "Contact us: School / teacher"
+          "en": "Contact us: School / teacher",
+          "ja": "お問い合わせ：学校・先生"
         },
         "say": {
-          "en": "Teachers, contact us at {{がくぜん|Gakuzen}} dot com."
+          "en": "Teachers, contact us at {{がくぜん|Gakuzen}} dot com.",
+          "ja": "お問い合わせは、がくぜん ドットコムへ。"
         }
       },
       "scenes": [
@@ -1846,64 +1851,92 @@
             "先生"
           ],
           "text": {
-            "en": "Did your students [[really study]] last night?"
+            "en": "Did your students [[really study]] last night?",
+            "ja": "生徒は昨日、[[本当に勉強]]しましたか？"
           },
           "tag": {
-            "en": "Now you can see it"
+            "en": "Now you can see it",
+            "ja": "今なら、見えます"
           },
           "say": {
-            "en": "{{せんせい|Sensei}}, did your students really study last night?"
+            "en": "{{せんせい|Sensei}}, did your students really study last night?",
+            "ja": "先生、生徒は昨日、本当に勉強しましたか？"
           }
         },
         {
           "type": "phone",
           "shots": [
             {
-              "src": "teacher_classes.png",
+              "src": {
+                "en": "teacher_classes.png",
+                "ja": "teacher_classes_ja.png"
+              },
               "text": {
-                "en": "Make a class · join with a code"
+                "en": "Make a class · join with a code",
+                "ja": "クラスを作成 · コードで参加"
               },
               "say": {
-                "en": "Make a class. Your students join with a six-character code."
+                "en": "Make a class. Your students join with a six-character code.",
+                "ja": "クラスを作ると、生徒は六文字のコードで参加できます。"
               },
               "scroll": 330
             },
             {
-              "src": "teacher_online.png",
+              "src": {
+                "en": "teacher_online.png",
+                "ja": "teacher_online_ja.png"
+              },
               "text": {
-                "en": "See who is studying right now"
+                "en": "See who is studying right now",
+                "ja": "今、勉強中の生徒がわかる"
               },
               "say": {
-                "en": "See who is online, and who is studying right now."
+                "en": "See who is online, and who is studying right now.",
+                "ja": "今オンラインの生徒と、勉強中の生徒が、すぐわかります。"
               },
               "scroll": 480
             },
             {
-              "src": "teacher_numbers.png",
+              "src": {
+                "en": "teacher_numbers.png",
+                "ja": "teacher_numbers_ja.png"
+              },
               "text": {
-                "en": "Quizzes, answers, streaks"
+                "en": "Quizzes, answers, streaks",
+                "ja": "クイズ · 解答数 · 連続学習"
               },
               "say": {
-                "en": "Count their quizzes, answers and streaks, today, this week or this month."
+                "en": "Count their quizzes, answers and streaks, today, this week or this month.",
+                "ja": "クイズ、解答数、連続学習も、期間ごとに確認できます。"
               }
             },
             {
-              "src": "teacher_student.png",
+              "src": {
+                "en": "teacher_student.png",
+                "ja": "teacher_student_ja.png"
+              },
               "text": {
-                "en": "Every quiz · every answer"
+                "en": "Every quiz · every answer",
+                "ja": "すべてのクイズ · すべての解答"
               },
               "say": {
-                "en": "Open any student to see every quiz, and every answer."
+                "en": "Open any student to see every quiz, and every answer.",
+                "ja": "生徒を開けば、すべてのクイズと、すべての解答が見られます。"
               },
               "scroll": 520
             },
             {
-              "src": "teacher_message.png",
+              "src": {
+                "en": "teacher_message.png",
+                "ja": "teacher_message_ja.png"
+              },
               "text": {
-                "en": "Message the class · who read it"
+                "en": "Message the class · who read it",
+                "ja": "クラスに連絡 · だれが読んだか"
               },
               "say": {
-                "en": "Send your class a message, and see who has read it."
+                "en": "Send your class a message, and see who has read it.",
+                "ja": "クラスにメッセージを送ると、だれが読んだかもわかります。"
               }
             }
           ]
@@ -1911,10 +1944,12 @@
         {
           "type": "text",
           "text": {
-            "en": "Your students study free"
+            "en": "Your students study free",
+            "ja": "生徒は無料で学べます"
           },
           "say": {
-            "en": "And your students study for free."
+            "en": "And your students study for free.",
+            "ja": "しかも、生徒は無料で使えます。"
           }
         },
         {

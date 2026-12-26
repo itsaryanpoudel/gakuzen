@@ -58,7 +58,7 @@ function spoken(lang, text, say) {
   if (!s) return null
   // Owner rule: every video has a voice all the way through. A line the narrator
   // can't read (Japanese characters) must get a "say" with how to read it.
-  if (JP.test(s.replace(MARK, ''))) throw new Error(`voice rule: the narrator can't read "${s}". Add a "say" (${lang}) for it in videos.json, with Japanese words in {{ }}.`)
+  if (lang !== 'ja' && JP.test(s.replace(MARK, ''))) throw new Error(`voice rule: the narrator can't read "${s}". Add a "say" (${lang}) for it in videos.json, with Japanese words in {{ }}.`)
   return s
 }
 // Owner rule: Japanese words are never read with an English accent. In a narrator
@@ -66,6 +66,8 @@ function spoken(lang, text, say) {
 // Japanese but shown as "kanji" in the subtitles.
 const MARK = /\{\{(.+?)(?:\|(.+?))?\}\}/g
 function segments(lang, s) {
+  // A Japanese version: the whole line is read by the Japanese voice ({{かな|漢字}} → かな).
+  if (lang === 'ja') return [{ lang: 'ja', text: s.replace(MARK, (_, r) => r).trim(), pause: 0 }]
   const out = []
   let pause = 0
   for (const part of s.split(/(\{\{.+?\}\})/)) {
@@ -82,6 +84,8 @@ const shown = (s) => s.replace(MARK, (_, r, d) => d ?? r)  // the words as subti
 // The end card: shared text, which a video can override (e.g. a "next episode" line).
 const endOf = (video) => ({ ...spec.end, ...(video.end || {}) })
 const SCREENS = path.join(HERE, 'screens')
+// A phone shot's picture: "src" is one file, or one per language ({ "en": …, "ja": … }).
+const srcOf = (sh, lang) => (typeof sh.src === 'object' ? sh.src[lang] ?? sh.src.en : sh.src)
 
 // Owner rule (2026-12-25): no single Japanese vowel spoken on its own (あ い う え お,
 // or を, which sounds like お). The voices can't say them well yet: speak a word
@@ -130,12 +134,14 @@ function makeVoices(lines, dir, lang) {
 // Own voice recording (voiceover/<id>/clips.json + the audio file): each narrator or Japanese
 // line of the video, in order, plays the next clip instead of a computer voice. Made with
 // e.g. ElevenLabs from docs/marketing/voice-scripts/<id>.md (one file; clips = its pause-split lines).
-function voiceover(video) {
-  const dir = path.join(HERE, 'voiceover', video.id)
+// A Japanese version keeps its own recording in voiceover/<id>.ja/.
+const voDir = (video, lang) => path.join(HERE, 'voiceover', lang === 'en' ? video.id : `${video.id}.${lang}`)
+function voiceover(video, lang) {
+  const dir = voDir(video, lang)
   const cfg = path.join(dir, 'clips.json')
   if (!fs.existsSync(cfg)) return null
   const { file, clips } = JSON.parse(fs.readFileSync(cfg, 'utf8'))
-  const out = path.join(OUT, '_voiceover', video.id)
+  const out = path.join(OUT, '_voiceover', path.basename(dir))
   fs.mkdirSync(out, { recursive: true })
   return clips.map((c, i) => {
     const f = path.join(out, `${String(i + 1).padStart(2, '0')}.wav`)
@@ -154,25 +160,31 @@ const pasteLine = (t) => {
   t = t.charAt(0).toUpperCase() + t.slice(1)
   return /[.!?。]$/.test(t) ? t : t + '.'
 }
-function writeVoiceScript(video, calls, T) {
-  if (fs.existsSync(path.join(HERE, 'voiceover', video.id, 'clips.json'))) {
-    console.log(`  (voiceover/${video.id} already has the owner's recording; script not rewritten)`)
+function writeVoiceScript(video, calls, T, lang = 'en') {
+  const vdir = voDir(video, lang), name = path.basename(vdir)
+  if (fs.existsSync(path.join(vdir, 'clips.json'))) {
+    console.log(`  (voiceover/${name} already has the owner's recording; script not rewritten)`)
     return
   }
-  const title = video.series?.en ? `${video.series.en}: ${video.id}` : video.id
+  const title = (video.series?.en ? `${video.series.en}: ${video.id}` : video.id) + (lang === 'ja' ? ' (Japanese version)' : '')
+  const how = lang === 'ja'
+    ? `Use a **Multilingual** model and one **Japanese** voice (a native Japanese speaker) for everything. Copy only
+the lines inside the box and make ONE audio file; the empty lines give pauses, where the video tool cuts it.
+Gakuzen is written がくぜん so it is said the right way.`
+    : `Use a **Multilingual** model and one voice for everything. Copy only the lines inside the box and make
+ONE audio file; the empty lines give pauses, where the video tool cuts it. Japanese words are in kana so
+they are said the Japanese way. Listen that single Japanese words (e.g. め) sound Japanese.`
   const rows = calls.map((c, i) => {
     const max = (i + 1 < calls.length ? calls[i + 1].t : T) - c.t
     return `| ${String(i + 1).padStart(2, '0')} | ${c.t.toFixed(1)} s | ${max.toFixed(1)} s | ${pasteLine(c.text)} |`
   })
   const md = `# Voice script: \`${video.id}\`
 
-${title}. About **${T.toFixed(1)} s**. Made with \`node scripts/tiktok/make.mjs ${video.id} --plan --voicescript\`.
+${title}. About **${T.toFixed(1)} s**. Made with \`node scripts/tiktok/make.mjs ${video.id}${lang === 'en' ? '' : ' --lang ' + lang} --plan --voicescript\`.
 
 ## Paste this into ElevenLabs (text only)
 
-Use a **Multilingual** model and one voice for everything. Copy only the lines inside the box and make
-ONE audio file; the empty lines give pauses, where the video tool cuts it. Japanese words are in kana so
-they are said the Japanese way. Listen that single Japanese words (e.g. め) sound Japanese.
+${how}
 
 \`\`\`
 ${calls.map((c) => pasteLine(c.text)).join('\n\n')}
@@ -188,18 +200,17 @@ ${rows.join('\n')}
 `
   const docs = path.join(HERE, '..', '..', 'docs', 'marketing', 'voice-scripts')
   fs.mkdirSync(docs, { recursive: true })
-  fs.writeFileSync(path.join(docs, `${video.id}.md`), md)
-  const vdir = path.join(HERE, 'voiceover', video.id)
+  fs.writeFileSync(path.join(docs, `${name}.md`), md)
   fs.mkdirSync(vdir, { recursive: true })
   fs.writeFileSync(path.join(vdir, 'script.json'), JSON.stringify({ lines: calls.map((c) => ({ text: pasteLine(c.text), dur: +c.dur.toFixed(2) })) }, null, 1) + '\n')
-  console.log(`  voice script → docs/marketing/voice-scripts/${video.id}.md (${calls.length} lines)`)
+  console.log(`  voice script → docs/marketing/voice-scripts/${name}.md (${calls.length} lines)`)
 }
 
 // ---------- timeline + page ----------
 function build(video, lang, durs) {
   const tracks = []
   const events = []
-  const vo = lang === 'en' ? voiceover(video) : null
+  const vo = lang === 'en' || lang === 'ja' ? voiceover(video, lang) : null
   let voN = 0
   const calls = []  // one per voice line, in order: { t, text (kana for Japanese words), dur }
   const voNext = (t, text) => {
@@ -217,7 +228,7 @@ function build(video, lang, durs) {
   const sfx = (t, name, gain = 1) => events.push({ t, kind: 'sfx', name, gain })
   const subs = []
   let voiced = 0
-  const norm = (x) => String(x ?? '').toLowerCase().replace(/\[\[|\]\]/g, '').replace(/[^a-z0-9\u0900-\u097f]+/g, '')
+  const norm = (x) => String(x ?? '').toLowerCase().replace(/\[\[|\]\]/g, '').replace(/[^a-z0-9\u0900-\u097f\u3040-\u30ff\u3400-\u9fff]+/g, '')
   // say a narrator line at t; returns its length (a reading pause in preview).
   // Subtitles show the spoken words whenever they aren't already on screen.
   const narr = (t, text, say, sub = true) => {
@@ -433,7 +444,7 @@ function build(video, lang, durs) {
         } else {
           const px = (sh.scroll || 0) * (W_SCREEN / CSS_W)
           const mv = px ? tr([[a + 0.8, 'transform:translateY(0)'], [e - 0.3, `transform:translateY(-${px}px)`]], 'cubic-bezier(.45,0,.25,1)') : ''
-          imgs.push(`<div class="shot ${showCls}"><img class="${mv}" src="${pathToFileURL(path.join(SCREENS, sh.src))}"></div>`)
+          imgs.push(`<div class="shot ${showCls}"><img class="${mv}" src="${pathToFileURL(path.join(SCREENS, srcOf(sh, lang)))}"></div>`)
         }
         s = e
       })
@@ -510,7 +521,8 @@ function build(video, lang, durs) {
   }).join('\n')
 
   const font = (f) => pathToFileURL(path.join(ROOT, 'public/fonts/pdf', f)).href
-  const html = `<!doctype html><html><head><meta charset="utf-8"><style>
+  const html = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><style>
+${lang === 'ja' ? 'body{word-break:auto-phrase;line-break:strict}' : ''}
 @font-face{font-family:GzNe;src:url(${font('Mukta-Regular.ttf')});font-weight:400}
 @font-face{font-family:GzNe;src:url(${font('Mukta-Bold.ttf')});font-weight:700}
 @font-face{font-family:GzJP;src:url(${font('NotoSansJP-Regular.ttf')})}
@@ -624,7 +636,7 @@ async function render(browser, html, T, file, coverAt, coverFile) {
 
 // Real screens for phone scenes: film them from the live site if any are missing.
 const needs = videos.flatMap((v) => v.scenes.filter((sc) => sc.type === 'phone').flatMap((sc) => sc.shots))
-const missing = needs.some((sh) => !sh.clip && (sh.seq ? !fs.existsSync(path.join(SCREENS, `${sh.seq}_0.png`)) : !fs.existsSync(path.join(SCREENS, sh.src))))
+const missing = needs.some((sh) => !sh.clip && (sh.seq ? !fs.existsSync(path.join(SCREENS, `${sh.seq}_0.png`)) : LANGS.some((l) => !fs.existsSync(path.join(SCREENS, srcOf(sh, l))))))
 if (missing) { console.log('• filming real screens from the live site'); await (await import('./screens.mjs')).capture() }
 for (const name of new Set(needs.filter((sh) => sh.clip).map((sh) => sh.clip))) {
   if (!fs.existsSync(path.join(SCREENS, `clip_${name}`, 'times.json'))) { console.log(`• recording the ${name} page tour`); await (await import('./screens.mjs')).captureClip(name) }
@@ -643,7 +655,7 @@ for (const v of videos) {
       console.log(`  total ${T.toFixed(1)} s`)
       if (SCRIPT) events.filter((e) => e.kind === 'voice').sort((a, b) => a.t - b.t)
         .forEach((e) => console.log(`  ${e.t.toFixed(2).padStart(6)} s  ${e.lang === 'ja' ? 'JA' : e.lang === 'own' ? 'VO' : 'EN'}  ${e.dur.toFixed(2)} s  ${e.text}`))
-      if (VOICESCRIPT && lang === 'en') writeVoiceScript(v, calls, T)
+      if (VOICESCRIPT && (lang === 'en' || lang === 'ja')) writeVoiceScript(v, calls, T, lang)
       fs.rmSync(path.join(dir, `lines_${lang}.json`), { force: true })
       continue
     }

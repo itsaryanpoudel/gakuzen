@@ -20,3 +20,7 @@ The five frames are committed in `../screens/teacher_*.png` (force-added; the re
    `SID=<id of sita_gurung's latest kanji quiz> node capture.js` (needs `playwright`).
 
 `seed.sql` also adds an earlier week of study and credits for correct answers.
+
+**Japanese frames** (`teacher_*_ja.png`): before filming, rename the class and message in Japanese
+(`update classes set name='N5 朝のクラス'`; `update events set title='金曜日に模擬試験', description='金曜日の10時に、N5の模擬試験をします。今週は毎日、漢字を練習しましょう！'`),
+then run `capture.js` with the `lang` cookie set to `ja`, locale `ja-JP` and output names ending `_ja.png`.
