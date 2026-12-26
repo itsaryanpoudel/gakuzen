@@ -173,3 +173,12 @@ Owner: "Make gakuzen video from the about page", "Then i will boost that".
 - **04 5 thank-yous:** 14 lines, 34.3 s, −14.8 LUFS.
 - New: `voiceover.py auto <file>` finds which waiting video a recording belongs to (by its line lengths), so the owner can send files in any order without naming them. Matched 04 correctly from 11 waiting videos.
 - ElevenLabs free plan: fine for normal posts, **not** for Promote. **Performance:** not yet available.
+
+---
+
+## Centred layout (2026-12-26), videos 03–05 remade
+
+- Owner's TikTok screenshot of video 02: content sat left of centre and the Gakuzen logo was under TikTok's "Following / For You" tabs.
+- Fix in `make.mjs`: content column centred (x 130–950), logo row centred below the tabs (y ≈ 218), subtitles slightly higher. Details in VIDEO_BRIEF "Layout on the phone".
+- Remade 03 (37.7 s, −14.6 LUFS), 04 (34.3 s, −14.8 LUFS), 05 (54.9 s, −14.9 LUFS) with the owner's Roger voice. 01 and 02 were already posted with the old layout.
+- **Performance:** not yet available.
