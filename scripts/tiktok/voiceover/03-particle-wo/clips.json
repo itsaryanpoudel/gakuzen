@@ -1,0 +1,71 @@
+{
+ "file": "voice.mp3",
+ "source": "owner recording (d39de4be-ElevenLabs_2026-12-26T01_21_34_Roger_-_Laid-Back__Casual__Resonant_pre_s50_sim75_v4.mp3)",
+ "clips": [
+  {
+   "from": 0.0,
+   "to": 2.105,
+   "text": "You have three seconds. Ready?"
+  },
+  {
+   "from": 2.512,
+   "to": 3.809,
+   "text": "Which particle fits?"
+  },
+  {
+   "from": 4.268,
+   "to": 7.019,
+   "text": "わたしはまいあさコーヒーをのみます"
+  },
+  {
+   "from": 7.512,
+   "to": 12.203,
+   "text": "This particle goes after the thing the verb acts on. I drink coffee."
+  },
+  {
+   "from": 12.731,
+   "to": 13.727,
+   "text": "More examples."
+  },
+  {
+   "from": 14.106,
+   "to": 15.324,
+   "text": "パンをたべます"
+  },
+  {
+   "from": 15.665,
+   "to": 16.759,
+   "text": "I eat bread."
+  },
+  {
+   "from": 17.106,
+   "to": 18.373,
+   "text": "ほんをよみます"
+  },
+  {
+   "from": 18.703,
+   "to": 19.719,
+   "text": "I read a book."
+  },
+  {
+   "from": 20.087,
+   "to": 21.832,
+   "text": "にほんごをべんきょうします"
+  },
+  {
+   "from": 22.135,
+   "to": 23.618,
+   "text": "I study Japanese."
+  },
+  {
+   "from": 24.102,
+   "to": 25.365,
+   "text": "How fast did you answer?"
+  },
+  {
+   "from": 25.678,
+   "to": 29.649,
+   "text": "Learn Japanese free on がくぜん. The link is in our bio."
+  }
+ ]
+}

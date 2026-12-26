@@ -1,6 +1,7 @@
 """Cut the owner's voice recording (one file, e.g. from ElevenLabs) into the video's lines.
 
   python3 scripts/tiktok/voiceover.py <video-id> <audio file>
+  python3 scripts/tiktok/voiceover.py auto <audio file>    (finds which waiting video it is)
 
 Needs voiceover/<id>/script.json (written by `make.mjs <id> --plan --voicescript`). Copies the
 audio to voiceover/<id>/voice.<ext>, finds the speech pieces between pauses, and groups them
@@ -60,6 +61,30 @@ def group(pieces, expected):
     return cuts[::-1]
 
 
+def identify(audio):
+    """The waiting video (script.json, no clips.json yet) whose line lengths fit this recording best."""
+    pieces, _ = speech_pieces(Path(audio))
+    best = None
+    for f in sorted((HERE / 'voiceover').glob('*/script.json')):
+        if (f.parent / 'clips.json').exists():
+            continue
+        lines = json.loads(f.read_text())['lines']
+        if len(pieces) < len(lines):
+            continue
+        exp = [l['dur'] for l in lines]
+        cuts = group(pieces, exp)
+        speed = (pieces[-1][1] - pieces[0][0]) / (sum(exp) + 0.5 * (len(exp) - 1))
+        err = sum(math.log((pieces[j - 1][1] - pieces[k][0]) / max(0.25, e * speed)) ** 2 for (k, j), e in zip(cuts, exp)) / len(exp)
+        err += abs(math.log(speed))  # Roger-like voices run near the computer voice's speed
+        print(f'  {f.parent.name}: fit {err:.2f}')
+        if best is None or err < best[0]:
+            best = (err, f.parent.name)
+    if not best:
+        raise SystemExit('no waiting video fits this recording')
+    print(f'→ {best[1]}')
+    return best[1]
+
+
 def main(vid, audio):
     vdir = HERE / 'voiceover' / vid
     lines = json.loads((vdir / 'script.json').read_text())['lines']
@@ -82,4 +107,4 @@ def main(vid, audio):
 if __name__ == '__main__':
     if len(sys.argv) != 3:
         raise SystemExit(__doc__)
-    main(sys.argv[1], sys.argv[2])
+    main(identify(sys.argv[2]) if sys.argv[1] == 'auto' else sys.argv[1], sys.argv[2])
