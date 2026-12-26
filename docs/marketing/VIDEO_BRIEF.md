@@ -100,6 +100,7 @@ Course, the real learning experience).
 ## For every video, produce
 
 Descriptions and hashtags for each video live in `docs/marketing/CAPTIONS.md` (add one per new video).
+**Owner rule (2026-12-26):** "From now on, after generating videos, also generate the video description with hashtag." Every time a finished video is sent, its description + hashtags go in the same message, ready to copy.
 
 Title, hook, full script with timestamps, scene descriptions, AI
 video-generation prompts per scene (optional cinematic B-roll, made in

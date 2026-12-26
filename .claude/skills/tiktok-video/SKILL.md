@@ -55,7 +55,7 @@ Steps:
 7. Add a record per video to HISTORY.md (number, title, topic, hook, format,
    visual style, lesson, CTA, what's different, what to improve, performance
    "not yet available").
-8. Send the MP4s + captions (+ any comment to pin) with SendUserFile, with a
+8. **Owner rule (2026-12-26): every finished video goes out WITH its description + hashtags** (from `docs/marketing/CAPTIONS.md`, ready to copy, in the same message). Send the MP4s + captions (+ any comment to pin) with SendUserFile, with a
    posting order. Ask the owner for TikTok analytics of earlier videos.
 9. Commit tool/videos.json/docs changes (never `out/`, `voices/`, `screens/`)
    on the work branch with a PR.

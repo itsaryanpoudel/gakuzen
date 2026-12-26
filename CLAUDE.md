@@ -32,6 +32,9 @@ Key rules:
   `docs/marketing/voice-scripts/<id>.md`); the owner makes one ElevenLabs file and sends it;
   then `voiceover.py <id> <file>` cuts it and the video is rendered with it. Don't send a
   finished video with the computer voice.
+  **Captions (owner rule, 2026-12-26):** every time you send a finished video, put its
+  description + hashtags (from `docs/marketing/CAPTIONS.md`; write one there first if missing)
+  in the same message, ready to copy into TikTok.
 - ChatGPT prompt: when a feature ships, append a numbered "Gakuzen Update N"
   block to PART 2 of `docs/chatgpt/GAKUZEN_CHATGPT_PROMPT.md` (never rewrite
   PART 1) and give the owner that block to paste into ChatGPT.
