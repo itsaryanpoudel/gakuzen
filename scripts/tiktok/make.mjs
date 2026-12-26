@@ -299,7 +299,8 @@ function build(video, lang, durs) {
     }
     if (sc.type === 'phone') {
       // A phone showing real screens filmed from the live site (screens.mjs):
-      // { src, scroll } scrolls a whole-page shot; { seq } plays a typed search.
+      // { src, scroll } scrolls a whole-page shot; { seq } plays a typed search;
+      // { clip, from, to, skip } plays part of a recorded page tour.
       let s = t0 + 0.2
       const caps = [], imgs = []
       const W_SCREEN = 440, CSS_W = 390
@@ -308,11 +309,30 @@ function build(video, lang, durs) {
         const a = s
         if (i > 0) sfx(a, 'whoosh', 0.35)
         const v = narr(a + 0.25, sh.text, sh.say)
-        const e = a + Math.max(sh.seq ? 3.6 : 3.0, 0.25 + v + 0.7)
+        // { clip, from, to }: plays the recorded page tour (screens.mjs CLIPS) between two of its steps, in real time
+        let clip = null
+        if (sh.clip) {
+          const dir = path.join(SCREENS, `clip_${sh.clip}`)
+          const T = JSON.parse(fs.readFileSync(path.join(dir, 'times.json'), 'utf8'))
+          const f0 = Math.round(((T[sh.from] ?? 0) + (sh.skip ?? 0)) * T.fps) + 1
+          const f1 = Math.round((sh.to ? T[sh.to] : T._end) * T.fps)
+          clip = { dir, fps: T.fps, f0, f1, len: (f1 - f0) / T.fps }
+        }
+        const e = a + Math.max(clip ? clip.len : sh.seq ? 3.6 : 3.0, 0.25 + v + 0.7)
         const last = i === sc.shots.length - 1
         caps.push(`<div class="${vis(a, last ? null : e, 'translateY(24px)', 'none')}">${L(sh.text)}</div>`)
         const showCls = i === 0 ? (last ? '' : tr([[0, 'opacity:1'], [e - 0.2, 'opacity:1'], [e, 'opacity:0']])) : tr([[a - 0.01, 'opacity:0'], [a + 0.3, 'opacity:1'], ...(last ? [] : [[e - 0.2, 'opacity:1'], [e, 'opacity:0']])])
-        if (sh.seq) {
+        if (clip) {
+          // the last frame holds if the voice runs longer than the clip
+          const frames = []
+          for (let f = clip.f0; f <= clip.f1; f++) {
+            const ta = a + (f - clip.f0) / clip.fps, tb = f === clip.f1 ? null : a + (f + 1 - clip.f0) / clip.fps
+            const pts = f === clip.f0 ? [[0, 'opacity:1']] : [[ta - 0.001, 'opacity:0'], [ta, 'opacity:1']]
+            if (tb != null) pts.push([tb - 0.001, 'opacity:1'], [tb, 'opacity:0'])
+            frames.push(`<img class="${tr(pts, 'linear')}" src="${pathToFileURL(path.join(clip.dir, String(f).padStart(4, '0') + '.jpg'))}">`)
+          }
+          imgs.push(`<div class="shot ${showCls}">${frames.join('')}</div>`)
+        } else if (sh.seq) {
           const files = fs.readdirSync(SCREENS).filter((f) => f.startsWith(sh.seq + '_')).sort((p, q) => parseInt(p.split('_').pop()) - parseInt(q.split('_').pop()))
           const typeEnd = a + 0.4 + (e - a) * 0.4
           const frames = files.map((f, k) => {
@@ -490,6 +510,8 @@ async function render(browser, html, T, file, coverAt, coverFile) {
   fs.writeFileSync(tmp, html)
   await page.goto(pathToFileURL(tmp).href)
   await page.evaluate(() => document.fonts.ready)
+  // every picture loaded and decoded first (page tours have hundreds of frames)
+  await page.evaluate(() => Promise.all([...document.images].map((i) => i.decode().catch(() => {}))))
   await page.evaluate(() => document.getAnimations().forEach((a) => a.pause()))
   const seek = (ms) => page.evaluate((m) => document.getAnimations().forEach((a) => { a.currentTime = m }), ms)
   await seek(coverAt * 1000)
@@ -514,8 +536,11 @@ async function render(browser, html, T, file, coverAt, coverFile) {
 
 // Real screens for phone scenes: film them from the live site if any are missing.
 const needs = videos.flatMap((v) => v.scenes.filter((sc) => sc.type === 'phone').flatMap((sc) => sc.shots))
-const missing = needs.some((sh) => sh.seq ? !fs.existsSync(path.join(SCREENS, `${sh.seq}_0.png`)) : !fs.existsSync(path.join(SCREENS, sh.src)))
+const missing = needs.some((sh) => !sh.clip && (sh.seq ? !fs.existsSync(path.join(SCREENS, `${sh.seq}_0.png`)) : !fs.existsSync(path.join(SCREENS, sh.src))))
 if (missing) { console.log('• filming real screens from the live site'); await (await import('./screens.mjs')).capture() }
+for (const name of new Set(needs.filter((sh) => sh.clip).map((sh) => sh.clip))) {
+  if (!fs.existsSync(path.join(SCREENS, `clip_${name}`, 'times.json'))) { console.log(`• recording the ${name} page tour`); await (await import('./screens.mjs')).captureClip(name) }
+}
 
 const browser = await chromium.launch()
 for (const v of videos) {

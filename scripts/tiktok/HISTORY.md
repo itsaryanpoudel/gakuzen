@@ -137,3 +137,19 @@ Owner: "Ok make a sample 20 sec" (after installing the viral-hooks skill).
 - **What's different:** first kanji-parts puzzle; first hook drafted with viral-hooks. Tool fix: a card scene without a title no longer starts with a 1-second empty pause.
 - **To improve:** a kanji-building animation (亻 sliding next to 木 to form 休) would show the idea even better.
 - **Loudness:** −15.3 LUFS. **Performance:** not yet available.
+
+---
+
+## About-page ad 16 (2026-12-26): "Learning Japanese shouldn't cost money"
+
+Owner: "Make gakuzen video from the about page", "Then i will boost that".
+
+- **Number / id:** 16 · `16-about-gakuzen` · format "ad" (to boost with TikTok Promote → More website visits).
+- **Hook:** 学善 card + "Learning Japanese shouldn't cost money", tag "So we made it free". Drafted with viral-hooks; the 3 options were "Learning Japanese shouldn't cost money" (Contrarian), "This free site takes you from あ to JLPT N1" (Specificity) and "Stop paying for Japanese classes" (Negation). Picked the first: true (the site is free), no earlier hook used price, and the third sounded like an attack on teachers.
+- **Format:** 35.5 s: hook → a phone playing a **real recording** of gakuzen.com/about, scrolled section by section (hero → 学善 written stroke by stroke → 6,500+ questions · 0 yen → Zero Course → Kanji Fishing → "Your journey starts with one あ") → end card "Free · gakuzen.com".
+- **Lesson:** what Gakuzen is and what 学善 means (learning that does you good).
+- **CTA:** "Start free at Gakuzen dot com" · "Create your free account".
+- **What's different:** first ad made to be paid-boosted; first real screen *recording* (new `clip` shots: Chrome screencast of the live page, its own animations) instead of still screenshots; music is the tool's own (no CC BY credit needed).
+- **To improve:** at 35 s it is on the long side for an ad; a 20 s cut (hook → 学善 → 0 yen → end) is an easy A/B test once Promote shows results.
+- **Loudness:** −14.6 LUFS. **Performance:** not yet available.
+

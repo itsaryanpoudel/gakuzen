@@ -125,3 +125,16 @@ Music: Sascha Ende, ende.app (CC BY 4.0)
 Person + tree = which kanji? 🌳 Kanji are built from little pictures. Guess before the timer, then comment if you got it! More kanji quizzes free at gakuzen.com
 
 **Hashtags:** #kanji #jlptn5 #learnjapanese #japanesequiz #nihongo #gakuzen
+
+## 16. Learning Japanese shouldn't cost money (About page ad, for TikTok Promote)  (`16-about-gakuzen`)
+
+Made to be boosted: original music made by our video tool (no licensed song), so it is cleared for paid promotion.
+
+**Description:**
+
+Learning Japanese shouldn't cost money, so Gakuzen 学善 is free 🌸 A Zero Course from your first あ, 6,500+ JLPT questions from N5 to N1, and kanji games with friends. Start free at gakuzen.com
+
+**Hashtags:** #learnjapanese #jlpt #japaneseforbeginners #studyjapanese #nihongo #gakuzen
+
+**Promote:** goal "More website visits" → website https://gakuzen.com → button "Sign up" (or "Learn more").
+
