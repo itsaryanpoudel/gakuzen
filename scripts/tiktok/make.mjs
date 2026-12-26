@@ -29,6 +29,8 @@ const LANGS = opt('--lang', 'en').split(',')  // Nepali needs the Azure key: --l
 const OUT = path.resolve(opt('--out', path.join(HERE, 'out')))
 const NO_NARR = argv.includes('--no-narration') ? (argv.splice(argv.indexOf('--no-narration'), 1), true) : false
 const PLAN = argv.includes('--plan') ? (argv.splice(argv.indexOf('--plan'), 1), true) : false  // timings only, no render
+// --script (with --plan): also print every voice line with its start time, to record voices elsewhere
+const SCRIPT = argv.includes('--script') ? (argv.splice(argv.indexOf('--script'), 1), true) : false
 const ONLY = argv.filter((a) => !a.startsWith('--'))
 
 const spec = JSON.parse(fs.readFileSync(path.join(HERE, 'videos.json'), 'utf8'))
@@ -149,7 +151,7 @@ function build(video, lang, durs) {
       segments(lang, s).forEach((g, i) => {
         if (i) d += 0.06 + g.pause
         const k = key(g.lang, g.text)
-        events.push({ t: t + d, kind: 'voice', file: path.join(OUT, '_voices', `${k}.wav`) })
+        events.push({ t: t + d, kind: 'voice', file: path.join(OUT, '_voices', `${k}.wav`), lang: g.lang, text: g.text, dur: durs[k] })
         d += durs[k]
       })
     }
@@ -159,7 +161,7 @@ function build(video, lang, durs) {
   const ja = (t, s) => {
     if (!s) return 0
     const k = key('ja', s)
-    events.push({ t, kind: 'voice', file: path.join(OUT, '_voices', `${k}.wav`) })
+    events.push({ t, kind: 'voice', file: path.join(OUT, '_voices', `${k}.wav`), lang: 'ja', text: s, dur: durs[k] })
     return durs[k]
   }
   const L = (o) => esc(o?.[lang] ?? '')
@@ -553,6 +555,8 @@ for (const v of videos) {
     if (PLAN) {
       scenes.forEach((sc, i) => console.log(`  ${String(i + 1).padStart(2)}  ${v.scenes[i].type.padEnd(6)} ${sc.t0.toFixed(1).padStart(5)} s  +${sc.dur.toFixed(1)} s`))
       console.log(`  total ${T.toFixed(1)} s`)
+      if (SCRIPT) events.filter((e) => e.kind === 'voice').sort((a, b) => a.t - b.t)
+        .forEach((e) => console.log(`  ${e.t.toFixed(2).padStart(6)} s  ${e.lang === 'ja' ? 'JA' : 'EN'}  ${e.dur.toFixed(2)} s  ${e.text}`))
       fs.rmSync(path.join(dir, `lines_${lang}.json`), { force: true })
       continue
     }
