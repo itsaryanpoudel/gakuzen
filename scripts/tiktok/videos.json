@@ -1818,6 +1818,106 @@
           "type": "end"
         }
       ]
+    },
+    {
+      "id": "17-for-teachers",
+      "format": "ad",
+      "series": {
+        "en": "For teachers"
+      },
+      "caption": {
+        "en": "Teachers: did your students really study last night? With Gakuzen you make a class, students join with a code, and you see who is studying right now, their quizzes, every answer and their JLPT progress. Send the class a message and see who read it. Students study free. Teachers, contact us at gakuzen.com 📚 #japaneseteacher #jlpt #languageschool #nihongo #learnjapanese #gakuzen"
+      },
+      "end": {
+        "text": {
+          "en": "Teachers · gakuzen.com"
+        },
+        "sub": {
+          "en": "Contact us: School / teacher"
+        },
+        "say": {
+          "en": "Teachers, contact us at {{がくぜん|Gakuzen}} dot com."
+        }
+      },
+      "scenes": [
+        {
+          "type": "hook",
+          "tease": [
+            "先生"
+          ],
+          "text": {
+            "en": "Did your students [[really study]] last night?"
+          },
+          "tag": {
+            "en": "Now you can see it"
+          },
+          "say": {
+            "en": "{{せんせい|Sensei}}, did your students really study last night?"
+          }
+        },
+        {
+          "type": "phone",
+          "shots": [
+            {
+              "src": "teacher_classes.png",
+              "text": {
+                "en": "Make a class · students join with a code"
+              },
+              "say": {
+                "en": "Make a class. Your students join with a six-character code."
+              }
+            },
+            {
+              "src": "teacher_online.png",
+              "text": {
+                "en": "See who is studying right now"
+              },
+              "say": {
+                "en": "See who is online, and who is studying right now."
+              }
+            },
+            {
+              "src": "teacher_numbers.png",
+              "text": {
+                "en": "Quizzes, answers, accuracy, streaks"
+              },
+              "say": {
+                "en": "Count their quizzes, answers and streaks, today, this week or this month."
+              }
+            },
+            {
+              "src": "teacher_student.png",
+              "text": {
+                "en": "Every quiz · every answer"
+              },
+              "say": {
+                "en": "Open any student to see every quiz, and every answer."
+              }
+            },
+            {
+              "src": "teacher_message.png",
+              "text": {
+                "en": "Message the class · see who read it"
+              },
+              "say": {
+                "en": "Send your class a message, and see who has read it."
+              }
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": {
+            "en": "Your students study free"
+          },
+          "say": {
+            "en": "And your students study for free."
+          }
+        },
+        {
+          "type": "end"
+        }
+      ]
     }
   ]
 }

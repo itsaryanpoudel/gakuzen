@@ -138,3 +138,11 @@ Learning Japanese shouldn't cost money, so Gakuzen 学善 is free 🌸 A Zero Co
 
 **Promote:** goal "More website visits" → website https://gakuzen.com → button "Sign up" (or "Learn more").
 
+
+## 17. For teachers: see who really studied  (`17-for-teachers`)
+
+**Description:**
+
+Teachers: did your students really study last night? 📚 With Gakuzen you make a class, students join with a code, and you see who is studying right now, their quizzes, every answer and their JLPT progress. Send the class a message and see who read it. Your students study free. Teachers, contact us at gakuzen.com
+
+**Hashtags:** #japaneseteacher #jlpt #languageschool #nihongo #learnjapanese #gakuzen
