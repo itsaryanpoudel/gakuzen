@@ -182,3 +182,17 @@ Owner: "Make gakuzen video from the about page", "Then i will boost that".
 - Fix in `make.mjs`: content column centred (x 130–950), logo row centred below the tabs (y ≈ 218), subtitles slightly higher. Details in VIDEO_BRIEF "Layout on the phone".
 - Remade 03 (37.7 s, −14.6 LUFS), 04 (34.3 s, −14.8 LUFS), 05 (54.9 s, −14.9 LUFS) with the owner's Roger voice. 01 and 02 were already posted with the old layout.
 - **Performance:** not yet available.
+
+## Video 17 for teachers (2026-12-26): "Sensei, did your students really study last night?"
+
+Owner: "Make a video and voice script for teachers about gakuzen. How useful for teachers they can see student is online and how much they study, making classroom".
+
+- **Number / id:** 17 · `17-for-teachers` · format "ad", series tag "For teachers". Voice script given to the owner first (`docs/marketing/voice-scripts/17-for-teachers.md`); waiting for their ElevenLabs file.
+- **Hook:** 先生 card + "Did your students really study last night?", tag "Now you can see it", spoken "{{せんせい}}, did your students …". Drafted with viral-hooks; the 3 options were "Did your students really study last night?" (Question), "Stop guessing who did their homework" (Negation) and "I can see which of my students is studying right now" (Confession). Picked the question: it names the teacher's real worry, the video answers it with the real dashboard, and no earlier hook spoke to teachers.
+- **Format:** 35.4 s (computer-voice plan): hook → phone with 5 **real teacher screens** (class with code 7KX4PQ → dashboard "5 online · 3 studying" scrolling to Online now → 7-day tiles → one quiz with every answer → class message "6 / 8 got it") → "Your students study free" → end card "Teachers · gakuzen.com", "Contact us: School / teacher".
+- **Screens:** teacher pages need a login, so they were filmed from a local copy of Gakuzen with a **made-up** class (teacher "sato_sensei", 8 fictional students, `@example.test` emails) — real pages and real app code, no real people. Kit + frames: `scripts/tiktok/teacher-kit/`, `screens/teacher_*.png` (force-added to git).
+- **Lesson:** what a teacher gets: classes with a code, who is online/studying now, quizzes/answers/streaks by period, every answer of every quiz, messages with read receipts.
+- **CTA:** "Teachers, contact us at {{がくぜん}} dot com" (Contact page has a "School / teacher" topic).
+- **What's different:** first video for teachers (B2B) instead of learners; first screens from logged-in pages.
+- **To improve:** if schools respond, a Nepali-captioned cut for Nepal language schools; a 15 s cut (hook → Online now → end).
+- **Loudness:** to measure with the owner's voice. **Performance:** not yet available.

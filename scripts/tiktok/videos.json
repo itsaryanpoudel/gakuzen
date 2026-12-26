@@ -1861,11 +1861,12 @@
             {
               "src": "teacher_classes.png",
               "text": {
-                "en": "Make a class · students join with a code"
+                "en": "Make a class · join with a code"
               },
               "say": {
                 "en": "Make a class. Your students join with a six-character code."
-              }
+              },
+              "scroll": 330
             },
             {
               "src": "teacher_online.png",
@@ -1874,12 +1875,13 @@
               },
               "say": {
                 "en": "See who is online, and who is studying right now."
-              }
+              },
+              "scroll": 480
             },
             {
               "src": "teacher_numbers.png",
               "text": {
-                "en": "Quizzes, answers, accuracy, streaks"
+                "en": "Quizzes, answers, streaks"
               },
               "say": {
                 "en": "Count their quizzes, answers and streaks, today, this week or this month."
@@ -1892,12 +1894,13 @@
               },
               "say": {
                 "en": "Open any student to see every quiz, and every answer."
-              }
+              },
+              "scroll": 520
             },
             {
               "src": "teacher_message.png",
               "text": {
-                "en": "Message the class · see who read it"
+                "en": "Message the class · who read it"
               },
               "say": {
                 "en": "Send your class a message, and see who has read it."
