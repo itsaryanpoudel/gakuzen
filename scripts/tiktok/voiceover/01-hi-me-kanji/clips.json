@@ -1,0 +1,61 @@
+{
+ "file": "voice.mp3",
+ "source": "ElevenLabs voice \"Roger\", made by the owner on 2026-12-26 from docs/marketing/voice-scripts/01-hi-me-kanji.md. Free plan: not for paid promotion.",
+ "clips": [
+  {
+   "from": 0,
+   "to": 3.56,
+   "text": "Most beginners mix these two up. Can you tell them apart?"
+  },
+  {
+   "from": 3.96,
+   "to": 5.47,
+   "text": "Which one means eye?"
+  },
+  {
+   "from": 6.08,
+   "to": 6.64,
+   "text": "め"
+  },
+  {
+   "from": 7.06,
+   "to": 12.57,
+   "text": "The かんじ for eye has two lines inside. The かんじ for day has only one."
+  },
+  {
+   "from": 12.83,
+   "to": 13.94,
+   "text": "Remember both."
+  },
+  {
+   "from": 14.41,
+   "to": 15.75,
+   "text": "ひ。にち。"
+  },
+  {
+   "from": 16.11,
+   "to": 17.51,
+   "text": "Day, sun."
+  },
+  {
+   "from": 17.87,
+   "to": 19.29,
+   "text": "め。もく。"
+  },
+  {
+   "from": 19.68,
+   "to": 20.24,
+   "text": "Eye."
+  },
+  {
+   "from": 20.67,
+   "to": 23.02,
+   "text": "Did you get it right? Tell us in the comments!"
+  },
+  {
+   "from": 23.31,
+   "to": 27.32,
+   "text": "Learn Japanese free on がくぜん. The link is in our bio."
+  }
+ ]
+}

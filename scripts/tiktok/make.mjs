@@ -124,10 +124,36 @@ function makeVoices(lines, dir, lang) {
   return JSON.parse(out.trim().split('\n').pop())
 }
 
+// Own voice recording (voiceover/<id>/clips.json + the audio file): each narrator or Japanese
+// line of the video, in order, plays the next clip instead of a computer voice. Made with
+// e.g. ElevenLabs from docs/marketing/voice-scripts/<id>.md (one file; clips = its pause-split lines).
+function voiceover(video) {
+  const dir = path.join(HERE, 'voiceover', video.id)
+  const cfg = path.join(dir, 'clips.json')
+  if (!fs.existsSync(cfg)) return null
+  const { file, clips } = JSON.parse(fs.readFileSync(cfg, 'utf8'))
+  const out = path.join(OUT, '_voiceover', video.id)
+  fs.mkdirSync(out, { recursive: true })
+  return clips.map((c, i) => {
+    const f = path.join(out, `${String(i + 1).padStart(2, '0')}.wav`)
+    if (!fs.existsSync(f)) execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-ss', String(c.from), '-to', String(c.to), '-i', path.join(dir, file),
+      '-ar', '48000', '-ac', '1', '-af', 'afade=t=in:d=0.02,areverse,afade=t=in:d=0.04,areverse', f])
+    return { file: f, dur: c.to - c.from, text: c.text }
+  })
+}
+
 // ---------- timeline + page ----------
 function build(video, lang, durs) {
   const tracks = []
   const events = []
+  const vo = lang === 'en' ? voiceover(video) : null
+  let voN = 0
+  const voNext = (t, text) => {
+    const c = vo[voN++]
+    if (!c) throw new Error(`voiceover: ${video.id} needs more clips than the ${vo.length} in voiceover/${video.id}/clips.json`)
+    events.push({ t, kind: 'voice', file: c.file, lang: 'own', text: c.text, dur: c.dur, gain: 1 })
+    return c.dur
+  }
   const tr = (points, easing = 'cubic-bezier(.2,.8,.2,1)') => { tracks.push({ points, easing }); return `a${tracks.length - 1}` }
   const vis = (tIn, tOut, from = 'translateY(40px)', to = 'none') => {
     const p = [[tIn, `opacity:0;transform:${from}`], [tIn + 0.35, `opacity:1;transform:${to}`]]
@@ -146,6 +172,7 @@ function build(video, lang, durs) {
     voiced++
     let d = 0
     if (NO_NARR) d = Math.min(3.5, 0.6 + shown(s).length * 0.055)
+    else if (vo) d = voNext(t, s)
     else {
       // English and Japanese pieces play one after another, with a short breath between
       segments(lang, s).forEach((g, i) => {
@@ -160,6 +187,7 @@ function build(video, lang, durs) {
   }
   const ja = (t, s) => {
     if (!s) return 0
+    if (vo) return voNext(t, s)
     const k = key('ja', s)
     events.push({ t, kind: 'voice', file: path.join(OUT, '_voices', `${k}.wav`), lang: 'ja', text: s, dur: durs[k] })
     return durs[k]
@@ -502,6 +530,7 @@ ${video.series ? `<div class="series">${L(video.series)}</div>` : ''}
 ${body}
 ${subHtml}
 </body></html>`
+  if (vo && voN !== vo.length) throw new Error(`voiceover: ${video.id} used ${voN} of the ${vo.length} clips in voiceover/${video.id}/clips.json`)
   return { html, T, events, scenes }
 }
 
@@ -556,7 +585,7 @@ for (const v of videos) {
       scenes.forEach((sc, i) => console.log(`  ${String(i + 1).padStart(2)}  ${v.scenes[i].type.padEnd(6)} ${sc.t0.toFixed(1).padStart(5)} s  +${sc.dur.toFixed(1)} s`))
       console.log(`  total ${T.toFixed(1)} s`)
       if (SCRIPT) events.filter((e) => e.kind === 'voice').sort((a, b) => a.t - b.t)
-        .forEach((e) => console.log(`  ${e.t.toFixed(2).padStart(6)} s  ${e.lang === 'ja' ? 'JA' : 'EN'}  ${e.dur.toFixed(2)} s  ${e.text}`))
+        .forEach((e) => console.log(`  ${e.t.toFixed(2).padStart(6)} s  ${e.lang === 'ja' ? 'JA' : e.lang === 'own' ? 'VO' : 'EN'}  ${e.dur.toFixed(2)} s  ${e.text}`))
       fs.rmSync(path.join(dir, `lines_${lang}.json`), { force: true })
       continue
     }

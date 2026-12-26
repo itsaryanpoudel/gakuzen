@@ -153,3 +153,12 @@ Owner: "Make gakuzen video from the about page", "Then i will boost that".
 - **To improve:** at 35 s it is on the long side for an ad; a 20 s cut (hook → 学善 → 0 yen → end) is an easy A/B test once Promote shows results.
 - **Loudness:** −14.6 LUFS. **Performance:** not yet available.
 
+---
+
+## Video 01 with the owner's ElevenLabs voice (2026-12-26)
+
+- Owner made the voice in ElevenLabs (voice "Roger", multilingual) from `docs/marketing/voice-scripts/01-hi-me-kanji.md`, as one file.
+- Cut at its pauses into the 11 lines (`voiceover/01-hi-me-kanji/clips.json`); the tool now plays them in place of the computer voices. One voice for English and Japanese, so no more "two different speakers".
+- 35.5 s (was 33.3 s: Roger speaks a little slower), −14.8 LUFS; め lands exactly as 目 turns green.
+- ElevenLabs free plan: fine for normal posts, **not** for Promote. **Performance:** not yet available.
+
