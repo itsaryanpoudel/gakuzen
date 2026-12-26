@@ -1,0 +1,13 @@
+{
+  "skills": {
+    "viral-hooks": {
+      "commit": "e26b339ccf452abf43bb97df54603e4781ae0a8e",
+      "computedHash": "f3ed4bb632b1fca7a966d2413309ae91fd94f4d528deaad9c857c2dbfd009c48",
+      "installMode": "copy",
+      "skillPath": "SKILL.md",
+      "source": "rediumvex/viral-hooks-skill",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

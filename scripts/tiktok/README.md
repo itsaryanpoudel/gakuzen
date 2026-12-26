@@ -57,7 +57,12 @@ an `en` version. The scene types are:
   `why` explains; then `right {…}` appears in green (ding) and `fix` says what to do. Plus `title`.
 - `phone`: a phone showing **real** Gakuzen screens. `shots: [{ src, scroll?, text, say }]` where
   `src` is a file in `screens/` (`home_full.png` + `scroll` in CSS px scrolls a whole page), or
-  `{ seq: "dict_eat", … }` plays a dictionary search typed letter by letter.
+  `{ seq: "dict_eat", … }` plays a dictionary search typed letter by letter, or
+  `{ clip: "about_tour", from: "name", to: "stats", skip?: 0.6, … }` plays a **recorded page tour**
+  between two of its steps in real time (the page's own scroll animations, e.g. 学善 written stroke by
+  stroke). Tours are listed in `CLIPS` in `screens.mjs` (steps = label, scroll position at 440 px width,
+  seconds to hold) and recorded with `node scripts/tiktok/screens.mjs --clip about_tour` (Chrome
+  screencast, 30 fps, `screens/clip_<name>/`); missing tours are recorded automatically.
   `screens.mjs` films them from the live site (public pages only) when missing; delete
   `screens/` to refresh. Never use mock-ups.
 - `text`: a call to comment or save, `{ "type": "text", "text": {ne, en} }`

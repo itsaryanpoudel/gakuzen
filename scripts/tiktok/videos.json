@@ -1598,6 +1598,226 @@
           "type": "end"
         }
       ]
+    },
+    {
+      "id": "15-short-kanji-rest",
+      "format": "short",
+      "short": true,
+      "series": {
+        "en": "Kanji mystery"
+      },
+      "caption": {
+        "en": "Person + tree = which kanji? 🌳 Kanji are built from little pictures. Guess before the timer, then comment if you got it! More kanji quizzes free at gakuzen.com #kanji #jlptn5 #learnjapanese #japanesequiz #nihongo #gakuzen"
+      },
+      "end": {
+        "text": {
+          "en": "Free · gakuzen.com"
+        },
+        "sub": {
+          "en": "More kanji · link in bio"
+        },
+        "say": {
+          "en": "Free at {{がくぜん|Gakuzen}} dot com."
+        }
+      },
+      "scenes": [
+        {
+          "type": "hook",
+          "tease": [
+            "人",
+            "木"
+          ],
+          "text": {
+            "en": "Person + tree = [[which kanji?]]"
+          },
+          "tag": {
+            "en": "Guess before the timer"
+          },
+          "say": {
+            "en": "Person plus tree. Which {{かんじ|kanji}} is it?"
+          }
+        },
+        {
+          "type": "cards",
+          "mode": "one",
+          "items": [
+            {
+              "jp": "人",
+              "kana": "ひと",
+              "say": "ひと",
+              "mean": {
+                "en": "person (on the left it becomes 亻)"
+              },
+              "meanSay": {
+                "en": "Person."
+              }
+            },
+            {
+              "jp": "木",
+              "kana": "き",
+              "say": "き",
+              "mean": {
+                "en": "tree"
+              },
+              "meanSay": {
+                "en": "Tree."
+              }
+            }
+          ]
+        },
+        {
+          "type": "quiz",
+          "label": {
+            "en": "Kanji mystery"
+          },
+          "prompt": {
+            "en": "Person + tree = ?"
+          },
+          "promptSay": {
+            "en": "Which one?"
+          },
+          "choices": [
+            {
+              "jp": "休"
+            },
+            {
+              "jp": "体"
+            },
+            {
+              "jp": "本"
+            },
+            {
+              "jp": "林"
+            }
+          ],
+          "correct": 0,
+          "say": "やすみ",
+          "explain": {
+            "en": "休 = rest · 休み (やすみ) = a day off"
+          },
+          "explainSay": {
+            "en": "{{やすみ}}. It means rest."
+          }
+        },
+        {
+          "type": "end"
+        }
+      ]
+    },
+    {
+      "id": "16-about-gakuzen",
+      "format": "ad",
+      "series": {
+        "en": "Gakuzen"
+      },
+      "caption": {
+        "en": "Learning Japanese shouldn't cost money. Gakuzen 学善 is free: a Zero Course from your first あ, 6,500+ JLPT N5–N1 questions, Japanese for life in Japan, and kanji games with friends. Start today at gakuzen.com 🌸 #learnjapanese #jlpt #japaneseforbeginners #studyjapanese #nihongo #gakuzen"
+      },
+      "end": {
+        "text": {
+          "en": "Free · gakuzen.com"
+        },
+        "sub": {
+          "en": "Create your free account"
+        },
+        "say": {
+          "en": "Start free at {{がくぜん|Gakuzen}} dot com."
+        }
+      },
+      "scenes": [
+        {
+          "type": "hook",
+          "tease": [
+            "学善"
+          ],
+          "text": {
+            "en": "Learning Japanese [[shouldn't cost money]]"
+          },
+          "tag": {
+            "en": "So we made it free"
+          },
+          "say": {
+            "en": "Learning Japanese shouldn't cost money."
+          }
+        },
+        {
+          "type": "phone",
+          "shots": [
+            {
+              "clip": "about_tour",
+              "from": "hero",
+              "text": {
+                "en": "From your first あ to JLPT N1"
+              },
+              "say": {
+                "en": "Here it's free. From your first letter to J L P T N one."
+              },
+              "to": "name"
+            },
+            {
+              "clip": "about_tour",
+              "from": "name",
+              "text": {
+                "en": "学善 = learning that does you good"
+              },
+              "say": {
+                "en": "The name means learning that does you good."
+              },
+              "to": "stats"
+            },
+            {
+              "clip": "about_tour",
+              "from": "stats",
+              "text": {
+                "en": "6,500+ JLPT questions · 0 yen"
+              },
+              "say": {
+                "en": "Over sixty-five hundred J L P T questions. Zero yen."
+              },
+              "to": "zero",
+              "skip": 0.6
+            },
+            {
+              "clip": "about_tour",
+              "from": "zero",
+              "text": {
+                "en": "Never studied? Start from zero"
+              },
+              "say": {
+                "en": "Never studied? Fifty short lessons start you from zero."
+              },
+              "to": "jlpt",
+              "skip": 0.6
+            },
+            {
+              "clip": "about_tour",
+              "from": "fishing",
+              "text": {
+                "en": "Learn with games and friends"
+              },
+              "say": {
+                "en": "And learn by playing games with your friends."
+              },
+              "to": "final",
+              "skip": 0.6
+            },
+            {
+              "clip": "about_tour",
+              "from": "final",
+              "text": {
+                "en": "Your journey starts with one あ"
+              },
+              "say": {
+                "en": "Your journey starts today."
+              },
+              "skip": 0.4
+            }
+          ]
+        },
+        {
+          "type": "end"
+        }
+      ]
     }
   ]
 }

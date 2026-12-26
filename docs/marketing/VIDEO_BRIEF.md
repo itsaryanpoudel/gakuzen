@@ -71,6 +71,7 @@ reference).
 - Timeline:
   - **0–3 s, hook:** a surprising statement, an unexpected question, a quiz,
     a relatable problem or a mystery. Never open with a logo, intro or greeting.
+    Draft 3 options with the viral-hooks skill and pick the strongest new one.
   - **3–10 s:** build curiosity with a problem, challenge or mystery.
   - **10–35 s:** the main content, valuable and fast-paced.
   - **35–48 s:** the payoff (the answer, the lesson or a twist).
