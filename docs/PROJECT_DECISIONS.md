@@ -425,6 +425,7 @@ that hasn't seen the earlier discussion.
   Studio name (owner, 2026-12-31): the founder note says "Made by
   Threecut Studio" under the founder's name (en/ja/ne; the name itself is
   not translated).
+  Also in the footer of every page, next to the copyright line (2026-12-31).
 - **Kanji Fishing open days** (owner, Dec 2026, migration 0036): students
   only on Saturday and Sunday, Japan time (the owner chose Japan time over
   each student's own time); teachers and admins always; all controllable in
@@ -780,3 +781,4 @@ Confirmed with the owner (mockup: https://claude.ai/artifact/NmnMPA4WJCEvbRBDeKJ
 - Build in 3 parts (part 1: password, members, home area, weather + calendar + warnings, settings, guide, admin; part 2: places, events/offers, plans, alerts; part 3: garden).
 - Status: **part 1 built and tested** (password gate, home area, weather, 2-week/month/year calendar, JMA warnings, frost line, settings, How to use guide, Admin → Ikouzen; migration 0050 + DB tests + e2e `e2e_ikouzen`). Parts 2 and 3 built, tested and merged 2026-12-17 (PR #106, migrations 0051 + 0052). Decided while building: "Add a vegetable" uses one of the app's drawings (no photo upload yet); reminders are shown in the app (no push notifications); places come from OpenStreetMap fetched by the phone (cached a week).
 - **Photo album** (owner picked idea 4 "Album grid", 2026-12-17): Album card on the main screen; grid with group chips (All/Onsen/Park/Food/Festival/Drive/Garden); "+ Add photos" (several at once, group, optional place + note, date automatic); full-screen viewer with swipe, change, delete; "📷 Add photo" from places and vegetable pages. Private to the person. Photos shrunk on the phone (~0.3 MB) so the free 1 GB storage holds about 3,000. Migration 0053.
+- **Home + bottom bar (owner, 2026-12-31):** the "🎟️ Have a code?" bar moved from the bottom of Home to right under the Quizzes/Credits/Lifetime tiles, clear brand red and thin (half height). The phone bottom bar's **Quiz** tab became **Friends** (people + magnifier icon, opens /friends to search, add and see friends; red number = friend requests waiting). Quizzes stay one tap away: red "Start quiz" in the header and "Start a quiz" on Home.

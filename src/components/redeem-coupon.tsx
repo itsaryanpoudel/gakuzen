@@ -7,7 +7,7 @@ import { redeemCouponAction } from '@/app/actions/coupon'
 
 /**
  * Dashboard → thin animated "🎟️ Have a code?" bar (owner, Dec 24 2026; it used
- * to be a box in Settings). Tapping it opens a small popup where the
+ * to be a box in Settings). Clear red, thin (half height), right under the Credits tile (owner, 2026-12-31). Tapping it opens a small popup where the
  * 8-character code is typed and redeemed (migration 0045).
  */
 export function RedeemCoupon({ lang, preview }: { lang: Lang; preview?: boolean }) {
@@ -47,13 +47,14 @@ export function RedeemCoupon({ lang, preview }: { lang: Lang; preview?: boolean 
         type="button"
         onClick={show}
         data-testid="coupon-bar"
-        className="group relative mt-3 flex h-10 w-full items-center gap-2.5 overflow-hidden rounded-full bg-gradient-to-r from-[#FFF4D6] via-[#FFE8A3] to-[#FFD66B] pl-3.5 pr-1.5 text-left shadow-sm ring-1 ring-[#F2C14E] transition active:scale-[0.98]"
+        className="gzd-rise group relative flex h-7 w-full items-center gap-2 overflow-hidden rounded-full bg-quiz pl-3 pr-1 text-left shadow-md shadow-quiz/30 transition hover:bg-quiz-dark active:scale-[0.98]"
+        style={{ animationDelay: '380ms' }}
       >
         {/* a soft shine sweeps across every few seconds */}
-        <span aria-hidden className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/70 to-transparent motion-safe:animate-[gz-coupon-shine_3.6s_ease-in-out_infinite]" />
-        <span aria-hidden className="relative text-lg motion-safe:animate-[gz-coupon-wiggle_3.6s_ease-in-out_infinite]">🎟️</span>
-        <span className="relative min-w-0 flex-1 truncate text-sm font-semibold text-[#6B4300]">{t('coupon.bar')}</span>
-        <span className="relative shrink-0 rounded-full bg-[#6B4300] px-3 py-1.5 text-xs font-bold text-[#FFE8A3]">{t('coupon.barCta')} ›</span>
+        <span aria-hidden className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/30 to-transparent motion-safe:animate-[gz-coupon-shine_3.6s_ease-in-out_infinite]" />
+        <span aria-hidden className="relative text-sm leading-none motion-safe:animate-[gz-coupon-wiggle_3.6s_ease-in-out_infinite]">🎟️</span>
+        <span className="relative min-w-0 flex-1 truncate text-xs font-bold text-white">{t('coupon.bar')}</span>
+        <span className="relative shrink-0 rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold leading-tight text-quiz">{t('coupon.barCta')} ›</span>
       </button>
 
       {/* the popup sits high on phones so the keyboard does not cover the Redeem button */}

@@ -289,6 +289,9 @@ export default async function DashboardPage() {
         ))}
       </div>
 
+      {/* 🎟️ Have a code? — clear red bar right under the Credits tile (owner, 2026-12-31; it was at the bottom). The code is typed in a popup. */}
+      <RedeemCoupon lang={lang} preview={Boolean(viewAs)} />
+
       </div>
 
       <div className="mt-2.5 space-y-2.5 lg:mt-0 lg:min-w-0 lg:flex-1" data-testid="dash-col-do">
@@ -516,8 +519,6 @@ export default async function DashboardPage() {
           </Link>
         ))}
       </nav>
-      {/* 🎟️ Have a code? — thin animated bar; the code is typed in a popup (moved here from Settings) */}
-      <RedeemCoupon lang={lang} preview={Boolean(viewAs)} />
     </section>
   )
 }

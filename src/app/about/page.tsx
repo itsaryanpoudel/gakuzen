@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { getSessionUser } from '@/lib/auth'
 import { getLang, getT } from '@/lib/i18n-server'
-import { SITE_NAME, SITE_NAME_JA } from '@/lib/constants'
+import { SITE_NAME, SITE_NAME_JA, STUDIO_NAME } from '@/lib/constants'
 import { SITE_URL } from '@/lib/site-url'
 import { HeroCanvas } from '@/components/about/hero-canvas'
 import { KanjiDraw } from '@/components/about/kanji-draw'
@@ -14,8 +14,6 @@ const QUESTIONS = 6500
 const BADGES = 64
 /** The founder's signature on the About page (owner chose: first name only, Sensei art instead of a photo). */
 const FOUNDER_NAME = 'Aryan'
-/** The owner's studio that makes Gakuzen (owner, 2026-12-31). A name, so it is not translated. */
-const STUDIO_NAME = 'Threecut Studio'
 
 export function generateMetadata(): Metadata {
   const t = getT()
