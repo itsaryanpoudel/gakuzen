@@ -3,7 +3,7 @@
 -- =====================================================================
 -- Admin → Send credits: give credits straight to one or more people (by
 -- username), with an optional short message. The admin chooses whether the
--- person sees who sent them ("from aryan_poudel") or not ("from the Gakuzen
+-- person sees who sent them ("from @admin_name") or not ("from the Gakuzen
 -- team"). The next time the person opens Home they get a
 -- "Congratulations! You got 500 credits" pop-up (once), and a 🔔 notification.
 --
