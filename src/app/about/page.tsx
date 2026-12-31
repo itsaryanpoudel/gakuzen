@@ -14,6 +14,8 @@ const QUESTIONS = 6500
 const BADGES = 64
 /** The founder's signature on the About page (owner chose: first name only, Sensei art instead of a photo). */
 const FOUNDER_NAME = 'Aryan'
+/** The owner's studio that makes Gakuzen (owner, 2026-12-31). A name, so it is not translated. */
+const STUDIO_NAME = 'Threecut Studio'
 
 export function generateMetadata(): Metadata {
   const t = getT()
@@ -543,6 +545,9 @@ export default async function AboutPage() {
                       {FOUNDER_NAME}
                     </p>
                     <p className="text-sm text-ink/55">{t('about.founderRole')}</p>
+                    <p className="mt-1 text-sm font-semibold text-ink/70" data-testid="about-studio">
+                      {t('about.studio', { studio: STUDIO_NAME })}
+                    </p>
                   </div>
                   <Link
                     href="/contact"

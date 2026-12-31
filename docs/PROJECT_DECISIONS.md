@@ -422,6 +422,9 @@ that hasn't seen the earlier discussion.
   the page). Only true facts on the page (free, 6,500 questions, 60 badges,
   3 languages). Added sitemap.xml and robots.txt; the owner still needs to
   add the site in Google Search Console.
+  Studio name (owner, 2026-12-31): the founder note says "Made by
+  Threecut Studio" under the founder's name (en/ja/ne; the name itself is
+  not translated).
 - **Kanji Fishing open days** (owner, Dec 2026, migration 0036): students
   only on Saturday and Sunday, Japan time (the owner chose Japan time over
   each student's own time); teachers and admins always; all controllable in
