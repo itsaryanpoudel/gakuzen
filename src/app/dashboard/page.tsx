@@ -216,7 +216,7 @@ export default async function DashboardPage() {
 
   return (
     <section className="mx-auto max-w-xl space-y-2.5 px-4 py-3 sm:py-8 lg:max-w-6xl lg:px-6">
-      <Celebrations lang={lang} userId={user.id} bonus={s.daily_bonus_unseen ?? 0} level={s.growth.level} levelLabel={levelText} checkBadges welcome={welcomeOn} welcomeSeconds={welcomeSeconds} />
+      <Celebrations lang={lang} userId={user.id} bonus={s.daily_bonus_unseen ?? 0} level={s.growth.level} levelLabel={levelText} checkBadges checkGifts welcome={welcomeOn} welcomeSeconds={welcomeSeconds} />
 
       {/* "Install Gakuzen on your phone" (only when the phone can install it) */}
       <div className="empty:hidden">
@@ -273,21 +273,24 @@ export default async function DashboardPage() {
         seeAll={t('dash.seeAll')}
       />
 
-      {/* Stat tiles (count up) */}
-      <div className="grid grid-cols-3 gap-2 text-center">
+      {/* Stat tiles (count up): thin one-line pills, number + label side by side, same height as the red code bar (owner, 2026-12-31) */}
+      <div className="grid grid-cols-3 gap-1.5" data-testid="dash-stats">
         {[
           { value: s.completed_quizzes, label: t('dash.tileQuizzes'), tone: 'text-ink' },
           { value: s.spendable_credits, label: t('dash.tileCredits'), tone: 'text-[#B35C00]' },
           { value: lifetime, label: t('dash.tileLifetime'), tone: 'text-ink' },
         ].map((tile, i) => (
-          <div key={tile.label} className={`gzd-rise ${card} px-2 py-1.5`} style={{ animationDelay: `${160 + i * 70}ms` }}>
-            <p className={`font-heading text-lg leading-tight ${tile.tone}`}>
+          <div key={tile.label} className="gzd-rise flex h-7 min-w-0 items-center justify-center gap-1 rounded-full bg-white px-2 shadow-sm ring-1 ring-sand" style={{ animationDelay: `${160 + i * 70}ms` }}>
+            <span className={`truncate text-sm font-bold leading-none tabular-nums ${tile.tone}`}>
               <CountUp value={tile.value} locale={locale} />
-            </p>
-            <p className="text-[11px] text-ink/60">{tile.label}</p>
+            </span>
+            <span className="truncate text-[10px] leading-none text-ink/60">{tile.label}</span>
           </div>
         ))}
       </div>
+
+      {/* 🎟️ Have a code? — clear red bar right under the Credits tile (owner, 2026-12-31; it was at the bottom). The code is typed in a popup. */}
+      <RedeemCoupon lang={lang} preview={Boolean(viewAs)} />
 
       </div>
 
@@ -516,8 +519,6 @@ export default async function DashboardPage() {
           </Link>
         ))}
       </nav>
-      {/* 🎟️ Have a code? — thin animated bar; the code is typed in a popup (moved here from Settings) */}
-      <RedeemCoupon lang={lang} preview={Boolean(viewAs)} />
     </section>
   )
 }

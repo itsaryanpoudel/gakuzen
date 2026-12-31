@@ -1215,3 +1215,23 @@ Add to what you know about Gakuzen:
 - If a learner asks where to enter a code, tell them: Dashboard → scroll to
   the bottom → "Have a code?". Database: no change.
 ```
+
+```
+Gakuzen Update 51 (2026-12-31) — Gifts of credits, Friends tab, Threecut Studio
+Add to what you know about Gakuzen:
+- Gakuzen is made by Threecut Studio (shown on the About page and in the
+  footer of every page).
+- The "Have a code?" bar is now a thin red bar right under the Quizzes /
+  Credits / Lifetime tiles on Home (no longer at the bottom).
+- On phones, the bottom bar's Quiz tab is now "Friends": search for people,
+  send and accept friend requests, and see the friends list. A red number
+  shows waiting friend requests. Quizzes: red "Start quiz" button at the top.
+- Admins can now send credits as a gift: straight to chosen usernames, or
+  as a code. They choose whether their name is shown.
+- When a learner gets a gift, the next time they open Home they see
+  "🎁 Congratulations! You got 500 credits from @name" (or "from the
+  Gakuzen team" if the admin hid their name), with the admin's message.
+  The same news is also in 🔔 Notifications.
+- If a learner asks where gift credits came from: check 🔔 Notifications.
+  Gift credits can be spent like any credits; they do not raise the level.
+```

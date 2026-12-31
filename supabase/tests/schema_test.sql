@@ -5612,4 +5612,83 @@ begin
   raise notice 'OK 0061: work_manners 83, health 89, living 73, transport 62, food 80, money 60 words (all drafts, runs twice)';
 end $$;
 
+-- 0062: send credits as a gift (direct or by code), congratulations pop-up once, 🔔, name shown or hidden
+\ir ../migrations/0062_credit_gifts.sql
+\ir ../migrations/0062_credit_gifts.sql
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000382');
+do $$ begin
+  perform pg_temp.expect_error('select public.admin_send_credits(array[''x''], 500, null, true)', 'admin_only');
+  perform pg_temp.expect_error('select public.admin_credit_gifts()', 'admin_only');
+  perform pg_temp.expect_error('select * from public.credit_gifts', 'permission denied');
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000001f3');
+set role authenticated;
+do $$
+declare
+  a text := (select username from public.profiles where id = '00000000-0000-0000-0000-000000000382');
+  b text := (select username from public.profiles where id = '00000000-0000-0000-0000-000000000381');
+  r jsonb;
+begin
+  perform pg_temp.expect_error('select public.admin_send_credits(array[]::text[], 500, null, true)', 'invalid_request');
+  perform pg_temp.expect_error('select public.admin_send_credits(array[''x''], 0, null, true)', 'invalid_request');
+  perform pg_temp.expect_error(format('select public.admin_send_credits(array[%L], 500, repeat(''x'', 201), true)', a), 'invalid_request');
+  -- shown name, written with @ and capitals, plus one unknown name
+  r := public.admin_send_credits(array['@' || upper(a), 'nobody_here_x'], 500, ' Happy new year! ', true);
+  assert (r ->> 'sent')::int = 1 and r -> 'missing' = '["nobody_here_x"]'::jsonb, r::text;
+  -- hidden name
+  r := public.admin_send_credits(array[b, b], 30, null, false);
+  assert (r ->> 'sent')::int = 1, 'same name twice = one gift: ' || r::text;
+  r := public.admin_credit_gifts();
+  assert jsonb_array_length(r) = 2 and (r -> 0 ->> 'to') = b and not (r -> 0 ->> 'seen')::boolean, r::text;
+  -- codes can show the sender and a message; the old 4-argument call still works
+  perform public.admin_create_coupon('SHOWNAME', 20, 5, null, true, 'From the team');
+  perform public.admin_create_coupon('HIDENAME', 20, 5, null);
+  r := (select x from jsonb_array_elements(public.admin_coupons()) x where x ->> 'code' = 'SHOWNAME');
+  assert (r ->> 'show_name')::boolean and r ->> 'message' = 'From the team', r::text;
+end $$;
+reset role;
+-- (0045's limit is 10 wrong tries an hour, and this person used them up there)
+delete from public.coupon_attempts where user_id = '00000000-0000-0000-0000-000000000382';
+select set_config('gz.admin_name', (select username from public.profiles where id = '00000000-0000-0000-0000-0000000001f3'), false);
+select pg_temp.as_user('00000000-0000-0000-0000-000000000382');
+set role authenticated;
+do $$
+declare
+  admin_name text := current_setting('gz.admin_name');
+  b0 numeric := (public.my_aquarium() ->> 'balance')::numeric;
+  g jsonb;
+  r jsonb;
+begin
+  g := public.take_credit_gifts();
+  assert jsonb_array_length(g) = 1 and (g -> 0 ->> 'credits')::int = 500 and g -> 0 ->> 'from' = admin_name
+         and g -> 0 ->> 'message' = 'Happy new year!', g::text;
+  assert public.take_credit_gifts() = '[]'::jsonb, 'pop-up only once';
+  assert exists (select 1 from jsonb_array_elements(public.my_notifications(60) -> 'items') n
+                 where n ->> 'kind' = 'credit_gift' and n ->> 'actor' = admin_name and (n -> 'data' ->> 'credits')::int = 500), '🔔 with name';
+  -- a code that shows the name
+  r := public.redeem_coupon('SHOWNAME');
+  assert (r ->> 'ok')::boolean and r ->> 'from' = admin_name and r ->> 'message' = 'From the team', r::text;
+  r := public.redeem_coupon('HIDENAME');
+  assert (r ->> 'ok')::boolean and r ->> 'from' is null, r::text;
+  assert (public.my_aquarium() ->> 'balance')::numeric = b0 + 40, 'codes add credits';
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000381');
+set role authenticated;
+do $$ declare g jsonb := public.take_credit_gifts(); begin
+  assert jsonb_array_length(g) = 1 and (g -> 0 ->> 'credits')::int = 30 and g -> 0 ->> 'from' is null, 'hidden name: ' || g::text;
+  assert exists (select 1 from jsonb_array_elements(public.my_notifications(60) -> 'items') n
+                 where n ->> 'kind' = 'credit_gift' and n ->> 'actor' is null), '🔔 without name';
+end $$;
+reset role;
+do $$ begin
+  assert (select sum(spendable_delta) from public.credit_transactions where source like 'gift:%') = 530, 'gift credits';
+  assert (select sum(lifetime_delta) from public.credit_transactions where source like 'gift:%') = 0, 'spendable only';
+  assert (select count(*) from public.admin_logs where action = 'credits_gift') = 2, 'logged';
+  assert (select count(*) from public.credit_gifts where seen_at is null) = 0, 'all seen';
+  raise notice 'OK 0062: send credits (direct or by code), pop-up once, 🔔, name shown/hidden, logged';
+end $$;
+
 \echo 'ALL TESTS PASSED'

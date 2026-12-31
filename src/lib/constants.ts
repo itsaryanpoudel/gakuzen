@@ -1,5 +1,7 @@
 export const SITE_NAME = 'Gakuzen'
 export const SITE_NAME_JA = '学善'
+/** The owner's studio that makes Gakuzen (owner, 2026-12-31). A name, so it is not translated. */
+export const STUDIO_NAME = 'Threecut Studio'
 export const SITE_TAGLINE_EN = 'Connect learning, and strive for improvement.'
 export const SITE_TAGLINE_JA = '学びをつなぎ、改善を図る'
 

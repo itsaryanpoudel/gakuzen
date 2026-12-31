@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { SITE_NAME } from '@/lib/constants'
+import { SITE_NAME, STUDIO_NAME } from '@/lib/constants'
 import { Logo } from './logo'
 import { getT } from '@/lib/i18n-server'
 
@@ -23,9 +23,14 @@ export function SiteFooter() {
           </nav>
         </div>
 
-        <p className="mt-8 border-t border-sand/60 pt-6">
-          © {new Date().getFullYear()} {SITE_NAME}. {t('footer.rights')}
-        </p>
+        <div className="mt-8 flex flex-col gap-1 border-t border-sand/60 pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            © {new Date().getFullYear()} {SITE_NAME}. {t('footer.rights')}
+          </p>
+          <p className="font-semibold text-ink/70" data-testid="footer-studio">
+            {t('footer.studio', { studio: STUDIO_NAME })}
+          </p>
+        </div>
       </div>
     </footer>
   )

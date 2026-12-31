@@ -125,6 +125,12 @@ export function notificationView(n: NotificationItem, t: T, ctx: { username: str
         href: '/admin/messages',
       }
     }
+    case 'credit_gift': {
+      // credits from an admin, sent straight or by code (migration 0062); no name = the admin stayed hidden
+      const amount = (Number(d.credits) || 0).toLocaleString('en')
+      const line = n.actor ? t('notif.k.credit_gift', { n: amount, user: n.actor }) : t('notif.k.credit_gift_team', { n: amount })
+      return { emoji: '🎁', text: str(d.message) ? `${line} “${str(d.message)}”` : line, href: '/dashboard' }
+    }
     default:
       return { emoji: '🔔', text: t('notif.k.other'), href: '/dashboard' }
   }
