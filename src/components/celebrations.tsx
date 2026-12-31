@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { makeT, type Lang } from '@/lib/i18n'
-import { markDailyBonusSeenAction, markWelcomeSeenAction } from '@/app/actions/popups'
+import { markDailyBonusSeenAction, markWelcomeSeenAction, takeCreditGiftsAction } from '@/app/actions/popups'
 import { checkNewBadgesAction, type WonBadge } from '@/app/actions/badges'
 import { WelcomeSplash } from './welcome-splash'
 
@@ -71,6 +71,8 @@ interface Item {
   body: string
   ok: string
   confetti: boolean
+  /** A short message under the text (a credit gift's message from the admin). */
+  note?: string
   /** "You won a badge!": the new badges and the link to them on My Page. */
   badges?: WonBadge[]
   link?: { href: string; label: string }
@@ -132,6 +134,7 @@ export function Celebrations({
   checkBadges = false,
   welcome: canWelcome = false,
   welcomeSeconds = 4,
+  checkGifts = false,
 }: {
   lang: Lang
   userId: string
@@ -146,6 +149,8 @@ export function Celebrations({
   welcome?: boolean
   /** How long the welcome lasts (Admin → Welcome Animation). */
   welcomeSeconds?: number
+  /** Show "Congratulations! You got 500 credits" for credits an admin sent (dashboard, migration 0062). */
+  checkGifts?: boolean
 }) {
   const t = useMemo(() => makeT(lang), [lang])
   const [queue, setQueue] = useState<Item[]>([])
@@ -227,8 +232,31 @@ export function Celebrations({
       .finally(() => setBadgesPending(false))
   }, [checkBadges, t])
 
+  // Credits sent by an admin (migration 0062): one pop-up per gift, first in line.
+  const [giftsPending, setGiftsPending] = useState(checkGifts)
+  useEffect(() => {
+    if (!checkGifts) return
+    takeCreditGiftsAction()
+      .then((gifts) => {
+        if (!gifts.length) return
+        setQueue((q) => [
+          ...gifts.map((g) => ({
+            emoji: '🎁',
+            title: t('gift.title'),
+            body: g.from ? t('gift.from', { n: g.credits.toLocaleString('en'), user: g.from }) : t('gift.fromTeam', { n: g.credits.toLocaleString('en') }),
+            note: g.message ?? undefined,
+            ok: t('gift.ok'),
+            confetti: true,
+          })),
+          ...q,
+        ])
+      })
+      .catch(() => {})
+      .finally(() => setGiftsPending(false))
+  }, [checkGifts, t])
+
   // Other pop-ups (announcements) wait while a celebration is open or still being checked.
-  const busy = welcomePending || bonusPending || badgesPending || welcome || queue.length > 0
+  const busy = welcomePending || bonusPending || badgesPending || giftsPending || welcome || queue.length > 0
   useEffect(() => {
     const el = document.documentElement
     if (busy) el.setAttribute('data-celebrating', '1')
@@ -267,7 +295,12 @@ export function Celebrations({
             <h2 id="celebration-title" className={`font-heading text-2xl text-ink ${current.badges ? '' : 'mt-3'}`}>
               {current.title}
             </h2>
-            <p className="mt-2 text-ink/70">{current.body}</p>
+            <p className="mt-2 text-ink/70" data-testid="celebration-body">{current.body}</p>
+            {current.note ? (
+              <p className="mt-3 rounded-2xl bg-[#FFF4D6] px-4 py-3 text-sm italic text-[#6B4300]" data-testid="celebration-note">
+                “{current.note}”
+              </p>
+            ) : null}
             {current.badges?.length === 1 && (
               <div className="mt-4 flex flex-col items-center" data-testid={`badge-won-${current.badges[0].id}`}>
                 <WonMedal b={current.badges[0]} big />

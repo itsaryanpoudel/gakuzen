@@ -216,7 +216,7 @@ export default async function DashboardPage() {
 
   return (
     <section className="mx-auto max-w-xl space-y-2.5 px-4 py-3 sm:py-8 lg:max-w-6xl lg:px-6">
-      <Celebrations lang={lang} userId={user.id} bonus={s.daily_bonus_unseen ?? 0} level={s.growth.level} levelLabel={levelText} checkBadges welcome={welcomeOn} welcomeSeconds={welcomeSeconds} />
+      <Celebrations lang={lang} userId={user.id} bonus={s.daily_bonus_unseen ?? 0} level={s.growth.level} levelLabel={levelText} checkBadges checkGifts welcome={welcomeOn} welcomeSeconds={welcomeSeconds} />
 
       {/* "Install Gakuzen on your phone" (only when the phone can install it) */}
       <div className="empty:hidden">

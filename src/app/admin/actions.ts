@@ -549,10 +549,39 @@ export async function createCouponAction(fd: FormData) {
   if (!/^[A-Z0-9]{8}$/.test(code) || !(credits >= 1 && credits <= 100000) || !(maxUses >= 1 && maxUses <= 100000)) {
     back(path, { error: t('acoupon.err') })
   }
-  const { error } = await supabase.rpc('admin_create_coupon', { p_code: code, p_credits: credits, p_max_uses: maxUses, p_note: str(fd, 'note') })
+  const message = str(fd, 'message')
+  if (message.length > 200) back(path, { error: t('acoupon.err') })
+  // 0062: a code can show the admin's name and a message to the people who use it
+  const { error } = await supabase.rpc('admin_create_coupon', {
+    p_code: code, p_credits: credits, p_max_uses: maxUses, p_note: str(fd, 'note'),
+    p_show_name: fd.get('show_name') === '1', p_message: message,
+  })
   if (error) back(path, { error: error.message.includes('coupon_exists') ? t('acoupon.exists') : friendlyError(error) })
   revalidatePath(path)
   back(path, { ok: t('acoupon.made', { code }) })
+}
+
+/** Admin → Send credits (migration 0062): credits straight to people by username, with or without the admin's name. */
+export async function sendCreditsAction(fd: FormData) {
+  const { supabase } = await requireAdmin()
+  const path = '/admin/coupons'
+  const t = getT()
+  const names = Array.from(new Set(str(fd, 'to').split(/[\s,、，]+/).map((x) => x.replace(/^@/, '').trim().toLowerCase()).filter(Boolean)))
+  const credits = int(fd, 'credits')
+  const message = str(fd, 'message')
+  if (names.length === 0 || names.length > 50 || !(credits >= 1 && credits <= 100000) || message.length > 200) {
+    back(path, { error: t('agift.err') })
+  }
+  const { data, error } = await supabase.rpc('admin_send_credits', {
+    p_usernames: names, p_credits: credits, p_message: message, p_show_name: fd.get('show_name') === '1',
+  })
+  if (error) back(path, { error: friendlyError(error) })
+  const r = (data ?? {}) as { sent?: number; missing?: string[] }
+  const missing = (r.missing ?? []).filter(Boolean)
+  revalidatePath(path)
+  const ok = t('agift.sent', { credits: credits.toLocaleString('en'), n: Number(r.sent ?? 0) })
+  if (missing.length) back(path, { ...(Number(r.sent ?? 0) > 0 ? { ok } : {}), error: t('agift.missing', { names: missing.join(', ') }) })
+  back(path, { ok })
 }
 
 export async function setCouponActiveAction(fd: FormData) {
