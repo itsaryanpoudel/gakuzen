@@ -122,3 +122,86 @@ Made outside videos.json with the /brag (HyperFrames) skill, from real screens.
 ## Descriptions and hashtags (2026-12-25)
 
 New descriptions + hashtags for videos 1–14 (13 from videos.json + the 20-second brand video) are in `docs/marketing/CAPTIONS.md`; videos.json captions match. The owner asked to keep the current format until they suggest changes (see "Approved format" in VIDEO_BRIEF.md).
+
+---
+
+## Sample short 15 (2026-12-25): Kanji mystery 休
+
+Owner: "Ok make a sample 20 sec" (after installing the viral-hooks skill).
+
+- **Number / id:** 15 · `15-short-kanji-rest` · series badge "Kanji mystery" (new format from VIDEO_STRATEGY "next formats to try").
+- **Hook:** 人 + 木 cards + "Person + tree = which kanji?", tag "Guess before the timer". Drafted with the viral-hooks skill; the 3 options were "Person + tree = which kanji?" (Question + Specificity), "Nobody tells you kanji are little pictures" (Curiosity gap, 001) and "Ever wondered why this kanji means rest?" (Question, 053). Picked the first: it is a puzzle the video answers, and no earlier hook used the parts-of-a-kanji idea.
+- **Format:** short, 20.4 s: hook → two part cards (人 ひと person, 木 き tree) → 3-second quiz (休 体 本 林) → reveal 休 やすみ "rest" → end card.
+- **Lesson:** 休 = 亻 (person) + 木 (tree): a person resting against a tree. 体 (body) and 林 (woods) are the look-alike distractors.
+- **CTA:** "Free at Gakuzen dot com" · "More kanji · link in bio".
+- **What's different:** first kanji-parts puzzle; first hook drafted with viral-hooks. Tool fix: a card scene without a title no longer starts with a 1-second empty pause.
+- **To improve:** a kanji-building animation (亻 sliding next to 木 to form 休) would show the idea even better.
+- **Loudness:** −15.3 LUFS. **Performance:** not yet available.
+
+---
+
+## About-page ad 16 (2026-12-26): "Learning Japanese shouldn't cost money"
+
+Owner: "Make gakuzen video from the about page", "Then i will boost that".
+
+- **Number / id:** 16 · `16-about-gakuzen` · format "ad" (to boost with TikTok Promote → More website visits).
+- **Hook:** 学善 card + "Learning Japanese shouldn't cost money", tag "So we made it free". Drafted with viral-hooks; the 3 options were "Learning Japanese shouldn't cost money" (Contrarian), "This free site takes you from あ to JLPT N1" (Specificity) and "Stop paying for Japanese classes" (Negation). Picked the first: true (the site is free), no earlier hook used price, and the third sounded like an attack on teachers.
+- **Format:** 35.5 s: hook → a phone playing a **real recording** of gakuzen.com/about, scrolled section by section (hero → 学善 written stroke by stroke → 6,500+ questions · 0 yen → Zero Course → Kanji Fishing → "Your journey starts with one あ") → end card "Free · gakuzen.com".
+- **Lesson:** what Gakuzen is and what 学善 means (learning that does you good).
+- **CTA:** "Start free at Gakuzen dot com" · "Create your free account".
+- **What's different:** first ad made to be paid-boosted; first real screen *recording* (new `clip` shots: Chrome screencast of the live page, its own animations) instead of still screenshots; music is the tool's own (no CC BY credit needed).
+- **To improve:** at 35 s it is on the long side for an ad; a 20 s cut (hook → 学善 → 0 yen → end) is an easy A/B test once Promote shows results.
+- **Loudness:** −14.6 LUFS. **Performance:** not yet available.
+
+---
+
+## Video 01 with the owner's ElevenLabs voice (2026-12-26)
+
+- Owner made the voice in ElevenLabs (voice "Roger", multilingual) from `docs/marketing/voice-scripts/01-hi-me-kanji.md`, as one file.
+- Cut at its pauses into the 11 lines (`voiceover/01-hi-me-kanji/clips.json`); the tool now plays them in place of the computer voices. One voice for English and Japanese, so no more "two different speakers".
+- 35.5 s (was 33.3 s: Roger speaks a little slower), −14.8 LUFS; め lands exactly as 目 turns green.
+- ElevenLabs free plan: fine for normal posts, **not** for Promote. **Performance:** not yet available.
+
+
+---
+
+## Videos 02, 03 and 04 with the owner's ElevenLabs voice (2026-12-26)
+
+- Owner rule from today: voice script first (`docs/marketing/voice-scripts/<id>.md`), owner makes one ElevenLabs file (voice "Roger") per video, then `voiceover.py` cuts it and the video is rendered with it.
+- **02 は vs が:** 11 lines, 32.5 s, −14.5 LUFS; だれが lands as が turns green.
+- **03 Particle を:** 13 lines, 37.7 s, −14.6 LUFS.
+- **04 5 thank-yous:** 14 lines, 34.3 s, −14.8 LUFS.
+- New: `voiceover.py auto <file>` finds which waiting video a recording belongs to (by its line lengths), so the owner can send files in any order without naming them. Matched 04 correctly from 11 waiting videos.
+- ElevenLabs free plan: fine for normal posts, **not** for Promote. **Performance:** not yet available.
+
+---
+
+## Centred layout (2026-12-26), videos 03–05 remade
+
+- Owner's TikTok screenshot of video 02: content sat left of centre and the Gakuzen logo was under TikTok's "Following / For You" tabs.
+- Fix in `make.mjs`: content column centred (x 130–950), logo row centred below the tabs (y ≈ 218), subtitles slightly higher. Details in VIDEO_BRIEF "Layout on the phone".
+- Remade 03 (37.7 s, −14.6 LUFS), 04 (34.3 s, −14.8 LUFS), 05 (54.9 s, −14.9 LUFS) with the owner's Roger voice. 01 and 02 were already posted with the old layout.
+- **Performance:** not yet available.
+
+## Video 17 for teachers (2026-12-26): "Sensei, did your students really study last night?"
+
+Owner: "Make a video and voice script for teachers about gakuzen. How useful for teachers they can see student is online and how much they study, making classroom".
+
+- **Number / id:** 17 · `17-for-teachers` · format "ad", series tag "For teachers". Voice script given to the owner first (`docs/marketing/voice-scripts/17-for-teachers.md`); waiting for their ElevenLabs file.
+- **Hook:** 先生 card + "Did your students really study last night?", tag "Now you can see it", spoken "{{せんせい}}, did your students …". Drafted with viral-hooks; the 3 options were "Did your students really study last night?" (Question), "Stop guessing who did their homework" (Negation) and "I can see which of my students is studying right now" (Confession). Picked the question: it names the teacher's real worry, the video answers it with the real dashboard, and no earlier hook spoke to teachers.
+- **Format:** 35.4 s (computer-voice plan): hook → phone with 5 **real teacher screens** (class with code 7KX4PQ → dashboard "5 online · 3 studying" scrolling to Online now → 7-day tiles → one quiz with every answer → class message "6 / 8 got it") → "Your students study free" → end card "Teachers · gakuzen.com", "Contact us: School / teacher".
+- **Screens:** teacher pages need a login, so they were filmed from a local copy of Gakuzen with a **made-up** class (teacher "sato_sensei", 8 fictional students, `@example.test` emails) — real pages and real app code, no real people. Kit + frames: `scripts/tiktok/teacher-kit/`, `screens/teacher_*.png` (force-added to git).
+- **Lesson:** what a teacher gets: classes with a code, who is online/studying now, quizzes/answers/streaks by period, every answer of every quiz, messages with read receipts.
+- **CTA:** "Teachers, contact us at {{がくぜん}} dot com" (Contact page has a "School / teacher" topic).
+- **What's different:** first video for teachers (B2B) instead of learners; first screens from logged-in pages.
+- **To improve:** if schools respond, a Nepali-captioned cut for Nepal language schools; a 15 s cut (hook → Online now → end).
+- **Loudness:** to measure with the owner's voice. **Performance:** not yet available.
+
+### Video 17, Japanese version (2026-12-26)
+
+Owner: "Japanese version too with sound script".
+
+- `make.mjs` now makes a full Japanese version with `--lang ja`: Japanese text (`"ja"` keys), one Japanese voice for every line, per-language phone pictures (`"src": {"en": …, "ja": …}`), Japanese line breaks at phrase boundaries (`word-break: auto-phrase`), its own voice script `docs/marketing/voice-scripts/17-for-teachers.ja.md` and recording folder `voiceover/17-for-teachers.ja/`.
+- Screens: the same made-up class filmed with Gakuzen's Japanese interface (class renamed "N5 朝のクラス", message "金曜日に模擬試験") → `screens/teacher_*_ja.png`.
+- Hook 「生徒は昨日、本当に勉強しましたか？」 spoken 「先生、生徒は昨日、本当に勉強しましたか？」; end 「お問い合わせは、がくぜん ドットコムへ。」 (Contact page topic 学校・先生).
+- 43.8 s with the computer Japanese voice, −14.6 LUFS. Waiting for the owner's Japanese ElevenLabs file. **Performance:** not yet available.

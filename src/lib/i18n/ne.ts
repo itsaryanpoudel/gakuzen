@@ -2318,6 +2318,7 @@ export const ne: Partial<Dict> = {
   'about.founderP2': "Gakuzen तपाईंहरूसँगै बढ्दै जान्छ। केही प्रयोग गर्न गाह्रो लाग्यो वा नयाँ कुराको विचार आयो भने, Contact पेजबाट निर्धक्क भन्नुहोस्। तपाईंको कुरा सुन्न म उत्सुक छु।",
   'about.founderP3': "がんばりましょう — एक-एक पाइला गर्दै, あ बाट सुरु गरौं।",
   'about.founderRole': "Gakuzen का संस्थापक",
+  'about.studio': "{studio} द्वारा बनाइएको",
   'about.founderContact': "मलाई लेख्नुहोस्",
   'about.founderArt': "झुकेर नमस्कार गर्दै Gakuzen Sensei",
   'sp.tap': "ट्याप गर्नुहोस्!",

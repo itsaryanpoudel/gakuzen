@@ -1598,6 +1598,364 @@
           "type": "end"
         }
       ]
+    },
+    {
+      "id": "15-short-kanji-rest",
+      "format": "short",
+      "short": true,
+      "series": {
+        "en": "Kanji mystery"
+      },
+      "caption": {
+        "en": "Person + tree = which kanji? 🌳 Kanji are built from little pictures. Guess before the timer, then comment if you got it! More kanji quizzes free at gakuzen.com #kanji #jlptn5 #learnjapanese #japanesequiz #nihongo #gakuzen"
+      },
+      "end": {
+        "text": {
+          "en": "Free · gakuzen.com"
+        },
+        "sub": {
+          "en": "More kanji · link in bio"
+        },
+        "say": {
+          "en": "Free at {{がくぜん|Gakuzen}} dot com."
+        }
+      },
+      "scenes": [
+        {
+          "type": "hook",
+          "tease": [
+            "人",
+            "木"
+          ],
+          "text": {
+            "en": "Person + tree = [[which kanji?]]"
+          },
+          "tag": {
+            "en": "Guess before the timer"
+          },
+          "say": {
+            "en": "Person plus tree. Which {{かんじ|kanji}} is it?"
+          }
+        },
+        {
+          "type": "cards",
+          "mode": "one",
+          "items": [
+            {
+              "jp": "人",
+              "kana": "ひと",
+              "say": "ひと",
+              "mean": {
+                "en": "person (on the left it becomes 亻)"
+              },
+              "meanSay": {
+                "en": "Person."
+              }
+            },
+            {
+              "jp": "木",
+              "kana": "き",
+              "say": "き",
+              "mean": {
+                "en": "tree"
+              },
+              "meanSay": {
+                "en": "Tree."
+              }
+            }
+          ]
+        },
+        {
+          "type": "quiz",
+          "label": {
+            "en": "Kanji mystery"
+          },
+          "prompt": {
+            "en": "Person + tree = ?"
+          },
+          "promptSay": {
+            "en": "Which one?"
+          },
+          "choices": [
+            {
+              "jp": "休"
+            },
+            {
+              "jp": "体"
+            },
+            {
+              "jp": "本"
+            },
+            {
+              "jp": "林"
+            }
+          ],
+          "correct": 0,
+          "say": "やすみ",
+          "explain": {
+            "en": "休 = rest · 休み (やすみ) = a day off"
+          },
+          "explainSay": {
+            "en": "{{やすみ}}. It means rest."
+          }
+        },
+        {
+          "type": "end"
+        }
+      ]
+    },
+    {
+      "id": "16-about-gakuzen",
+      "format": "ad",
+      "series": {
+        "en": "Gakuzen"
+      },
+      "caption": {
+        "en": "Learning Japanese shouldn't cost money. Gakuzen 学善 is free: a Zero Course from your first あ, 6,500+ JLPT N5–N1 questions, Japanese for life in Japan, and kanji games with friends. Start today at gakuzen.com 🌸 #learnjapanese #jlpt #japaneseforbeginners #studyjapanese #nihongo #gakuzen"
+      },
+      "end": {
+        "text": {
+          "en": "Free · gakuzen.com"
+        },
+        "sub": {
+          "en": "Create your free account"
+        },
+        "say": {
+          "en": "Start free at {{がくぜん|Gakuzen}} dot com."
+        }
+      },
+      "scenes": [
+        {
+          "type": "hook",
+          "tease": [
+            "学善"
+          ],
+          "text": {
+            "en": "Learning Japanese [[shouldn't cost money]]"
+          },
+          "tag": {
+            "en": "So we made it free"
+          },
+          "say": {
+            "en": "Learning Japanese shouldn't cost money."
+          }
+        },
+        {
+          "type": "phone",
+          "shots": [
+            {
+              "clip": "about_tour",
+              "from": "hero",
+              "text": {
+                "en": "From your first あ to JLPT N1"
+              },
+              "say": {
+                "en": "Here it's free. From your first letter to J L P T N one."
+              },
+              "to": "name"
+            },
+            {
+              "clip": "about_tour",
+              "from": "name",
+              "text": {
+                "en": "学善 = learning that does you good"
+              },
+              "say": {
+                "en": "The name means learning that does you good."
+              },
+              "to": "stats"
+            },
+            {
+              "clip": "about_tour",
+              "from": "stats",
+              "text": {
+                "en": "6,500+ JLPT questions · 0 yen"
+              },
+              "say": {
+                "en": "Over sixty-five hundred J L P T questions. Zero yen."
+              },
+              "to": "zero",
+              "skip": 0.6
+            },
+            {
+              "clip": "about_tour",
+              "from": "zero",
+              "text": {
+                "en": "Never studied? Start from zero"
+              },
+              "say": {
+                "en": "Never studied? Fifty short lessons start you from zero."
+              },
+              "to": "jlpt",
+              "skip": 0.6
+            },
+            {
+              "clip": "about_tour",
+              "from": "fishing",
+              "text": {
+                "en": "Learn with games and friends"
+              },
+              "say": {
+                "en": "And learn by playing games with your friends."
+              },
+              "to": "final",
+              "skip": 0.6
+            },
+            {
+              "clip": "about_tour",
+              "from": "final",
+              "text": {
+                "en": "Your journey starts with one あ"
+              },
+              "say": {
+                "en": "Your journey starts today."
+              },
+              "skip": 0.4
+            }
+          ]
+        },
+        {
+          "type": "end"
+        }
+      ]
+    },
+    {
+      "id": "17-for-teachers",
+      "format": "ad",
+      "series": {
+        "en": "For teachers",
+        "ja": "先生向け"
+      },
+      "caption": {
+        "en": "Teachers: did your students really study last night? With Gakuzen you make a class, students join with a code, and you see who is studying right now, their quizzes, every answer and their JLPT progress. Send the class a message and see who read it. Students study free. Teachers, contact us at gakuzen.com 📚 #japaneseteacher #jlpt #languageschool #nihongo #learnjapanese #gakuzen",
+        "ja": "先生、生徒は昨日、本当に勉強しましたか？ Gakuzen（学善）なら、クラスを作って生徒はコードで参加。今だれが勉強中か、クイズの数、すべての解答、JLPTの進み具合まで見られます。クラスへのメッセージは、だれが読んだかもわかります。生徒は無料。先生方は gakuzen.com からお問い合わせください 📚 #日本語教師 #日本語学校 #JLPT #日本語教育 #学善 #gakuzen"
+      },
+      "end": {
+        "text": {
+          "en": "Teachers · gakuzen.com",
+          "ja": "先生方へ · gakuzen.com"
+        },
+        "sub": {
+          "en": "Contact us: School / teacher",
+          "ja": "お問い合わせ：学校・先生"
+        },
+        "say": {
+          "en": "Teachers, contact us at {{がくぜん|Gakuzen}} dot com.",
+          "ja": "お問い合わせは、がくぜん ドットコムへ。"
+        }
+      },
+      "scenes": [
+        {
+          "type": "hook",
+          "tease": [
+            "先生"
+          ],
+          "text": {
+            "en": "Did your students [[really study]] last night?",
+            "ja": "生徒は昨日、[[本当に勉強]]しましたか？"
+          },
+          "tag": {
+            "en": "Now you can see it",
+            "ja": "今なら、見えます"
+          },
+          "say": {
+            "en": "{{せんせい|Sensei}}, did your students really study last night?",
+            "ja": "先生、生徒は昨日、本当に勉強しましたか？"
+          }
+        },
+        {
+          "type": "phone",
+          "shots": [
+            {
+              "src": {
+                "en": "teacher_classes.png",
+                "ja": "teacher_classes_ja.png"
+              },
+              "text": {
+                "en": "Make a class · join with a code",
+                "ja": "クラスを作成 · コードで参加"
+              },
+              "say": {
+                "en": "Make a class. Your students join with a six-character code.",
+                "ja": "クラスを作ると、生徒は六文字のコードで参加できます。"
+              },
+              "scroll": 330
+            },
+            {
+              "src": {
+                "en": "teacher_online.png",
+                "ja": "teacher_online_ja.png"
+              },
+              "text": {
+                "en": "See who is studying right now",
+                "ja": "今、勉強中の生徒がわかる"
+              },
+              "say": {
+                "en": "See who is online, and who is studying right now.",
+                "ja": "今オンラインの生徒と、勉強中の生徒が、すぐわかります。"
+              },
+              "scroll": 480
+            },
+            {
+              "src": {
+                "en": "teacher_numbers.png",
+                "ja": "teacher_numbers_ja.png"
+              },
+              "text": {
+                "en": "Quizzes, answers, streaks",
+                "ja": "クイズ · 解答数 · 連続学習"
+              },
+              "say": {
+                "en": "Count their quizzes, answers and streaks, today, this week or this month.",
+                "ja": "クイズ、解答数、連続学習も、期間ごとに確認できます。"
+              }
+            },
+            {
+              "src": {
+                "en": "teacher_student.png",
+                "ja": "teacher_student_ja.png"
+              },
+              "text": {
+                "en": "Every quiz · every answer",
+                "ja": "すべてのクイズ · すべての解答"
+              },
+              "say": {
+                "en": "Open any student to see every quiz, and every answer.",
+                "ja": "生徒を開けば、すべてのクイズと、すべての解答が見られます。"
+              },
+              "scroll": 520
+            },
+            {
+              "src": {
+                "en": "teacher_message.png",
+                "ja": "teacher_message_ja.png"
+              },
+              "text": {
+                "en": "Message the class · who read it",
+                "ja": "クラスに連絡 · だれが読んだか"
+              },
+              "say": {
+                "en": "Send your class a message, and see who has read it.",
+                "ja": "クラスにメッセージを送ると、だれが読んだかもわかります。"
+              }
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": {
+            "en": "Your students study free",
+            "ja": "生徒は無料で学べます"
+          },
+          "say": {
+            "en": "And your students study for free.",
+            "ja": "しかも、生徒は無料で使えます。"
+          }
+        },
+        {
+          "type": "end"
+        }
+      ]
     }
   ]
 }

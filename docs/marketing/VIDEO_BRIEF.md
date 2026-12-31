@@ -28,6 +28,10 @@ before planning or making any Gakuzen video.
    can still be shown on screen. `make.mjs` refuses a lone vowel.
 3. **English only:** voice, subtitles and explanations. Japanese appears only
    as the thing being taught. No Nepali or Hindi narration in these videos.
+   **Exception (owner, 2026-12-26: "Japanese version too with sound script"):** a video for
+   teachers in Japan may also get a full **Japanese version** (`--lang ja`: Japanese text,
+   Japanese teacher screens, the whole voice by one native Japanese voice, its own voice script
+   `voice-scripts/<id>.ja.md` and recording folder `voiceover/<id>.ja/`). First: video 17.
 4. **Short videos as well as 60-second ones.** The owner: "consider short
    video not just 60 sec, think strategically". See VIDEO_STRATEGY.md.
 5. **Never invent features or fake screens.** Phone scenes show only real
@@ -71,6 +75,7 @@ reference).
 - Timeline:
   - **0–3 s, hook:** a surprising statement, an unexpected question, a quiz,
     a relatable problem or a mystery. Never open with a logo, intro or greeting.
+    Draft 3 options with the viral-hooks skill and pick the strongest new one.
   - **3–10 s:** build curiosity with a problem, challenge or mystery.
   - **10–35 s:** the main content, valuable and fast-paced.
   - **35–48 s:** the payoff (the answer, the lesson or a twist).
@@ -99,6 +104,7 @@ Course, the real learning experience).
 ## For every video, produce
 
 Descriptions and hashtags for each video live in `docs/marketing/CAPTIONS.md` (add one per new video).
+**Owner rule (2026-12-26):** "From now on, after generating videos, also generate the video description with hashtag." Every time a finished video is sent, its description + hashtags go in the same message, ready to copy.
 
 Title, hook, full script with timestamps, scene descriptions, AI
 video-generation prompts per scene (optional cinematic B-roll, made in
@@ -144,3 +150,24 @@ If the concept is weak, rewrite it.
 - Think about the next 100 videos. Gakuzen should be a brand people enjoy
   following because every video teaches them something, not an app that
   keeps advertising itself.
+
+## Voice workflow (owner rule, 2026-12-26)
+
+"Give me script first and i will generate audio file from eleven labs and give it to you then u put and make video."
+
+1. Claude writes the video and sends the **voice script first**: a text-only block to paste into
+   ElevenLabs (no times or numbers, Japanese words in kana).
+2. The owner makes **one** audio file (Multilingual model, one voice for English and Japanese) and sends it.
+3. Claude cuts it at the pauses into the lines (`scripts/tiktok/voiceover.py`), renders the video with it
+   and sends it. The computer voices are only used to time the plan.
+4. ElevenLabs free-plan audio: normal posts only, not for paid Promote.
+
+
+## Layout on the phone (owner, 2026-12-26)
+
+The owner's TikTok screenshot showed the old layout sitting left of centre and the Gakuzen
+logo under TikTok's "Following / For You" tabs. Since then (1080×1920 frame):
+- Everything is **centred**: content column x 130–950 (820 px wide), same margin both sides.
+- The Gakuzen logo row (and the series pill) is centred at y ≈ 218–290, below TikTok's top tabs.
+- Content sits in y ≈ 306–1456; subtitles at y ≈ 1468, above TikTok's caption area.
+Videos 01 and 02 were posted with the old layout; 03 onwards use the new one.

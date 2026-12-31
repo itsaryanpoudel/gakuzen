@@ -26,3 +26,4 @@ yarn-error.log*
 scripts/tiktok/out/
 scripts/tiktok/voices/
 scripts/tiktok/screens/
+__pycache__/

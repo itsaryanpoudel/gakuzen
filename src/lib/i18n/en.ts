@@ -290,6 +290,7 @@ export const en = {
   'about.founderP2': "Gakuzen grows together with you. If something is hard to use, or you have an idea for something new, please tell me on the Contact page. I would love to hear from you.",
   'about.founderP3': "がんばりましょう — let's do our best, one あ at a time.",
   'about.founderRole': "Founder of Gakuzen",
+  'about.studio': "Made by {studio}",
   'about.founderContact': "Write to me",
   'about.founderArt': "Gakuzen Sensei bowing",
   'login.title': "Login",

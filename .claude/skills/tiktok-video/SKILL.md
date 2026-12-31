@@ -13,6 +13,10 @@ Read first, every time:
 3. `scripts/tiktok/HISTORY.md` — every video so far. Never repeat a hook,
    structure or scenario; each new video must improve on at least one thing.
 4. `scripts/tiktok/README.md` — the tool.
+5. Hooks: use the **viral-hooks** skill (`.claude/skills/viral-hooks`, installed
+   2026-12-25 at the owner's OK) to draft 3 hook options per new video, then pick
+   one that is new against HISTORY.md. Owner rules still win: English, under
+   12 words, no clickbait the video can't deliver, Japanese said by the Japanese voice.
 
 Hard rules: **English voice on every scene of every video** (owner rule; the
 tool refuses otherwise), **Japanese words spoken by the Japanese voice**
@@ -35,17 +39,25 @@ Steps:
 3. Check timings without rendering: `node scripts/tiktok/make.mjs <ids> --plan
    --out <scratchpad>/out`. Episodes must hit exactly 60.0 s; trim lines until
    they do.
-4. Render: `node scripts/tiktok/make.mjs <ids> --out <scratchpad>/out` (two
+4. **Voice script first (owner rule, 2026-12-26).** Run
+   `node scripts/tiktok/make.mjs <id> --plan --voicescript --out <scratchpad>/out`: it writes
+   `docs/marketing/voice-scripts/<id>.md` (a text-only paste block, Japanese words in kana) and
+   `scripts/tiktok/voiceover/<id>/script.json`. Give the owner the paste block in chat (never
+   the timing table: ElevenLabs reads numbers aloud) and **stop**: the owner makes ONE audio file
+   in ElevenLabs (Multilingual model, one voice) and sends it. Then
+   `python3 scripts/tiktok/voiceover.py <id> <file>` cuts it into the lines (check the printed
+   grouping) and the render uses it. ElevenLabs free-plan audio is not for paid Promote.
+5. Render: `node scripts/tiktok/make.mjs <ids> --out <scratchpad>/out` (two
    processes in parallel is fine). Real screens are filmed automatically from
    the live site (`screens.mjs`, public pages only).
-5. Check frames with ffmpeg (`-ss <t> -frames:v 1`) for overflow/overlap, and
+6. Check frames with ffmpeg (`-ss <t> -frames:v 1`) for overflow/overlap, and
    loudness (`ebur128`, about −14 to −15 LUFS).
-6. Add a record per video to HISTORY.md (number, title, topic, hook, format,
+7. Add a record per video to HISTORY.md (number, title, topic, hook, format,
    visual style, lesson, CTA, what's different, what to improve, performance
    "not yet available").
-7. Send the MP4s + captions (+ any comment to pin) with SendUserFile, with a
+8. **Owner rule (2026-12-26): every finished video goes out WITH its description + hashtags** (from `docs/marketing/CAPTIONS.md`, ready to copy, in the same message). Send the MP4s + captions (+ any comment to pin) with SendUserFile, with a
    posting order. Ask the owner for TikTok analytics of earlier videos.
-8. Commit tool/videos.json/docs changes (never `out/`, `voices/`, `screens/`)
+9. Commit tool/videos.json/docs changes (never `out/`, `voices/`, `screens/`)
    on the work branch with a PR.
 
 Nepali versions are on hold (needs the Azure Speech key; the offline Nepali

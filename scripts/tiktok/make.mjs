@@ -29,6 +29,11 @@ const LANGS = opt('--lang', 'en').split(',')  // Nepali needs the Azure key: --l
 const OUT = path.resolve(opt('--out', path.join(HERE, 'out')))
 const NO_NARR = argv.includes('--no-narration') ? (argv.splice(argv.indexOf('--no-narration'), 1), true) : false
 const PLAN = argv.includes('--plan') ? (argv.splice(argv.indexOf('--plan'), 1), true) : false  // timings only, no render
+// --script (with --plan): also print every voice line with its start time, to record voices elsewhere
+const SCRIPT = argv.includes('--script') ? (argv.splice(argv.indexOf('--script'), 1), true) : false
+// --voicescript (with --plan): write docs/marketing/voice-scripts/<id>.md (text to paste into
+// ElevenLabs) + voiceover/<id>/script.json (expected line lengths, used by voiceover.py)
+const VOICESCRIPT = argv.includes('--voicescript') ? (argv.splice(argv.indexOf('--voicescript'), 1), true) : false
 const ONLY = argv.filter((a) => !a.startsWith('--'))
 
 const spec = JSON.parse(fs.readFileSync(path.join(HERE, 'videos.json'), 'utf8'))
@@ -53,7 +58,7 @@ function spoken(lang, text, say) {
   if (!s) return null
   // Owner rule: every video has a voice all the way through. A line the narrator
   // can't read (Japanese characters) must get a "say" with how to read it.
-  if (JP.test(s.replace(MARK, ''))) throw new Error(`voice rule: the narrator can't read "${s}". Add a "say" (${lang}) for it in videos.json, with Japanese words in {{ }}.`)
+  if (lang !== 'ja' && JP.test(s.replace(MARK, ''))) throw new Error(`voice rule: the narrator can't read "${s}". Add a "say" (${lang}) for it in videos.json, with Japanese words in {{ }}.`)
   return s
 }
 // Owner rule: Japanese words are never read with an English accent. In a narrator
@@ -61,6 +66,8 @@ function spoken(lang, text, say) {
 // Japanese but shown as "kanji" in the subtitles.
 const MARK = /\{\{(.+?)(?:\|(.+?))?\}\}/g
 function segments(lang, s) {
+  // A Japanese version: the whole line is read by the Japanese voice ({{かな|漢字}} → かな).
+  if (lang === 'ja') return [{ lang: 'ja', text: s.replace(MARK, (_, r) => r).trim(), pause: 0 }]
   const out = []
   let pause = 0
   for (const part of s.split(/(\{\{.+?\}\})/)) {
@@ -77,6 +84,8 @@ const shown = (s) => s.replace(MARK, (_, r, d) => d ?? r)  // the words as subti
 // The end card: shared text, which a video can override (e.g. a "next episode" line).
 const endOf = (video) => ({ ...spec.end, ...(video.end || {}) })
 const SCREENS = path.join(HERE, 'screens')
+// A phone shot's picture: "src" is one file, or one per language ({ "en": …, "ja": … }).
+const srcOf = (sh, lang) => (typeof sh.src === 'object' ? sh.src[lang] ?? sh.src.en : sh.src)
 
 // Owner rule (2026-12-25): no single Japanese vowel spoken on its own (あ い う え お,
 // or を, which sounds like お). The voices can't say them well yet: speak a word
@@ -122,10 +131,94 @@ function makeVoices(lines, dir, lang) {
   return JSON.parse(out.trim().split('\n').pop())
 }
 
+// Own voice recording (voiceover/<id>/clips.json + the audio file): each narrator or Japanese
+// line of the video, in order, plays the next clip instead of a computer voice. Made with
+// e.g. ElevenLabs from docs/marketing/voice-scripts/<id>.md (one file; clips = its pause-split lines).
+// A Japanese version keeps its own recording in voiceover/<id>.ja/.
+const voDir = (video, lang) => path.join(HERE, 'voiceover', lang === 'en' ? video.id : `${video.id}.${lang}`)
+function voiceover(video, lang) {
+  const dir = voDir(video, lang)
+  const cfg = path.join(dir, 'clips.json')
+  if (!fs.existsSync(cfg)) return null
+  const { file, clips } = JSON.parse(fs.readFileSync(cfg, 'utf8'))
+  const out = path.join(OUT, '_voiceover', path.basename(dir))
+  fs.mkdirSync(out, { recursive: true })
+  return clips.map((c, i) => {
+    const f = path.join(out, `${String(i + 1).padStart(2, '0')}.wav`)
+    if (!fs.existsSync(f)) execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-ss', String(c.from), '-to', String(c.to), '-i', path.join(dir, file),
+      '-ar', '48000', '-ac', '1', '-af', 'afade=t=in:d=0.02,areverse,afade=t=in:d=0.04,areverse', f])
+    return { file: f, dur: c.to - c.from, text: c.text }
+  })
+}
+
+// The owner's voice workflow (rule, 2026-12-26): script first → owner makes ONE ElevenLabs
+// file from the paste block → voiceover.py cuts it into lines → render.
+// A line as pasted: capital first letter and a full stop for English, so the voice pauses after it
+const pasteLine = (t) => {
+  t = t.replace(/[“”]/g, '')
+  if (!/[A-Za-z]/.test(t)) return t
+  t = t.charAt(0).toUpperCase() + t.slice(1)
+  return /[.!?。]$/.test(t) ? t : t + '.'
+}
+function writeVoiceScript(video, calls, T, lang = 'en') {
+  const vdir = voDir(video, lang), name = path.basename(vdir)
+  if (fs.existsSync(path.join(vdir, 'clips.json'))) {
+    console.log(`  (voiceover/${name} already has the owner's recording; script not rewritten)`)
+    return
+  }
+  const title = (video.series?.en ? `${video.series.en}: ${video.id}` : video.id) + (lang === 'ja' ? ' (Japanese version)' : '')
+  const how = lang === 'ja'
+    ? `Use a **Multilingual** model and one **Japanese** voice (a native Japanese speaker) for everything. Copy only
+the lines inside the box and make ONE audio file; the empty lines give pauses, where the video tool cuts it.
+Gakuzen is written がくぜん so it is said the right way.`
+    : `Use a **Multilingual** model and one voice for everything. Copy only the lines inside the box and make
+ONE audio file; the empty lines give pauses, where the video tool cuts it. Japanese words are in kana so
+they are said the Japanese way. Listen that single Japanese words (e.g. め) sound Japanese.`
+  const rows = calls.map((c, i) => {
+    const max = (i + 1 < calls.length ? calls[i + 1].t : T) - c.t
+    return `| ${String(i + 1).padStart(2, '0')} | ${c.t.toFixed(1)} s | ${max.toFixed(1)} s | ${pasteLine(c.text)} |`
+  })
+  const md = `# Voice script: \`${video.id}\`
+
+${title}. About **${T.toFixed(1)} s**. Made with \`node scripts/tiktok/make.mjs ${video.id}${lang === 'en' ? '' : ' --lang ' + lang} --plan --voicescript\`.
+
+## Paste this into ElevenLabs (text only)
+
+${how}
+
+\`\`\`
+${calls.map((c) => pasteLine(c.text)).join('\n\n')}
+\`\`\`
+
+## Timing (for the video tool, do not paste)
+
+Start = when the line plays in the video now; Max = room before the next line (scenes stretch if longer).
+
+| Line | Start | Max | Text |
+|---|---|---|---|
+${rows.join('\n')}
+`
+  const docs = path.join(HERE, '..', '..', 'docs', 'marketing', 'voice-scripts')
+  fs.mkdirSync(docs, { recursive: true })
+  fs.writeFileSync(path.join(docs, `${name}.md`), md)
+  fs.mkdirSync(vdir, { recursive: true })
+  fs.writeFileSync(path.join(vdir, 'script.json'), JSON.stringify({ lines: calls.map((c) => ({ text: pasteLine(c.text), dur: +c.dur.toFixed(2) })) }, null, 1) + '\n')
+  console.log(`  voice script → docs/marketing/voice-scripts/${name}.md (${calls.length} lines)`)
+}
+
 // ---------- timeline + page ----------
 function build(video, lang, durs) {
   const tracks = []
   const events = []
+  const vo = lang === 'en' || lang === 'ja' ? voiceover(video, lang) : null
+  let voN = 0
+  const calls = []  // one per voice line, in order: { t, text (kana for Japanese words), dur }
+  const voNext = (t, text) => {
+    const c = vo[voN++]
+    if (!c) throw new Error(`voiceover: ${video.id} needs more clips than the ${vo.length} in voiceover/${video.id}/clips.json`)
+    events.push({ t, kind: 'voice', file: c.file, lang: 'own', text: c.text, dur: c.dur, gain: 1 })
+    return c.dur
+  }
   const tr = (points, easing = 'cubic-bezier(.2,.8,.2,1)') => { tracks.push({ points, easing }); return `a${tracks.length - 1}` }
   const vis = (tIn, tOut, from = 'translateY(40px)', to = 'none') => {
     const p = [[tIn, `opacity:0;transform:${from}`], [tIn + 0.35, `opacity:1;transform:${to}`]]
@@ -135,7 +228,7 @@ function build(video, lang, durs) {
   const sfx = (t, name, gain = 1) => events.push({ t, kind: 'sfx', name, gain })
   const subs = []
   let voiced = 0
-  const norm = (x) => String(x ?? '').toLowerCase().replace(/\[\[|\]\]/g, '').replace(/[^a-z0-9\u0900-\u097f]+/g, '')
+  const norm = (x) => String(x ?? '').toLowerCase().replace(/\[\[|\]\]/g, '').replace(/[^a-z0-9\u0900-\u097f\u3040-\u30ff\u3400-\u9fff]+/g, '')
   // say a narrator line at t; returns its length (a reading pause in preview).
   // Subtitles show the spoken words whenever they aren't already on screen.
   const narr = (t, text, say, sub = true) => {
@@ -144,22 +237,27 @@ function build(video, lang, durs) {
     voiced++
     let d = 0
     if (NO_NARR) d = Math.min(3.5, 0.6 + shown(s).length * 0.055)
+    else if (vo) d = voNext(t, s)
     else {
+      calls.push({ t, text: s.replace(MARK, (_, r) => r).replace(/\s+([.,!?])/g, '$1'), dur: 0 })
       // English and Japanese pieces play one after another, with a short breath between
       segments(lang, s).forEach((g, i) => {
         if (i) d += 0.06 + g.pause
         const k = key(g.lang, g.text)
-        events.push({ t: t + d, kind: 'voice', file: path.join(OUT, '_voices', `${k}.wav`) })
+        events.push({ t: t + d, kind: 'voice', file: path.join(OUT, '_voices', `${k}.wav`), lang: g.lang, text: g.text, dur: durs[k] })
         d += durs[k]
       })
+      calls[calls.length - 1].dur = d
     }
     if (sub && norm(shown(s)) !== norm(text?.[lang])) subs.push({ t, d, s: shown(s) })
     return d
   }
   const ja = (t, s) => {
     if (!s) return 0
+    if (vo) return voNext(t, s)
     const k = key('ja', s)
-    events.push({ t, kind: 'voice', file: path.join(OUT, '_voices', `${k}.wav`) })
+    calls.push({ t, text: s, dur: durs[k] })
+    events.push({ t, kind: 'voice', file: path.join(OUT, '_voices', `${k}.wav`), lang: 'ja', text: s, dur: durs[k] })
     return durs[k]
   }
   const L = (o) => esc(o?.[lang] ?? '')
@@ -225,7 +323,8 @@ function build(video, lang, durs) {
     }
     if (sc.type === 'cards') {
       const vt = narr(t0 + 0.3, sc.title, sc.titleSay)
-      let s = t0 + 0.3 + Math.max(vt, 0.7) + 0.3
+      // no title: the first card comes in straight away instead of after an empty pause
+      let s = t0 + 0.3 + (sc.title ? Math.max(vt, 0.7) + 0.3 : 0)
       const n = sc.items.length
       const parts = []
       sc.items.forEach((it, i) => {
@@ -298,7 +397,8 @@ function build(video, lang, durs) {
     }
     if (sc.type === 'phone') {
       // A phone showing real screens filmed from the live site (screens.mjs):
-      // { src, scroll } scrolls a whole-page shot; { seq } plays a typed search.
+      // { src, scroll } scrolls a whole-page shot; { seq } plays a typed search;
+      // { clip, from, to, skip } plays part of a recorded page tour.
       let s = t0 + 0.2
       const caps = [], imgs = []
       const W_SCREEN = 440, CSS_W = 390
@@ -307,11 +407,30 @@ function build(video, lang, durs) {
         const a = s
         if (i > 0) sfx(a, 'whoosh', 0.35)
         const v = narr(a + 0.25, sh.text, sh.say)
-        const e = a + Math.max(sh.seq ? 3.6 : 3.0, 0.25 + v + 0.7)
+        // { clip, from, to }: plays the recorded page tour (screens.mjs CLIPS) between two of its steps, in real time
+        let clip = null
+        if (sh.clip) {
+          const dir = path.join(SCREENS, `clip_${sh.clip}`)
+          const T = JSON.parse(fs.readFileSync(path.join(dir, 'times.json'), 'utf8'))
+          const f0 = Math.round(((T[sh.from] ?? 0) + (sh.skip ?? 0)) * T.fps) + 1
+          const f1 = Math.round((sh.to ? T[sh.to] : T._end) * T.fps)
+          clip = { dir, fps: T.fps, f0, f1, len: (f1 - f0) / T.fps }
+        }
+        const e = a + Math.max(clip ? clip.len : sh.seq ? 3.6 : 3.0, 0.25 + v + 0.7)
         const last = i === sc.shots.length - 1
         caps.push(`<div class="${vis(a, last ? null : e, 'translateY(24px)', 'none')}">${L(sh.text)}</div>`)
         const showCls = i === 0 ? (last ? '' : tr([[0, 'opacity:1'], [e - 0.2, 'opacity:1'], [e, 'opacity:0']])) : tr([[a - 0.01, 'opacity:0'], [a + 0.3, 'opacity:1'], ...(last ? [] : [[e - 0.2, 'opacity:1'], [e, 'opacity:0']])])
-        if (sh.seq) {
+        if (clip) {
+          // the last frame holds if the voice runs longer than the clip
+          const frames = []
+          for (let f = clip.f0; f <= clip.f1; f++) {
+            const ta = a + (f - clip.f0) / clip.fps, tb = f === clip.f1 ? null : a + (f + 1 - clip.f0) / clip.fps
+            const pts = f === clip.f0 ? [[0, 'opacity:1']] : [[ta - 0.001, 'opacity:0'], [ta, 'opacity:1']]
+            if (tb != null) pts.push([tb - 0.001, 'opacity:1'], [tb, 'opacity:0'])
+            frames.push(`<img class="${tr(pts, 'linear')}" src="${pathToFileURL(path.join(clip.dir, String(f).padStart(4, '0') + '.jpg'))}">`)
+          }
+          imgs.push(`<div class="shot ${showCls}">${frames.join('')}</div>`)
+        } else if (sh.seq) {
           const files = fs.readdirSync(SCREENS).filter((f) => f.startsWith(sh.seq + '_')).sort((p, q) => parseInt(p.split('_').pop()) - parseInt(q.split('_').pop()))
           const typeEnd = a + 0.4 + (e - a) * 0.4
           const frames = files.map((f, k) => {
@@ -325,7 +444,7 @@ function build(video, lang, durs) {
         } else {
           const px = (sh.scroll || 0) * (W_SCREEN / CSS_W)
           const mv = px ? tr([[a + 0.8, 'transform:translateY(0)'], [e - 0.3, `transform:translateY(-${px}px)`]], 'cubic-bezier(.45,0,.25,1)') : ''
-          imgs.push(`<div class="shot ${showCls}"><img class="${mv}" src="${pathToFileURL(path.join(SCREENS, sh.src))}"></div>`)
+          imgs.push(`<div class="shot ${showCls}"><img class="${mv}" src="${pathToFileURL(path.join(SCREENS, srcOf(sh, lang)))}"></div>`)
         }
         s = e
       })
@@ -402,7 +521,8 @@ function build(video, lang, durs) {
   }).join('\n')
 
   const font = (f) => pathToFileURL(path.join(ROOT, 'public/fonts/pdf', f)).href
-  const html = `<!doctype html><html><head><meta charset="utf-8"><style>
+  const html = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><style>
+${lang === 'ja' ? 'body{word-break:auto-phrase;line-break:strict}' : ''}
 @font-face{font-family:GzNe;src:url(${font('Mukta-Regular.ttf')});font-weight:400}
 @font-face{font-family:GzNe;src:url(${font('Mukta-Bold.ttf')});font-weight:700}
 @font-face{font-family:GzJP;src:url(${font('NotoSansJP-Regular.ttf')})}
@@ -411,9 +531,10 @@ body{width:${W}px;height:${H}px;overflow:hidden;font-family:GzNe,GzJP,sans-serif
 .jp{font-family:GzJP,GzNe,sans-serif}
 .bg{position:absolute;inset:0;background:linear-gradient(165deg,#F3F6FB 0%,#E4ECFF 55%,#FFF1DE 100%);overflow:hidden}
 .blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.5}
-.header{position:absolute;left:70px;top:150px;display:flex;align-items:center;gap:16px}
-.header img{height:80px}.header b{font-size:46px;color:#00224D}.header span{font-family:GzJP;font-size:38px;color:#00224D;opacity:.75}
-.scene{position:absolute;left:70px;top:280px;width:840px;height:1190px;display:flex;flex-direction:column;justify-content:center;gap:34px}
+/* centred, and below TikTok's top tabs (owner, 2026-12-26) */
+.header{position:absolute;left:0;right:0;top:218px;display:flex;align-items:center;justify-content:center;gap:16px}
+.header img{height:72px}.header b{font-size:42px;color:#00224D}.header span{font-family:GzJP;font-size:34px;color:#00224D;opacity:.75}
+.scene{position:absolute;left:130px;top:306px;width:820px;height:1150px;display:flex;flex-direction:column;justify-content:center;gap:34px}
 .hook{background:#00224D;border-radius:52px;padding:70px 50px;text-align:center;box-shadow:0 34px 70px rgba(0,34,77,.32);border-bottom:16px solid #C8102E}
 .hook .t{color:#fff;font-size:100px;line-height:1.18;font-weight:700}
 .hook mark{display:inline-block;color:#00224D;background:#F5A524;padding:0 14px;margin:6px 0;border-radius:14px;line-height:1.15}
@@ -449,12 +570,12 @@ body{width:${W}px;height:${H}px;overflow:hidden;font-family:GzNe,GzJP,sans-serif
 .reply .lab{font-size:36px;color:#1F9D55;font-weight:700}.reply .k{font-size:36px}.reply .m{font-size:48px;font-weight:400;color:#18212F}
 .say{background:#fff;border-radius:52px;padding:80px 56px;text-align:center;font-size:84px;font-weight:700;line-height:1.25;color:#00224D;box-shadow:0 24px 50px rgba(24,33,47,.12);border:8px solid #F5A524}
 .endbg{position:absolute;inset:0;background:linear-gradient(170deg,#00224D 0%,#0B3A80 100%);display:flex;align-items:center;justify-content:center}
-.endcard{display:flex;flex-direction:column;align-items:center;gap:44px;margin-top:-120px;width:840px;margin-right:140px;margin-left:100px}
+.endcard{display:flex;flex-direction:column;align-items:center;gap:44px;margin-top:-120px;width:820px}
 .endcard .logo{background:#fff;border-radius:48px;padding:40px 60px}.endcard .logo img{width:560px;display:block}
 .et{color:#fff;font-size:78px;font-weight:700;text-align:center;line-height:1.2}.es{color:#F5A524;font-size:60px;font-weight:700}
 .next{background:rgba(255,255,255,.12);border:3px solid rgba(255,255,255,.35);color:#fff;font-size:44px;font-weight:700;padding:14px 36px;border-radius:999px}
-.series{position:absolute;right:70px;top:166px;background:#00224D;color:#fff;font-size:30px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:10px 26px;border-radius:999px;border-bottom:5px solid #C8102E}
-.sub{position:absolute;left:70px;width:840px;top:1492px;text-align:center}
+.series{margin-left:14px;background:#00224D;color:#fff;font-size:26px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:10px 26px;border-radius:999px;border-bottom:5px solid #C8102E}
+.sub{position:absolute;left:130px;width:820px;top:1468px;text-align:center}
 .sub span{display:inline-block;background:rgba(0,34,77,.9);color:#fff;font-size:46px;font-weight:700;line-height:1.25;padding:10px 28px;border-radius:20px;box-shadow:0 10px 24px rgba(0,34,77,.25)}
 .one .counter.lab{background:#00224D;color:#fff;border-radius:999px;padding:8px 30px;font-size:38px}
 .fx{position:relative;background:#fff;border-radius:38px;padding:26px 30px;border:7px solid #C8102E;text-align:center;box-shadow:0 14px 30px rgba(24,33,47,.10)}
@@ -465,7 +586,7 @@ body{width:${W}px;height:${H}px;overflow:hidden;font-family:GzNe,GzJP,sans-serif
 .fx .strike{position:absolute;left:26px;right:26px;top:50%;height:9px;margin-top:-4px;background:#C8102E;border-radius:5px;transform-origin:left center}
 .why{font-size:50px;font-weight:700;line-height:1.25;text-align:center;color:#C8102E}.why.good{color:#1F9D55}
 .ph-wrap{display:flex;flex-direction:column;align-items:center;gap:22px}
-.ph-cap{position:relative;height:150px;width:100%}
+.ph-cap{position:relative;height:136px;width:100%}
 .ph-cap>div{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:56px;font-weight:700;line-height:1.18;color:#00224D}
 .phone{position:relative;width:472px;height:984px;background:#0E1420;border-radius:64px;padding:16px;box-shadow:0 40px 80px rgba(0,34,77,.35),inset 0 0 0 3px #39424F}
 .screen{position:relative;width:440px;height:952px;border-radius:48px;overflow:hidden;background:#F3F6FB}
@@ -474,12 +595,12 @@ body{width:${W}px;height:${H}px;overflow:hidden;font-family:GzNe,GzJP,sans-serif
 ${css}
 </style></head><body>
 <div class="bg">${blob(-160, 260, 620, '#9CC3FF', 120, 80)}${blob(620, 1080, 560, '#FFD27A', -120, -90)}${blob(80, 1500, 480, '#9FE3C5', 160, -60)}</div>
-<div class="header"><img src="${pathToFileURL(path.join(ROOT, 'public/brand/logo-mark.png'))}"><b>Gakuzen</b><span>学善</span></div>
-${video.series ? `<div class="series">${L(video.series)}</div>` : ''}
+<div class="header"><img src="${pathToFileURL(path.join(ROOT, 'public/brand/logo-mark.png'))}"><b>Gakuzen</b><span>学善</span>${video.series ? `<div class="series">${L(video.series)}</div>` : ''}</div>
 ${body}
 ${subHtml}
 </body></html>`
-  return { html, T, events, scenes }
+  if (vo && voN !== vo.length) throw new Error(`voiceover: ${video.id} used ${voN} of the ${vo.length} clips in voiceover/${video.id}/clips.json`)
+  return { html, T, events, scenes, calls }
 }
 
 // ---------- render ----------
@@ -489,6 +610,8 @@ async function render(browser, html, T, file, coverAt, coverFile) {
   fs.writeFileSync(tmp, html)
   await page.goto(pathToFileURL(tmp).href)
   await page.evaluate(() => document.fonts.ready)
+  // every picture loaded and decoded first (page tours have hundreds of frames)
+  await page.evaluate(() => Promise.all([...document.images].map((i) => i.decode().catch(() => {}))))
   await page.evaluate(() => document.getAnimations().forEach((a) => a.pause()))
   const seek = (ms) => page.evaluate((m) => document.getAnimations().forEach((a) => { a.currentTime = m }), ms)
   await seek(coverAt * 1000)
@@ -513,8 +636,11 @@ async function render(browser, html, T, file, coverAt, coverFile) {
 
 // Real screens for phone scenes: film them from the live site if any are missing.
 const needs = videos.flatMap((v) => v.scenes.filter((sc) => sc.type === 'phone').flatMap((sc) => sc.shots))
-const missing = needs.some((sh) => sh.seq ? !fs.existsSync(path.join(SCREENS, `${sh.seq}_0.png`)) : !fs.existsSync(path.join(SCREENS, sh.src)))
+const missing = needs.some((sh) => !sh.clip && (sh.seq ? !fs.existsSync(path.join(SCREENS, `${sh.seq}_0.png`)) : LANGS.some((l) => !fs.existsSync(path.join(SCREENS, srcOf(sh, l))))))
 if (missing) { console.log('• filming real screens from the live site'); await (await import('./screens.mjs')).capture() }
+for (const name of new Set(needs.filter((sh) => sh.clip).map((sh) => sh.clip))) {
+  if (!fs.existsSync(path.join(SCREENS, `clip_${name}`, 'times.json'))) { console.log(`• recording the ${name} page tour`); await (await import('./screens.mjs')).captureClip(name) }
+}
 
 const browser = await chromium.launch()
 for (const v of videos) {
@@ -523,10 +649,13 @@ for (const v of videos) {
     fs.mkdirSync(dir, { recursive: true })
     console.log(`• ${v.id} [${lang}]`)
     const durs = makeVoices(voiceLines(v, lang), dir, lang)
-    const { html, T, events, scenes } = build(v, lang, durs)
+    const { html, T, events, scenes, calls } = build(v, lang, durs)
     if (PLAN) {
       scenes.forEach((sc, i) => console.log(`  ${String(i + 1).padStart(2)}  ${v.scenes[i].type.padEnd(6)} ${sc.t0.toFixed(1).padStart(5)} s  +${sc.dur.toFixed(1)} s`))
       console.log(`  total ${T.toFixed(1)} s`)
+      if (SCRIPT) events.filter((e) => e.kind === 'voice').sort((a, b) => a.t - b.t)
+        .forEach((e) => console.log(`  ${e.t.toFixed(2).padStart(6)} s  ${e.lang === 'ja' ? 'JA' : e.lang === 'own' ? 'VO' : 'EN'}  ${e.dur.toFixed(2)} s  ${e.text}`))
+      if (VOICESCRIPT && (lang === 'en' || lang === 'ja')) writeVoiceScript(v, calls, T, lang)
       fs.rmSync(path.join(dir, `lines_${lang}.json`), { force: true })
       continue
     }

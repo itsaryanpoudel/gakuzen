@@ -291,6 +291,7 @@ export const ja: Partial<Dict> = {
   'about.founderP2': "Gakuzenは、みなさんと一緒に成長していきます。使いにくいところや、「こんな機能がほしい」というアイデアがあれば、お問い合わせページから気軽に教えてください。みなさんの声を楽しみにしています。",
   'about.founderP3': "がんばりましょう。一歩ずつ、「あ」から。",
   'about.founderRole': "Gakuzen 創設者",
+  'about.studio': "制作：{studio}",
   'about.founderContact': "メッセージを送る",
   'about.founderArt': "おじぎをする学善先生",
   'login.title': "ログイン",

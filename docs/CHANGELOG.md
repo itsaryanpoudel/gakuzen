@@ -2,6 +2,13 @@
 
 Notable changes, newest first. Dates are when the change was made.
 
+## 2026-12-25 — Videos: viral-hooks skill added
+
+- At the owner's OK, the `viral-hooks` skill (rediumvex/viral-hooks-skill, MIT,
+  100 hook formulas) is installed in `.claude/skills/viral-hooks`; the video
+  brief and tiktok-video skill use it to draft 3 hook options per video.
+  `skills-lock.json` records the source and version. No site change.
+
 ## 2026-12-25 — Videos: no single vowels spoken; all 13 re-made
 
 - Owner: "Try not to use Japanese single vowel letters coz it is not perfect
