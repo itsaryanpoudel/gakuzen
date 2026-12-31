@@ -273,18 +273,18 @@ export default async function DashboardPage() {
         seeAll={t('dash.seeAll')}
       />
 
-      {/* Stat tiles (count up) */}
-      <div className="grid grid-cols-3 gap-2 text-center">
+      {/* Stat tiles (count up): thin one-line pills, number + label side by side, same height as the red code bar (owner, 2026-12-31) */}
+      <div className="grid grid-cols-3 gap-1.5" data-testid="dash-stats">
         {[
           { value: s.completed_quizzes, label: t('dash.tileQuizzes'), tone: 'text-ink' },
           { value: s.spendable_credits, label: t('dash.tileCredits'), tone: 'text-[#B35C00]' },
           { value: lifetime, label: t('dash.tileLifetime'), tone: 'text-ink' },
         ].map((tile, i) => (
-          <div key={tile.label} className={`gzd-rise ${card} px-2 py-1.5`} style={{ animationDelay: `${160 + i * 70}ms` }}>
-            <p className={`font-heading text-lg leading-tight ${tile.tone}`}>
+          <div key={tile.label} className="gzd-rise flex h-7 min-w-0 items-center justify-center gap-1 rounded-full bg-white px-2 shadow-sm ring-1 ring-sand" style={{ animationDelay: `${160 + i * 70}ms` }}>
+            <span className={`truncate text-sm font-bold leading-none tabular-nums ${tile.tone}`}>
               <CountUp value={tile.value} locale={locale} />
-            </p>
-            <p className="text-[11px] text-ink/60">{tile.label}</p>
+            </span>
+            <span className="truncate text-[10px] leading-none text-ink/60">{tile.label}</span>
           </div>
         ))}
       </div>
